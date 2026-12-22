@@ -1,0 +1,36 @@
+# IkasiWorld
+
+Juego educativo en castellano, euskera e inglés. El mapa abre ocho mundos, los laboratorios, la campaña **La isla dormida** y las aventuras anteriores. Consulta la [guía de aprendizaje](docs/aprendizaje.md) para interpretar los resultados.
+
+## Ejecutar y comprobar
+
+Usa Node.js 24 y npm. Desde la raíz del repositorio ejecuta `npm ci` y `npm run dev`. Abre la dirección de localhost que aparece en la consola. Para verificar la versión de distribución, ejecuta `npm run verify` y luego `npm run preview`. Los dos servidores locales incluyen la ruta de voz.
+
+La verificación ejecuta TypeScript, las pruebas automáticas y la compilación. Las pruebas de voz usan respuestas de ejemplo y funcionan sin credenciales. Para evaluar grabaciones reales hay que activar el servicio.
+
+## Despliegue en Vercel
+
+1. Importa el repositorio de GitHub con la raíz del proyecto en `.` y la rama de producción en `main`. El archivo [vercel.json](vercel.json) define la instalación, la verificación y la salida `dist`.
+2. Configura las dos variables del servidor en el entorno de destino. Para desarrollo local usa un archivo `.env.local` ignorado por Git. Reinicia el servidor o lanza un nuevo despliegue después de configurarlas.
+
+| Variable | Contenido |
+| --- | --- |
+| `AZURE_SPEECH_KEY` | Una clave del recurso de Azure Speech que pueda usar síntesis y evaluación de pronunciación. |
+| `AZURE_SPEECH_REGION` | El identificador de región de ese mismo recurso, en minúsculas, por ejemplo `francecentral`. |
+
+3. Mantén las variables fuera del cliente y del repositorio. Evita el prefijo `VITE_` en ambas. La función [api/speech.ts](api/speech.ts) se ejecuta en el servidor. Un alojamiento que solo sirva `dist` permite jugar a las actividades locales pero carece de evaluación oral.
+4. Abre `/api/speech` en el mismo dominio HTTPS del juego. `{"ready":true}` comprueba la presencia de las variables y el formato de la región. Para validar la clave, la disponibilidad y la cuota hace falta probar la síntesis y una grabación real.
+5. Con un adulto, abre **Inglés → Repite y gana**. Comprueba que se escucha la frase, que la grabación empieza solo al pulsar el botón, que la evaluación muestra las palabras y que el cuaderno conserva el resultado al recargar. Comprueba también un silencio y la denegación del micrófono. Si el servicio está inactivo, se puede seguir practicando la conversación y escuchar la voz del dispositivo cuando esté disponible. La prueba oral y los capítulos 7 y 8 requieren evaluación para avanzar.
+
+### Operación de la voz
+
+La ruta solo admite referencias del [catálogo de frases](shared/voice.ts). Las peticiones GET con `?line=0` a `?line=26` devuelven un modelo de voz. Las peticiones POST a esas mismas rutas llevan WAV mono de 16 kHz y 16 bits. Se limita la duración y se valida la estructura del archivo. La función transmite la muestra a Azure y devuelve puntuaciones y palabras sin registrar el audio en la aplicación. El navegador mantiene la última muestra disponible para escucharla mientras dura ese turno.
+
+La aplicación funciona sin cuentas. El filtro de origen y el límite en memoria de 24 solicitudes por minuto y dirección, con hasta tres en curso por instancia, no sustituyen una cuota global ni el control de acceso. Para un centro con muchos alumnos que comparten red, revisa los límites, establece alertas de consumo en Azure y aplica protección de acceso y límites globales en el alojamiento antes de abrir el servicio a gran escala. Revisa con el centro cómo se informará y gestionará el uso de voz infantil. Los perfiles locales están pensados para practicar y sus datos pueden modificarse desde el dispositivo.
+
+## Cómo evolucionar un mundo
+
+- Los seis escenarios temáticos tienen módulos propios en [src/world/islands](src/world/islands). Comparten iluminación, materiales y comportamiento en [ThemedWorldsScene.tsx](src/world/ThemedWorldsScene.tsx). Arte e Inglés usan [GalleryScene.tsx](src/world/GalleryScene.tsx) y [Harbour.tsx](src/world/Harbour.tsx). El navegador solicita el escenario al entrar en él.
+- [Growth.tsx](src/world/Growth.tsx) dibuja los santuarios y acompaña al jugador con la criatura que elige. Los niveles se calculan a partir de las evidencias del alumno en [progress.ts](src/voyage/progress.ts). Conserva los identificadores de las materias y el orden de las frases cuando publiques contenido nuevo para mantener los guardados.
+- Los capítulos y los acertijos de dos controles están en [tales.ts](src/voyage/tales.ts). Cada modificación debe comprobarse en los tres idiomas. Las soluciones de referencia se verifican en [voyage.test.ts](tests/voyage.test.ts).
+- Cada MP3 en [tracks](src/voyage/tracks) lleva el identificador de su mundo. Vite crea una URL con huella de contenido y el reproductor descarga la pista que se va a utilizar. El ajuste **Música** se activa desde la campaña o en los ajustes de la ciudad. El script opcional [scores.py](scripts/scores.py) regenera las ocho composiciones con NumPy y FFmpeg. La instalación y el despliegue usan directamente los MP3 incluidos.
