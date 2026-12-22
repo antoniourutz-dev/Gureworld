@@ -1,3 +1,4 @@
+import { CloudPanel } from '../Cloud';
 import { ProgressManager } from '../systems/ProgressManager';
 import { Sprite } from '../voyage/Sprite';
 import { islands, spoken } from '../voyage/progress';
@@ -478,49 +479,52 @@ export function ValleyMap({
               {journal}
             </div>
             <section>
-              <details className="vo-slots">
-                <summary>
-                  {t('Partida', 'Partida', 'Save')} {ProgressManager.currentSlot() + 1} ·{' '}
-                  {t('Cambiar de alumno', 'Aldatu ikaslea', 'Switch learner')}
-                </summary>
-                <p>
-                  {t(
-                    'Cuatro partidas en este navegador. Quien use el dispositivo puede abrirlas.',
-                    'Lau partida nabigatzaile honetan. Gailua erabiltzen duen edonork ireki ditzake.',
-                    'Four saves on this browser. Anyone using this device can open them.',
-                  )}
-                </p>
-                <div>
-                  {[0, 1, 2, 3].map((n) => (
-                    <button
-                      key={n}
-                      disabled={n === ProgressManager.currentSlot()}
-                      aria-pressed={n === ProgressManager.currentSlot()}
-                      onClick={() => {
-                        const ok = switchSlot(n);
-                        warnSlot(!ok);
-                        if (ok) {
-                          setBook(false);
-                          setNight(null);
-                          setRecall(null);
-                        }
-                      }}
-                    >
-                      <Sprite i={n * 2} />
-                      {n + 1}
-                    </button>
-                  ))}
-                </div>
-                {slotError && (
-                  <p role="alert">
+              <CloudPanel state={state} />
+              {!ProgressManager.cloud && (
+                <details className="vo-slots">
+                  <summary>
+                    {t('Partida', 'Partida', 'Save')} {ProgressManager.currentSlot() + 1} ·{' '}
+                    {t('Cambiar de alumno', 'Aldatu ikaslea', 'Switch learner')}
+                  </summary>
+                  <p>
                     {t(
-                      'No se pudo guardar. Se mantiene la partida actual.',
-                      'Ezin izan da gorde. Oraingo partidan jarraituko duzu.',
-                      'Save failed. You are still in your current game.',
+                      'Cuatro partidas en este navegador. Quien use el dispositivo puede abrirlas.',
+                      'Lau partida nabigatzaile honetan. Gailua erabiltzen duen edonork ireki ditzake.',
+                      'Four saves on this browser. Anyone using this device can open them.',
                     )}
                   </p>
-                )}
-              </details>
+                  <div>
+                    {[0, 1, 2, 3].map((n) => (
+                      <button
+                        key={n}
+                        disabled={n === ProgressManager.currentSlot()}
+                        aria-pressed={n === ProgressManager.currentSlot()}
+                        onClick={() => {
+                          const ok = switchSlot(n);
+                          warnSlot(!ok);
+                          if (ok) {
+                            setBook(false);
+                            setNight(null);
+                            setRecall(null);
+                          }
+                        }}
+                      >
+                        <Sprite i={n * 2} />
+                        {n + 1}
+                      </button>
+                    ))}
+                  </div>
+                  {slotError && (
+                    <p role="alert">
+                      {t(
+                        'No se pudo guardar. Se mantiene la partida actual.',
+                        'Ezin izan da gorde. Oraingo partidan jarraituko duzu.',
+                        'Save failed. You are still in your current game.',
+                      )}
+                    </p>
+                  )}
+                </details>
+              )}
               <div className="v-totals">
                 <span>
                   <Star />

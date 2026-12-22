@@ -199,6 +199,14 @@ export class ProgressManager {
     try {
       const raw = window.localStorage.getItem(keyFor(this.slot));
       if (!raw) return fallback;
+      return this.restore(raw);
+    } catch { return fallback; }
+  }
+
+  static cloud = false;
+  static restore(raw: string): SavedGameState {
+    const fallback = createInitialGameState();
+    try {
       const parsed = JSON.parse(raw) as Partial<SavedGameState>;
       if (!parsed || typeof parsed !== 'object') return fallback;
 
@@ -301,6 +309,7 @@ export class ProgressManager {
   }
 
   static saveSync(state: SavedGameState): boolean {
+    if (this.cloud) return true;
     if (typeof window === 'undefined') return false;
     try {
       const payload: SavedGameState = {

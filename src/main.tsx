@@ -1,3 +1,4 @@
+import { Account, type Session, useSave } from './Cloud';
 import { Component, lazy, Suspense, useEffect, useState, type ReactNode } from 'react';
 import { LabContext, type Selected } from './labs/Hub';
 import { createRoot } from 'react-dom/client';
@@ -30,8 +31,8 @@ class CityBoundary extends Component<{ children: ReactNode; fallback: ReactNode 
   }
 }
 
-function Game() {
-  const [game, setGame] = useState(() => ProgressManager.loadSync());
+function Game({ session }: { session: Session | null }) {
+  const [game, setGame] = useState(() => session?.initial ?? ProgressManager.loadSync());
   const [voyage, island] = useState(false);
   const [task, assign] = useState<Assignment | null>(null);
   const [selected, select] = useState<Selected | null>(null);
@@ -56,8 +57,10 @@ function Game() {
   const t = translator(language);
 
   useEffect(() => {
+    if (session) return;
     setSaving(ProgressManager.saveSync(game));
-  }, [game]);
+  }, [game, session]);
+  const warning = useSave(session, game);
   useEffect(() => {
     document.documentElement.lang = language;
   }, [language]);
@@ -283,6 +286,7 @@ function Game() {
           />
         </Suspense>
       )}
+      {warning}
       {!saving && (
         <div role="alert" className="v-save">
           {t(
@@ -296,4 +300,12 @@ function Game() {
   );
 }
 
-createRoot(document.getElementById('root')!).render(<Game />);
+function Root() {
+  const [session, change] = useState<Session | null>(null);
+  return (
+    <Account.Provider value={{ session, change }}>
+      <Game key={session?.id ?? 'local'} session={session} />
+    </Account.Provider>
+  );
+}
+createRoot(document.getElementById('root')!).render(<Root />);
