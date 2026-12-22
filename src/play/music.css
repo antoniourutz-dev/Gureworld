@@ -1,0 +1,417 @@
+.mu-desk {
+  background: linear-gradient(160deg, #432c63, #191b35 60%);
+  color: white;
+  padding: 15px;
+  border-radius: 19px;
+  border: 2px solid #171733;
+  box-shadow:
+    inset 0 2px 0 #ffffff35,
+    0 4px #10162c;
+  --mint: #57edcf;
+}
+.mu-tune,
+.mu-tabs,
+.mu-transport,
+.mu-transport label,
+.mu-pad {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  justify-content: center;
+}
+.mu-tune span {
+  background: #ece6f6;
+  border-radius: 12px;
+  padding: 5px 0;
+  width: 8%;
+  text-align: center;
+  color: #573088;
+  font-size: 16px;
+}
+.mu-tune .cue {
+  background: #ffdc56;
+  color: #2d2553;
+  box-shadow: 0 2px #cb8a12;
+}
+.mu-tune .done {
+  background: #97edd3;
+  color: #0b5b51;
+}
+.mu-tabs button,
+.mu-transport button {
+  min-height: 38px;
+  border-radius: 12px;
+  background: #ffffff16;
+  border: 1px solid #ffffff27;
+  padding: 7px 14px;
+  font-size: 15px;
+}
+.mu-tabs button[aria-pressed='true']:not(:last-child),
+.mu-transport [aria-pressed='true'] {
+  background: #e5d6ff;
+  color: #301954;
+}
+.mu-tabs button:last-child {
+  margin-left: auto;
+}
+.mu-desk .mu-alert {
+  background: #ffda50;
+  color: #17233c;
+  width: 100%;
+  border-radius: 8px;
+  padding: 6px;
+  margin-top: 8px;
+}
+.mu-pad {
+  position: relative;
+  height: clamp(120px, 22vh, 182px);
+  margin: 12px 0 18px;
+  gap: 3px;
+  touch-action: none;
+  user-select: none;
+}
+.mu-pad button.note {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  gap: 3px;
+  touch-action: none;
+  min-width: 0;
+  justify-content: end;
+  height: 100%;
+  position: relative;
+  background: linear-gradient(#c1bdcc, #fff 28%, #fff 80%, #ebeafa);
+  color: #372754;
+  border-radius: 5px 5px 11px 11px;
+  box-shadow:
+    0 6px #bcb7cc,
+    0 9px 3px #0006;
+  padding-bottom: 10px;
+  font-size: 17px;
+}
+.mu-pad .note.sharp {
+  position: absolute;
+  translate: -50%;
+  top: 0;
+  width: 7%;
+  height: 59%;
+  color: white;
+  background: linear-gradient(#221d30, #3d3549 84%, #171123);
+  box-shadow:
+    0 5px #090711,
+    0 9px 5px #14082c70;
+  z-index: 2;
+  font-size: 13px;
+}
+.mu-pad button.note:enabled:is(:hover, :active) {
+  scale: 1;
+}
+.mu-pad kbd {
+  font: 800 12px Nunito;
+  opacity: 0.65;
+}
+.mu-pad .cue:before {
+  content: '';
+  position: absolute;
+  bottom: 48%;
+  background: #ffce40;
+  box-shadow: 0 1px 5px #905c25;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+}
+.mu-pad.inst1 {
+  background: linear-gradient(#462333, #90512f, #421d23);
+  border: 5px solid #a46741;
+  gap: 0;
+  border-radius: 12px;
+  overflow: hidden;
+}
+.mu-pad.inst1 button.note {
+  background: repeating-linear-gradient(0deg, #18091621 0 2px, transparent 2px 5px);
+  color: white;
+  box-shadow: none;
+  border-right: 3px solid #e6cdc0;
+  border-radius: 0;
+  font-size: 14px;
+  justify-content: space-between;
+  padding: 8px 0;
+}
+.mu-pad.inst1 button.note:before {
+  content: '';
+  position: absolute;
+  top: 28%;
+  bottom: 28%;
+  width: 100%;
+  background: repeating-linear-gradient(0deg, #fff1d2 0 3px, #241613 3px 5px, transparent 5px 30%);
+}
+.mu-pad.inst2 {
+  gap: 10px;
+  height: auto;
+  padding: 16px 0;
+}
+.mu-pad.inst2 .note {
+  height: auto;
+  max-width: 145px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at 42% 38%, #fff, #d5cadd 73%, #84758a);
+  border: 6px solid #9a99b1;
+  box-shadow:
+    inset 0 0 0 4px #614966,
+    0 9px #8e3b52,
+    0 12px #080718;
+  justify-content: center;
+  padding: 0;
+}
+.mu-pad.inst2 :is(.note:nth-child(3), .note:last-child) {
+  background: repeating-radial-gradient(#ffe69e 0 2px, #e6a543 3px 4px);
+  border-color: #f8cb66;
+  box-shadow: 0 6px #94622c;
+}
+.mu-desk .mu-pad .note.lit {
+  background: var(--mint);
+  color: #103443;
+  box-shadow:
+    0 2px #118580,
+    0 0 16px #2ee0c097;
+  translate: 0 4px;
+}
+.mu-desk .mu-pad .sharp.lit {
+  translate: -50% 4px;
+}
+.mu-transport {
+  flex-wrap: wrap;
+  margin: 13px 0;
+}
+.mu-transport label {
+  flex: 1;
+  font-size: 14px;
+  white-space: nowrap;
+}
+.mu-transport input {
+  width: clamp(72px, 11vw, 150px);
+  accent-color: var(--mint);
+}
+.mu-transport .mu-play {
+  background: var(--mint);
+  color: #102d38;
+}
+.mu-rec svg {
+  fill: #ff8190;
+  color: #ff8190;
+}
+.mu-transport .mu-rec[aria-pressed='true'] {
+  background: #c82c58;
+  color: white;
+}
+.mu-grid {
+  display: grid;
+  grid-template-columns: repeat(16, 1fr);
+  gap: 4px;
+}
+.mu-grid button {
+  flex-direction: column;
+  min-width: 0;
+  gap: 2px;
+  border-radius: 8px;
+  background: #ffffff10;
+  color: #e3def3;
+  font-size: 14px;
+  padding: 5px 0;
+  border: 2px solid transparent;
+}
+.mu-grid button:nth-child(odd) {
+  background: #ffffff20;
+}
+.mu-grid button:nth-child(8n + 1) {
+  box-shadow: inset 3px 0 #be8dff;
+}
+.mu-grid button.filled {
+  background: #874dcc;
+  color: #fff;
+}
+.mu-grid button.selected {
+  border-color: #ffdf75;
+}
+.mu-grid button.now {
+  color: #16122e;
+  background: var(--mint);
+  opacity: 1;
+}
+.mu-grid i {
+  display: flex;
+  gap: 2px;
+}
+.mu-grid b {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #15152577;
+}
+.mu-grid .full {
+  background: #eec6ff;
+}
+.mu-grid .full:nth-child(2) {
+  background: #67f8ff;
+}
+.mu-grid .full:last-child {
+  background: #ffcf74;
+}
+.mu-help {
+  font-size: 14px;
+  color: #e4dcf8;
+  margin-top: 10px;
+  text-align: center;
+  text-wrap: balance;
+}
+@media (max-width: 700px) {
+  .mu-desk {
+    padding: 9px;
+  }
+  .mu-grid {
+    grid-template-columns: repeat(8, 1fr);
+    gap: 3px;
+  }
+  .mu-tabs,
+  .mu-transport,
+  .mu-tune {
+    gap: 4px;
+  }
+  .mu-tune span {
+    font-size: 14px;
+    width: 11%;
+  }
+  .mu-tabs button,
+  .mu-transport button {
+    font-size: 13px;
+    padding: 6px 7px;
+    gap: 4px;
+  }
+  .mu-tabs button:not(:last-child) svg {
+    display: none;
+  }
+  .mu-pad .note.sharp {
+    width: 9%;
+    font-size: 11px;
+  }
+  .mu-pad button.note {
+    font-size: 14px;
+  }
+  .mu-pad.inst1 button.note {
+    font-size: 10px;
+  }
+  .mu-pad.inst2 {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    padding: 0 12%;
+    gap: 8px;
+  }
+  .mu-pad.inst2 button.note {
+    grid-column: span 2;
+    font-size: 12px;
+    border-width: 3px;
+  }
+  .mu-pad.inst2 button.note:nth-child(4) {
+    grid-column: 2 / span 2;
+  }
+  .mu-transport label {
+    min-width: 55%;
+  }
+  .mu-help {
+    font-size: 13px;
+  }
+  .mu-pad {
+    height: 122px;
+  }
+}
+.mu-tabs .mu-wav {
+  margin-left: auto;
+}
+.mu-tabs .mu-wav + button {
+  margin-left: 0;
+}
+.mu-pad.inst1 .note:nth-child(4):after,
+.mu-pad.inst1 .note:nth-child(6):after,
+.mu-pad.inst1 .note:nth-child(8):after,
+.mu-pad.inst1 .note:nth-child(10):after,
+.mu-pad.inst1 .note:nth-child(13):after {
+  content: '';
+  position: absolute;
+  top: 24%;
+  width: 9px;
+  height: 9px;
+  background: #ffe4ad;
+  border-radius: 50%;
+  box-shadow: 0 2px 3px #24192d99;
+}
+.mu-pad.inst1 .note.lit:before {
+  animation: string-vibrate 0.07s 4 alternate;
+}
+@keyframes string-vibrate {
+  to {
+    translate: 0 3px;
+  }
+}
+.mu-pad.inst2 button.note:nth-child(1) {
+  background: radial-gradient(ellipse at 38% 30%, #596075, #1c2033 72%);
+  color: #fff;
+  border-color: #a1a5b1;
+  box-shadow:
+    inset 0 0 0 4px #202434,
+    0 8px #2c3247,
+    0 11px #080718;
+}
+.mu-pad.inst2 button.note i {
+  position: absolute;
+  inset: 2px;
+  border-radius: 50%;
+  border: 5px dotted #626279;
+  mask: repeating-conic-gradient(#111 0deg 5deg, transparent 5deg 45deg);
+}
+.mu-pad.inst2 button.note:is(:nth-child(3), :nth-child(5)) {
+  background: conic-gradient(#eba42a, #fff8a4, #d6840b, #fff2a1, #d78411, #fbe096, #eba42a);
+  border-width: 3px;
+  transform: rotate(-6deg);
+}
+.mu-pad.inst2 button.note:is(:nth-child(3), :nth-child(5)) i {
+  border: 0;
+  mask: none;
+  box-shadow:
+    inset 0 0 0 1px #8c4c1444,
+    inset 0 0 0 6px #b4641c21,
+    inset 0 0 0 8px #8c4c1426,
+    inset 0 0 0 12px #fff3;
+}
+.mu-desk .mu-pad.inst2 button.note.lit {
+  background: var(--mint);
+  color: #123;
+  box-shadow:
+    0 1px #23655b,
+    0 0 16px #2ee0c097;
+}
+@media (max-width: 700px) {
+  .mu-tabs button.mu-wav {
+    font-size: 11px;
+    padding-inline: 5px;
+  }
+  .mu-pad.inst1 button.note:after {
+    width: 5px !important;
+    height: 5px !important;
+  }
+  .mu-tabs button:last-child {
+    padding-inline: 6px;
+  }
+  .mu-pad.inst2 button.note i {
+    inset: 0;
+  }
+  .mu-pad.inst2 button.note {
+    gap: 0;
+  }
+}
+@media (max-width: 380px) {
+  .mu-tabs button {
+    font-size: 12px;
+    padding-inline: 5px;
+  }
+}

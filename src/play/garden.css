@@ -1,0 +1,109 @@
+.garden-wrap {
+  display: grid;
+  grid-template-columns: 1.75fr 1fr;
+  gap: 14px;
+  align-items: center;
+}
+.garden-days {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  display: flex;
+  gap: 5px;
+}
+.garden-days b {
+  display: grid;
+  place-items: center;
+  width: 33px;
+  height: 33px;
+  border-radius: 50%;
+  background: #16425b;
+  border: 2px solid white;
+}
+.garden-days .grown {
+  background: #08794f;
+}
+.garden-plant {
+  transition: transform 0.65s cubic-bezier(0.39, 1.52, 0.62, 0.97);
+}
+.garden-tools,
+.garden-range {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.garden-range {
+  background: white;
+  border: 1px solid #e8dfcb;
+  padding: 15px;
+  border-radius: 18px;
+  gap: 8px;
+}
+.garden-range > div {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.garden-range small {
+  color: #476272;
+}
+.garden-range span {
+  display: flex;
+  gap: 3px;
+  flex: 1;
+}
+.garden-range button:last-of-type {
+  order: 3;
+}
+.garden-range button {
+  padding: 7px;
+  min-width: 40px;
+}
+.garden-range i {
+  height: 27px;
+  background: #dfe9f3;
+  flex: 1;
+  border-radius: 5px;
+}
+.water .full {
+  background: #37a9e3;
+}
+.sun .full {
+  background: #ffbc31;
+}
+.garden-tools .st-btn {
+  justify-content: center;
+  min-height: 48px;
+}
+@media (max-width: 700px) {
+  .garden-wrap {
+    grid-template-columns: 1fr;
+    gap: 9px;
+  }
+  .garden-wrap .st-stage {
+    width: min(100%, 47dvh);
+    margin: auto;
+  }
+  .garden-tools {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 6px;
+  }
+  .garden-range {
+    padding: 7px;
+    gap: 4px;
+    font-size: 14px;
+  }
+  .garden-tools .st-btn {
+    grid-column: span 2;
+    min-height: 40px;
+  }
+  .garden-range button {
+    padding: 4px;
+    min-width: 32px;
+  }
+  .garden-range > div,
+  .garden-range span {
+    gap: 2px;
+  }
+}

@@ -1,0 +1,494 @@
+import React, { useEffect, useMemo, useRef } from 'react';
+import { useFrame, useThree } from '@react-three/fiber';
+import * as THREE from 'three';
+import { GraphicsQuality, SkyPreset } from '../types/world';
+
+interface SkyAndAtmosphereProps {
+  skyPreset: SkyPreset;
+  graphicsQuality: GraphicsQuality;
+  isSoftwareGl: boolean;
+}
+
+interface SkyTheme {
+  topColor: string;
+  midColor: string;
+  horizonColor: string;
+  sunPos: [number, number, number];
+  sunColor: string;
+  sunIntensity: number;
+  hemiSky: string;
+  hemiGround: string;
+  hemiIntensity: number;
+  cloudColor: string;
+  isNight: boolean;
+}
+
+const SKY_THEMES: Record<SkyPreset, SkyTheme> = {
+  morning: {
+    topColor: '#4c8ac9',
+    midColor: '#98c7ea',
+    horizonColor: '#e4dfd2',
+    sunPos: [72, 46, 52],
+    sunColor: '#ffe7be',
+    sunIntensity: 1.55,
+    hemiSky: '#d4eaff',
+    hemiGround: '#4d6f49',
+    hemiIntensity: 0.88,
+    cloudColor: '#fff9f0',
+    isNight: false,
+  },
+  noon: {
+    topColor: '#367bc7',
+    midColor: '#87c1ea',
+    horizonColor: '#cbe4f2',
+    sunPos: [-51, 65, 36],
+    sunColor: '#fff6e3',
+    sunIntensity: 2.25,
+    hemiSky: '#d8f0ff',
+    hemiGround: '#547b49',
+    hemiIntensity: 1.25,
+    cloudColor: '#ffffff',
+    isNight: false,
+  },
+  sunset: {
+    topColor: '#2c4875',
+    midColor: '#b56e62',
+    horizonColor: '#f2b880',
+    sunPos: [-78, 28, -42],
+    sunColor: '#ffb573',
+    sunIntensity: 1.65,
+    hemiSky: '#ffd2a8',
+    hemiGround: '#3d523c',
+    hemiIntensity: 0.78,
+    cloudColor: '#ffe0c2',
+    isNight: false,
+  },
+  night: {
+    topColor: '#071124',
+    midColor: '#102342',
+    horizonColor: '#1d3659',
+    sunPos: [-52, 62, 48],
+    sunColor: '#cfe5ff',
+    sunIntensity: 0.95,
+    hemiSky: '#5c83b8',
+    hemiGround: '#1a2f2e',
+    hemiIntensity: 0.56,
+    cloudColor: '#324869',
+    isNight: true,
+  },
+};
+
+/**
+ * SkyAndAtmosphere: Procedural Basque Valley gradient sky dome (Morning/Noon/Sunset/Starry Night),
+ * glowing sun/moon disc, twinkling starfield dome, drifting stylized clouds, soaring mountain birds,
+ * floating sunlit motes / golden fireflies, and a scenic gliding IkasiGune hot-air balloon.
+ */
+export const SkyAndAtmosphere: React.FC<SkyAndAtmosphereProps> = ({
+  skyPreset,
+  graphicsQuality,
+  isSoftwareGl,
+}) => {
+  const { scene } = useThree();
+  const theme = SKY_THEMES[skyPreset];
+
+  const cloudsGroupRef = useRef<THREE.Group>(null);
+  const birdsGroupRef = useRef<THREE.Group>(null);
+  const butterfliesGroupRef = useRef<THREE.Group>(null);
+  const motesRef = useRef<THREE.Points>(null);
+  const starsDomeRef = useRef<THREE.Points>(null);
+  const balloonRef = useRef<THREE.Group>(null);
+
+  useEffect(() => {
+    const horizon = new THREE.Color(theme.horizonColor);
+    scene.background = horizon;
+    const fogDensity =
+      graphicsQuality === 'low' ? 0.0068 : graphicsQuality === 'medium' ? 0.0048 : 0.0036;
+    scene.fog = new THREE.FogExp2(theme.horizonColor, fogDensity);
+  }, [scene, theme.horizonColor, graphicsQuality]);
+
+  const skyShaderMat = useMemo(() => {
+    const sunDir = new THREE.Vector3(...theme.sunPos).normalize();
+    return new THREE.ShaderMaterial({
+      side: THREE.BackSide,
+      depthWrite: false,
+      uniforms: {
+        uTop: { value: new THREE.Color(theme.topColor) },
+        uMid: { value: new THREE.Color(theme.midColor) },
+        uHorizon: { value: new THREE.Color(theme.horizonColor) },
+        uSunDir: { value: sunDir },
+        uSunGlow: { value: new THREE.Color(theme.sunColor) },
+        uGlowStrength: { value: theme.isNight ? 0.16 : 0.44 },
+      },
+      vertexShader: `
+        varying vec3 vWorldPos;
+        void main() {
+          vec4 wp = modelMatrix * vec4(position, 1.0);
+          vWorldPos = wp.xyz;
+          gl_Position = projectionMatrix * viewMatrix * wp;
+        }
+      `,
+      fragmentShader: `
+        uniform vec3 uTop;
+        uniform vec3 uMid;
+        uniform vec3 uHorizon;
+        uniform vec3 uSunDir;
+        uniform vec3 uSunGlow;
+        uniform float uGlowStrength;
+        varying vec3 vWorldPos;
+        void main() {
+          vec3 dir = normalize(vWorldPos);
+          float h = dir.y;
+          float t1 = smoothstep(-0.04, 0.28, h);
+          float t2 = smoothstep(0.24, 0.82, h);
+          vec3 col = mix(uHorizon, uMid, t1);
+          col = mix(col, uTop, t2);
+          float sunDot = max(dot(dir, normalize(uSunDir)), 0.0);
+          float haloWide = pow(sunDot, 5.0) * uGlowStrength * 0.65;
+          float haloCore = pow(sunDot, 36.0) * uGlowStrength * 1.15;
+          float horizonBand = exp(-abs(h - 0.04) * 14.0) * 0.16;
+          col += uSunGlow * (haloWide + haloCore + horizonBand * uGlowStrength);
+          gl_FragColor = vec4(col, 1.0);
+        }
+      `,
+    });
+  }, []);
+
+  useEffect(() => {
+    skyShaderMat.uniforms.uTop.value.set(theme.topColor);
+    skyShaderMat.uniforms.uMid.value.set(theme.midColor);
+    skyShaderMat.uniforms.uHorizon.value.set(theme.horizonColor);
+    skyShaderMat.uniforms.uSunDir.value.set(...theme.sunPos).normalize();
+    skyShaderMat.uniforms.uSunGlow.value.set(theme.sunColor);
+    skyShaderMat.uniforms.uGlowStrength.value = theme.isNight
+      ? 0.16
+      : skyPreset === 'sunset'
+        ? 0.62
+        : 0.42;
+  }, [skyShaderMat, theme, skyPreset]);
+
+  useEffect(() => {
+    return () => {
+      skyShaderMat.dispose();
+    };
+  }, [skyShaderMat]);
+
+  const clouds = useMemo(() => {
+    const list: { x: number; y: number; z: number; scale: number; speed: number }[] = [
+      { x: -65, y: 48, z: -55, scale: 1.5, speed: 0.7 },
+      { x: -18, y: 54, z: -82, scale: 1.9, speed: 0.5 },
+      { x: 42, y: 46, z: -64, scale: 1.4, speed: 0.85 },
+      { x: 85, y: 52, z: -18, scale: 1.7, speed: 0.6 },
+      { x: -78, y: 50, z: 28, scale: 1.6, speed: 0.65 },
+      { x: 14, y: 58, z: 68, scale: 2.0, speed: 0.45 },
+      { x: 70, y: 49, z: 54, scale: 1.35, speed: 0.78 },
+      { x: -35, y: 55, z: 86, scale: 1.65, speed: 0.55 },
+    ];
+    return graphicsQuality === 'low' ? list.slice(0, 5) : list;
+  }, [graphicsQuality]);
+
+  // Sunlit pollen motes during day, warm glowing fireflies at night
+  const moteGeo = useMemo(() => {
+    const count = graphicsQuality === 'low' ? 65 : graphicsQuality === 'medium' ? 130 : 195;
+    const positions = new Float32Array(count * 3);
+    for (let i = 0; i < count; i++) {
+      const a = (i * 2.39996) % (Math.PI * 2);
+      const r = 4 + ((i * 19.7) % 64);
+      positions[i * 3] = Math.cos(a) * r;
+      positions[i * 3 + 1] = 0.8 + ((i * 1.37) % 7.5);
+      positions[i * 3 + 2] = Math.sin(a) * r;
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+    return g;
+  }, [graphicsQuality]);
+
+  // Starfield dome for Night & Dusk skies
+  const starfieldGeo = useMemo(() => {
+    const count = graphicsQuality === 'low' ? 160 : 320;
+    const positions = new Float32Array(count * 3);
+    for (let i = 0; i < count; i++) {
+      const theta = (i * 2.39996) % (Math.PI * 2);
+      const phi = Math.acos(0.15 + ((i * 0.61803) % 0.84));
+      const r = 192;
+      positions[i * 3] = r * Math.sin(phi) * Math.cos(theta);
+      positions[i * 3 + 1] = r * Math.cos(phi);
+      positions[i * 3 + 2] = r * Math.sin(phi) * Math.sin(theta);
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+    return g;
+  }, [graphicsQuality]);
+
+  useEffect(() => {
+    return () => {
+      moteGeo.dispose();
+      starfieldGeo.dispose();
+    };
+  }, [moteGeo, starfieldGeo]);
+
+  useFrame((state, rawDelta) => {
+    const dt = Math.min(rawDelta, 0.05);
+    const t = state.clock.elapsedTime;
+
+    if (cloudsGroupRef.current) {
+      cloudsGroupRef.current.children.forEach((child, idx) => {
+        const c = clouds[idx];
+        if (!c) return;
+        child.position.x += dt * c.speed;
+        if (child.position.x > 125) child.position.x = -125;
+      });
+    }
+
+    if (birdsGroupRef.current) {
+      birdsGroupRef.current.children.forEach((bird, idx) => {
+        const radius = 34 + idx * 8;
+        const angle = t * (0.16 + idx * 0.025) + idx * 1.4;
+        bird.position.set(
+          Math.cos(angle) * radius,
+          24 + Math.sin(t * 0.9 + idx) * 2.5 + idx * 1.8,
+          Math.sin(angle) * radius
+        );
+        bird.rotation.y = -angle;
+        const flap = Math.sin(t * 6.5 + idx * 1.7) * 0.42;
+        if (bird.children[0]) bird.children[0].rotation.z = flap;
+        if (bird.children[1]) bird.children[1].rotation.z = -flap;
+      });
+    }
+
+    if (motesRef.current) {
+      motesRef.current.rotation.y = t * (theme.isNight ? 0.032 : 0.018);
+      motesRef.current.position.y = Math.sin(t * 0.85) * 0.42;
+    }
+
+    if (starsDomeRef.current) {
+      starsDomeRef.current.rotation.y = t * 0.004;
+    }
+
+    // Scenic IkasiGune Valley Hot-Air Balloon drifting high in a graceful orbit
+    if (balloonRef.current) {
+      const bAngle = t * 0.055 + 0.6;
+      balloonRef.current.position.set(
+        Math.cos(bAngle) * 52,
+        29 + Math.sin(t * 0.45) * 2.4,
+        Math.sin(bAngle) * 48 - 10
+      );
+      balloonRef.current.rotation.y = -bAngle;
+      balloonRef.current.rotation.z = Math.sin(t * 0.6) * 0.04;
+    }
+
+    // Fluttering Basque meadow butterflies around Kimu Plaza planters & flowers
+    if (butterfliesGroupRef.current) {
+      butterfliesGroupRef.current.children.forEach((bf, idx) => {
+        const orbitR = 9.5 + (idx % 3) * 3.4;
+        const speed = 0.36 + (idx % 4) * 0.08;
+        const angle = t * speed + idx * 1.05;
+        bf.position.set(
+          Math.cos(angle) * orbitR + Math.sin(t * 1.7 + idx) * 0.6,
+          1.35 + Math.sin(t * 2.4 + idx * 1.4) * 0.48,
+          Math.sin(angle) * orbitR + Math.cos(t * 1.5 + idx) * 0.6
+        );
+        bf.rotation.y = -angle;
+        const wingFlap = Math.sin(t * 16 + idx * 2.1) * 0.82;
+        if (bf.children[0]) bf.children[0].rotation.z = wingFlap;
+        if (bf.children[1]) bf.children[1].rotation.z = -wingFlap;
+      });
+    }
+  });
+
+  const shadowsEnabled = !isSoftwareGl && graphicsQuality !== 'low';
+  const shadowSize = graphicsQuality === 'high' ? 2048 : 1024;
+  const sunWorldPos: [number, number, number] = [
+    theme.sunPos[0] * 1.9,
+    theme.sunPos[1] * 1.9,
+    theme.sunPos[2] * 1.9,
+  ];
+  const butterflyColors = ['#fbbf24', '#38bdf8', '#f472b6', '#a3e635', '#fb923c', '#c084fc'];
+
+  return (
+    <group name="sky-and-atmosphere">
+      {/* Procedural Gradient Sky Dome */}
+      <mesh material={skyShaderMat} frustumCulled={false}>
+        <sphereGeometry args={[215, 24, 16]} />
+      </mesh>
+
+      {/* Starfield Dome (visible at Night & subtly at Sunset) */}
+      {(skyPreset === 'night' || skyPreset === 'sunset') && (
+        <points ref={starsDomeRef} geometry={starfieldGeo} frustumCulled={false}>
+          <pointsMaterial
+            color="#e2f1ff"
+            size={skyPreset === 'night' ? 1.35 : 0.85}
+            transparent
+            opacity={skyPreset === 'night' ? 0.92 : 0.35}
+            fog={false}
+            depthWrite={false}
+          />
+        </points>
+      )}
+
+      {/* Glowing Sun / Moon Disc + Dual Soft Corona Halo */}
+      <group position={sunWorldPos}>
+        <mesh>
+          <sphereGeometry args={[theme.isNight ? 6.5 : 8.5, 16, 16]} />
+          <meshBasicMaterial color={theme.sunColor} fog={false} />
+        </mesh>
+        <mesh>
+          <sphereGeometry args={[theme.isNight ? 10.5 : 14.5, 16, 16]} />
+          <meshBasicMaterial
+            color={theme.sunColor}
+            transparent
+            opacity={theme.isNight ? 0.16 : 0.24}
+            fog={false}
+            depthWrite={false}
+          />
+        </mesh>
+        <mesh>
+          <sphereGeometry args={[theme.isNight ? 16 : 23, 16, 16]} />
+          <meshBasicMaterial
+            color={theme.sunColor}
+            transparent
+            opacity={theme.isNight ? 0.06 : 0.1}
+            fog={false}
+            depthWrite={false}
+          />
+        </mesh>
+      </group>
+
+      {/* Primary Lighting Rig synchronized with Sky Preset */}
+      <hemisphereLight args={[theme.hemiSky, theme.hemiGround, theme.hemiIntensity]} />
+      <directionalLight
+        position={theme.sunPos}
+        intensity={theme.sunIntensity}
+        color={theme.sunColor}
+        castShadow={shadowsEnabled}
+        shadow-mapSize-width={shadowSize}
+        shadow-mapSize-height={shadowSize}
+        shadow-camera-near={5}
+        shadow-camera-far={200}
+        shadow-camera-left={-82}
+        shadow-camera-right={82}
+        shadow-camera-top={82}
+        shadow-camera-bottom={-82}
+        shadow-bias={-0.0005}
+        shadow-normalBias={0.03}
+      />
+      <directionalLight
+        position={[-45, 28, -40]}
+        intensity={theme.isNight ? 0.32 : 0.44}
+        color={theme.isNight ? '#4f7fc4' : '#b8d9f8'}
+      />
+
+      {/* Drifting Stylized Basque Clouds */}
+      <group ref={cloudsGroupRef}>
+        {clouds.map((c, idx) => (
+          <group key={idx} position={[c.x, c.y, c.z]} scale={c.scale}>
+            <mesh position={[0, 0, 0]}>
+              <dodecahedronGeometry args={[3.4, 1]} />
+              <meshStandardMaterial color={theme.cloudColor} roughness={0.95} fog={false} />
+            </mesh>
+            <mesh position={[-3.2, -0.5, 0.4]}>
+              <dodecahedronGeometry args={[2.5, 1]} />
+              <meshStandardMaterial color={theme.cloudColor} roughness={0.95} fog={false} />
+            </mesh>
+            <mesh position={[3.3, -0.4, -0.3]}>
+              <dodecahedronGeometry args={[2.7, 1]} />
+              <meshStandardMaterial color={theme.cloudColor} roughness={0.95} fog={false} />
+            </mesh>
+          </group>
+        ))}
+      </group>
+
+      {/* Scenic IkasiGune Valley Hot-Air Balloon (Composite 8-Part Model) */}
+      <group ref={balloonRef} name="valley-hot-air-balloon" scale={1.15}>
+        {/* Main striped balloon envelope */}
+        <mesh position={[0, 3.6, 0]}>
+          <sphereGeometry args={[3.1, 18, 14]} />
+          <meshStandardMaterial color="#2ea873" roughness={0.72} />
+        </mesh>
+        {/* Warm cream middle band */}
+        <mesh position={[0, 3.6, 0]} scale={[1.03, 0.42, 1.03]}>
+          <sphereGeometry args={[3.1, 18, 12]} />
+          <meshStandardMaterial color="#f5efe2" roughness={0.78} />
+        </mesh>
+        {/* Golden equatorial stripe */}
+        <mesh position={[0, 3.6, 0]} rotation={[Math.PI / 2, 0, 0]}>
+          <torusGeometry args={[3.06, 0.24, 8, 24]} />
+          <meshStandardMaterial color="#e09b3d" roughness={0.55} />
+        </mesh>
+        {/* Lower tapered throat */}
+        <mesh position={[0, 1.0, 0]}>
+          <cylinderGeometry args={[1.55, 0.85, 1.4, 14]} />
+          <meshStandardMaterial color="#2563a8" roughness={0.72} />
+        </mesh>
+        {/* Glowing warm burner flame (shines beautifully at sunset/night!) */}
+        <mesh position={[0, 0.15, 0]}>
+          <sphereGeometry args={[0.45, 10, 10]} />
+          <meshStandardMaterial
+            color="#fef08a"
+            emissive="#f59e0b"
+            emissiveIntensity={theme.isNight ? 2.4 : 1.1}
+          />
+        </mesh>
+        {/* Suspension ropes */}
+        {[-0.65, 0.65].map((rx, i) => (
+          <mesh key={i} position={[rx, -0.55, 0]}>
+            <cylinderGeometry args={[0.04, 0.04, 1.5, 6]} />
+            <meshStandardMaterial color="#5e432c" roughness={0.85} />
+          </mesh>
+        ))}
+        {/* Woven wicker gondola basket */}
+        <mesh position={[0, -1.55, 0]}>
+          <boxGeometry args={[1.65, 1.15, 1.65]} />
+          <meshStandardMaterial color="#8c5c38" roughness={0.88} />
+        </mesh>
+      </group>
+
+      {/* Soaring Mountain Birds (day/sunset) */}
+      {!theme.isNight && (
+        <group ref={birdsGroupRef}>
+          {[0, 1, 2, 3, 4].map((b) => (
+            <group key={b}>
+              <mesh position={[-0.45, 0, 0]}>
+                <boxGeometry args={[0.9, 0.06, 0.28]} />
+                <meshBasicMaterial color="#273642" />
+              </mesh>
+              <mesh position={[0.45, 0, 0]}>
+                <boxGeometry args={[0.9, 0.06, 0.28]} />
+                <meshBasicMaterial color="#273642" />
+              </mesh>
+            </group>
+          ))}
+        </group>
+      )}
+
+      {/* Fluttering Basque Garden Butterflies (day/sunset) */}
+      {!theme.isNight && (
+        <group ref={butterfliesGroupRef} name="valley-butterflies">
+          {butterflyColors.map((col, idx) => (
+            <group key={idx}>
+              <mesh position={[-0.1, 0, 0]}>
+                <boxGeometry args={[0.18, 0.02, 0.14]} />
+                <meshBasicMaterial color={col} />
+              </mesh>
+              <mesh position={[0.1, 0, 0]}>
+                <boxGeometry args={[0.18, 0.02, 0.14]} />
+                <meshBasicMaterial color={col} />
+              </mesh>
+            </group>
+          ))}
+        </group>
+      )}
+
+      {/* Sunlit Pollen Motes (Day) / Glowing Meadow Fireflies (Night) */}
+      <points ref={motesRef} geometry={moteGeo}>
+        <pointsMaterial
+          color={theme.isNight ? '#fde047' : skyPreset === 'sunset' ? '#ffd38c' : '#fff7cf'}
+          size={theme.isNight ? 0.12 : 0.065}
+          transparent
+          opacity={theme.isNight ? 0.88 : 0.62}
+          sizeAttenuation
+          depthWrite={false}
+        />
+      </points>
+    </group>
+  );
+};

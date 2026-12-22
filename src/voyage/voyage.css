@@ -1,0 +1,348 @@
+.v-sheet.vo {
+  width: min(920px, 96vw);
+  line-height: 1.28;
+  max-height: 96dvh;
+  background: #fff9e9;
+}
+.vo-top,
+.vo-bottom,
+.vo-tasks,
+.vo-tutor,
+.vo-level,
+.vo-lock > div > div,
+.vo-word {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.vo-top {
+  padding: 10px 68px 10px 18px;
+  font:
+    700 clamp(18px, 2.4vw, 25px)/1.1 Fredoka,
+    sans-serif;
+  background: #102e48;
+  color: #fff4bf;
+  min-height: 65px;
+}
+.vo .vo-collection {
+  margin-left: auto;
+  border-radius: 20px;
+  min-height: 37px;
+  background: #1f5371;
+  color: white;
+  padding: 6px 12px;
+  font:
+    900 14px/1 Nunito,
+    sans-serif;
+}
+.vo-top > svg {
+  color: #ffda69;
+  flex: none;
+}
+.vo .vo-collection[aria-pressed='true'] {
+  color: #102d48;
+  background: #ffdd73;
+}
+.vo-layout {
+  display: grid;
+  grid-template-columns: 44% 56%;
+}
+.vo-land {
+  position: relative;
+  background: linear-gradient(175deg, #0d2f54 8%, #14618b 46%, #56bec3 73%);
+  isolation: isolate;
+  overflow: hidden;
+  min-height: 330px;
+}
+.vo-land.sun {
+  background: linear-gradient(175deg, #387cba, #ffadaa 52%, #fff5b4 80%);
+}
+.vo-sea {
+  position: absolute;
+  inset: auto 0 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+}
+.vo-mascot {
+  position: absolute;
+  left: 8%;
+  top: 6%;
+  width: 35%;
+  filter: drop-shadow(0 10px 12px #0522335c);
+  animation: bobVoyage 3s ease-in-out infinite;
+}
+.vo-friend {
+  width: 100%;
+  display: block;
+}
+.vo-shadow {
+  filter: brightness(0.15) saturate(0.5);
+  opacity: 0.73;
+}
+.vo-word {
+  position: absolute;
+  bottom: 10px;
+  justify-content: center;
+  left: 0;
+  right: 0;
+  gap: 5px;
+}
+.vo-word b {
+  border-radius: 11px;
+  width: 9%;
+  max-width: 38px;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  background: #164461;
+  color: #fff4cd;
+  border: 2px solid #85def8;
+  font:
+    700 19px Fredoka,
+    sans-serif;
+}
+.vo-word b.got {
+  background: #ffdf67;
+  border-color: #fff1b7;
+  box-shadow: 0 3px #ab6631;
+  color: #45301e;
+}
+.vo-turtle {
+  animation: turtleSwim 5s ease-in-out infinite;
+}
+@keyframes turtleSwim {
+  50% {
+    transform: translate(2px, 4px);
+  }
+}
+@keyframes bobVoyage {
+  50% {
+    transform: translateY(-6px) rotate(4deg);
+  }
+}
+.vo-body {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: clamp(16px, 2.6vw, 27px);
+  gap: 13px;
+  min-width: 0;
+}
+.vo-body .vo-line {
+  color: #0a7166;
+  font-weight: 1000;
+  font-size: 14px;
+}
+.vo-body h2 {
+  font-size: clamp(23px, 3vw, 31px);
+  color: #113858;
+  line-height: 1;
+}
+.vo-tasks span {
+  border-radius: 20px;
+  font-size: 14px;
+  background: #d6ecf5;
+  color: #13466d;
+  padding: 6px 11px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 1000;
+}
+.vo-tasks {
+  flex-wrap: wrap;
+}
+.vo-tasks span:has(svg) {
+  background: #cdf1d4;
+  color: #13583b;
+}
+.vo-tutor,
+.vo-note {
+  border-radius: 18px;
+  background: #dbf3e7;
+  padding: 10px;
+  font-size: 14px;
+  color: #0f544b;
+}
+.vo-tutor .kimu {
+  width: 49px;
+  filter: none;
+}
+.vo .vo-main,
+.vo .vo-sub {
+  font:
+    700 18px/1.1 Fredoka,
+    sans-serif;
+  min-height: 47px;
+  border-radius: 16px;
+  border: 2px solid #533910;
+  color: #412e12;
+  background: linear-gradient(#ffe97a, #ffb731);
+  box-shadow: 0 3px #8c4a20;
+  padding: 9px;
+}
+.vo .vo-sub {
+  background: #edf5f5;
+  color: #19455d;
+  border-color: #a9c5ca;
+  box-shadow: none;
+}
+.vo .vo-other {
+  font-size: 14px;
+  min-height: 33px;
+  color: #155871;
+}
+.vo-lock,
+.vo-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+}
+.vo-lock > div {
+  background: #123b58;
+  border-radius: 14px;
+  color: white;
+  text-align: center;
+  padding: 8px 4px;
+}
+.vo-lock > div > div {
+  justify-content: space-between;
+  margin-top: 8px;
+  gap: 0;
+}
+.vo-lock button {
+  background: #286487;
+  min-height: 40px;
+  width: 34px;
+  border-radius: 10px;
+  flex-shrink: 0;
+}
+.vo-lock label {
+  color: #9feee1;
+  font-size: 13px;
+}
+.vo-lock output {
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+.vo-grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.vo-grid button {
+  flex-direction: column;
+  background: #e6f0ee;
+  border-radius: 14px;
+  padding: 6px;
+  gap: 1px;
+  font-size: 13px;
+}
+.vo-grid button[aria-pressed='true'] {
+  background: #ffdfa3;
+  box-shadow: inset 0 0 0 2px #bc6926;
+}
+.vo-grid svg.vo-friend {
+  width: min(56px, 100%);
+}
+.vo-level i {
+  height: 9px;
+  border-radius: 4px;
+  background: #cbd9d7;
+  flex: 1;
+}
+.vo-level .lit {
+  background: #239780;
+}
+.vo-bottom {
+  padding: 5px 16px;
+  justify-content: space-around;
+  flex-wrap: wrap;
+  color: #21546b;
+  font-size: 14px;
+  font-weight: 1000;
+  background: #e4eeea;
+}
+.vo-bottom button {
+  min-height: 38px;
+}
+.vo button:disabled {
+  opacity: 1;
+}
+@media (max-width: 705px) {
+  .vo-layout {
+    grid-template-columns: 1fr;
+  }
+  .vo-land {
+    min-height: clamp(144px, 24dvh, 210px);
+  }
+  .vo-mascot {
+    width: min(25%, 100px);
+    top: 8%;
+    left: 5%;
+  }
+  .vo-sea {
+    height: 122%;
+    object-fit: cover;
+  }
+  .vo-word b {
+    max-width: 26px;
+    font-size: 15px;
+    border-radius: 7px;
+  }
+  .vo-top {
+    font-size: 18px;
+    gap: 4px;
+    padding-left: 13px;
+    min-height: 62px;
+    padding-right: 60px;
+  }
+  .vo-top > svg,
+  .vo-collection svg {
+    display: none;
+  }
+  .vo .vo-collection {
+    font-size: 12px;
+    padding: 6px;
+  }
+  .vo-body {
+    gap: 10px;
+  }
+  .vo-body p {
+    font-size: 15px;
+  }
+  .vo .vo-bottom {
+    padding: 4px 7px;
+    font-size: 13px;
+    gap: 3px;
+  }
+  .vo .vo-bottom button {
+    gap: 4px;
+  }
+  .vo-lock output {
+    font-size: 13px;
+  }
+  .vo-lock button {
+    width: 28px;
+  }
+  .vo-tasks span {
+    font-size: 13px;
+    padding: 5px 9px;
+  }
+  .vo-tutor .kimu {
+    width: 40px;
+  }
+}
+@media (max-width: 350px) {
+  .vo-lock {
+    grid-template-columns: 1fr;
+  }
+  .vo .vo-bottom svg {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .vo-turtle,
+  .vo-mascot {
+    animation: none;
+  }
+}

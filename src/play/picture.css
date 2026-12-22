@@ -1,0 +1,117 @@
+.pic-scene {
+  width: min(100%, 96dvh);
+  aspect-ratio: 2;
+  margin: auto;
+  background-size: 100% 300%;
+}
+.pic-myths {
+  background-image: url('/myths.webp');
+}
+.pic-tile {
+  background-image: url('/history.webp');
+  background-repeat: no-repeat;
+  min-height: 0;
+}
+.studio .pic-scene button.pic-tile {
+  border-radius: 0;
+  box-shadow: inset 0 0 0 2px #fffa;
+  transition: box-shadow 0.3s;
+  scale: 1;
+  opacity: 1;
+}
+.studio .pic-scene .pic-tile.placed {
+  box-shadow: inset 0 0 0 3px #79ffcb;
+}
+.studio .pic-scene .pic-tile[aria-pressed='true'] {
+  box-shadow: inset 0 0 0 6px #ffdf51;
+  filter: brightness(1.25);
+}
+.studio .pic-scene .pic-tile:disabled {
+  box-shadow: none;
+}
+.studio .pic-scene .pic-spot {
+  position: absolute;
+  translate: -50% -50%;
+  width: clamp(38px, 6vw, 50px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 3px solid #fff9db;
+  box-shadow:
+    0 2px 6px #00112388,
+    0 0 0 6px #fff3;
+  background: #132d46cc;
+  color: white;
+  opacity: 1;
+}
+.pic-spot svg {
+  width: 53%;
+}
+.pic-spot:not(:disabled):before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: 50%;
+  border: 2px solid white;
+  animation: pic-pulse 2s infinite;
+}
+@keyframes pic-pulse {
+  to {
+    scale: 1.55;
+    opacity: 0;
+  }
+}
+.studio .pic-scene .pic-spot.gold {
+  background: #ffcf4c;
+  color: #503919;
+  box-shadow: 0 0 28px 10px #ffca34b5;
+}
+.studio .pic-scene .pic-spot.found {
+  background: #06765d;
+}
+.studio .pic-scene .pic-spot.wrong {
+  background: #b0344e;
+}
+.pic-count {
+  position: absolute;
+  bottom: 10px;
+  left: 12px;
+  padding: 4px 12px;
+  border-radius: 16px;
+  background: #0e2230cd;
+}
+.pic-line {
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px;
+  background: #ffefc7;
+  font-size: 18px;
+}
+.pic-line > div {
+  flex: 1;
+}
+.pic-line small {
+  display: block;
+  color: #624726;
+  margin-top: 3px;
+}
+.pic-line button {
+  border-radius: 12px;
+  padding: 10px;
+  background: #fff9ed;
+  font-size: 15px;
+}
+@media (max-width: 600px) {
+  .pic-line {
+    font-size: 16px;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .pic-line > svg {
+    display: none;
+  }
+  .pic-line > div {
+    min-width: 100%;
+  }
+}

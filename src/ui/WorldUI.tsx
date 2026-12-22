@@ -1,0 +1,864 @@
+import {useLabs} from '../labs/Hub';
+import {spoken,voiceStart,growth,isIsland} from '../voyage/progress';
+import {labName,stars,ports,titles} from '../labs/progress';
+import {FlaskConical,Headphones} from 'lucide-react';
+import {fragments} from '../beacon/progress';
+import { AcademyMenu } from './AcademyMenu';
+import { translator } from '../valley/puzzles';
+import { WorldPlay } from '../play/Studio';
+import { studioInfo } from '../play/model';
+import { Lantern } from '../valley/Lantern';
+import { storyFor } from '../valley/stories';
+import { lights } from '../valley/learning';
+import { Footprints } from 'lucide-react';
+import { SongTracker } from './SongPanel';
+import { route } from '../systems/WaterSong';
+import React, { useState } from 'react';
+import {
+  Award,
+  BookOpen,
+  ChevronDown,
+  ChevronUp,
+  Coins,
+  Compass,
+  DoorOpen,
+  Flag,
+  Gamepad2,
+  Globe,
+  MapPin,
+  Map as MapIcon,
+  MessageCircle,
+  Moon,
+  PackageOpen,
+  Palette,
+  Pause,
+  ShoppingBag,
+  Sparkles,
+  Star,
+  Sun,
+  Timer,
+  Volume2,
+  VolumeX,
+  Wind,
+  Zap,
+} from 'lucide-react';
+import {
+  AcademyId,
+  WorldId,
+  AppLanguage,
+  AvatarCustomization,
+  CelebrationEvent,
+  DialogueSession,
+  DifficultyLevel,
+  DistrictId,
+  HomeThemeId,
+  InteractableTarget,
+  MiniGameId,
+  QuestId,
+  SavedGameState,
+  SkyPreset,
+  UserPreferences,
+} from '../types/world';
+import { ARENA_RACE_RINGS, COLLECTIBLE_STARS } from '../systems/CollisionSystem';
+import { InventorySystem } from '../systems/InventorySystem';
+import { QuestViewState } from '../systems/QuestEngine';
+import { getExplorerLevelTitle, getUiCopy, LANGUAGE_META } from '../systems/i18n';
+import { WorldRuntimeState } from '../world/RuntimeBridge';
+import { Minimap } from './Minimap';
+import type { ActiveMenuTab } from './MenusOverlay';
+import { DailyBlitzModal } from './DailyBlitzModal';
+import { CelebrationOverlay } from './CelebrationOverlay';
+import { MobileControls } from './MobileControls';
+
+const MenusOverlay = React.lazy(() => import('./MenusOverlay').then(m => ({ default: m.MenusOverlay })));
+const ActivityModal = React.lazy(() => import('./ActivityModal').then(m => ({ default: m.ActivityModal })));
+const InteractiveExplainerModal = React.lazy(() => import('./InteractiveExplainerModal').then(m => ({ default: m.InteractiveExplainerModal })));
+const WorldMiniGameModal = React.lazy(() => import('./WorldMiniGameModal').then(m => ({ default: m.WorldMiniGameModal })));
+const AstronomyGame = React.lazy(() => import('./games/AstronomyGame').then(m => ({ default: m.AstronomyGame })));
+const EnergyGridGame = React.lazy(() => import('./games/EnergyGridGame').then(m => ({ default: m.EnergyGridGame })));
+const ArcadeGameModal = React.lazy(() => import('./ArcadeGameModal').then(m => ({ default: m.ArcadeGameModal })));
+const StorybookModal = React.lazy(() => import('./StorybookModal').then(m => ({ default: m.StorybookModal })));
+
+export interface HudSnapshot {
+  x: number;
+  z: number;
+  playerYaw: number;
+  cameraYaw: number;
+  zoneTitle: string;
+  nearestTarget: InteractableTarget | null;
+  hoverboardActive: boolean;
+  arenaRaceActive: boolean;
+  arenaRaceRingIndex: number;
+  arenaRaceElapsedSec: number;
+}
+
+interface WorldUIProps {
+  onAtlas: () => void;
+  onVisitSong: () => void;
+  onToggleSong: () => void;
+  gameState: SavedGameState;
+  language: AppLanguage;
+  onChangeLanguage: (lang: AppLanguage) => void;
+  onCycleLanguage: () => void;
+  activeQuest: QuestViewState;
+  allQuests: QuestViewState[];
+  hud: HudSnapshot;
+  runtimeRef: React.MutableRefObject<WorldRuntimeState>;
+  activeMenu: ActiveMenuTab | null;
+  onOpenMenu: (tab: ActiveMenuTab | null) => void;
+  activeActivity: AcademyId | null;
+  onCloseActivity: () => void;
+  onCompleteActivity: (id: AcademyId, score: number, diff: DifficultyLevel) => void;
+  activeExplainer: AcademyId | null;
+  explainerInitialTab: 'machine' | 'lab';
+  onOpenExplainer: (id: AcademyId, initialTab?: 'machine' | 'lab') => void;
+  onCloseExplainer: () => void;
+  onCompleteLab: (id: AcademyId) => void;
+  onLaunchActivityFromExplainer: (id: AcademyId) => void;
+  activeMiniGame: MiniGameId | null;
+  onCloseMiniGame: () => void;
+  onCompleteMiniGame: (gameId: MiniGameId, score: number, xpEarned: number) => void;
+  activeArcadeGame: AcademyId | null;
+  onCloseArcadeGame: () => void;
+  onCompleteArcadeGame: (academyId: AcademyId, score: number, xpEarned: number, coinsEarned: number) => void;
+  storybookOpen: boolean;
+  onOpenStorybook: () => void;
+  onCloseStorybook: () => void;
+  onCompleteStory: (storyId: string) => void;
+  challenge: WorldId | 'daily' | 'stations' | 'beacon' | 'studio' | null;
+  onSelectStation: (target: InteractableTarget) => void;
+  onAdventure: (id: WorldId | 'stations' | 'beacon' | 'studio') => void;
+  onOpenDailyBlitz: () => void;
+  onCloseChallenge: () => void;
+  onUpdateChallenge: (pedagogical: SavedGameState['pedagogical']) => void;
+  onMap: () => void;
+  dialogue: DialogueSession | null;
+  dialogueIndex: number;
+  onAdvanceDialogue: () => void;
+  onCloseDialogue: () => void;
+  kimuToast: { title: string; message: string } | null;
+  celebration: CelebrationEvent | null;
+  onDismissCelebration: () => void;
+  isTransitioning: boolean;
+  onInteract: () => void;
+  onToggleHoverboard: () => void;
+  onCancelArenaRace: () => void;
+  onSelectActiveQuest: (questId: QuestId) => void;
+  onToggleQuestPause: () => void;
+  onUpdateAvatar: (patch: Partial<AvatarCustomization>) => void;
+  onBuyShopItem: (itemId: string) => void;
+  onUpdateHomeTheme: (theme: HomeThemeId) => void;
+  onFastTravel: (districtId: DistrictId, enterInterior?: boolean) => void;
+  onUpdatePreferences: (patch: Partial<UserPreferences>) => void;
+  onRespawn: () => void;
+  onResetProgress: () => void;
+}
+
+const SKY_CYCLE: SkyPreset[] = ['morning', 'noon', 'sunset', 'night'];
+
+function getInteractAccent(type: InteractableTarget['type']) {
+  switch (type) {
+    case 'door_enter':
+    case 'door_exit':
+      return { color: '#34d399', Icon: DoorOpen };
+    case 'explainer':
+      return { color: '#38bdf8', Icon: BookOpen };
+    case 'activity':
+      return { color: '#a78bfa', Icon: Sparkles };
+    case 'minigame':
+      return { color: '#f472b6', Icon: Gamepad2 };
+    case 'arcade_game':
+      return { color: '#e879f9', Icon: Gamepad2 };
+    case 'shop':
+      return { color: '#fbbf24', Icon: ShoppingBag };
+    case 'beacon':
+    case 'chest':
+      return { color: '#f59e0b', Icon: PackageOpen };
+    case 'story':
+      return { color: '#fb7185', Icon: BookOpen };
+    case 'npc':
+    case 'kimu':
+      return { color: '#fbbf24', Icon: MessageCircle };
+    case 'arena_race':
+      return { color: '#f87171', Icon: Flag };
+    default:
+      return { color: '#2ea873', Icon: Compass };
+  }
+}
+
+export const WorldUI: React.FC<WorldUIProps> = ({
+  gameState,
+  onAtlas,onVisitSong,onToggleSong,
+  language,
+  onChangeLanguage,
+  onCycleLanguage,
+  activeQuest,
+  allQuests,
+  hud,
+  runtimeRef,
+  activeMenu,
+  onOpenMenu,
+  activeActivity,
+  onCloseActivity,
+  onCompleteActivity,
+  activeExplainer,
+  explainerInitialTab,
+  onOpenExplainer,
+  onCloseExplainer,
+  onCompleteLab,
+  onLaunchActivityFromExplainer,
+  activeMiniGame,
+  onCloseMiniGame,
+  onCompleteMiniGame,
+  activeArcadeGame,
+  onCloseArcadeGame,
+  onCompleteArcadeGame,
+  storybookOpen,
+  onOpenStorybook,
+  onCloseStorybook,
+  onCompleteStory,
+  challenge, onAdventure, onSelectStation,
+  onOpenDailyBlitz,
+  onCloseChallenge,
+  onUpdateChallenge,
+  onMap,
+  dialogue,
+  dialogueIndex,
+  onAdvanceDialogue,
+  onCloseDialogue,
+  kimuToast,
+  celebration,
+  onDismissCelebration,
+  isTransitioning,
+  onInteract,
+  onToggleHoverboard,
+  onCancelArenaRace,
+  onSelectActiveQuest,
+  onToggleQuestPause,
+  onUpdateAvatar,
+  onBuyShopItem,
+  onUpdateHomeTheme,
+  onFastTravel,
+  onUpdatePreferences,
+  onRespawn,
+  onResetProgress,
+}) => {
+  const [dockCollapsed, setDockCollapsed] = useState(true);
+  const ui = getUiCopy(language);
+
+  const challengeOpen = challenge !== null;
+  const anyModalOpen = Boolean(
+    activeMenu ||
+      activeActivity ||
+      activeExplainer ||
+      activeMiniGame ||
+      activeArcadeGame ||
+      storybookOpen ||
+      challengeOpen ||
+      dialogue
+  );
+  const song=gameState.pedagogical.waterSong;
+  const showGuide=gameState.narrative.scene==='exterior'&&!hud.arenaRaceActive&&!anyModalOpen&&!isTransitioning;
+  const guide=showGuide&&song.tracking?route[song.results.length]:undefined;
+  const guideDistance=guide?Math.hypot(hud.x-guide.x,hud.z-guide.z):0;
+  const completedCount = activeQuest.objectives.filter((o) => o.completed).length;
+  const levelInfo = InventorySystem.getExplorerLevel(gameState.pedagogical.totalPoints);
+  const levelTitle = getExplorerLevelTitle(levelInfo.level, language);
+
+  const questDistanceMeters =
+    gameState.narrative.scene === 'exterior' && activeQuest.targetPosition
+      ? Math.round(
+          Math.hypot(
+            hud.x - activeQuest.targetPosition[0],
+            hud.z - activeQuest.targetPosition[2]
+          )
+        )
+      : null;
+
+  const contextualAcademy: AcademyId =
+    gameState.narrative.scene === 'ku' ||
+    gameState.narrative.scene === 'doinu' ||
+    gameState.narrative.scene === 'bira' ||
+    gameState.narrative.scene === 'zientzia' ||
+    gameState.narrative.scene === 'natura' ||
+    gameState.narrative.scene === 'historia'
+      ? gameState.narrative.scene
+      : 'natura';
+
+  const hub=useLabs();
+  const world = gameState.narrative.scene === 'arte' ? 'arte' : contextualAcademy;
+  const cycleSkyPreset = () => {
+    const idx = SKY_CYCLE.indexOf(gameState.preferences.skyPreset);
+    const next = SKY_CYCLE[(idx + 1) % SKY_CYCLE.length];
+    onUpdatePreferences({ skyPreset: next });
+  };
+
+  return (
+    <div className="fixed inset-0 z-20 pointer-events-none select-none">
+      {/* Smooth Scene Transition Veil */}
+      <div
+        className={`fixed inset-0 z-50 bg-[#0d161e] pointer-events-none transition-opacity duration-200 ${
+          isTransitioning ? 'opacity-100' : 'opacity-0'
+        }`}
+      />
+
+      {/* TOP-LEFT: Compact Brand, Explorer Level, Stars & Active Mission */}
+      <div className="city-tracker fixed top-4 left-4 z-20 max-w-[300px] sm:max-w-[340px] pointer-events-auto">
+        <div
+          className="px-3.5 py-2.5 rounded-xl border border-white/12 shadow-lg space-y-1.5"
+          style={{ backgroundColor: 'rgba(14, 23, 31, 0.85)' }}
+        >
+          <div className="flex items-center justify-between gap-3">
+            <span className="font-display text-sm font-bold tracking-tight text-white whitespace-nowrap">
+              IkasiGune World
+            </span>
+            <span className="text-[11px] font-medium text-emerald-300 truncate">
+              {hud.zoneTitle}
+              {isIsland(gameState.narrative.scene)&&' · ✦ '+growth(gameState.pedagogical,gameState.narrative.scene)+'/3'}
+            </span>
+          </div>
+
+          <div className="space-y-1">
+            <div className="flex items-center justify-between gap-2 text-[11px] text-slate-300 font-mono-num">
+              <span className="truncate">
+                {ui.levelPrefix}
+                {levelInfo.level} · {levelTitle}
+              </span>
+              <span className="inline-flex items-center gap-2 shrink-0">
+                <span className="text-emerald-300">{levelInfo.currentXp} XP</span>
+                <span className="inline-flex items-center gap-0.5 text-amber-300">
+                  <Coins className="w-3 h-3 text-amber-300" />
+                  {gameState.pedagogical.coins ?? 0}
+                </span>
+                <span className="inline-flex items-center gap-0.5 text-amber-300">
+                  <Star className="w-3 h-3 fill-amber-400 text-amber-400" />
+                  {gameState.narrative.collectedStars.length}/{COLLECTIBLE_STARS.length}
+                </span>
+              </span>
+            </div>
+            <div className="h-1.5 w-full rounded-full bg-slate-800 overflow-hidden">
+              <div
+                className="h-full rounded-full bg-gradient-to-r from-emerald-400 to-amber-300 transition-all duration-500"
+                style={{ width: `${Math.max(6, levelInfo.progressPct)}%` }}
+              />
+            </div>
+          </div>
+
+          {gameState.narrative.scene===world && !anyModalOpen && !isTransitioning && (
+            <>
+            <button className="adv-city" onClick={()=>onAdventure(world)}>
+              <Lantern lit={gameState.pedagogical.lanterns[world] !== undefined}/>
+              {storyFor(world,language).title}
+              <span>{lights(gameState.pedagogical.journey,world)}/3</span>
+            </button>
+            <button className="adv-stations-open" onClick={()=>onAdventure('studio')}>
+              <Gamepad2 size={18}/>{studioInfo(language)[world][0]}
+            </button>
+            <button className="lab-door" onClick={()=>hub.open(world)}><FlaskConical size={16}/>{labName(language)} · {stars(gameState.pedagogical.labs,world)}/3</button>
+            <div className="be-city">
+            <button className="adv-stations-open" onClick={()=>onAdventure('beacon')}>
+              <PackageOpen size={17}/>{translator(language)('Cofre','Kutxa','Chest')} {fragments(gameState.pedagogical.beacon,world)}/3
+            </button>
+            {world!=='arte' && <button className="adv-stations-open"  onClick={()=>onAdventure('stations')}>
+              <Gamepad2 size={18}/>{translator(language)('Actividades','Jarduerak','Activities')}
+            </button>}</div>
+            </>
+          )}
+          {gameState.narrative.scene==='english'&&!anyModalOpen&&<div className="lab-harbour"><strong>English Harbour · {spoken(gameState.pedagogical.voyage)}/27</strong>
+           {ports.map(w=><button className="lab-door" key={w} onClick={()=>hub.open(w)}><Headphones size={16}/>{titles(language)[w]} · {gameState.pedagogical.voyage.voice.slice(voiceStart(w,0),voiceStart(w,0)+9).filter(x=>x.best).length}/9</button>)}</div>}
+          {!guide&&gameState.narrative.scene!=='english'&&gameState.narrative.scene!==world&&(<button
+            type="button"
+            onClick={() => onOpenMenu('missions')}
+            className="w-full text-left pt-1.5 border-t border-white/10 group"
+          >
+            <div className="flex items-center justify-between gap-2 text-[11px] text-slate-400">
+              <span className="font-semibold text-slate-200 group-hover:text-emerald-300 transition-colors truncate">
+                {activeQuest.isPaused ? ui.missionLabel : activeQuest.title}
+              </span>
+              <span className="font-mono-num shrink-0 text-emerald-300">
+                {questDistanceMeters !== null && activeQuest.targetLabel
+                  ? `${questDistanceMeters} m · ${completedCount}/${activeQuest.objectives.length}`
+                  : `${completedCount}/${activeQuest.objectives.length}`}
+              </span>
+            </div>
+            <p className="text-xs text-slate-300 leading-snug mt-0.5 line-clamp-2">
+              {activeQuest.isPaused ? ui.pauseMissionNotice : activeQuest.currentStepHint}
+            </p>
+          </button>)}
+          {showGuide && <SongTracker lang={language} song={song} near={guideDistance<=3.9}
+             distance={Math.round(guideDistance)} onVisit={onVisitSong} onToggle={onToggleSong}/>}
+        </div>
+      </div>
+
+      {!anyModalOpen && !isTransitioning && !hud.arenaRaceActive && (
+        <button className="city-map" onClick={onMap}>
+          <MapIcon size={18}/>{language==='eu'?'Harana':language==='es'?'Valle':'Valley'}
+        </button>
+      )}
+
+      {!anyModalOpen&&!isTransitioning&&!hud.arenaRaceActive&&<button className="a-launch" onClick={onAtlas}><Footprints/>Atlas</button>}
+      {/* TOP-RIGHT: Dynamic Circular Minimap */}
+      <div className="city-radar fixed top-4 right-4 z-20 pointer-events-auto">
+        <Minimap
+          scene={gameState.narrative.scene}
+          language={language}
+          playerX={hud.x}
+          playerZ={hud.z}
+          playerYaw={hud.playerYaw}
+          cameraYaw={hud.cameraYaw}
+          discoveredPlaces={gameState.narrative.discoveredPlaces}
+          questTargetPos={
+            gameState.narrative.scene === 'exterior' ? guide?[guide.x,0,guide.z]:activeQuest.targetPosition : null
+          }
+          onOpenFastTravel={() => onOpenMenu('travel')}
+        />
+      </div>
+
+      {/* ACTIVE ARENA TIMED RING RACE TRACKER (Top-Center) */}
+      {hud.arenaRaceActive && !anyModalOpen && (
+        <div className="fixed top-4 left-1/2 -translate-x-1/2 z-30 pointer-events-auto">
+          <div
+            className="px-4 py-2 rounded-xl border border-amber-400/45 shadow-xl flex items-center gap-4"
+            style={{ backgroundColor: 'rgba(18, 22, 30, 0.92)' }}
+          >
+            <div className="flex items-center gap-2 text-amber-300 font-semibold text-xs">
+              <Timer className="w-4 h-4" />
+              <span>{ui.arenaRaceTitle}</span>
+            </div>
+            <span className="font-mono-num text-sm font-bold text-white">
+              {ui.arenaRings} {hud.arenaRaceRingIndex + 1}/{ARENA_RACE_RINGS.length}
+            </span>
+            <span className="font-mono-num text-sm text-emerald-300">
+              {hud.arenaRaceElapsedSec.toFixed(1)}s
+            </span>
+            <button
+              type="button"
+              onClick={onCancelArenaRace}
+              className="text-[11px] text-slate-400 hover:text-white underline"
+            >
+              {ui.closeLabel}
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* KIMU CONTEXTUAL NOTIFICATION BANNER */}
+      {kimuToast && !anyModalOpen && !hud.arenaRaceActive && (
+        <div className="city-toast fixed top-4 left-1/2 -translate-x-1/2 z-30 max-w-md w-[90vw] pointer-events-none">
+          <div
+            className="px-4 py-2.5 rounded-xl border border-emerald-400/35 shadow-xl text-center"
+            style={{ backgroundColor: 'rgba(14, 26, 28, 0.92)' }}
+          >
+            <div className="text-xs font-bold text-emerald-300">{kimuToast.title}</div>
+            <div className="text-xs text-slate-200 mt-0.5 leading-snug">{kimuToast.message}</div>
+          </div>
+        </div>
+      )}
+
+      {/* LEVEL-UP / QUEST / BADGE CELEBRATION BANNER */}
+      <CelebrationOverlay event={celebration} onDismiss={onDismissCelebration} />
+
+      {/* CONTEXTUAL INTERACTION PROMPT (TYPE-CODED + CLICK/E SUPPORT) */}
+      {hud.nearestTarget && !anyModalOpen && (() => {
+        const { color, Icon } = getInteractAccent(hud.nearestTarget.type);
+        return (
+          <div className={`city-prompt ${dockCollapsed?"dock-closed":""} fixed bottom-24 left-1/2 -translate-x-1/2 z-20 pointer-events-auto`}>
+            <button
+              type="button"
+              onClick={onInteract}
+              className="flex items-center gap-3 px-4 py-2.5 rounded-xl border-2 shadow-2xl transition-transform hover:scale-[1.02] active:scale-[0.98]"
+              style={{
+                backgroundColor: 'rgba(14, 23, 31, 0.94)',
+                borderColor: color,
+              }}
+            >
+              <span
+                className="w-8 h-8 rounded-lg text-slate-950 font-bold text-xs font-mono-num flex items-center justify-center shrink-0"
+                style={{ backgroundColor: color }}
+              >
+                E
+              </span>
+              <div className="text-left">
+                <div className="flex items-center gap-1.5 text-sm font-bold text-white whitespace-nowrap leading-tight">
+                  <Icon className="w-3.5 h-3.5 shrink-0" style={{ color }} />
+                  <span>{hud.nearestTarget.label}</span>
+                </div>
+                <div className="text-[11px] text-slate-300 whitespace-nowrap leading-tight mt-0.5">
+                  {gameState.preferences.showTouchControls ? hud.nearestTarget.sublabel : hud.nearestTarget.sublabel
+                    ? `${hud.nearestTarget.sublabel} · ${ui.clickOrPressE} E`
+                    : `${ui.clickOrPressE} E`}
+                </div>
+              </div>
+            </button>
+          </div>
+        );
+      })()}
+
+      {/* DIALOGUE BAR */}
+      {dialogue && !activeActivity && !activeExplainer && !activeMiniGame && !activeArcadeGame && !storybookOpen && !activeMenu && !challengeOpen && (
+        <div className="fixed bottom-20 left-1/2 -translate-x-1/2 z-30 w-[min(640px,92vw)] pointer-events-auto">
+          <div
+            className="p-5 rounded-2xl border border-white/15 shadow-2xl space-y-3"
+            style={{ backgroundColor: 'rgba(15, 24, 33, 0.95)' }}
+          >
+            <div className="flex items-center justify-between gap-3">
+              <div>
+                <span className="text-sm font-bold" style={{ color: dialogue.accentColor }}>
+                  {dialogue.speaker}
+                </span>
+                <span className="text-xs text-slate-400 ml-2">{dialogue.role}</span>
+              </div>
+              <span className="text-xs font-mono-num text-slate-400">
+                {dialogueIndex + 1}/{dialogue.lines.length}
+              </span>
+            </div>
+
+            <p className="text-sm sm:text-[15px] text-slate-100 leading-relaxed">
+              {dialogue.lines[dialogueIndex]}
+            </p>
+
+            <div className="flex items-center justify-end gap-2.5 pt-1">
+              {dialogue.actionLabel && dialogue.onAction && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    const fn = dialogue.onAction;
+                    onCloseDialogue();
+                    fn?.();
+                  }}
+                  className="px-4 py-2 rounded-lg text-xs font-semibold text-slate-950 transition-colors"
+                  style={{ backgroundColor: dialogue.accentColor }}
+                >
+                  {dialogue.actionLabel}
+                </button>
+              )}
+
+              <button
+                type="button"
+                onClick={onAdvanceDialogue}
+                className="px-4 py-2 rounded-lg bg-[#2ea873] hover:bg-[#38bd83] text-slate-950 text-xs font-semibold transition-colors"
+              >
+                {dialogueIndex + 1 < dialogue.lines.length ? ui.nextBtn : ui.continueBtn}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* MOBILE / TABLET VIRTUAL CONTROLS */}
+      {gameState.preferences.showTouchControls && !anyModalOpen && (
+        <MobileControls
+          language={language}
+          runtimeRef={runtimeRef}
+          hasInteractable={Boolean(hud.nearestTarget)}
+          onInteract={onInteract}
+        />
+      )}
+
+      {/* UNIFIED COLLAPSIBLE BOTTOM CONTROL DOCK */}
+      {!anyModalOpen && (
+        <div className="city-dock fixed bottom-4 left-1/2 -translate-x-1/2 z-20 flex flex-col items-center pointer-events-auto max-w-[95vw]">
+          <button
+            type="button"
+            onClick={() => setDockCollapsed((v) => !v)}
+            className="mb-1 inline-flex items-center gap-1.5 px-3 py-1 rounded-t-lg text-[11px] font-medium text-slate-300 hover:text-white border border-white/12 transition-colors"
+            style={{ backgroundColor: 'rgba(14, 23, 31, 0.84)' }}
+          >
+            {dockCollapsed ? (
+              <>
+                <ChevronUp className="w-3.5 h-3.5" /> {language==='eu'?'Menua':language==='es'?'Menú':'Menu'}
+              </>
+            ) : (
+              <>
+                <ChevronDown className="w-3.5 h-3.5" /> {ui.dockHide}
+              </>
+            )}
+          </button>
+
+          {!dockCollapsed && (
+            <div
+              className="flex items-center gap-1 px-2.5 py-1.5 rounded-xl border border-white/12 shadow-xl overflow-x-auto max-w-full"
+              style={{ backgroundColor: 'rgba(14, 23, 31, 0.88)' }}
+            >
+              <button
+                type="button"
+                onClick={() => onOpenMenu('missions')}
+                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-100 hover:bg-white/10 whitespace-nowrap shrink-0 transition-colors"
+              >
+                <Compass className="w-3.5 h-3.5 text-emerald-400" />
+                {ui.dockMissions}
+              </button>
+
+              <button
+                type="button"
+                onClick={onOpenDailyBlitz}
+                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-amber-200 hover:bg-white/10 whitespace-nowrap shrink-0 transition-colors"
+              >
+                <Zap className="w-3.5 h-3.5 text-amber-400" />
+                {ui.dockBlitz}
+              </button>
+
+              <button
+                type="button"
+                onClick={() => gameState.narrative.scene==='english'?hub.open('cafe'):world==='arte'?onAdventure(world):onOpenExplainer(contextualAcademy)}
+                title={ui.explainerSubtitle}
+                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-sky-200 hover:bg-white/10 whitespace-nowrap shrink-0 transition-colors"
+              >
+                <BookOpen className="w-3.5 h-3.5 text-sky-400" />
+                {ui.dockLearn}
+              </button>
+
+              <button
+                type="button"
+                onClick={onOpenStorybook}
+                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-rose-200 hover:bg-white/10 whitespace-nowrap shrink-0 transition-colors"
+              >
+                <BookOpen className="w-3.5 h-3.5 text-rose-400" />
+                {ui.dockStories}
+              </button>
+
+              <button
+                type="button"
+                onClick={() => onOpenMenu('style')}
+                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-100 hover:bg-white/10 whitespace-nowrap shrink-0 transition-colors"
+              >
+                <Palette className="w-3.5 h-3.5 text-purple-300" />
+                {ui.dockStyle}
+              </button>
+
+              <button
+                type="button"
+                onClick={() => onOpenMenu('shop')}
+                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-amber-200 hover:bg-white/10 whitespace-nowrap shrink-0 transition-colors"
+              >
+                <ShoppingBag className="w-3.5 h-3.5 text-amber-400" />
+                {ui.dockShop}
+              </button>
+
+              <button
+                type="button"
+                onClick={() => onOpenMenu('inventory')}
+                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-100 hover:bg-white/10 whitespace-nowrap shrink-0 transition-colors"
+              >
+                <Award className="w-3.5 h-3.5 text-amber-400" />
+                {gameState.pedagogical.earnedBadges.length}
+              </button>
+
+              <button
+                type="button"
+                onClick={() => onOpenMenu('travel')}
+                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-100 hover:bg-white/10 whitespace-nowrap shrink-0 transition-colors"
+              >
+                <MapPin className="w-3.5 h-3.5 text-sky-400" />
+                {ui.dockMap}
+              </button>
+
+              <div className="w-px h-4 bg-white/12 mx-0.5 shrink-0" />
+
+              {gameState.narrative.scene !== 'etxea' && (
+                <button
+                  type="button"
+                  onClick={onToggleHoverboard}
+                  title="V"
+                  className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap shrink-0 transition-colors ${
+                    hud.hoverboardActive
+                      ? 'bg-cyan-400 text-slate-950'
+                      : 'text-cyan-200 hover:bg-white/10'
+                  }`}
+                >
+                  <Wind className="w-3.5 h-3.5" />
+                  {ui.dockHover}
+                </button>
+              )}
+
+              {gameState.narrative.scene === 'exterior' && (
+                <button
+                  type="button"
+                  onClick={cycleSkyPreset}
+                  title={ui.skyTitle}
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-amber-200 hover:bg-white/10 whitespace-nowrap shrink-0 transition-colors"
+                >
+                  {gameState.preferences.skyPreset === 'night' ? (
+                    <Moon className="w-3.5 h-3.5 text-sky-300" />
+                  ) : (
+                    <Sun className="w-3.5 h-3.5 text-amber-300" />
+                  )}
+                  {ui.dockSky}
+                </button>
+              )}
+
+              {/* 1-CLICK LANGUAGE SWITCHER (ES / EU / EN) */}
+              <button
+                type="button"
+                onClick={onCycleLanguage}
+                title={ui.languageTitle}
+                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-bold text-emerald-200 bg-emerald-500/15 border border-emerald-400/35 hover:bg-emerald-500/25 whitespace-nowrap shrink-0 transition-colors font-mono-num"
+              >
+                <Globe className="w-3.5 h-3.5 text-emerald-300" />
+                {LANGUAGE_META[language].code}
+              </button>
+
+              <button
+                type="button"
+                onClick={() =>
+                  onUpdatePreferences({ soundEnabled: !gameState.preferences.soundEnabled })
+                }
+                className="inline-flex items-center gap-1 px-2 py-1.5 rounded-lg text-xs font-semibold text-slate-200 hover:bg-white/10 whitespace-nowrap shrink-0 transition-colors"
+                aria-label={ui.soundEffects}
+              >
+                {gameState.preferences.soundEnabled ? (
+                  <Volume2 className="w-3.5 h-3.5 text-emerald-400" />
+                ) : (
+                  <VolumeX className="w-3.5 h-3.5 text-slate-400" />
+                )}
+              </button>
+
+              <button
+                type="button"
+                onClick={() => onOpenMenu('settings')}
+                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-100 hover:bg-white/10 whitespace-nowrap shrink-0 transition-colors"
+              >
+                <Pause className="w-3.5 h-3.5 text-slate-300" />
+                {ui.dockPause}
+              </button>
+            </div>
+          )}
+        </div>
+      )}
+
+      <React.Suspense fallback={
+        <div className="fixed inset-0 z-40 bg-slate-950/75 grid place-items-center pointer-events-auto" role="status">
+          <span className="text-xl">{language === 'eu' ? 'Kargatzen…' : language === 'en' ? 'Loading…' : 'Cargando…'}</span>
+        </div>
+      }>
+      {/* MENUS OVERLAY */}
+      {activeMenu && (
+        <div className="pointer-events-auto">
+          <MenusOverlay
+            activeTab={activeMenu}
+            language={language}
+            onChangeLanguage={onChangeLanguage}
+            onSelectTab={(tab) => onOpenMenu(tab)}
+            onClose={() => onOpenMenu(null)}
+            gameState={gameState}
+            activeQuest={activeQuest}
+            allQuests={allQuests}
+            onSelectActiveQuest={onSelectActiveQuest}
+            onToggleQuestPause={onToggleQuestPause}
+            onOpenDailyBlitz={() => {
+              onOpenMenu(null);
+              onOpenDailyBlitz();
+            }}
+            onUpdateAvatar={onUpdateAvatar}
+            onBuyShopItem={onBuyShopItem}
+            onUpdateHomeTheme={onUpdateHomeTheme}
+            onFastTravel={onFastTravel}
+            onUpdatePreferences={onUpdatePreferences}
+            onRespawn={onRespawn}
+            onResetProgress={onResetProgress}
+          />
+        </div>
+      )}
+
+      {/* EDUCATIONAL ACTIVITY MODAL */}
+      {activeActivity && (
+        <div className="pointer-events-auto">
+          <ActivityModal
+            activityId={activeActivity}
+            language={language}
+            onClose={onCloseActivity}
+            onComplete={onCompleteActivity}
+            onOpenExplainer={onOpenExplainer}
+          />
+        </div>
+      )}
+
+      {/* INTERACTIVE EXPLAINER MACHINES & HANDS-ON PIONEER LABS */}
+      {activeExplainer && (
+        <div className="pointer-events-auto">
+          <InteractiveExplainerModal
+            academyId={activeExplainer}
+            language={language}
+            initialTab={explainerInitialTab}
+            completedLabs={gameState.narrative.completedLabs ?? []}
+            onCompleteLab={onCompleteLab}
+            onClose={onCloseExplainer}
+            onLaunchActivity={activeActivity ? undefined : onLaunchActivityFromExplainer}
+          />
+        </div>
+      )}
+
+      {/* WORLD ARCADE MINI-GAMES & DEDICATED ASTRONOMY / ENERGY GAMES */}
+      {activeMiniGame && (
+        <div className="pointer-events-auto">
+          {activeMiniGame === 'zientzia_astronomy' ? (
+            <AstronomyGame
+              onClose={onCloseMiniGame}
+              onComplete={(score, xp) => onCompleteMiniGame('zientzia_astronomy', score, xp)}
+            />
+          ) : activeMiniGame === 'zientzia_energy_grid' ? (
+            <EnergyGridGame
+              onClose={onCloseMiniGame}
+              onComplete={(score, xp) => onCompleteMiniGame('zientzia_energy_grid', score, xp)}
+            />
+          ) : (
+            <WorldMiniGameModal
+              academyId={activeMiniGame}
+              language={language}
+              onClose={onCloseMiniGame}
+              onComplete={(id, score, xp) => onCompleteMiniGame(id, score, xp)}
+            />
+          )}
+        </div>
+      )}
+
+      {/* DAILY STUDY BLITZ MODAL */}
+      {challenge==='stations' && (
+        <AcademyMenu id={contextualAcademy} game={gameState} onClose={onCloseChallenge}
+          onSelect={onSelectStation} onBook={()=>{onCloseChallenge();onOpenStorybook()}} />
+      )}
+      {challenge && challenge!=='daily' && challenge!=='stations' && (
+        <WorldPlay id={challenge==='studio'||challenge==='beacon'?world:challenge} startBeacon={challenge==='beacon'} startStory={challenge!=='studio'&&challenge!=='beacon'}
+          preferences={gameState.preferences} onPrefs={onUpdatePreferences} lang={language} progress={gameState.pedagogical}
+          onClose={onCloseChallenge} onUpdate={onUpdateChallenge} />
+      )}
+      {challenge==='daily' && (
+        <div className="pointer-events-auto">
+          <DailyBlitzModal
+            language={language}
+            onClose={onCloseChallenge}
+            progress={gameState.pedagogical}
+            onUpdate={onUpdateChallenge}
+          />
+        </div>
+      )}
+
+      {/* NEO-RETRO ARCADE GAME MODAL */}
+      {activeArcadeGame && (
+        <div className="pointer-events-auto">
+          <ArcadeGameModal
+            academyId={activeArcadeGame}
+            language={language}
+            bestScore={(gameState.narrative.arcadeHighScores ?? {})[activeArcadeGame] ?? 0}
+            onClose={onCloseArcadeGame}
+            onComplete={onCompleteArcadeGame}
+          />
+        </div>
+      )}
+
+      {/* INTERACTIVE VALLEY STORYBOOK MODAL */}
+      {storybookOpen && (
+        <div className="pointer-events-auto">
+          <StorybookModal
+            subject={gameState.narrative.scene===contextualAcademy?contextualAcademy:undefined}
+            language={language}
+            readStories={gameState.narrative.readStories ?? []}
+            onCompleteStory={onCompleteStory}
+            onClose={onCloseStorybook}
+          />
+        </div>
+      )}
+      </React.Suspense>
+    </div>
+  );
+};

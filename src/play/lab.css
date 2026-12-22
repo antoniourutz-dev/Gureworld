@@ -1,0 +1,45 @@
+.lab {
+  background: radial-gradient(at center, #224b63, #0c2135);
+  font: 800 21px Nunito;
+  fill: white;
+}
+.lab svg:first-child {
+  max-height: 46dvh;
+  min-height: 180px;
+}
+.lab-flow {
+  animation: lab-flow 1s linear infinite;
+}
+@keyframes lab-flow {
+  to {
+    stroke-dashoffset: -24;
+  }
+}
+.lab-read {
+  font: 800 16px Nunito;
+  background: #092235;
+  color: #88ffdc;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 8px;
+  font-variant-numeric: tabular-nums;
+}
+.lab-cells {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: 10px;
+}
+.lab-cells button {
+  padding-inline: 10px;
+}
+@media (max-width: 600px) {
+  .lab text {
+    font-size: 26px;
+  }
+  .lab-cells {
+    margin: 4px 0 0;
+  }
+}

@@ -1,0 +1,102 @@
+import * as THREE from 'three';
+import { PlayerInputState, SceneId } from '../types/world';
+
+/**
+ * Shared mutable 60 FPS runtime state bridge between Three.js/R3F loop
+ * and lightweight React HUD polling. Keeps the 3D render loop 100% free of GC/re-renders.
+ */
+export interface WorldRuntimeState {
+  scene: SceneId;
+  playerPos: THREE.Vector3;
+  playerVel: THREE.Vector3;
+  playerYaw: number;
+  isGrounded: boolean;
+  isRunning: boolean;
+  isMoving: boolean;
+  hoverboardActive: boolean;
+  emoteTimer: number;
+  interactAnimTimer: number;
+  cameraYaw: number;
+  cameraPitch: number;
+  cameraDistance: number;
+  cameraRecenterTimer: number;
+  cameraSnapRequested: boolean;
+  portalCooldownUntil: number;
+  kimuPos: THREE.Vector3;
+  kimuCelebrateTimer: number;
+  closeUp: {x:number; z:number; reveal?:number} | null;
+  festivalStart: number | null;
+  expedition?: boolean; pose?:boolean;
+  controlsLocked: boolean;
+  input: PlayerInputState;
+  teleportQueue: { x: number; y: number; z: number; yaw?: number } | null;
+  // Interactive fun-zone live runtime states
+  lastBouncePadId: string | null;
+  bounceRecoilTimer: number;
+  activeMusicalStoneId: string | null;
+  musicalStoneFlashTimer: number;
+  musicalNoteHistory: string[];
+  melodySolvedTrigger: boolean;
+  arenaRaceActive: boolean;
+  arenaRaceRingIndex: number;
+  arenaRaceStartMs: number;
+  arenaRaceElapsedSec: number;
+  // Live 3D coordinates for roaming NPCs (updated in useFrame, zero React allocations)
+  npcPositions: Record<string, { x: number; y: number; z: number }>;
+}
+
+export function createWorldRuntimeState(
+  initialScene: SceneId,
+  x: number,
+  y: number,
+  z: number,
+  yaw: number
+): WorldRuntimeState {
+  return {
+    scene: initialScene,
+    playerPos: new THREE.Vector3(x, y, z),
+    playerVel: new THREE.Vector3(0, 0, 0),
+    playerYaw: yaw,
+    isGrounded: true,
+    isRunning: false,
+    isMoving: false,
+    hoverboardActive: false,
+    emoteTimer: 0,
+    interactAnimTimer: 0,
+    cameraYaw: yaw - Math.PI,
+    cameraPitch: initialScene === 'exterior' ? 0.145 : 0.32,
+    cameraDistance: 7.4,
+    cameraRecenterTimer: 0,
+    cameraSnapRequested: true,
+    portalCooldownUntil: 0,
+    kimuPos: new THREE.Vector3(x + 1.5, y + 1.65, z - 1.2),
+    kimuCelebrateTimer: 0,
+    closeUp: null,festivalStart:null,
+    controlsLocked: false,
+    input: {
+      forward: false,
+      backward: false,
+      left: false,
+      right: false,
+      sprint: false,
+      jumpPressed: false,
+      joystickX: 0,
+      joystickY: 0,
+      cameraDeltaYaw: 0,
+      cameraDeltaPitch: 0,
+      cameraZoomDelta: 0,
+    },
+    teleportQueue: null,
+    lastBouncePadId: null,
+    bounceRecoilTimer: 0,
+    activeMusicalStoneId: null,
+    musicalStoneFlashTimer: 0,
+    musicalNoteHistory: [],
+    melodySolvedTrigger: false,
+    arenaRaceActive: false,
+    arenaRaceRingIndex: 0,
+    arenaRaceStartMs: 0,
+    arenaRaceElapsedSec: 0,
+    npcPositions: {},
+  };
+}

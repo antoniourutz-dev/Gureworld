@@ -1,0 +1,299 @@
+import { Component, lazy, Suspense, useEffect, useState, type ReactNode } from 'react';
+import { LabContext, type Selected } from './labs/Hub';
+import { createRoot } from 'react-dom/client';
+import { AudioManager } from './systems/AudioManager';
+import { ProgressManager } from './systems/ProgressManager';
+import type { WorldId } from './types/world';
+import { arrive, type Assignment, type Island } from './voyage/progress';
+
+import { ValleyMap } from './valley/Map';
+import { translator } from './valley/puzzles';
+import type { Run } from './systems/Atlas';
+import { AtlasBook } from './ui/AtlasBook';
+import './index.css';
+
+const Voyage = lazy(() => import('./voyage/Voyage'));
+const DailyBlitzModal = lazy(() =>
+  import('./ui/DailyBlitzModal').then((m) => ({ default: m.DailyBlitzModal })),
+);
+const WorldPlay = lazy(() => import('./play/Studio').then((m) => ({ default: m.WorldPlay })));
+const Lab = lazy(() => import('./labs/Lab'));
+const City = lazy(() => import('./App'));
+
+class CityBoundary extends Component<{ children: ReactNode; fallback: ReactNode }> {
+  state = { failed: false };
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+  render() {
+    return this.state.failed ? this.props.fallback : this.props.children;
+  }
+}
+
+function Game() {
+  const [game, setGame] = useState(() => ProgressManager.loadSync());
+  const [voyage, island] = useState(false);
+  const [task, assign] = useState<Assignment | null>(null);
+  const [selected, select] = useState<Selected | null>(null);
+  const [epoch, advance] = useState(0);
+  const hub = {
+    active: !!selected,
+    open: (id: Selected['id'], l?: number, speech?: boolean) => {
+      select({ id, l, speech });
+      advance((n) => n + 1);
+    },
+  };
+  const [destination, setDestination] = useState<WorldId | 'english' | null>(null);
+  const [city, setCity] = useState(false);
+  const [atlasOpen, setAtlasOpen] = useState(false);
+  const [entry, setEntry] = useState<Run | null>(null);
+  const [saving, setSaving] = useState(true);
+  const [mission, setMission] = useState<'mission' | 'log' | null>(null);
+  const [startStory, setStartStory] = useState(false);
+  const [reviewLevel, setReviewLevel] = useState<number>();
+  const [active, setActive] = useState<WorldId | 'daily' | null>(null);
+  const { language, soundEnabled, masterVolume } = game.preferences;
+  const t = translator(language);
+
+  useEffect(() => {
+    setSaving(ProgressManager.saveSync(game));
+  }, [game]);
+  useEffect(() => {
+    document.documentElement.lang = language;
+  }, [language]);
+  useEffect(() => {
+    AudioManager.setSettings(soundEnabled, masterVolume);
+  }, [soundEnabled, masterVolume]);
+
+  const status = (failed: boolean) => (
+    <div className="v-loading" role="status">
+      <strong>
+        {failed
+          ? t(
+              'No se pudo abrir la ciudad 3D. Puedes seguir jugando en el mapa.',
+              'Ezin izan da 3D hiria ireki. Mapan joka dezakezu.',
+              'The 3D city could not load. You can still play on the map.',
+            )
+          : t('Preparando la ciudad…', 'Hiria prestatzen…', 'Preparing the city…')}
+      </strong>
+      <button
+        onClick={() => {
+          setCity(false);
+          setEntry(null);
+          setDestination(null);
+        }}
+      >
+        {t('Volver al mapa', 'Itzuli mapara', 'Return to map')}
+      </button>
+    </div>
+  );
+
+  return (
+    <LabContext.Provider value={hub}>
+      {city ? (
+        <CityBoundary fallback={status(true)}>
+          <Suspense fallback={status(false)}>
+            <City
+              initialWorld={destination}
+              initialRun={entry}
+              gameState={game}
+              setGameState={setGame}
+              onMap={() => {
+                setEntry(null);
+                setDestination(null);
+                setCity(false);
+              }}
+            />
+          </Suspense>
+        </CityBoundary>
+      ) : (
+        <>
+          {atlasOpen && (
+            <AtlasBook
+              lang={language}
+              atlas={game.pedagogical.atlas}
+              close={() => setAtlasOpen(false)}
+              equip={(equipped) =>
+                setGame((g) => ({
+                  ...g,
+                  pedagogical: { ...g.pedagogical, atlas: { ...g.pedagogical.atlas, equipped } },
+                }))
+              }
+              launch={(run) => {
+                AudioManager.playDiscovery();
+                setEntry(run);
+                setAtlasOpen(false);
+                setCity(true);
+              }}
+            />
+          )}
+          {voyage && (
+            <Suspense fallback={<div className="v-loading">✦</div>}>
+              <Voyage
+                p={game.pedagogical}
+                lang={language}
+                update={(pedagogical) => setGame((g) => ({ ...g, pedagogical }))}
+                send={(a) => {
+                  assign(a);
+                  hub.open(a.id, a.l, a.subject === 'english');
+                }}
+                close={() => island(false)}
+                atlas={() => {
+                  island(false);
+                  setAtlasOpen(true);
+                }}
+                music={!!game.preferences.musicEnabled && soundEnabled}
+                toggle={() =>
+                  setGame((g) => ({
+                    ...g,
+                    preferences: {
+                      ...g.preferences,
+                      soundEnabled: true,
+                      musicEnabled: !g.preferences.musicEnabled || !g.preferences.soundEnabled,
+                    },
+                  }))
+                }
+                visit={(id: Island) => {
+                  island(false);
+                  setDestination(id);
+                  setCity(true);
+                }}
+              />
+            </Suspense>
+          )}
+          <ValleyMap
+            switchSlot={(n) => {
+              const state = ProgressManager.switchSlot(n, game);
+              if (state) {
+                setGame(state);
+                return true;
+              }
+              return false;
+            }}
+            onVoyage={() => {
+              AudioManager.playDiscovery();
+              island(true);
+            }}
+            onAtlas={() => setAtlasOpen(true)}
+            state={game}
+            onProgress={(pedagogical) => setGame((g) => ({ ...g, pedagogical }))}
+            onPlay={(id, review, story = false, mode) => {
+              setMission(mode ?? null);
+              setStartStory(story);
+              setReviewLevel(review);
+              AudioManager.playUiClick();
+              setActive(id);
+            }}
+            onEnter={(story) => {
+              if (story) {
+                setGame((g) => ({
+                  ...g,
+                  narrative: {
+                    ...g.narrative,
+                    scene: 'exterior',
+                    playerPosition: { x: 0, y: 0, z: 9.2 },
+                    playerYaw: Math.PI,
+                  },
+                  pedagogical: {
+                    ...g.pedagogical,
+                    waterSong: {
+                      ...g.pedagogical.waterSong,
+                      tracking: g.pedagogical.waterSong.results.length < 6,
+                    },
+                  },
+                }));
+              }
+              AudioManager.playDiscovery();
+              setCity(true);
+            }}
+            onPrefs={(patch) => setGame((g) => ({ ...g, preferences: { ...g.preferences, ...patch } }))}
+          />
+          <Suspense fallback={<div className="v-loading">✦</div>}>
+            {active && active !== 'daily' && (
+              <WorldPlay
+                startBeacon={!!mission}
+                startReport={mission === 'log'}
+                startStory={startStory}
+                preferences={game.preferences}
+                onPrefs={(patch) => setGame((g) => ({ ...g, preferences: { ...g.preferences, ...patch } }))}
+                id={active}
+                reviewLevel={reviewLevel}
+                lang={language}
+                progress={game.pedagogical}
+                onUpdate={(pedagogical) => setGame((g) => ({ ...g, pedagogical }))}
+                onClose={() => setActive(null)}
+                onVisit={(world) => {
+                  AudioManager.playDiscovery();
+                  setDestination(world);
+                  setActive(null);
+                  setCity(true);
+                }}
+              />
+            )}
+            {active === 'daily' && (
+              <DailyBlitzModal
+                progress={game.pedagogical}
+                language={language}
+                onClose={() => setActive(null)}
+                onUpdate={(pedagogical) => setGame((g) => ({ ...g, pedagogical }))}
+              />
+            )}
+          </Suspense>
+        </>
+      )}
+      {selected && (
+        <Suspense
+          fallback={
+            <div className="v-loading" role="status">
+              ✦
+            </div>
+          }
+        >
+          <Lab
+            key={epoch}
+            p={game.pedagogical}
+            lang={language}
+            update={(pedagogical) => setGame((g) => ({ ...g, pedagogical }))}
+            selection={selected}
+            open={hub.open}
+            close={() => {
+              select(null);
+              assign(null);
+            }}
+            earn={task ? (next) => setGame((g) => ({ ...g, pedagogical: arrive(next, task) })) : undefined}
+            complete={
+              task
+                ? (next) => {
+                    setGame((g) => ({ ...g, pedagogical: arrive(next, task) }));
+                    select(null);
+                    assign(null);
+                  }
+                : undefined
+            }
+            visit={
+              city
+                ? undefined
+                : (world) => {
+                    select(null);
+                    setActive(null);
+                    setDestination(world);
+                    setCity(true);
+                  }
+            }
+          />
+        </Suspense>
+      )}
+      {!saving && (
+        <div role="alert" className="v-save">
+          {t(
+            'No se puede guardar en este navegador.',
+            'Ezin da nabigatzaile honetan gorde.',
+            'This browser cannot save progress.',
+          )}
+        </div>
+      )}
+    </LabContext.Provider>
+  );
+}
+
+createRoot(document.getElementById('root')!).render(<Game />);

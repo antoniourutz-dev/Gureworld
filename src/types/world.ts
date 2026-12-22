@@ -1,0 +1,282 @@
+export type AppLanguage = 'es' | 'eu' | 'en';
+
+export type SceneId =
+  | 'exterior'
+  | 'ku'
+  | 'doinu'
+  | 'bira'
+  | 'zientzia'
+  | 'natura'
+  | 'historia'
+  | 'english'
+  | 'arte'
+  | 'arcade'
+  | 'etxea';
+
+export type DistrictId =
+  | 'kimu_plaza'
+  | 'ku'
+  | 'doinu'
+  | 'bira'
+  | 'zientzia_gunea'
+  | 'natura'
+  | 'historia'
+  | 'english'
+  | 'arte'
+  | 'arcade'
+  | 'ikasigune_arena'
+  | 'nire_etxea'
+  | 'jolas_parkea';
+
+export type AcademyId = 'ku' | 'doinu' | 'bira' | 'zientzia' | 'natura' | 'historia';
+
+// The six original academies also have arcade cabinets and Atlas expeditions.
+export type WorldId = AcademyId | 'arte';
+
+export type MiniGameId = AcademyId | 'zientzia_astronomy' | 'zientzia_energy_grid';
+
+export type DifficultyLevel = 'basico' | 'avanzado';
+
+export type GraphicsQuality = 'low' | 'medium' | 'high';
+
+export type SkyPreset = 'morning' | 'noon' | 'sunset' | 'night';
+
+export type AvatarGender = 'chico' | 'chica';
+
+export type AvatarHairStyle = 'short' | 'bob' | 'ponytail' | 'curly' | 'braids';
+
+export type AvatarBackpackId =
+  | 'classic'
+  | 'jet_wings'
+  | 'nature_pack'
+  | 'astro_pack'
+  | 'music_lute'
+  | 'scroll_pack';
+
+export type HoverboardSkinId = 'cyan' | 'gold' | 'emerald' | 'neon';
+
+export type AvatarHatId =
+  | 'none'
+  | 'txapela'
+  | 'explorer_cap'
+  | 'zientzia_visor'
+  | 'star_crown'
+  | 'arcade_headphones'
+  | 'beret_artist'
+  | 'laurel_crown';
+
+export type HomeThemeId = 'bosque' | 'costa' | 'atardecer';
+
+export interface AvatarCustomization {
+  gender: AvatarGender;
+  hairStyle: AvatarHairStyle;
+  jacketColor: string;
+  scarfColor: string;
+  hairColor: string;
+  hat: AvatarHatId;
+  backpack: AvatarBackpackId;
+  hoverboardSkin: HoverboardSkinId;
+}
+
+export type QuestId =
+  | 'ikasigune_ongietorri'
+  | 'valle_vivo'
+  | 'maestro_ikasigune'
+  | 'pioneras_saber'
+  | 'expedicion_interdisciplinar'
+  | 'cronicas_historia';
+
+export interface Vec3Tuple {
+  x: number;
+  y: number;
+  z: number;
+}
+
+export interface SchoolDefinition {
+  id: DistrictId;
+  name: string;
+  subtitle: string;
+  category: 'plaza' | 'academy' | 'district' | 'arena' | 'home' | 'fun';
+  accentColor: string;
+  position: [number, number, number];
+  doorPosition?: [number, number, number];
+  exteriorReturnPosition: [number, number, number];
+  interiorSceneId?: Exclude<SceneId, 'exterior'>;
+  discoveryRadius: number;
+  description: string;
+  kimuIntro: string;
+  activityId?: AcademyId;
+  hasInterior: boolean;
+}
+
+export interface InteractableTarget {
+  id: string;
+  scene: SceneId;
+  type:
+    | 'door_enter'
+    | 'door_exit'
+    | 'npc'
+    | 'kimu'
+    | 'activity'
+    | 'sign'
+    | 'board'
+    | 'trophy'
+    | 'arena_race'
+    | 'wardrobe'
+    | 'daily_blitz'
+    | 'explainer'
+    | 'minigame'
+    | 'shop'
+    | 'chest'
+    | 'workbench'
+    | 'beacon'
+    | 'lantern'
+    | 'story'
+    | 'arcade_game';
+  label: string;
+  sublabel?: string;
+  position: [number, number, number];
+  radius: number;
+  payload?: string;
+}
+
+export interface ActivityResult {
+  activityId: AcademyId;
+  completed: boolean;
+  bestScore: number;
+  maxScore: number;
+  starsEarned: number; // 0..3
+  completedAdvanced: boolean;
+  attempts: number;
+  lastCompletedAt: string | null;
+}
+
+export interface BadgeDefinition {
+  id: string;
+  title: string;
+  subtitle: string;
+  schoolId?: AcademyId;
+  description: string;
+  color: string;
+}
+
+export interface InventoryItem {
+  id: string;
+  name: string;
+  category: 'tool' | 'collectible' | 'trophy';
+  description: string;
+  accentColor: string;
+}
+
+export interface CelebrationEvent {
+  id: string;
+  kind: 'level_up' | 'quest_complete' | 'badge_unlocked';
+  title: string;
+  subtitle: string;
+  rewardText: string;
+  accentColor: string;
+}
+
+export interface NarrativeProgress {
+  scene: SceneId;
+  playerPosition: Vec3Tuple;
+  playerYaw: number;
+  discoveredPlaces: DistrictId[];
+  collectedStars: string[];
+  exploredExplainers: AcademyId[];
+  visitedWorlds: (WorldId|'english')[];
+  completedMiniGames: AcademyId[];
+  metPioneers: string[];
+  completedLabs: AcademyId[];
+  collectedRelics: string[];
+  collectedChests: string[];
+  readStories: string[];
+  arcadeHighScores: Record<AcademyId, number>;
+  bestArenaTimeSec: number | null;
+  melodyPuzzleSolved: boolean;
+  customizedStyleOnce: boolean;
+  activeQuestId: QuestId;
+  questTrackingPaused: boolean;
+  talkedToKimuIntro: boolean;
+  completedQuests: string[];
+  claimedWelcomeBadge: boolean;
+  avatar: AvatarCustomization;
+  homeTheme: HomeThemeId;
+}
+
+export interface PedagogicalProgress {
+  voyage: import('../voyage/progress').Voyage;
+  labs: import('../labs/progress').LabBook;
+  beacon: import('../beacon/progress').Beacon;
+  studio: import('../play/model').StudioProgress;
+  gallery: import('../valley/mosaic').Gallery;
+  lanterns: import('../valley/stories').Lanterns;
+  atlas: import('../systems/Atlas').Atlas;
+  waterSong: import('../systems/WaterSong').SongProgress;
+  journey: import('../valley/learning').Journey;
+  activities: Record<AcademyId, ActivityResult>;
+  earnedBadges: string[];
+  inventoryIds: string[];
+  totalPoints: number;
+  coins: number;
+  ownedShopIds: string[];
+  dailyBlitzCompletedCount: number;
+  bestBlitzScore: number;
+  studyStreakDays: number;
+  lastStudyDate: string | null;
+}
+
+export interface UserPreferences {
+  language: AppLanguage;
+  graphicsQuality: GraphicsQuality;
+  skyPreset: SkyPreset;
+  soundEnabled: boolean;
+  musicEnabled?: boolean;
+  masterVolume: number;
+  showTouchControls: boolean;
+  cameraSensitivity: number;
+}
+
+export interface SavedGameState {
+  version: number;
+  updatedAt: string;
+  narrative: NarrativeProgress;
+  pedagogical: PedagogicalProgress;
+  preferences: UserPreferences;
+}
+
+/**
+ * Future integration contract for connecting IkasiGune World to Supabase
+ * and the existing IkasiGune educational platform while keeping narrative
+ * and pedagogical progress cleanly separated.
+ */
+export interface IkasiGuneSyncAdapter {
+  readonly providerName: 'local' | 'supabase' | 'ikasigune_platform';
+  loadState(studentId?: string): Promise<SavedGameState | null>;
+  saveNarrative(narrative: NarrativeProgress, studentId?: string): Promise<void>;
+  savePedagogical(pedagogical: PedagogicalProgress, studentId?: string): Promise<void>;
+  savePreferences(preferences: UserPreferences): Promise<void>;
+}
+
+export interface DialogueSession {
+  speaker: string;
+  role: string;
+  accentColor: string;
+  lines: string[];
+  actionLabel?: string;
+  onAction?: () => void;
+}
+
+export interface PlayerInputState {
+  forward: boolean;
+  backward: boolean;
+  left: boolean;
+  right: boolean;
+  sprint: boolean;
+  jumpPressed: boolean;
+  joystickX: number;
+  joystickY: number;
+  cameraDeltaYaw: number;
+  cameraDeltaPitch: number;
+  cameraZoomDelta: number;
+}

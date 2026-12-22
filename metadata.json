@@ -1,0 +1,6 @@
+{
+  "name": "IkasiGune World",
+  "description": "Videojuego educativo 3D de mundo abierto inspirado en el País Vasco para explorar ocho mundos, experimentar en laboratorios y practicar inglés en el puerto.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
