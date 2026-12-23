@@ -14,21 +14,22 @@ import { route } from '../systems/WaterSong';
 import React, { useState } from 'react';
 import {
   Award,
+  Backpack,
   BookOpen,
   Camera,
-  ChevronDown,
-  ChevronUp,
   Coins,
   Compass,
   DoorOpen,
   Flag,
   Gamepad2,
+  Gift,
   Globe,
   Mail,
   MapPin,
   Map as MapIcon,
   MessageCircle,
   Moon,
+  MoreHorizontal,
   PackageOpen,
   Palette,
   Pause,
@@ -40,6 +41,7 @@ import {
   Volume2,
   VolumeX,
   Wind,
+  X,
   Zap,
 } from 'lucide-react';
 import {
@@ -63,6 +65,12 @@ import {
 import type { KorrikaRunSummary } from '../arcade/korrika/rewards';
 import { ARENA_RACE_RINGS, COLLECTIBLE_STARS, GALTZAGORRI_HIDEOUTS } from '../systems/CollisionSystem';
 import { AudioManager } from '../systems/AudioManager';
+import {
+  getDailyAdventureGoals,
+  getTodayDateKey,
+  normalizeDailyAdventure,
+  type DailyAdventureGoal,
+} from '../systems/DailyAdventureSystem';
 import { InventorySystem } from '../systems/InventorySystem';
 import { QuestViewState } from '../systems/QuestEngine';
 import { getExplorerLevelTitle, getUiCopy, LANGUAGE_META } from '../systems/i18n';
@@ -72,6 +80,8 @@ import type { ActiveMenuTab } from './MenusOverlay';
 import { CelebrationOverlay } from './CelebrationOverlay';
 import { MobileControls } from './MobileControls';
 import { PhotoPostcardModal, captureStorybookPostcard } from './PhotoPostcardModal';
+import { OnboardingGuide, type OnboardingProgress } from './OnboardingGuide';
+import { DailyAdventureModal } from './DailyAdventureModal';
 
 const AcademyMenu = React.lazy(() => import('./AcademyMenu').then(m => ({ default: m.AcademyMenu })));
 const WorldPlay = React.lazy(() => import('../play/Studio').then(m => ({ default: m.WorldPlay })));
@@ -172,6 +182,14 @@ interface WorldUIProps {
   onUpdatePreferences: (patch: Partial<UserPreferences>) => void;
   onRespawn: () => void;
   onResetProgress: () => void;
+  dailyAdventureOpen: boolean;
+  onOpenDailyAdventure: () => void;
+  onCloseDailyAdventure: () => void;
+  onExecuteDailyGoalAction: (action: DailyAdventureGoal['quickAction']) => void;
+  onClaimDailyChest: () => void;
+  onboardingActive: boolean;
+  onboardingProgress: OnboardingProgress;
+  onSkipOnboarding: () => void;
 }
 
 const SKY_CYCLE: SkyPreset[] = ['morning', 'noon', 'sunset', 'night'];
@@ -272,8 +290,16 @@ export const WorldUI: React.FC<WorldUIProps> = ({
   onUpdatePreferences,
   onRespawn,
   onResetProgress,
+  dailyAdventureOpen,
+  onOpenDailyAdventure,
+  onCloseDailyAdventure,
+  onExecuteDailyGoalAction,
+  onClaimDailyChest,
+  onboardingActive,
+  onboardingProgress,
+  onSkipOnboarding,
 }) => {
-  const [dockCollapsed, setDockCollapsed] = useState(true);
+  const [moreDrawerOpen, setMoreDrawerOpen] = useState(false);
   const [photoDataUrl, setPhotoDataUrl] = useState<string | null>(null);
   const ui = getUiCopy(language);
 
@@ -285,11 +311,17 @@ export const WorldUI: React.FC<WorldUIProps> = ({
       activeMiniGame ||
       activeArcadeGame ||
       postalStudioOpen ||
+      dailyAdventureOpen ||
       storybookOpen ||
       challengeOpen ||
       dialogue ||
       photoDataUrl
   );
+  const todayKey = getTodayDateKey();
+  const dailyGoals = getDailyAdventureGoals(todayKey, language);
+  const dailyState = normalizeDailyAdventure(gameState.narrative.dailyAdventure, todayKey);
+  const dailyDoneCount = dailyGoals.filter((g) => dailyState.completedGoalIds.includes(g.id)).length;
+  const dailyChestReady = dailyDoneCount >= dailyGoals.length && !dailyState.chestClaimed;
   const song=gameState.pedagogical.waterSong;
   const showGuide=gameState.narrative.scene==='exterior'&&!hud.arenaRaceActive&&!anyModalOpen&&!isTransitioning;
   const guide=showGuide&&song.tracking?route[song.results.length]:undefined;
@@ -298,9 +330,21 @@ export const WorldUI: React.FC<WorldUIProps> = ({
   const levelInfo = InventorySystem.getExplorerLevel(gameState.pedagogical.totalPoints);
   const levelTitle = getExplorerLevelTitle(levelInfo.level, language);
 
+  // Nearest uncollected Knowledge Star in exterior (used by 90s onboarding beacon)
+  const nearestStarMeters = (() => {
+    if (gameState.narrative.scene !== 'exterior') return null;
+    let best = Infinity;
+    for (const s of COLLECTIBLE_STARS) {
+      if (gameState.narrative.collectedStars.includes(s.id)) continue;
+      const d = Math.hypot(hud.x - s.x, hud.z - s.z);
+      if (d < best) best = d;
+    }
+    return Number.isFinite(best) ? Math.round(best) : null;
+  })();
+
   // Kimu proximity radar: senses nearby uncollected Knowledge Stars or hidden Galtzagorris (< 16m)
   const nearbySense = (() => {
-    if (gameState.narrative.scene !== 'exterior' || anyModalOpen || hud.arenaRaceActive || kimuToast) {
+    if (gameState.narrative.scene !== 'exterior' || anyModalOpen || hud.arenaRaceActive || kimuToast || onboardingActive) {
       return null;
     }
     let best: { kind: 'star' | 'galtzagorri'; dist: number } | null = null;
@@ -319,6 +363,7 @@ export const WorldUI: React.FC<WorldUIProps> = ({
   })();
 
   const handleCapturePostcard = () => {
+    setMoreDrawerOpen(false);
     const img = captureStorybookPostcard(hud.zoneTitle, levelInfo.level, levelTitle);
     if (!img) return;
     AudioManager.playKimuChirp();
@@ -355,17 +400,34 @@ export const WorldUI: React.FC<WorldUIProps> = ({
 
   return (
     <div className="fixed inset-0 z-20 pointer-events-none select-none">
-      {/* Smooth Scene Transition Veil */}
+      {/* Smooth Storybook Scene Transition Veil */}
       <div
-        className={`fixed inset-0 z-50 bg-[#0d161e] pointer-events-none transition-opacity duration-200 ${
+        className={`fixed inset-0 z-50 bg-gradient-to-b from-[#0d2233] via-[#0e2d3a] to-[#0a1b28] pointer-events-none transition-opacity duration-200 flex items-center justify-center ${
           isTransitioning ? 'opacity-100' : 'opacity-0'
         }`}
-      />
+      >
+        <div className="flex flex-col items-center gap-2 text-amber-200/90">
+          <Sparkles className="w-7 h-7 animate-pulse" />
+          <span className="font-display text-sm tracking-wide text-[#fff8df]">IkasiGune World</span>
+        </div>
+      </div>
 
-      {/* TOP-LEFT: Compact Brand, Explorer Level, Stars & Active Mission */}
-      <div className="city-tracker fixed top-4 left-4 z-20 max-w-[300px] sm:max-w-[390px] pointer-events-auto">
+      {/* PLAYABLE 90-SECOND ONBOARDING GUIDE ("Tu primer día en el Valle") */}
+      {onboardingActive && !anyModalOpen && !isTransitioning && !hud.arenaRaceActive && (
+        <OnboardingGuide
+          language={language}
+          progress={onboardingProgress}
+          isTouch={gameState.preferences.showTouchControls}
+          nearestStarMeters={nearestStarMeters}
+          onTriggerHoverboard={onToggleHoverboard}
+          onSkip={onSkipOnboarding}
+        />
+      )}
+
+      {/* TOP-LEFT: Compact Storybook Tracker */}
+      <div className="city-tracker fixed top-4 left-4 z-20 max-w-[278px] sm:max-w-[336px] pointer-events-auto">
         <div className="city-tracker-card px-3.5 py-2.5 space-y-1.5">
-          <div className="city-tracker-head flex items-center justify-between gap-3">
+          <div className="city-tracker-head flex items-center justify-between gap-2.5">
             <span className="font-display text-sm font-bold tracking-tight text-[#fff8df] whitespace-nowrap">
               IkasiGune World
             </span>
@@ -576,7 +638,7 @@ export const WorldUI: React.FC<WorldUIProps> = ({
         const { color, Icon } = getInteractAccent(hud.nearestTarget.type);
         return (
           <div
-            className={`city-prompt ${dockCollapsed ? 'dock-closed bottom-24' : 'bottom-32'} fixed left-1/2 -translate-x-1/2 z-20 pointer-events-auto transition-[bottom] duration-150`}
+            className={`city-prompt ${moreDrawerOpen ? 'bottom-36' : 'dock-closed bottom-24'} fixed left-1/2 -translate-x-1/2 z-20 pointer-events-auto transition-[bottom] duration-150`}
           >
             <button
               type="button"
@@ -609,7 +671,7 @@ export const WorldUI: React.FC<WorldUIProps> = ({
       })()}
 
       {/* DIALOGUE BAR */}
-      {dialogue && !activeActivity && !activeExplainer && !activeMiniGame && !activeArcadeGame && !postalStudioOpen && !storybookOpen && !activeMenu && !challengeOpen && (
+      {dialogue && !activeActivity && !activeExplainer && !activeMiniGame && !activeArcadeGame && !postalStudioOpen && !dailyAdventureOpen && !storybookOpen && !activeMenu && !challengeOpen && (
         <div className="fixed bottom-20 left-1/2 -translate-x-1/2 z-30 w-[min(640px,92vw)] pointer-events-auto">
           <div className="city-dialogue-card p-5 space-y-3">
             <div className="flex items-center justify-between gap-3">
@@ -670,40 +732,21 @@ export const WorldUI: React.FC<WorldUIProps> = ({
         />
       )}
 
-      {/* UNIFIED COLLAPSIBLE BOTTOM CONTROL DOCK */}
+      {/* MINIMALIST STORYBOOK VASCO BOTTOM ACTION BAR */}
       {!anyModalOpen && (
         <div className="city-dock fixed bottom-4 left-1/2 -translate-x-1/2 z-20 flex flex-col items-center pointer-events-auto max-w-[95vw]">
-          <button
-            type="button"
-            onClick={() => setDockCollapsed((v) => !v)}
-            className="city-dock-toggle mb-1 inline-flex items-center gap-1.5 transition-colors"
-          >
-            {dockCollapsed ? (
-              <>
-                <ChevronUp className="w-3.5 h-3.5" /> {language==='eu'?'Menua':language==='es'?'Menú':'Menu'}
-              </>
-            ) : (
-              <>
-                <ChevronDown className="w-3.5 h-3.5" /> {ui.dockHide}
-              </>
-            )}
-          </button>
-
-          {!dockCollapsed && (
-            <div className="city-dock-bar flex items-center gap-1 px-2.5 py-1.5 overflow-x-auto max-w-full">
+          {moreDrawerOpen && (
+            <div
+              data-testid="hud-more-drawer"
+              className="storybook-card mb-2 p-2 flex flex-wrap items-center justify-center gap-1 max-w-[min(92vw,540px)]"
+            >
               <button
                 type="button"
-                onClick={() => onOpenMenu('missions')}
-                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-100 hover:bg-white/10 whitespace-nowrap shrink-0 transition-colors"
-              >
-                <Compass className="w-3.5 h-3.5 text-emerald-400" />
-                {ui.dockMissions}
-              </button>
-
-              <button
-                type="button"
-                onClick={onOpenDailyBlitz}
-                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-amber-200 hover:bg-white/10 whitespace-nowrap shrink-0 transition-colors"
+                onClick={() => {
+                  setMoreDrawerOpen(false);
+                  onOpenDailyBlitz();
+                }}
+                className="city-dock-pill text-amber-200 hover:bg-white/10"
               >
                 <Zap className="w-3.5 h-3.5 text-amber-400" />
                 {ui.dockBlitz}
@@ -711,9 +754,14 @@ export const WorldUI: React.FC<WorldUIProps> = ({
 
               <button
                 type="button"
-                onClick={() => gameState.narrative.scene==='english'?hub.open('cafe'):world==='arte'?onAdventure(world):onOpenExplainer(contextualAcademy)}
+                onClick={() => {
+                  setMoreDrawerOpen(false);
+                  if (gameState.narrative.scene === 'english') hub.open('cafe');
+                  else if (world === 'arte') onAdventure(world);
+                  else onOpenExplainer(contextualAcademy);
+                }}
                 title={ui.explainerSubtitle}
-                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-sky-200 hover:bg-white/10 whitespace-nowrap shrink-0 transition-colors"
+                className="city-dock-pill text-sky-200 hover:bg-white/10"
               >
                 <BookOpen className="w-3.5 h-3.5 text-sky-400" />
                 {ui.dockLearn}
@@ -721,8 +769,11 @@ export const WorldUI: React.FC<WorldUIProps> = ({
 
               <button
                 type="button"
-                onClick={onOpenStorybook}
-                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-rose-200 hover:bg-white/10 whitespace-nowrap shrink-0 transition-colors"
+                onClick={() => {
+                  setMoreDrawerOpen(false);
+                  onOpenStorybook();
+                }}
+                className="city-dock-pill text-rose-200 hover:bg-white/10"
               >
                 <BookOpen className="w-3.5 h-3.5 text-rose-400" />
                 {ui.dockStories}
@@ -730,8 +781,11 @@ export const WorldUI: React.FC<WorldUIProps> = ({
 
               <button
                 type="button"
-                onClick={() => onOpenMenu('style')}
-                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-100 hover:bg-white/10 whitespace-nowrap shrink-0 transition-colors"
+                onClick={() => {
+                  setMoreDrawerOpen(false);
+                  onOpenMenu('style');
+                }}
+                className="city-dock-pill text-slate-100 hover:bg-white/10"
               >
                 <Palette className="w-3.5 h-3.5 text-purple-300" />
                 {ui.dockStyle}
@@ -739,8 +793,11 @@ export const WorldUI: React.FC<WorldUIProps> = ({
 
               <button
                 type="button"
-                onClick={() => onOpenMenu('shop')}
-                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-amber-200 hover:bg-white/10 whitespace-nowrap shrink-0 transition-colors"
+                onClick={() => {
+                  setMoreDrawerOpen(false);
+                  onOpenMenu('shop');
+                }}
+                className="city-dock-pill text-amber-200 hover:bg-white/10"
               >
                 <ShoppingBag className="w-3.5 h-3.5 text-amber-400" />
                 {ui.dockShop}
@@ -748,8 +805,11 @@ export const WorldUI: React.FC<WorldUIProps> = ({
 
               <button
                 type="button"
-                onClick={() => onOpenMenu('inventory')}
-                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-100 hover:bg-white/10 whitespace-nowrap shrink-0 transition-colors"
+                onClick={() => {
+                  setMoreDrawerOpen(false);
+                  onOpenMenu('inventory');
+                }}
+                className="city-dock-pill text-slate-100 hover:bg-white/10"
               >
                 <Award className="w-3.5 h-3.5 text-amber-400" />
                 {gameState.pedagogical.earnedBadges.length}
@@ -757,69 +817,21 @@ export const WorldUI: React.FC<WorldUIProps> = ({
 
               <button
                 type="button"
-                onClick={() => onOpenMenu('travel')}
-                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-100 hover:bg-white/10 whitespace-nowrap shrink-0 transition-colors"
+                onClick={() => {
+                  setMoreDrawerOpen(false);
+                  onOpenMenu('travel');
+                }}
+                className="city-dock-pill text-slate-100 hover:bg-white/10"
               >
                 <MapPin className="w-3.5 h-3.5 text-sky-400" />
                 {ui.dockMap}
               </button>
 
-              <div className="w-px h-4 bg-white/12 mx-0.5 shrink-0" />
-
-              {gameState.narrative.scene !== 'etxea' && (
-                <button
-                  type="button"
-                  onClick={onToggleHoverboard}
-                  title="V"
-                  className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap shrink-0 transition-colors ${
-                    hud.hoverboardActive
-                      ? 'bg-cyan-400 text-slate-950'
-                      : 'text-cyan-200 hover:bg-white/10'
-                  }`}
-                >
-                  <Wind className="w-3.5 h-3.5" />
-                  {ui.dockHover}
-                </button>
-              )}
-
-              {gameState.narrative.scene === 'exterior' && (
-                <button
-                  type="button"
-                  onClick={cycleSkyPreset}
-                  title={ui.skyTitle}
-                  className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-amber-200 hover:bg-white/10 whitespace-nowrap shrink-0 transition-colors"
-                >
-                  {gameState.preferences.skyPreset === 'night' ? (
-                    <Moon className="w-3.5 h-3.5 text-sky-300" />
-                  ) : (
-                    <Sun className="w-3.5 h-3.5 text-amber-300" />
-                  )}
-                  {ui.dockSky}
-                </button>
-              )}
-
-              <button
-                type="button"
-                onClick={handleCapturePostcard}
-                title={
-                  language === 'eu'
-                    ? 'Haraneko Postal 3D'
-                    : language === 'en'
-                      ? '3D Postcard Photo'
-                      : 'Postal 3D'
-                }
-                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-amber-100 hover:bg-white/10 whitespace-nowrap shrink-0 transition-colors"
-              >
-                <Camera className="w-3.5 h-3.5 text-amber-300" />
-                {language === 'eu' ? 'Argazkia' : language === 'en' ? 'Photo' : 'Foto'}
-              </button>
-
-              {/* 1-CLICK LANGUAGE SWITCHER (ES / EU / EN) */}
               <button
                 type="button"
                 onClick={onCycleLanguage}
                 title={ui.languageTitle}
-                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-bold text-emerald-200 bg-emerald-500/15 border border-emerald-400/35 hover:bg-emerald-500/25 whitespace-nowrap shrink-0 transition-colors font-mono-num"
+                className="city-dock-pill text-emerald-200 bg-emerald-500/15 border border-emerald-400/35 hover:bg-emerald-500/25 font-mono-num"
               >
                 <Globe className="w-3.5 h-3.5 text-emerald-300" />
                 {LANGUAGE_META[language].code}
@@ -830,7 +842,7 @@ export const WorldUI: React.FC<WorldUIProps> = ({
                 onClick={() =>
                   onUpdatePreferences({ soundEnabled: !gameState.preferences.soundEnabled })
                 }
-                className="inline-flex items-center gap-1 px-2 py-1.5 rounded-lg text-xs font-semibold text-slate-200 hover:bg-white/10 whitespace-nowrap shrink-0 transition-colors"
+                className="city-dock-pill text-slate-200 hover:bg-white/10"
                 aria-label={ui.soundEffects}
               >
                 {gameState.preferences.soundEnabled ? (
@@ -842,14 +854,123 @@ export const WorldUI: React.FC<WorldUIProps> = ({
 
               <button
                 type="button"
-                onClick={() => onOpenMenu('settings')}
-                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-100 hover:bg-white/10 whitespace-nowrap shrink-0 transition-colors"
+                onClick={() => {
+                  setMoreDrawerOpen(false);
+                  onOpenMenu('settings');
+                }}
+                className="city-dock-pill text-slate-100 hover:bg-white/10"
               >
                 <Pause className="w-3.5 h-3.5 text-slate-300" />
                 {ui.dockPause}
               </button>
             </div>
           )}
+
+          <div className="city-dock-bar flex items-center gap-1 px-2 py-1.5 max-w-full">
+            <button
+              type="button"
+              data-testid="hud-daily-adventure"
+              onClick={() => {
+                setMoreDrawerOpen(false);
+                onOpenDailyAdventure();
+              }}
+              className={`city-dock-pill ${
+                dailyChestReady
+                  ? 'bg-gradient-to-r from-amber-300 to-emerald-300 text-slate-950 shadow-md animate-pulse'
+                  : 'text-amber-100 hover:bg-white/10'
+              }`}
+            >
+              {dailyChestReady ? (
+                <Gift className="w-3.5 h-3.5" />
+              ) : (
+                <Sparkles className="w-3.5 h-3.5 text-amber-300" />
+              )}
+              <span>{language === 'eu' ? 'Gaur' : language === 'en' ? 'Daily' : 'Hoy'}</span>
+              <span
+                className={`font-mono-num text-[11px] px-1.5 py-0.2 rounded-md ${
+                  dailyChestReady ? 'bg-slate-950/15 text-slate-950' : 'bg-white/10 text-emerald-300'
+                }`}
+              >
+                {dailyDoneCount}/{dailyGoals.length}
+              </span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                setMoreDrawerOpen(false);
+                onOpenMenu('missions');
+              }}
+              className="city-dock-pill text-[#fff8df] hover:bg-white/10"
+            >
+              <Backpack className="w-3.5 h-3.5 text-emerald-300" />
+              <span>{language === 'eu' ? 'Motxila' : language === 'en' ? 'Pack' : 'Mochila'}</span>
+            </button>
+
+            {gameState.narrative.scene !== 'etxea' && (
+              <button
+                type="button"
+                onClick={onToggleHoverboard}
+                title="V"
+                className={`city-dock-pill ${
+                  hud.hoverboardActive
+                    ? 'bg-cyan-400 text-slate-950 shadow-sm'
+                    : 'text-cyan-200 hover:bg-white/10'
+                }`}
+              >
+                <Wind className="w-3.5 h-3.5" />
+                <span className="hidden sm:inline">{ui.dockHover}</span>
+              </button>
+            )}
+
+            <button
+              type="button"
+              onClick={handleCapturePostcard}
+              title={
+                language === 'eu'
+                  ? 'Haraneko Postal 3D'
+                  : language === 'en'
+                    ? '3D Postcard Photo'
+                    : 'Postal 3D'
+              }
+              className="city-dock-pill text-amber-100 hover:bg-white/10"
+            >
+              <Camera className="w-3.5 h-3.5 text-amber-300" />
+              <span className="hidden sm:inline">
+                {language === 'eu' ? 'Argazkia' : language === 'en' ? 'Photo' : 'Foto'}
+              </span>
+            </button>
+
+            {gameState.narrative.scene === 'exterior' && (
+              <button
+                type="button"
+                onClick={cycleSkyPreset}
+                title={ui.skyTitle}
+                className="city-dock-pill text-amber-200 hover:bg-white/10"
+              >
+                {gameState.preferences.skyPreset === 'night' ? (
+                  <Moon className="w-3.5 h-3.5 text-sky-300" />
+                ) : (
+                  <Sun className="w-3.5 h-3.5 text-amber-300" />
+                )}
+              </button>
+            )}
+
+            <button
+              type="button"
+              data-testid="hud-more-toggle"
+              aria-expanded={moreDrawerOpen}
+              onClick={() => setMoreDrawerOpen((v) => !v)}
+              className={`city-dock-pill ${
+                moreDrawerOpen
+                  ? 'bg-amber-300/20 text-amber-200 border border-amber-300/40'
+                  : 'text-slate-200 hover:bg-white/10'
+              }`}
+              aria-label={language === 'eu' ? 'Gehiago' : language === 'en' ? 'More' : 'Más'}
+            >
+              {moreDrawerOpen ? <X className="w-3.5 h-3.5" /> : <MoreHorizontal className="w-4 h-4" />}
+            </button>
+          </div>
         </div>
       )}
 
@@ -1033,6 +1154,22 @@ export const WorldUI: React.FC<WorldUIProps> = ({
         </div>
       )}
       </React.Suspense>
+
+      {/* KIMU'S DAILY ADVENTURE MODAL */}
+      {dailyAdventureOpen && (
+        <DailyAdventureModal
+          language={language}
+          gameState={gameState}
+          dateKey={todayKey}
+          onExecuteGoalAction={onExecuteDailyGoalAction}
+          onClaimChest={onClaimDailyChest}
+          onTravelDistrict={(districtId) => {
+            onCloseDailyAdventure();
+            onFastTravel(districtId, true);
+          }}
+          onClose={onCloseDailyAdventure}
+        />
+      )}
 
       {/* 3D VALLEY STORYBOOK PHOTO POSTCARD MODAL */}
       {photoDataUrl && (

@@ -1,6 +1,15 @@
+import { useEffect, useMemo, useRef } from 'react';
+import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
+import { AudioManager } from '../../systems/AudioManager';
+import { NATURA_WIND_UPDRAFTS } from '../biomeToys';
 import type { Landscape } from '../ThemedWorldsScene';
+
 export default function Realm({
+  language,
+  runtimeRef,
+  onBiomeToySolved,
+  onBiomeToyToast,
   heroLandmarkRef,
   stationSpinNorthRef,
   stationSpinEastRef,
@@ -10,8 +19,133 @@ export default function Realm({
   biraOaks,
   outerRingNodes,
 }: Landscape) {
+  const spiralRefs = useRef<(THREE.Group | null)[]>([]);
+  const orbRefs = useRef<(THREE.Group | null)[]>([]);
+  const caughtRef = useRef<Set<string>>(new Set());
+  const solvedRef = useRef(false);
+  const cooldownRef = useRef(0);
+  const cbRef = useRef({ onBiomeToySolved, onBiomeToyToast, language });
+  cbRef.current = { onBiomeToySolved, onBiomeToyToast, language };
+
+  const windMat = useMemo(
+    () =>
+      new THREE.MeshBasicMaterial({
+        color: '#6ee7b7',
+        transparent: true,
+        opacity: 0.45,
+        side: THREE.DoubleSide,
+        depthWrite: false,
+      }),
+    []
+  );
+
+  useEffect(() => () => windMat.dispose(), [windMat]);
+
+  useFrame((state, rawDelta) => {
+    const dt = Math.min(rawDelta, 0.05);
+    const t = state.clock.elapsedTime;
+    const rt = runtimeRef.current;
+
+    if (cooldownRef.current > 0) cooldownRef.current = Math.max(0, cooldownRef.current - dt);
+
+    for (let i = 0; i < NATURA_WIND_UPDRAFTS.length; i++) {
+      const u = NATURA_WIND_UPDRAFTS[i];
+      const sp = spiralRefs.current[i];
+      if (sp) {
+        sp.rotation.y = t * (2.2 + i * 0.35);
+      }
+      const orb = orbRefs.current[i];
+      const alreadyCaught = caughtRef.current.has(u.id);
+      if (orb) {
+        orb.visible = !alreadyCaught;
+        if (!alreadyCaught) {
+          orb.position.y = u.orbY + Math.sin(t * 2.8 + i) * 0.22;
+          orb.rotation.y = t * 1.8;
+        }
+      }
+
+      if (rt.scene === 'natura') {
+        const dx = rt.playerPos.x - u.x;
+        const dz = rt.playerPos.z - u.z;
+        const distSq = dx * dx + dz * dz;
+
+        // Thermal wind launch when stepping into a wind spiral
+        if (distSq <= 1.65 * 1.65 && rt.playerPos.y < 1.35 && cooldownRef.current <= 0) {
+          rt.updraftBoostVel = 11.4;
+          cooldownRef.current = 0.55;
+          rt.fxQueue.push({ x: u.x, y: 0.6, z: u.z, color: '#34d399', kind: 'bounce' });
+          AudioManager.playBouncePad();
+        }
+
+        // Catch elevated Golden Pollen Orb overhead
+        if (!alreadyCaught && distSq <= 1.9 * 1.9 && Math.abs(rt.playerPos.y + 0.9 - u.orbY) <= 1.45) {
+          caughtRef.current.add(u.id);
+          rt.fxQueue.push({ x: u.x, y: u.orbY, z: u.z, color: '#fde047', kind: 'star' });
+          AudioManager.playPianoNote(523.25 + caughtRef.current.size * 110, 0.95, 0.42, 'piano');
+          if (caughtRef.current.size >= NATURA_WIND_UPDRAFTS.length && !solvedRef.current) {
+            solvedRef.current = true;
+            AudioManager.playSuccess();
+            cbRef.current.onBiomeToySolved?.('natura_updrafts');
+          } else {
+            const l = cbRef.current.language;
+            cbRef.current.onBiomeToyToast?.(
+              l === 'eu' ? 'Urrezko Polena' : l === 'en' ? 'Golden Pollen' : 'Polen Luminoso',
+              `${caughtRef.current.size}/${NATURA_WIND_UPDRAFTS.length} · ${
+                l === 'eu'
+                  ? 'Hegan egin hurrengo haize-korrontean!'
+                  : l === 'en'
+                    ? 'Ride the next wind spiral to gather them all!'
+                    : '¡Vuela en la siguiente corriente térmica!'
+              }`
+            );
+          }
+        }
+      }
+    }
+  });
+
   return (
     <group>
+      {/* DIEGETIC 3D TOY: THERMAL WIND UPDRAFTS & ELEVATED GOLDEN POLLEN ORBS */}
+      <group name="natura-wind-updrafts-toy">
+        {NATURA_WIND_UPDRAFTS.map((u, i) => (
+          <group key={u.id} position={[u.x, 0, u.z]}>
+            <mesh position={[0, 0.05, 0]} rotation={[-Math.PI / 2, 0, 0]} material={mats.emeraldGlow}>
+              <ringGeometry args={[1.15, 1.55, 24]} />
+            </mesh>
+            <group
+              ref={(el) => {
+                spiralRefs.current[i] = el;
+              }}
+            >
+              {[0.5, 1.35, 2.25].map((ry, ringIdx) => (
+                <mesh
+                  key={ringIdx}
+                  position={[0, ry, 0]}
+                  rotation={[Math.PI / 2 + 0.14 * (ringIdx - 1), 0, ringIdx * 1.1]}
+                  material={windMat}
+                >
+                  <torusGeometry args={[1.15 - ringIdx * 0.18, 0.055, 8, 24, Math.PI * 1.45]} />
+                </mesh>
+              ))}
+            </group>
+            <group
+              ref={(el) => {
+                orbRefs.current[i] = el;
+              }}
+              position={[0, u.orbY, 0]}
+            >
+              <mesh material={mats.blossomGold}>
+                <octahedronGeometry args={[0.42, 0]} />
+              </mesh>
+              <mesh rotation={[Math.PI / 2, 0, 0]} material={mats.emeraldGlow}>
+                <torusGeometry args={[0.68, 0.05, 8, 20]} />
+              </mesh>
+            </group>
+          </group>
+        ))}
+      </group>
+
       {/* Main sunlit botanical plateau & mossy limestone cliff base */}
       <mesh position={[0, -1.1, 0]} material={mats.sunMeadow} receiveShadow>
         <cylinderGeometry args={[23.2, 21.4, 2.2, 32]} />

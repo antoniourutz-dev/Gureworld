@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
-import { AcademyId, AppLanguage, GraphicsQuality } from '../types/world';
+import { AcademyId, AppLanguage, BiomeToyId, GraphicsQuality } from '../types/world';
 import { NPCSystem } from '../systems/NPCSystem';
 import { WORLD_RELICS } from '../systems/InteractionSystem';
 import { ProceduralTextureSet, createSignTexture } from './ProceduralTextures';
@@ -17,6 +17,8 @@ interface ThemedWorldsSceneProps {
   graphicsQuality: GraphicsQuality;
   isSoftwareGl: boolean;
   collectedRelics: string[];
+  onBiomeToySolved?: (toyId: BiomeToyId) => void;
+  onBiomeToyToast?: (title: string, message: string) => void;
 }
 
 interface WorldThemePalette {
@@ -290,10 +292,13 @@ function useLandscape({
   graphicsQuality,
   isSoftwareGl,
   collectedRelics,
+  onBiomeToySolved,
+  onBiomeToyToast,
 }: ThemedWorldsSceneProps) {
   const { scene } = useThree();
   const palette = WORLD_PALETTES[worldId];
 
+  const sunLightRef = useRef<THREE.DirectionalLight>(null);
   const particlesRef = useRef<THREE.Points>(null);
   const heroLandmarkRef = useRef<THREE.Group>(null);
   const planetOrbit1Ref = useRef<THREE.Group>(null);
@@ -738,7 +743,11 @@ function useLandscape({
   );
 
   return {
+    language,
     runtimeRef,
+    sunLightRef,
+    onBiomeToySolved,
+    onBiomeToyToast,
     npcs,
     shadowsEnabled,
     shadowSize,
@@ -773,6 +782,7 @@ export type Landscape = ReturnType<typeof useLandscape>;
 export function ThemedWorldsScene(props: ThemedWorldsSceneProps) {
   const assets = useLandscape(props);
   const {
+    sunLightRef,
     npcs,
     shadowsEnabled,
     shadowSize,
@@ -798,6 +808,7 @@ export function ThemedWorldsScene(props: ThemedWorldsSceneProps) {
       {/* BESPOKE WORLD LIGHTING */}
       <hemisphereLight args={[palette.hemiSky, palette.hemiGround, palette.hemiIntensity]} />
       <directionalLight
+        ref={sunLightRef}
         position={palette.sunPos}
         intensity={palette.sunIntensity}
         color={palette.sunColor}

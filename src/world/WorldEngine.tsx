@@ -16,6 +16,7 @@ import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment
 import {
   AppLanguage,
   AvatarCustomization,
+  BiomeToyId,
   DistrictId,
   GraphicsQuality,
   HomeThemeId,
@@ -95,6 +96,8 @@ interface WorldEngineProps {
   onMelodySolved: () => void;
   onPortalEnter: (dest: Exclude<SceneId, 'exterior' | 'etxea'>, districtId: DistrictId) => void;
   onPortalReturn: (fromScene: Exclude<SceneId, 'exterior' | 'etxea'>) => void;
+  onBiomeToySolved?: (toyId: BiomeToyId) => void;
+  onBiomeToyToast?: (title: string, message: string) => void;
 }
 
 function detectSoftwareWebGL(): boolean | null {
@@ -229,6 +232,8 @@ const SceneContents: React.FC<{
   onMelodySolved: () => void;
   onPortalEnter: (dest: Exclude<SceneId, 'exterior' | 'etxea'>, districtId: DistrictId) => void;
   onPortalReturn: (fromScene: Exclude<SceneId, 'exterior' | 'etxea'>) => void;
+  onBiomeToySolved?: (toyId: BiomeToyId) => void;
+  onBiomeToyToast?: (title: string, message: string) => void;
 }> = ({
   sceneId,
   graphicsQuality,
@@ -269,6 +274,8 @@ const SceneContents: React.FC<{
   onMelodySolved,
   onPortalEnter,
   onPortalReturn,
+  onBiomeToySolved,
+  onBiomeToyToast,
 }) => {
   const { gl } = useThree();
   const textures = useMemo(() => {
@@ -400,6 +407,8 @@ const SceneContents: React.FC<{
             graphicsQuality={graphicsQuality}
             isSoftwareGl={isSoftwareGl}
             collectedRelics={collectedRelics}
+            onBiomeToySolved={onBiomeToySolved}
+            onBiomeToyToast={onBiomeToyToast}
           />
         )}
       </React.Suspense>
@@ -452,6 +461,8 @@ export const WorldEngine: React.FC<WorldEngineProps> = ({
   onMelodySolved,
   onPortalEnter,
   onPortalReturn,
+  onBiomeToySolved,
+  onBiomeToyToast,
 }) => {
   const isSoftwareGl = useMemo(() => detectSoftwareWebGL(), []);
   if (isSoftwareGl === null) throw new Error('WebGL 2 unavailable');
@@ -719,6 +730,8 @@ export const WorldEngine: React.FC<WorldEngineProps> = ({
           onMelodySolved={onMelodySolved}
           onPortalEnter={onPortalEnter}
           onPortalReturn={onPortalReturn}
+          onBiomeToySolved={onBiomeToySolved}
+          onBiomeToyToast={onBiomeToyToast}
         />
       </Canvas>
     </div>

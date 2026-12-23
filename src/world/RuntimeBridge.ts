@@ -51,6 +51,10 @@ export interface WorldRuntimeState {
   arenaRaceElapsedSec: number;
   // Live 3D coordinates for roaming NPCs (updated in useFrame, zero React allocations)
   npcPositions: Record<string, { x: number; y: number; z: number }>;
+  // Transient upward velocity impulse from 3D biome wind updrafts (consumed by CharacterController)
+  updraftBoostVel: number;
+  // Set once the player moves or jumps in 3D (drives step 1 of the 90s onboarding guide)
+  hasMovedOrJumped: boolean;
   // Transient 3D VFX burst queue consumed by JuiceFX3D inside useFrame
   fxQueue: FxBurstEvent[];
 }
@@ -108,6 +112,8 @@ export function createWorldRuntimeState(
     arenaRaceStartMs: 0,
     arenaRaceElapsedSec: 0,
     npcPositions: {},
+    updraftBoostVel: 0,
+    hasMovedOrJumped: false,
     fxQueue: [],
   };
 }

@@ -181,6 +181,27 @@ export interface CelebrationEvent {
   accentColor: string;
 }
 
+export type BiomeToyId =
+  | 'ku_fractions'
+  | 'natura_updrafts'
+  | 'zientzia_constellations'
+  | 'historia_sundial';
+
+export type DailyGoalEventKind =
+  | 'study'
+  | 'korrika'
+  | 'postal'
+  | 'toy'
+  | 'explore'
+  | 'story'
+  | 'blitz';
+
+export interface DailyAdventureState {
+  dateKey: string;
+  completedGoalIds: string[];
+  chestClaimed: boolean;
+}
+
 export interface NarrativeProgress {
   scene: SceneId;
   playerPosition: Vec3Tuple;
@@ -202,6 +223,10 @@ export interface NarrativeProgress {
   korrikaBestDistance?: number;
   postalsCreated?: number;
   postalsExported?: number;
+  onboardingCompleted?: boolean;
+  solvedBiomeToys?: BiomeToyId[];
+  dailyAdventure?: DailyAdventureState;
+  dailyAdventuresCompleted?: number;
   bestArenaTimeSec: number | null;
   melodyPuzzleSolved: boolean;
   customizedStyleOnce: boolean;

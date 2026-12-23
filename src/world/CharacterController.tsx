@@ -346,12 +346,14 @@ export const CharacterController: React.FC<CharacterControllerProps> = ({
     if (jumpBuffer.current > 0 && coyoteTimer.current > 0) {
       rt.playerVel.y = ridingBoard ? HOVER_JUMP_VELOCITY : JUMP_VELOCITY;
       rt.isGrounded = false;
+      rt.hasMovedOrJumped = true;
       coyoteTimer.current = 0;
       jumpBuffer.current = 0;
       AudioManager.playJump();
     } else if (jumpBuffer.current > 0 && !rt.isGrounded && airJumpsLeft.current > 0) {
       // Mid-air Double Jump (Salto Doble)
       rt.playerVel.y = (ridingBoard ? HOVER_JUMP_VELOCITY : JUMP_VELOCITY) * 0.94;
+      rt.hasMovedOrJumped = true;
       airJumpsLeft.current -= 1;
       jumpBuffer.current = 0;
       doubleJumpRingTimer.current = 0.42;
@@ -364,6 +366,14 @@ export const CharacterController: React.FC<CharacterControllerProps> = ({
         kind: 'jump',
       });
       AudioManager.playDoubleJump();
+    }
+
+    // Apply thermal wind updraft impulse from 3D biome toys (e.g., Natura Wind Spirals)
+    if (rt.updraftBoostVel > 0) {
+      rt.playerVel.y = Math.max(rt.playerVel.y, rt.updraftBoostVel);
+      rt.updraftBoostVel = 0;
+      rt.isGrounded = false;
+      airJumpsLeft.current = 1;
     }
 
     rt.playerVel.y += GRAVITY * dt;
@@ -380,6 +390,7 @@ export const CharacterController: React.FC<CharacterControllerProps> = ({
     const distance=Math.hypot(resolved.x-rt.playerPos.x,resolved.z-rt.playerPos.z);
     const speed=dt>0?Math.min(horizontalSpeed,distance/dt):0;
     rt.isMoving=speed>.3;
+    if (rt.isMoving) rt.hasMovedOrJumped = true;
     rt.isRunning=rt.isRunning&&speed>WALK_SPEED+.4;
     rt.playerPos.x = resolved.x;
     rt.playerPos.z = resolved.z;
@@ -391,8 +402,17 @@ export const CharacterController: React.FC<CharacterControllerProps> = ({
       if (!wasGrounded.current && rt.playerVel.y < -3.6) {
         landingSquash.current = 1.0;
         landingRingTimer.current = 0.34;
+        const surf = getFootstepSurface(rt.scene, rt.playerPos.x, rt.playerPos.z);
+        const surfColor = surf === 'grass' ? '#4ade80' : surf === 'wood' ? '#f59e0b' : '#f1ece1';
+        rt.fxQueue.push({
+          x: rt.playerPos.x,
+          y: groundY + 0.14,
+          z: rt.playerPos.z,
+          color: surfColor,
+          kind: 'jump',
+        });
         if (!ridingBoard) {
-          AudioManager.playFootstep(true, getFootstepSurface(rt.scene, rt.playerPos.x, rt.playerPos.z));
+          AudioManager.playFootstep(true, surf);
         }
       }
       rt.playerPos.y = groundY;

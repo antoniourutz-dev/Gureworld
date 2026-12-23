@@ -1,6 +1,15 @@
+import { useEffect, useMemo, useRef } from 'react';
+import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
+import { AudioManager } from '../../systems/AudioManager';
+import { ZIENTZIA_CONSTELLATIONS } from '../biomeToys';
 import type { Landscape } from '../ThemedWorldsScene';
+
 export default function Realm({
+  language,
+  runtimeRef,
+  onBiomeToySolved,
+  onBiomeToyToast,
   heroLandmarkRef,
   planetOrbit1Ref,
   planetOrbit2Ref,
@@ -19,8 +28,165 @@ export default function Realm({
   mats,
   outerRingNodes,
 }: Landscape) {
+  const padRefs = useRef<(THREE.Mesh | null)[]>([]);
+  const constellationGroupRefs = useRef<(THREE.Group | null)[]>([]);
+  const litRef = useRef<Set<string>>(new Set());
+  const lastHitRef = useRef(-1);
+  const solvedRef = useRef(false);
+  const cbRef = useRef({ onBiomeToySolved, onBiomeToyToast, language });
+  cbRef.current = { onBiomeToySolved, onBiomeToyToast, language };
+
+  const constellationAssets = useMemo(() => {
+    return ZIENTZIA_CONSTELLATIONS.map((c) => {
+      const linePositions: number[] = [];
+      for (const [a, b] of c.edges) {
+        linePositions.push(...c.stars[a], ...c.stars[b]);
+      }
+      const lineGeo = new THREE.BufferGeometry();
+      lineGeo.setAttribute('position', new THREE.Float32BufferAttribute(linePositions, 3));
+      const lineMat = new THREE.LineBasicMaterial({
+        color: c.color,
+        transparent: true,
+        opacity: 0.92,
+      });
+      const starMat = new THREE.MeshBasicMaterial({ color: '#ffffff' });
+      const haloMat = new THREE.MeshBasicMaterial({
+        color: c.color,
+        transparent: true,
+        opacity: 0.55,
+      });
+      const padIdleMat = new THREE.MeshStandardMaterial({
+        color: '#1e293b',
+        emissive: c.color,
+        emissiveIntensity: 0.35,
+        roughness: 0.32,
+      });
+      const padLitMat = new THREE.MeshStandardMaterial({
+        color: c.color,
+        emissive: c.color,
+        emissiveIntensity: 1.35,
+        roughness: 0.2,
+      });
+      return { lineGeo, lineMat, starMat, haloMat, padIdleMat, padLitMat };
+    });
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      constellationAssets.forEach((a) => {
+        a.lineGeo.dispose();
+        a.lineMat.dispose();
+        a.starMat.dispose();
+        a.haloMat.dispose();
+        a.padIdleMat.dispose();
+        a.padLitMat.dispose();
+      });
+    };
+  }, [constellationAssets]);
+
+  useFrame((state) => {
+    const t = state.clock.elapsedTime;
+    const rt = runtimeRef.current;
+
+    let hitIdx = -1;
+    if (rt.scene === 'zientzia' && rt.playerPos.y < 0.85) {
+      for (let i = 0; i < ZIENTZIA_CONSTELLATIONS.length; i++) {
+        const c = ZIENTZIA_CONSTELLATIONS[i];
+        const dx = rt.playerPos.x - c.padX;
+        const dz = rt.playerPos.z - c.padZ;
+        if (dx * dx + dz * dz <= 1.45 * 1.45) {
+          hitIdx = i;
+          break;
+        }
+      }
+    }
+
+    if (hitIdx !== -1 && hitIdx !== lastHitRef.current) {
+      const c = ZIENTZIA_CONSTELLATIONS[hitIdx];
+      const isNew = !litRef.current.has(c.id);
+      litRef.current.add(c.id);
+      AudioManager.playPianoNote(c.freq, 0.95, 0.45, 'piano');
+      rt.fxQueue.push({ x: c.padX, y: 0.55, z: c.padZ, color: c.color, kind: 'star' });
+      const l = cbRef.current.language;
+      cbRef.current.onBiomeToyToast?.(
+        `✦ ${c.name[l]} (${litRef.current.size}/${ZIENTZIA_CONSTELLATIONS.length})`,
+        c.fact[l]
+      );
+      if (isNew && litRef.current.size >= ZIENTZIA_CONSTELLATIONS.length && !solvedRef.current) {
+        solvedRef.current = true;
+        AudioManager.playSuccess();
+        rt.fxQueue.push({ x: 0, y: 2.2, z: 0, color: '#38bdf8', kind: 'ring' });
+        cbRef.current.onBiomeToySolved?.('zientzia_constellations');
+      }
+    }
+    lastHitRef.current = hitIdx;
+
+    for (let i = 0; i < ZIENTZIA_CONSTELLATIONS.length; i++) {
+      const c = ZIENTZIA_CONSTELLATIONS[i];
+      const lit = litRef.current.has(c.id);
+      const pad = padRefs.current[i];
+      if (pad) {
+        const desiredMat = lit ? constellationAssets[i].padLitMat : constellationAssets[i].padIdleMat;
+        if (pad.material !== desiredMat) pad.material = desiredMat;
+        const s = lit ? 1.04 : 1 + Math.sin(t * 3 + i) * 0.04;
+        pad.scale.set(s, 1, s);
+      }
+      const grp = constellationGroupRefs.current[i];
+      if (grp) {
+        grp.visible = lit;
+        if (lit) {
+          grp.position.y = Math.sin(t * 1.4 + i) * 0.35;
+        }
+      }
+    }
+  });
+
   return (
     <group>
+      {/* DIEGETIC 3D TOY: INTERACTIVE CONSTELLATION OBSERVATORY PADS & SKY WIREFRAMES */}
+      <group name="zientzia-constellations-toy">
+        {ZIENTZIA_CONSTELLATIONS.map((c, i) => (
+          <group key={c.id}>
+            <group position={[c.padX, 0, c.padZ]}>
+              <mesh
+                ref={(el) => {
+                  padRefs.current[i] = el;
+                }}
+                position={[0, 0.07, 0]}
+                material={constellationAssets[i].padIdleMat}
+              >
+                <cylinderGeometry args={[1.15, 1.3, 0.14, 6]} />
+              </mesh>
+              <mesh position={[0, 0.22, 0]} material={mats.gold}>
+                <octahedronGeometry args={[0.24, 0]} />
+              </mesh>
+            </group>
+
+            <group
+              ref={(el) => {
+                constellationGroupRefs.current[i] = el;
+              }}
+              visible={false}
+            >
+              <lineSegments
+                geometry={constellationAssets[i].lineGeo}
+                material={constellationAssets[i].lineMat}
+              />
+              {c.stars.map((pos, sIdx) => (
+                <group key={sIdx} position={pos}>
+                  <mesh material={constellationAssets[i].starMat}>
+                    <sphereGeometry args={[0.42, 10, 10]} />
+                  </mesh>
+                  <mesh material={constellationAssets[i].haloMat}>
+                    <sphereGeometry args={[0.92, 10, 10]} />
+                  </mesh>
+                </group>
+              ))}
+            </group>
+          </group>
+        ))}
+      </group>
+
       {/* Deep-space twinkling starfield dome */}
       <points geometry={cosmicStarsGeo}>
         <pointsMaterial

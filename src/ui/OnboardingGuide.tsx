@@ -1,0 +1,229 @@
+import React from 'react';
+import { Check, Compass, Footprints, Sparkles, Star, Wind, X } from 'lucide-react';
+import type { AppLanguage } from '../types/world';
+
+export interface OnboardingProgress {
+  moved: boolean;
+  collectedStar: boolean;
+  usedSkill: boolean;
+  enteredPortal: boolean;
+}
+
+interface OnboardingGuideProps {
+  language: AppLanguage;
+  progress: OnboardingProgress;
+  isTouch: boolean;
+  nearestStarMeters: number | null;
+  onTriggerHoverboard: () => void;
+  onSkip: () => void;
+}
+
+const COPY: Record<
+  AppLanguage,
+  {
+    badge: string;
+    skip: string;
+    tryHover: string;
+    steps: {
+      move: { title: string; desktop: string; touch: string };
+      star: { title: string; hint: string; distPrefix: string };
+      skill: { title: string; hint: string };
+      portal: { title: string; hint: string };
+    };
+  }
+> = {
+  es: {
+    badge: 'Primer día en el Valle · Guía de Kimu',
+    skip: 'Saltar',
+    tryHover: 'Probar Patinete (V)',
+    steps: {
+      move: {
+        title: 'Da tus primeros pasos',
+        desktop: 'Muévete con WASD o flechas y salta con Espacio.',
+        touch: 'Usa el mando izquierdo para caminar y desliza a la derecha para mirar.',
+      },
+      star: {
+        title: 'Recoge una Estrella del Saber',
+        hint: 'Camina hacia una estrella dorada flotante en Kimu Plaza.',
+        distPrefix: 'Estrella más cercana a',
+      },
+      skill: {
+        title: 'Despega con tu Eco-Patinete',
+        hint: 'Pulsa V (o el botón) para flotar sobre el valle, o F para saludar.',
+      },
+      portal: {
+        title: 'Cruza tu primer Portal',
+        hint: 'Atraviesa cualquier arco brillante alrededor de la plaza para visitar un mundo 3D.',
+      },
+    },
+  },
+  eu: {
+    badge: 'Lehen eguna Haranean · Kimuren Gida',
+    skip: 'Saltatu',
+    tryHover: 'Probatu Patinetea (V)',
+    steps: {
+      move: {
+        title: 'Eman zure lehen pausoak',
+        desktop: 'Mugitu WASD edo geziekin eta egin salto Zuriunearekin.',
+        touch: 'Erabili ezkerreko agintea ibiltzeko eta eskuinaldea ingurura begiratzeko.',
+      },
+      star: {
+        title: 'Bildu Jakintza Izar bat',
+        hint: 'Hurbildu Kimu Plazan hegan dagoen urrezko izar batera.',
+        distPrefix: 'Izar hurbilena',
+      },
+      skill: {
+        title: 'Hegan egin Eko-Patinetearekin',
+        hint: 'Sakatu V (edo botoia) haranean irristatzeko, edo F agurtzeko.',
+      },
+      portal: {
+        title: 'Zeharkatu zure lehen Ataria',
+        hint: 'Sartu plazako edozein arku distiratsutik 3D mundu berri bat ezagutzeko.',
+      },
+    },
+  },
+  en: {
+    badge: 'First Day in the Valley · Kimu Guide',
+    skip: 'Skip',
+    tryHover: 'Try Hoverboard (V)',
+    steps: {
+      move: {
+        title: 'Take your first steps',
+        desktop: 'Move with WASD or arrow keys and jump with Space.',
+        touch: 'Use the left stick to walk and swipe on the right to look around.',
+      },
+      star: {
+        title: 'Collect a Knowledge Star',
+        hint: 'Walk up to a glowing golden star floating in Kimu Plaza.',
+        distPrefix: 'Nearest star is',
+      },
+      skill: {
+        title: 'Glide on your Eco-Hoverboard',
+        hint: 'Press V (or tap below) to glide across the valley, or F to wave.',
+      },
+      portal: {
+        title: 'Step through your first Portal',
+        hint: 'Walk through any glowing portal arch around the plaza to visit a 3D world.',
+      },
+    },
+  },
+};
+
+export const OnboardingGuide: React.FC<OnboardingGuideProps> = ({
+  language,
+  progress,
+  isTouch,
+  nearestStarMeters,
+  onTriggerHoverboard,
+  onSkip,
+}) => {
+  const copy = COPY[language];
+  const stepStates = [
+    {
+      id: 'move',
+      done: progress.moved,
+      title: copy.steps.move.title,
+      hint: isTouch ? copy.steps.move.touch : copy.steps.move.desktop,
+      Icon: Footprints,
+    },
+    {
+      id: 'star',
+      done: progress.collectedStar,
+      title: copy.steps.star.title,
+      hint:
+        nearestStarMeters !== null
+          ? `${copy.steps.star.distPrefix} ${nearestStarMeters} m · ${copy.steps.star.hint}`
+          : copy.steps.star.hint,
+      Icon: Star,
+    },
+    {
+      id: 'skill',
+      done: progress.usedSkill,
+      title: copy.steps.skill.title,
+      hint: copy.steps.skill.hint,
+      Icon: Wind,
+    },
+    {
+      id: 'portal',
+      done: progress.enteredPortal,
+      title: copy.steps.portal.title,
+      hint: copy.steps.portal.hint,
+      Icon: Compass,
+    },
+  ];
+
+  const doneCount = stepStates.filter((s) => s.done).length;
+  const activeStep = stepStates.find((s) => !s.done);
+  if (!activeStep) return null;
+  const ActiveIcon = activeStep.Icon;
+
+  return (
+    <aside
+      data-testid="onboarding-guide"
+      aria-live="polite"
+      className="fixed top-4 left-1/2 -translate-x-1/2 z-30 w-[min(92vw,420px)] pointer-events-auto"
+    >
+      <div className="storybook-card px-4 py-3 text-[#fff8df]">
+        <div className="flex items-center justify-between gap-2 mb-2">
+          <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-amber-300">
+            <Sparkles className="w-3.5 h-3.5 text-amber-300 shrink-0" />
+            {copy.badge}
+          </span>
+          <div className="flex items-center gap-2">
+            <span className="text-[11px] font-bold font-mono-num text-emerald-300">
+              {doneCount}/4
+            </span>
+            <button
+              type="button"
+              onClick={onSkip}
+              aria-label={copy.skip}
+              className="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-lg text-[11px] font-semibold text-slate-300 hover:text-white hover:bg-white/10 transition-colors"
+            >
+              <X className="w-3 h-3" />
+              {copy.skip}
+            </button>
+          </div>
+        </div>
+
+        <div className="flex items-start gap-3">
+          <div className="w-9 h-9 rounded-xl bg-emerald-500/25 border border-emerald-300/50 flex items-center justify-center shrink-0 text-emerald-200">
+            <ActiveIcon className="w-5 h-5" />
+          </div>
+          <div className="min-w-0 flex-1">
+            <div className="font-display text-sm font-bold leading-tight text-[#fff8df]">
+              {activeStep.title}
+            </div>
+            <p className="text-xs text-slate-200/90 leading-snug mt-0.5">{activeStep.hint}</p>
+            {activeStep.id === 'skill' && (
+              <button
+                type="button"
+                onClick={onTriggerHoverboard}
+                className="mt-2 inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-cyan-400 text-slate-950 text-xs font-bold shadow-sm hover:brightness-110 transition"
+              >
+                <Wind className="w-3.5 h-3.5" />
+                {copy.tryHover}
+              </button>
+            )}
+          </div>
+        </div>
+
+        <div className="mt-2.5 flex items-center gap-1.5" aria-hidden="true">
+          {stepStates.map((s) => (
+            <div
+              key={s.id}
+              className={`h-1.5 flex-1 rounded-full transition-all duration-300 flex items-center justify-end ${
+                s.done
+                  ? 'bg-emerald-400'
+                  : s.id === activeStep.id
+                    ? 'bg-amber-300/85'
+                    : 'bg-white/15'
+              }`}
+            >
+              {s.done && <Check className="w-2.5 h-2.5 text-slate-950 sr-only" />}
+            </div>
+          ))}
+        </div>
+      </div>
+    </aside>
+  );
+};

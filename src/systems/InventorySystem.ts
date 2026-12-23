@@ -247,6 +247,20 @@ export const BADGE_CATALOG: Record<string, BadgeDefinition> = {
     description: 'Exportaste una postal animada (GIF, vídeo o PDF) o creaste 3 obras en el Taller de Postales.',
     color: '#fbbf24',
   },
+  daily_champion: {
+    id: 'daily_champion',
+    title: 'Espíritu del Valle',
+    subtitle: 'Kimu Plaza · Aventura del Día',
+    description: 'Completaste los 3 retos de una Aventura del Día de Kimu y abriste el Cofre Diario.',
+    color: '#34d399',
+  },
+  wonder_explorer: {
+    id: 'wonder_explorer',
+    title: 'Explorador de Maravillas',
+    subtitle: 'Biomas 3D · Juguetes del Valle',
+    description: 'Activaste al menos 3 juguetes 3D interactivos repartidos por Ku, Natura, Zientzia e Historia.',
+    color: '#38bdf8',
+  },
 };
 
 export const INVENTORY_CATALOG: Record<string, InventoryItem> = {
@@ -1103,6 +1117,14 @@ const BADGE_I18N: Record<string, { eu: { title: string; description: string }; e
   postal_master: {
     eu: { title: 'Posta Magikoaren Maisua', description: 'Postal animatu bat esportatu (GIF, bideoa edo PDF) edo 3 obra sortu zenituen Postalen Tailerrean.' },
     en: { title: 'Master Postcard Maker', description: 'Exported an animated postcard (GIF, video, or PDF) or created 3 artworks in Postcard Studio.' },
+  },
+  daily_champion: {
+    eu: { title: 'Haraneko Espiritua', description: 'Kimuren Eguneroko Abenturako 3 erronkak osatu eta Eguneroko Kutxa ireki zenuen.' },
+    en: { title: 'Spirit of the Valley', description: 'Completed all 3 goals of Kimu’s Daily Adventure and opened the Daily Chest.' },
+  },
+  wonder_explorer: {
+    eu: { title: 'Mirarien Esploratzailea', description: 'Ku, Natura, Zientzia eta Historiako gutxienez 3 3D jostailu interaktibo aktibatu zenituen.' },
+    en: { title: 'Wonder Explorer', description: 'Activated at least 3 interactive 3D biome toys across Ku, Natura, Zientzia, and Historia.' },
   },
 };
 

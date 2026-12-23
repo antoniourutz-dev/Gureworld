@@ -1,6 +1,17 @@
+import { useEffect, useMemo, useRef } from 'react';
+import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
+import { AudioManager } from '../../systems/AudioManager';
+import { HISTORIA_ERAS } from '../biomeToys';
 import type { Landscape } from '../ThemedWorldsScene';
+
 export default function Realm({
+  language,
+  runtimeRef,
+  skyDomeMat,
+  sunLightRef,
+  onBiomeToySolved,
+  onBiomeToyToast,
   heroLandmarkRef,
   stationSpinNorthRef,
   stationSpinEastRef,
@@ -8,6 +19,136 @@ export default function Realm({
   signs,
   mats,
 }: Landscape) {
+  const { scene } = useThree();
+  const needleRef = useRef<THREE.Group>(null);
+  const padRefs = useRef<(THREE.Mesh | null)[]>([]);
+  const visitedRef = useRef<Set<string>>(new Set());
+  const activeEraIdxRef = useRef(-1);
+  const lastHitIdxRef = useRef(-1);
+  const solvedRef = useRef(false);
+  const cbRef = useRef({ onBiomeToySolved, onBiomeToyToast, language });
+  cbRef.current = { onBiomeToySolved, onBiomeToyToast, language };
+
+  const eraTargets = useMemo(
+    () => ({
+      top: new THREE.Color('#1e3a5f'),
+      mid: new THREE.Color('#d97706'),
+      horizon: new THREE.Color('#fef3c7'),
+      sun: new THREE.Color('#fde68a'),
+      angle: 0,
+    }),
+    []
+  );
+
+  const eraMats = useMemo(
+    () =>
+      HISTORIA_ERAS.map((era) => ({
+        idle: new THREE.MeshStandardMaterial({
+          color: '#3f2e21',
+          emissive: era.color,
+          emissiveIntensity: 0.32,
+          roughness: 0.42,
+        }),
+        lit: new THREE.MeshStandardMaterial({
+          color: era.color,
+          emissive: era.color,
+          emissiveIntensity: 1.25,
+          roughness: 0.22,
+        }),
+      })),
+    []
+  );
+
+  useEffect(() => {
+    return () => {
+      eraMats.forEach((m) => {
+        m.idle.dispose();
+        m.lit.dispose();
+      });
+    };
+  }, [eraMats]);
+
+  useFrame((state, rawDelta) => {
+    const dt = Math.min(rawDelta, 0.05);
+    const t = state.clock.elapsedTime;
+    const rt = runtimeRef.current;
+
+    let hitIdx = -1;
+    if (rt.scene === 'historia' && rt.playerPos.y < 0.85) {
+      for (let i = 0; i < HISTORIA_ERAS.length; i++) {
+        const era = HISTORIA_ERAS[i];
+        const dx = rt.playerPos.x - era.x;
+        const dz = rt.playerPos.z - era.z;
+        if (dx * dx + dz * dz <= 1.45 * 1.45) {
+          hitIdx = i;
+          break;
+        }
+      }
+    }
+
+    if (hitIdx !== -1 && hitIdx !== lastHitIdxRef.current) {
+      const era = HISTORIA_ERAS[hitIdx];
+      activeEraIdxRef.current = hitIdx;
+      const isNew = !visitedRef.current.has(era.id);
+      visitedRef.current.add(era.id);
+      eraTargets.top.set(era.skyTop);
+      eraTargets.mid.set(era.skyMid);
+      eraTargets.horizon.set(era.skyHorizon);
+      eraTargets.sun.set(era.sunColor);
+      eraTargets.angle = era.angle;
+
+      AudioManager.playPianoNote(era.freq, 0.95, 0.48, 'piano');
+      rt.fxQueue.push({ x: era.x, y: 0.55, z: era.z, color: era.color, kind: 'star' });
+      const l = cbRef.current.language;
+      cbRef.current.onBiomeToyToast?.(
+        `☀ ${era.name[l]} (${visitedRef.current.size}/${HISTORIA_ERAS.length})`,
+        era.hint[l]
+      );
+      if (isNew && visitedRef.current.size >= HISTORIA_ERAS.length && !solvedRef.current) {
+        solvedRef.current = true;
+        AudioManager.playSuccess();
+        rt.fxQueue.push({ x: 0, y: 1.8, z: 0, color: '#fde047', kind: 'ring' });
+        cbRef.current.onBiomeToySolved?.('historia_sundial');
+      }
+    }
+    lastHitIdxRef.current = hitIdx;
+
+    // Smoothly morph Historia's sky dome, fog, sun tint, and central Sundial needle!
+    if (activeEraIdxRef.current !== -1) {
+      const lerpFactor = 1 - Math.exp(-3.2 * dt);
+      skyDomeMat.uniforms.uTop.value.lerp(eraTargets.top, lerpFactor);
+      skyDomeMat.uniforms.uMid.value.lerp(eraTargets.mid, lerpFactor);
+      skyDomeMat.uniforms.uHorizon.value.lerp(eraTargets.horizon, lerpFactor);
+      if (scene.background instanceof THREE.Color) {
+        scene.background.lerp(eraTargets.horizon, lerpFactor);
+      }
+      if (scene.fog instanceof THREE.FogExp2) {
+        scene.fog.color.lerp(eraTargets.horizon, lerpFactor);
+      }
+      if (sunLightRef.current) {
+        sunLightRef.current.color.lerp(eraTargets.sun, lerpFactor);
+      }
+      if (needleRef.current) {
+        let diff = (eraTargets.angle - needleRef.current.rotation.y) % (Math.PI * 2);
+        if (diff > Math.PI) diff -= Math.PI * 2;
+        if (diff < -Math.PI) diff += Math.PI * 2;
+        needleRef.current.rotation.y += diff * (1 - Math.exp(-6.5 * dt));
+      }
+    }
+
+    for (let i = 0; i < HISTORIA_ERAS.length; i++) {
+      const era = HISTORIA_ERAS[i];
+      const lit = visitedRef.current.has(era.id);
+      const pad = padRefs.current[i];
+      if (pad) {
+        const desired = lit ? eraMats[i].lit : eraMats[i].idle;
+        if (pad.material !== desired) pad.material = desired;
+        const pulse = activeEraIdxRef.current === i ? 1.1 : 1 + Math.sin(t * 2.8 + i) * 0.04;
+        pad.scale.set(pulse, 1, pulse);
+      }
+    }
+  });
+
   return (
     <group>
       {/* Main warm travertine & sandstone citadel plateau */}
@@ -30,13 +171,39 @@ export default function Realm({
       <mesh position={[0, 0.028, -2.5]} rotation={[-Math.PI / 2, 0, 0]} material={mats.sandstone}>
         <planeGeometry args={[23, 2.5]} />
       </mesh>
-      {/* Central Sundial Gnomon Obelisk */}
+      {/* Central Interactive 5-Era Sundial Gnomon Obelisk & Rotating Golden Needle */}
       <mesh position={[0, 0.2, 0]} material={mats.travertine} castShadow>
         <cylinderGeometry args={[1.4, 1.65, 0.4, 16]} />
       </mesh>
       <mesh position={[0, 1.15, 0]} rotation={[0.22, 0, 0]} material={mats.gold} castShadow>
         <coneGeometry args={[0.28, 1.75, 4]} />
       </mesh>
+      <group ref={needleRef} position={[0, 0.46, 0]} name="historia-sundial-needle">
+        <mesh position={[0, 0, 1.75]} rotation={[Math.PI / 2, 0, 0]} material={mats.gold}>
+          <coneGeometry args={[0.2, 3.5, 6]} />
+        </mesh>
+      </group>
+
+      {/* DIEGETIC 3D TOY: 5 HISTORICAL ERA MEDALLIONS AROUND THE SUNDIAL */}
+      <group name="historia-5-eras-toy">
+        {HISTORIA_ERAS.map((era, i) => (
+          <group key={era.id} position={[era.x, 0, era.z]}>
+            <mesh
+              ref={(el) => {
+                padRefs.current[i] = el;
+              }}
+              position={[0, 0.07, 0]}
+              material={eraMats[i].idle}
+              receiveShadow
+            >
+              <cylinderGeometry args={[1.12, 1.26, 0.14, 12]} />
+            </mesh>
+            <mesh position={[0, 0.16, 0]} rotation={[-Math.PI / 2, 0, 0]} material={mats.gold}>
+              <ringGeometry args={[0.85, 1.05, 16]} />
+            </mesh>
+          </group>
+        ))}
+      </group>
 
       {/* NW Quadrant Landmark: Ancient Egyptian Sandstone Pyramid & Obelisk */}
       <group position={[-14.5, 0, -13.5]} rotation={[0, 0.4, 0]}>

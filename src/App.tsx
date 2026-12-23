@@ -15,7 +15,9 @@ import {
   AppLanguage,
   ArcadeCabinetId,
   AvatarCustomization,
+  BiomeToyId,
   CelebrationEvent,
+  DailyGoalEventKind,
   DialogueSession,
   DifficultyLevel,
   DistrictId,
@@ -30,6 +32,14 @@ import {
 } from './types/world';
 import type { KorrikaRunSummary } from './arcade/korrika/rewards';
 import { applyPostalReward } from './postals/rewards';
+import {
+  applyBiomeToyReward,
+  BIOME_TOY_COPY,
+  claimDailyAdventureChest,
+  recordDailyAdventureEvent,
+  type DailyAdventureGoal,
+} from './systems/DailyAdventureSystem';
+import type { OnboardingProgress } from './ui/OnboardingGuide';
 import { ALL_DISTRICTS, SCHOOL_REGISTRY } from './systems/SchoolRegistry';
 import {
   COLLECTIBLE_STARS,
@@ -181,6 +191,9 @@ export default function App({ gameState, setGameState, onMap,initialRun,initialW
     dataUrl: string;
     zoneTitle: string;
   } | null>(null);
+  const [dailyAdventureOpen, setDailyAdventureOpen] = useState(false);
+  const [onboardingMoved, setOnboardingMoved] = useState(false);
+  const [onboardingUsedSkill, setOnboardingUsedSkill] = useState(false);
   const [storybookOpen, setStorybookOpen] = useState(false);
   const [cache,setCache]=useState(-1);
   const [challenge, setChallenge] = useState<WorldId | 'daily' | 'stations' | 'beacon' | 'studio' | null>(null);
@@ -225,6 +238,62 @@ export default function App({ gameState, setGameState, onMap,initialRun,initialW
 
   const language: AppLanguage = gameState.preferences.language ?? 'es';
 
+  const onboardingActive = Boolean(
+    !gameState.narrative.onboardingCompleted && !run && songIndex === null && dedication === null
+  );
+  const onboardingProgress: OnboardingProgress = useMemo(
+    () => ({
+      moved: onboardingMoved || gameState.narrative.collectedStars.length > 0,
+      collectedStar: gameState.narrative.collectedStars.length > 0,
+      usedSkill: onboardingUsedSkill,
+      enteredPortal:
+        (gameState.narrative.visitedWorlds ?? []).length > 0 ||
+        gameState.narrative.scene !== 'exterior',
+    }),
+    [
+      onboardingMoved,
+      onboardingUsedSkill,
+      gameState.narrative.collectedStars.length,
+      gameState.narrative.visitedWorlds,
+      gameState.narrative.scene,
+    ]
+  );
+
+  useEffect(() => {
+    if (
+      !onboardingActive ||
+      !onboardingProgress.moved ||
+      !onboardingProgress.collectedStar ||
+      !onboardingProgress.usedSkill ||
+      !onboardingProgress.enteredPortal
+    ) {
+      return;
+    }
+    const t = translator(language);
+    AudioManager.playSuccess();
+    runtimeRef.current.kimuCelebrateTimer = 2.6;
+    setGameState((prev) => {
+      if (prev.narrative.onboardingCompleted) return prev;
+      return {
+        ...prev,
+        narrative: { ...prev.narrative, onboardingCompleted: true },
+        pedagogical: {
+          ...prev.pedagogical,
+          totalPoints: prev.pedagogical.totalPoints + 100,
+          coins: (prev.pedagogical.coins ?? 0) + 50,
+        },
+      };
+    });
+    setCelebration({
+      id: `onboarding_done_${Date.now()}`,
+      kind: 'quest_complete',
+      subtitle: t('Guía de Kimu Completada', 'Kimuren Gida Osatuta', 'Kimu Guide Completed'),
+      title: t('¡Bienvenido al Valle!', 'Ongi etorri Haranera!', 'Welcome to the Valley!'),
+      rewardText: t('+100 XP · +50 monedas', '+100 XP · +50 txanpon', '+100 XP · +50 coins'),
+      accentColor: '#34d399',
+    });
+  }, [onboardingActive, onboardingProgress, language, setGameState]);
+
   const crystals = useMemo(() => subjects
     .filter(id => lights(gameState.pedagogical.journey, id) === levels)
     .map(id => landmarks[id].color), [gameState.pedagogical.journey]);
@@ -250,6 +319,46 @@ export default function App({ gameState, setGameState, onMap,initialRun,initialW
     }, durationMs);
   }, []);
 
+  const creditDailyGoal = useCallback(
+    (kind: DailyGoalEventKind) => {
+      const cur = gameStateRef.current;
+      const preview = recordDailyAdventureEvent(cur, kind);
+      setGameState((prev) => recordDailyAdventureEvent(prev, kind).nextState);
+      if (preview.newlyCompletedGoals.length > 0) {
+        const goal = preview.newlyCompletedGoals[0];
+        const t = translator(cur.preferences.language ?? 'es');
+        AudioManager.playSuccess();
+        runtimeRef.current.kimuCelebrateTimer = 2.0;
+        showToast(
+          preview.chestReady
+            ? t(
+                '¡Cofre Diario de Kimu listo!',
+                'Kimuren Eguneroko Kutxa prest!',
+                'Kimu’s Daily Chest is ready!'
+              )
+            : t(
+                `Aventura del Día · ${goal.title}`,
+                `Eguneroko Abentura · ${goal.title}`,
+                `Daily Adventure · ${goal.title}`
+              ),
+          preview.chestReady
+            ? t(
+                `+${preview.xpAwarded} XP · +${preview.coinsAwarded} monedas · Abre «Hoy 3/3» para recoger tu tesoro.`,
+                `+${preview.xpAwarded} XP · +${preview.coinsAwarded} txanpon · Ireki «Gaur 3/3» altxorra hartzeko.`,
+                `+${preview.xpAwarded} XP · +${preview.coinsAwarded} coins · Open “Today 3/3” to claim your chest.`
+              )
+            : t(
+                `Reto diario completado (+${preview.xpAwarded} XP · +${preview.coinsAwarded} monedas).`,
+                `Eguneroko erronka osatuta (+${preview.xpAwarded} XP · +${preview.coinsAwarded} txanpon).`,
+                `Daily goal completed (+${preview.xpAwarded} XP · +${preview.coinsAwarded} coins).`
+              ),
+          4800
+        );
+      }
+    },
+    [showToast]
+  );
+
   useEffect(() => {
     const speaker = songIndex === null ? null : route[songIndex];
     runtimeRef.current.closeUp = speaker && songIndex !== null
@@ -265,6 +374,7 @@ export default function App({ gameState, setGameState, onMap,initialRun,initialW
         activeMiniGame ||
         activeArcadeGame ||
         postalStudioOpen ||
+        dailyAdventureOpen ||
         storybookOpen ||
         challengeOpen ||
         dialogue ||
@@ -287,6 +397,7 @@ export default function App({ gameState, setGameState, onMap,initialRun,initialW
     activeMiniGame,
     activeArcadeGame,
     postalStudioOpen,
+    dailyAdventureOpen,
     storybookOpen,
     challengeOpen,
     dialogue,
@@ -314,7 +425,7 @@ export default function App({ gameState, setGameState, onMap,initialRun,initialW
   }, [gameState.pedagogical.totalPoints, language]);
 
   useEffect(() => {
-    if (!gameState.narrative.talkedToKimuIntro && !guide) {
+    if (!gameState.narrative.talkedToKimuIntro && !guide && gameState.narrative.onboardingCompleted) {
       const t = translator(language);
       const controls = gameState.preferences.showTouchControls
         ? t('Muévete con el mando izquierdo y desliza a la derecha para mirar.',
@@ -344,6 +455,7 @@ export default function App({ gameState, setGameState, onMap,initialRun,initialW
       setActiveArcadeGame(null);
       setPostalStudioOpen(false);
       setPostalStudioInitialPhoto(null);
+      setDailyAdventureOpen(false);
       setStorybookOpen(false);
       setDialogue(null);
       runtimeRef.current.arenaRaceActive = false;
@@ -570,8 +682,9 @@ export default function App({ gameState, setGameState, onMap,initialRun,initialW
           },
         };
       });
+      creditDailyGoal('explore');
     },
-    [showToast]
+    [creditDailyGoal, showToast]
   );
 
   const handleArenaRingPass60Hz = useCallback(
@@ -677,8 +790,9 @@ export default function App({ gameState, setGameState, onMap,initialRun,initialW
           },
         };
       });
+      creditDailyGoal('explore');
     },
-    [showToast]
+    [creditDailyGoal, showToast]
   );
 
   const handleCollectRelic60Hz = useCallback(
@@ -713,8 +827,9 @@ export default function App({ gameState, setGameState, onMap,initialRun,initialW
           },
         };
       });
+      creditDailyGoal('explore');
     },
-    [showToast]
+    [creditDailyGoal, showToast]
   );
 
   const handlePortalEnter60Hz = useCallback(
@@ -784,6 +899,10 @@ export default function App({ gameState, setGameState, onMap,initialRun,initialW
         zoneTitle = getSceneTitle(rt.scene, curLang);
       }
 
+      if (rt.hasMovedOrJumped) {
+        setOnboardingMoved((prev) => (prev ? prev : true));
+      }
+
       setHud((previous) => {
         if (
           Math.abs(previous.x - px) < 0.04 &&
@@ -840,6 +959,7 @@ export default function App({ gameState, setGameState, onMap,initialRun,initialW
     }
     const next = !rt.hoverboardActive;
     rt.hoverboardActive = next;
+    setOnboardingUsedSkill(true);
     AudioManager.playHoverToggle(next);
     if (next) {
       rt.kimuCelebrateTimer = 0.8;
@@ -859,6 +979,7 @@ export default function App({ gameState, setGameState, onMap,initialRun,initialW
     const rt = runtimeRef.current;
     rt.emoteTimer = 1.4;
     rt.kimuCelebrateTimer = 1.4;
+    setOnboardingUsedSkill(true);
     AudioManager.playEmoteCheer();
   }, []);
 
@@ -1325,8 +1446,9 @@ export default function App({ gameState, setGameState, onMap,initialRun,initialW
           );
         }
       }
+      creditDailyGoal('study');
     },
-    [showToast]
+    [creditDailyGoal, showToast]
   );
 
   const executeInteractable = useCallback(
@@ -1518,6 +1640,7 @@ export default function App({ gameState, setGameState, onMap,initialRun,initialW
       activeMiniGame ||
       activeArcadeGame ||
       postalStudioOpen ||
+      dailyAdventureOpen ||
       storybookOpen ||
       challengeOpen ||
       isTransitioning
@@ -1552,6 +1675,7 @@ export default function App({ gameState, setGameState, onMap,initialRun,initialW
     activeMenu,
     activeMiniGame,
     challengeOpen,
+    dailyAdventureOpen,
     dialogue,
     dialogueIndex,
     songIndex,dedication,
@@ -1570,6 +1694,7 @@ export default function App({ gameState, setGameState, onMap,initialRun,initialW
         activeMiniGame ||
         activeArcadeGame ||
         postalStudioOpen ||
+        dailyAdventureOpen ||
         storybookOpen ||
         challengeOpen ||
         dialogue ||
@@ -1607,6 +1732,7 @@ export default function App({ gameState, setGameState, onMap,initialRun,initialW
       activeMenu,
       activeMiniGame,
       challengeOpen,
+      dailyAdventureOpen,
       dialogue,
       executeInteractable,
       isTransitioning,
@@ -1666,8 +1792,9 @@ export default function App({ gameState, setGameState, onMap,initialRun,initialW
         `+${xp} XP · +${prior.completed ? 30 : 70} monedas · ${earnedStars}/3 estrellas.`,
         5200
       );
+      creditDailyGoal('study');
     },
-    [showToast]
+    [creditDailyGoal, showToast]
   );
 
   const handleCompleteMiniGame = useCallback(
@@ -1733,8 +1860,9 @@ export default function App({ gameState, setGameState, onMap,initialRun,initialW
           : `+${xpEarned} XP ganados en este mundo dimensional.`,
         4600
       );
+      creditDailyGoal('study');
     },
-    [showToast]
+    [creditDailyGoal, showToast]
   );
 
   const handleUpdateAvatar = useCallback((patch: Partial<AvatarCustomization>) => {
@@ -1854,6 +1982,7 @@ export default function App({ gameState, setGameState, onMap,initialRun,initialW
       const cur = gameStateRef.current;
       const t = translator(cur.preferences.language ?? 'es');
       const prevStories = cur.narrative.readStories ?? [];
+      creditDailyGoal('story');
       if (prevStories.includes(storyId)) return;
       const nextCount = prevStories.length + 1;
       const unlockBadge =
@@ -1898,7 +2027,7 @@ export default function App({ gameState, setGameState, onMap,initialRun,initialW
         });
       }
     },
-    []
+    [creditDailyGoal]
   );
 
   const handleCompleteArcadeGame = useCallback(
@@ -1973,83 +2102,88 @@ export default function App({ gameState, setGameState, onMap,initialRun,initialW
           accentColor: '#e879f9',
         });
       }
+      creditDailyGoal('study');
     },
-    []
+    [creditDailyGoal]
   );
 
-  const handleCompleteKorrikaRun = useCallback((summary: KorrikaRunSummary) => {
-    runtimeRef.current.kimuCelebrateTimer = 2.4;
-    const cur = gameStateRef.current;
-    const t = translator(cur.preferences.language ?? 'es');
-    const prevBadges = cur.pedagogical.earnedBadges;
-    const unlockRunner = !prevBadges.includes('korrika_runner');
-    const qualifiesChampion =
-      summary.score >= 1500 || summary.maxStreak >= 6 || summary.bossesDefeated >= 1;
-    const unlockChampion = qualifiesChampion && !prevBadges.includes('korrika_champion');
-    const bonusXp = (unlockRunner ? 60 : 0) + (unlockChampion ? 120 : 0);
+  const handleCompleteKorrikaRun = useCallback(
+    (summary: KorrikaRunSummary) => {
+      runtimeRef.current.kimuCelebrateTimer = 2.4;
+      const cur = gameStateRef.current;
+      const t = translator(cur.preferences.language ?? 'es');
+      const prevBadges = cur.pedagogical.earnedBadges;
+      const unlockRunner = !prevBadges.includes('korrika_runner');
+      const qualifiesChampion =
+        summary.score >= 1500 || summary.maxStreak >= 6 || summary.bossesDefeated >= 1;
+      const unlockChampion = qualifiesChampion && !prevBadges.includes('korrika_champion');
+      const bonusXp = (unlockRunner ? 60 : 0) + (unlockChampion ? 120 : 0);
 
-    setGameState((prev) => {
-      const nextBadges = [...prev.pedagogical.earnedBadges];
-      if (!nextBadges.includes('korrika_runner')) nextBadges.push('korrika_runner');
-      if (qualifiesChampion && !nextBadges.includes('korrika_champion')) {
-        nextBadges.push('korrika_champion');
-      }
-      return {
-        ...prev,
-        narrative: {
-          ...prev.narrative,
-          korrikaBestScore: Math.max(prev.narrative.korrikaBestScore ?? 0, summary.score),
-          korrikaRuns: (prev.narrative.korrikaRuns ?? 0) + 1,
-          korrikaBestDistance: Math.max(
-            prev.narrative.korrikaBestDistance ?? 0,
-            summary.distance
+      setGameState((prev) => {
+        const nextBadges = [...prev.pedagogical.earnedBadges];
+        if (!nextBadges.includes('korrika_runner')) nextBadges.push('korrika_runner');
+        if (qualifiesChampion && !nextBadges.includes('korrika_champion')) {
+          nextBadges.push('korrika_champion');
+        }
+        return {
+          ...prev,
+          narrative: {
+            ...prev.narrative,
+            korrikaBestScore: Math.max(prev.narrative.korrikaBestScore ?? 0, summary.score),
+            korrikaRuns: (prev.narrative.korrikaRuns ?? 0) + 1,
+            korrikaBestDistance: Math.max(
+              prev.narrative.korrikaBestDistance ?? 0,
+              summary.distance
+            ),
+          },
+          pedagogical: {
+            ...prev.pedagogical,
+            totalPoints: prev.pedagogical.totalPoints + summary.xpEarned + bonusXp,
+            coins: (prev.pedagogical.coins ?? 0) + summary.coinsEarned,
+            earnedBadges: nextBadges,
+          },
+        };
+      });
+
+      if (unlockChampion) {
+        setCelebration({
+          id: `badge_korrika_champ_${Date.now()}`,
+          kind: 'badge_unlocked',
+          subtitle: t(
+            'Insignia Korrika Desbloqueada',
+            'Korrika Domina Desblokeatuta',
+            'Korrika Badge Unlocked'
           ),
-        },
-        pedagogical: {
-          ...prev.pedagogical,
-          totalPoints: prev.pedagogical.totalPoints + summary.xpEarned + bonusXp,
-          coins: (prev.pedagogical.coins ?? 0) + summary.coinsEarned,
-          earnedBadges: nextBadges,
-        },
-      };
-    });
-
-    if (unlockChampion) {
-      setCelebration({
-        id: `badge_korrika_champ_${Date.now()}`,
-        kind: 'badge_unlocked',
-        subtitle: t(
-          'Insignia Korrika Desbloqueada',
-          'Korrika Domina Desblokeatuta',
-          'Korrika Badge Unlocked'
-        ),
-        title: t('Campeón de Korrika', 'Korrika Txapelduna', 'Korrika Champion'),
-        rewardText: t(
-          `+${summary.coinsEarned} monedas · +${summary.xpEarned + bonusXp} XP`,
-          `+${summary.coinsEarned} txanpon · +${summary.xpEarned + bonusXp} XP`,
-          `+${summary.coinsEarned} coins · +${summary.xpEarned + bonusXp} XP`
-        ),
-        accentColor: '#fbbf24',
-      });
-    } else if (unlockRunner) {
-      setCelebration({
-        id: `badge_korrika_runner_${Date.now()}`,
-        kind: 'badge_unlocked',
-        subtitle: t(
-          'Insignia Korrika Desbloqueada',
-          'Korrika Domina Desblokeatuta',
-          'Korrika Badge Unlocked'
-        ),
-        title: t('Corredor de Korrika', 'Korrika Korrikalaria', 'Korrika Runner'),
-        rewardText: t(
-          `+${summary.coinsEarned} monedas · +${summary.xpEarned + bonusXp} XP`,
-          `+${summary.coinsEarned} txanpon · +${summary.xpEarned + bonusXp} XP`,
-          `+${summary.coinsEarned} coins · +${summary.xpEarned + bonusXp} XP`
-        ),
-        accentColor: '#38bdf8',
-      });
-    }
-  }, []);
+          title: t('Campeón de Korrika', 'Korrika Txapelduna', 'Korrika Champion'),
+          rewardText: t(
+            `+${summary.coinsEarned} monedas · +${summary.xpEarned + bonusXp} XP`,
+            `+${summary.coinsEarned} txanpon · +${summary.xpEarned + bonusXp} XP`,
+            `+${summary.coinsEarned} coins · +${summary.xpEarned + bonusXp} XP`
+          ),
+          accentColor: '#fbbf24',
+        });
+      } else if (unlockRunner) {
+        setCelebration({
+          id: `badge_korrika_runner_${Date.now()}`,
+          kind: 'badge_unlocked',
+          subtitle: t(
+            'Insignia Korrika Desbloqueada',
+            'Korrika Domina Desblokeatuta',
+            'Korrika Badge Unlocked'
+          ),
+          title: t('Corredor de Korrika', 'Korrika Korrikalaria', 'Korrika Runner'),
+          rewardText: t(
+            `+${summary.coinsEarned} monedas · +${summary.xpEarned + bonusXp} XP`,
+            `+${summary.coinsEarned} txanpon · +${summary.xpEarned + bonusXp} XP`,
+            `+${summary.coinsEarned} coins · +${summary.xpEarned + bonusXp} XP`
+          ),
+          accentColor: '#38bdf8',
+        });
+      }
+      creditDailyGoal('korrika');
+    },
+    [creditDailyGoal]
+  );
 
   const handleOpenPostalStudio = useCallback(
     (photo?: { dataUrl: string; zoneTitle: string }) => {
@@ -2119,8 +2253,9 @@ export default function App({ gameState, setGameState, onMap,initialRun,initialW
           4200
         );
       }
+      creditDailyGoal('postal');
     },
-    [showToast]
+    [creditDailyGoal, showToast]
   );
 
   const handlePostalExported = useCallback(
@@ -2177,8 +2312,138 @@ export default function App({ gameState, setGameState, onMap,initialRun,initialW
           4400
         );
       }
+      creditDailyGoal('postal');
+    },
+    [creditDailyGoal, showToast]
+  );
+
+  const handleClaimDailyChest = useCallback(() => {
+    const cur = gameStateRef.current;
+    const outcome = claimDailyAdventureChest(cur);
+    if (!outcome.claimed) return;
+    const t = translator(cur.preferences.language ?? 'es');
+    AudioManager.playSuccess();
+    runtimeRef.current.kimuCelebrateTimer = 2.8;
+    setGameState((prev) => claimDailyAdventureChest(prev).nextState);
+    setDailyAdventureOpen(false);
+    setCelebration({
+      id: `daily_chest_${Date.now()}`,
+      kind: outcome.unlockedChampionBadge ? 'badge_unlocked' : 'quest_complete',
+      subtitle: outcome.unlockedChampionBadge
+        ? t('Insignia Diaria Desbloqueada', 'Eguneroko Domina Desblokeatuta', 'Daily Badge Unlocked')
+        : t('Cofre Diario de Kimu', 'Kimuren Eguneroko Kutxa', 'Kimu’s Daily Chest'),
+      title: outcome.unlockedChampionBadge
+        ? t('Espíritu del Valle', 'Haraneko Izpiritua', 'Valley Spirit')
+        : t('¡Aventura del Día Completa!', 'Eguneroko Abentura Osatuta!', 'Daily Adventure Complete!'),
+      rewardText: t(
+        `+${outcome.xpAwarded} XP · +${outcome.coinsAwarded} monedas`,
+        `+${outcome.xpAwarded} XP · +${outcome.coinsAwarded} txanpon`,
+        `+${outcome.xpAwarded} XP · +${outcome.coinsAwarded} coins`
+      ),
+      accentColor: '#f59e0b',
+    });
+  }, []);
+
+  const handleExecuteDailyGoalAction = useCallback(
+    (action: DailyAdventureGoal['quickAction']) => {
+      setDailyAdventureOpen(false);
+      switch (action.kind) {
+        case 'travel':
+          handleFastTravel(action.districtId, true);
+          break;
+        case 'open_korrika':
+          AudioManager.playUiClick();
+          setActiveArcadeGame('korrika');
+          break;
+        case 'open_postals':
+          handleOpenPostalStudio();
+          break;
+        case 'open_blitz':
+          AudioManager.playUiClick();
+          setChallenge('daily');
+          break;
+        case 'open_stories':
+          AudioManager.playUiClick();
+          setStorybookOpen(true);
+          break;
+      }
+    },
+    [handleFastTravel, handleOpenPostalStudio]
+  );
+
+  const handleBiomeToySolved = useCallback(
+    (toyId: BiomeToyId) => {
+      const cur = gameStateRef.current;
+      const curLang: AppLanguage = cur.preferences.language ?? 'es';
+      const t = translator(curLang);
+      const outcome = applyBiomeToyReward(cur, toyId);
+      const copy = BIOME_TOY_COPY[toyId][curLang];
+      AudioManager.playSuccess();
+      runtimeRef.current.kimuCelebrateTimer = 2.6;
+      setGameState((prev) => applyBiomeToyReward(prev, toyId).nextState);
+
+      if (outcome.unlockedWonderBadge) {
+        setCelebration({
+          id: `badge_wonder_${Date.now()}`,
+          kind: 'badge_unlocked',
+          subtitle: t(
+            'Insignia 3D Desbloqueada',
+            '3D Domina Desblokeatuta',
+            '3D Wonder Badge Unlocked'
+          ),
+          title: t('Explorador de Maravillas', 'Mirarien Esploratzailea', 'Wonder Explorer'),
+          rewardText: t(
+            `+${outcome.xpAwarded} XP · +${outcome.coinsAwarded} monedas`,
+            `+${outcome.xpAwarded} XP · +${outcome.coinsAwarded} txanpon`,
+            `+${outcome.xpAwarded} XP · +${outcome.coinsAwarded} coins`
+          ),
+          accentColor: '#38bdf8',
+        });
+      } else {
+        showToast(
+          copy.title,
+          `${copy.solvedDetail} · +${outcome.xpAwarded} XP · +${outcome.coinsAwarded}`,
+          5400
+        );
+      }
     },
     [showToast]
+  );
+
+  const handleBiomeToyToast = useCallback(
+    (title: string, message: string) => {
+      showToast(title, message, 4200);
+    },
+    [showToast]
+  );
+
+  const handleSkipOnboarding = useCallback(() => {
+    AudioManager.playUiClick();
+    setGameState((prev) => ({
+      ...prev,
+      narrative: { ...prev.narrative, onboardingCompleted: true },
+    }));
+  }, []);
+
+  const handleUpdateChallenge = useCallback(
+    (pedagogical: SavedGameState['pedagogical']) => {
+      const prevPed = gameStateRef.current.pedagogical;
+      const prevDailyLen = prevPed.journey.daily?.results.length ?? 0;
+      const nextDailyLen = pedagogical.journey.daily?.results.length ?? 0;
+      const routeLen = pedagogical.journey.daily?.route.length ?? 3;
+      const finishedDailyBlitz =
+        challenge === 'daily' && nextDailyLen >= routeLen && prevDailyLen < routeLen;
+      const gainedXp = pedagogical.totalPoints > prevPed.totalPoints;
+
+      setGameState((prev) => ({ ...prev, pedagogical }));
+
+      if (finishedDailyBlitz) {
+        creditDailyGoal('blitz');
+      } else if (challenge !== 'daily' && gainedXp) {
+        creditDailyGoal('study');
+      }
+    },
+    [challenge, creditDailyGoal]
   );
 
   const handleResetProgress = useCallback(() => {
@@ -2195,12 +2460,16 @@ export default function App({ gameState, setGameState, onMap,initialRun,initialW
     setActiveArcadeGame(null);
     setPostalStudioOpen(false);
     setPostalStudioInitialPhoto(null);
+    setDailyAdventureOpen(false);
+    setOnboardingMoved(false);
+    setOnboardingUsedSkill(false);
     setStorybookOpen(false);
     setChallenge(null);
     setCache(-1);
     setDialogue(null);
     runtimeRef.current.arenaRaceActive = false;
     runtimeRef.current.hoverboardActive = false;
+    runtimeRef.current.hasMovedOrJumped = false;
     transitionToScene('exterior', [0, 0, 9.2], Math.PI);
     showToast(
       t('Progreso reiniciado', 'Aurrerapena berrezarrita', 'Progress reset'),
@@ -2222,6 +2491,8 @@ export default function App({ gameState, setGameState, onMap,initialRun,initialW
     } else if (postalStudioOpen) {
       setPostalStudioOpen(false);
       setPostalStudioInitialPhoto(null);
+    } else if (dailyAdventureOpen) {
+      setDailyAdventureOpen(false);
     } else if (storybookOpen) {
       setStorybookOpen(false);
     } else if (activeMiniGame) {
@@ -2245,6 +2516,7 @@ export default function App({ gameState, setGameState, onMap,initialRun,initialW
     activeMenu,
     activeMiniGame,
     challengeOpen,
+    dailyAdventureOpen,
     dialogue,
     postalStudioOpen,
     storybookOpen,
@@ -2300,7 +2572,9 @@ export default function App({ gameState, setGameState, onMap,initialRun,initialW
     !postalStudioOpen &&
     !challengeOpen &&
     !isTransitioning;
-  const audioDucked = Boolean(dialogue || activeMenu || storybookOpen || atlasOpen);
+  const audioDucked = Boolean(
+    dialogue || activeMenu || storybookOpen || dailyAdventureOpen || atlasOpen
+  );
 
   useEffect(() => {
     AudioManager.setAmbience(
@@ -2363,6 +2637,7 @@ export default function App({ gameState, setGameState, onMap,initialRun,initialW
             activeMiniGame ||
             activeArcadeGame ||
             postalStudioOpen ||
+            dailyAdventureOpen ||
             storybookOpen ||
             challengeOpen ||
             atlasOpen
@@ -2395,10 +2670,12 @@ export default function App({ gameState, setGameState, onMap,initialRun,initialW
         onMelodySolved={handleMelodySolved60Hz}
         onPortalEnter={handlePortalEnter60Hz}
         onPortalReturn={handlePortalReturn60Hz}
+        onBiomeToySolved={handleBiomeToySolved}
+        onBiomeToyToast={handleBiomeToyToast}
       />
 
       {cache!==-1&&<Cache index={cache} lang={language} onClose={()=>setCache(-1)}
-        bonus={gameState.narrative.collectedChests.length>=2&&!gameState.pedagogical.earnedBadges.includes('treasure_finder')} onOpen={v=>{runtimeRef.current.kimuCelebrateTimer=2;setGameState(prev=>openCache(prev,cache,v))}}/>}
+        bonus={gameState.narrative.collectedChests.length>=2&&!gameState.pedagogical.earnedBadges.includes('treasure_finder')} onOpen={v=>{runtimeRef.current.kimuCelebrateTimer=2;setGameState(prev=>openCache(prev,cache,v));creditDailyGoal('explore');}}/>}
       {atlasOpen&&<AtlasBook lang={language} atlas={atlas} close={()=>setAtlasOpen(false)}
         equip={equipped=>setGameState(g=>({...g,pedagogical:{...g.pedagogical,atlas:{...g.pedagogical.atlas,equipped}}}))}
         launch={r=>{setAtlasOpen(false);setRun(r)}}/>}
@@ -2470,7 +2747,7 @@ export default function App({ gameState, setGameState, onMap,initialRun,initialW
         }}
         onOpenDailyBlitz={() => setChallenge('daily')}
         onCloseChallenge={() => setChallenge(null)}
-        onUpdateChallenge={pedagogical=>setGameState(prev=>({...prev,pedagogical}))}
+        onUpdateChallenge={handleUpdateChallenge}
         onMap={()=>{savePosition();onMap();}}
         dialogue={dialogue}
         dialogueIndex={dialogueIndex}
@@ -2507,6 +2784,17 @@ export default function App({ gameState, setGameState, onMap,initialRun,initialW
         onUpdatePreferences={handleUpdatePreferences}
         onRespawn={handleRespawn}
         onResetProgress={handleResetProgress}
+        dailyAdventureOpen={dailyAdventureOpen}
+        onOpenDailyAdventure={() => {
+          AudioManager.playUiClick();
+          setDailyAdventureOpen(true);
+        }}
+        onCloseDailyAdventure={() => setDailyAdventureOpen(false)}
+        onExecuteDailyGoalAction={handleExecuteDailyGoalAction}
+        onClaimDailyChest={handleClaimDailyChest}
+        onboardingActive={onboardingActive}
+        onboardingProgress={onboardingProgress}
+        onSkipOnboarding={handleSkipOnboarding}
       />}
     </main>
   );

@@ -80,6 +80,9 @@ export function createInitialGameState(): SavedGameState {
       korrikaBestDistance: 0,
       postalsCreated: 0,
       postalsExported: 0,
+      onboardingCompleted: false,
+      solvedBiomeToys: [],
+      dailyAdventuresCompleted: 0,
       bestArenaTimeSec: null,
       melodyPuzzleSolved: false,
       customizedStyleOnce: false,
@@ -291,6 +294,33 @@ export class ProgressManager {
             typeof parsed.narrative?.postalsExported === 'number'
               ? parsed.narrative.postalsExported
               : fallback.narrative.postalsExported,
+          onboardingCompleted:
+            typeof parsed.narrative?.onboardingCompleted === 'boolean'
+              ? parsed.narrative.onboardingCompleted
+              : Boolean(
+                  parsed.narrative?.talkedToKimuIntro ||
+                    (Array.isArray(parsed.narrative?.collectedStars) &&
+                      parsed.narrative.collectedStars.length > 0) ||
+                    (Array.isArray(parsed.narrative?.visitedWorlds) &&
+                      parsed.narrative.visitedWorlds.length > 0)
+                ),
+          solvedBiomeToys: Array.isArray(parsed.narrative?.solvedBiomeToys)
+            ? parsed.narrative.solvedBiomeToys
+            : fallback.narrative.solvedBiomeToys,
+          dailyAdventure:
+            parsed.narrative?.dailyAdventure &&
+            typeof parsed.narrative.dailyAdventure.dateKey === 'string' &&
+            Array.isArray(parsed.narrative.dailyAdventure.completedGoalIds)
+              ? {
+                  dateKey: parsed.narrative.dailyAdventure.dateKey,
+                  completedGoalIds: parsed.narrative.dailyAdventure.completedGoalIds,
+                  chestClaimed: Boolean(parsed.narrative.dailyAdventure.chestClaimed),
+                }
+              : undefined,
+          dailyAdventuresCompleted:
+            typeof parsed.narrative?.dailyAdventuresCompleted === 'number'
+              ? parsed.narrative.dailyAdventuresCompleted
+              : fallback.narrative.dailyAdventuresCompleted,
           completedQuests: Array.isArray(parsed.narrative?.completedQuests)
             ? parsed.narrative.completedQuests
             : fallback.narrative.completedQuests,

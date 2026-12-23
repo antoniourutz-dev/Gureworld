@@ -16,7 +16,7 @@ import {
 import { getExplorerLevelTitle } from '../src/systems/i18n';
 import { ProgressManager, createInitialGameState } from '../src/systems/ProgressManager';
 import { INTERACTIVE_STORIES } from '../src/ui/StorybookModal';
-import { InteractionSystem, localizeInteractable } from '../src/systems/InteractionSystem';
+import { InteractionSystem, localizeInteractable, WORLD_RELICS } from '../src/systems/InteractionSystem';
 import { computeKorrikaGureworldRewards } from '../src/arcade/korrika/rewards';
 import { getKorrikaCopy } from '../src/arcade/korrika/i18n';
 import { buildAdventurePlan, createInitialRunStats } from '../src/arcade/korrika/game/rules';
@@ -38,6 +38,22 @@ import { PageStrip } from '../src/postals/components/PageStrip';
 import { KidsTools } from '../src/postals/components/Personalize';
 import { QuickLook } from '../src/postals/components/QuickLook';
 import { ExportModal } from '../src/postals/components/Modals';
+import {
+  applyBiomeToyReward,
+  BIOME_TOY_COPY,
+  claimDailyAdventureChest,
+  getDailyAdventureGoals,
+  normalizeDailyAdventure,
+  recordDailyAdventureEvent,
+} from '../src/systems/DailyAdventureSystem';
+import {
+  HISTORIA_ERAS,
+  KU_FRACTION_STONES,
+  NATURA_WIND_UPDRAFTS,
+  ZIENTZIA_CONSTELLATIONS,
+} from '../src/world/biomeToys';
+import { OnboardingGuide } from '../src/ui/OnboardingGuide';
+import { DailyAdventureModal } from '../src/ui/DailyAdventureModal';
 
 test('resolveCameraPosition blocks rays through exterior fountain and arena pillars', () => {
   const out = new THREE.Vector3();
@@ -546,6 +562,230 @@ test('Postal Studio editor panels (RightInspector, TextStyles, LeftToolPanel, De
     );
   }
 });
+
+test('DailyAdventureSystem: deterministic daily goals, chest rewards, and biome toy wonder badge', () => {
+  const dateKey = '2026-12-23';
+  const goalsEs = getDailyAdventureGoals(dateKey, 'es');
+  const goalsEu = getDailyAdventureGoals(dateKey, 'eu');
+  const goalsEn = getDailyAdventureGoals(dateKey, 'en');
+
+  assert.equal(goalsEs.length, 3);
+  assert.deepEqual(
+    goalsEs.map((g) => g.id),
+    goalsEu.map((g) => g.id)
+  );
+  assert.deepEqual(
+    goalsEs.map((g) => g.id),
+    goalsEn.map((g) => g.id)
+  );
+  assert.deepEqual(
+    goalsEs.map((g) => g.slot),
+    [0, 1, 2]
+  );
+
+  // Start fresh and complete all 3 daily goals via their matching event kinds
+  let state = createInitialGameState();
+  const startXp = state.pedagogical.totalPoints;
+  const startCoins = state.pedagogical.coins;
+
+  for (let i = 0; i < goalsEs.length; i++) {
+    const goal = goalsEs[i];
+    const outcome = recordDailyAdventureEvent(state, goal.eventKinds[0], dateKey);
+    assert.equal(outcome.newlyCompletedGoals.length, 1);
+    assert.equal(outcome.newlyCompletedGoals[0].id, goal.id);
+    assert.equal(outcome.xpAwarded, goal.rewardXp);
+    assert.equal(outcome.coinsAwarded, goal.rewardCoins);
+    assert.equal(outcome.chestReady, i === goalsEs.length - 1);
+    state = outcome.nextState;
+  }
+
+  assert.equal(state.narrative.dailyAdventure?.completedGoalIds.length, 3);
+  assert.ok(state.pedagogical.totalPoints > startXp);
+  assert.ok(state.pedagogical.coins > startCoins);
+
+  // Claim daily chest once -> awards XP, coins, and daily_champion badge
+  const chest1 = claimDailyAdventureChest(state, dateKey);
+  assert.equal(chest1.claimed, true);
+  assert.equal(chest1.unlockedChampionBadge, true);
+  assert.equal(chest1.xpAwarded, 200);
+  assert.equal(chest1.coinsAwarded, 105);
+  assert.ok(chest1.nextState.pedagogical.earnedBadges.includes('daily_champion'));
+  assert.equal(chest1.nextState.narrative.dailyAdventuresCompleted, 1);
+
+  // Claiming twice on same day is strictly idempotent
+  const chest2 = claimDailyAdventureChest(chest1.nextState, dateKey);
+  assert.equal(chest2.claimed, false);
+  assert.equal(chest2.xpAwarded, 0);
+
+  // Day rollover resets dailyAdventure cleanly
+  const nextDay = normalizeDailyAdventure(chest1.nextState.narrative.dailyAdventure, '2026-12-24');
+  assert.equal(nextDay.dateKey, '2026-12-24');
+  assert.equal(nextDay.completedGoalIds.length, 0);
+  assert.equal(nextDay.chestClaimed, false);
+
+  // Biome toys: solving 3 distinct toys unlocks wonder_explorer badge and credits 'toy' daily goal
+  let toyState = createInitialGameState();
+  const r1 = applyBiomeToyReward(toyState, 'ku_fractions', '2026-12-24');
+  assert.equal(r1.firstTime, true);
+  assert.equal(r1.unlockedWonderBadge, false);
+  assert.ok(r1.dailyGoalCompleted, 'First biome toy should also credit slot-2 daily goal');
+  toyState = r1.nextState;
+
+  // Replay of same toy grants smaller replay reward and does not duplicate solvedBiomeToys
+  const r1Replay = applyBiomeToyReward(toyState, 'ku_fractions', '2026-12-24');
+  assert.equal(r1Replay.firstTime, false);
+  assert.equal(r1Replay.nextState.narrative.solvedBiomeToys?.length, 1);
+  toyState = r1Replay.nextState;
+
+  const r2 = applyBiomeToyReward(toyState, 'natura_updrafts', '2026-12-24');
+  assert.equal(r2.unlockedWonderBadge, false);
+  toyState = r2.nextState;
+
+  const r3 = applyBiomeToyReward(toyState, 'zientzia_constellations', '2026-12-24');
+  assert.equal(r3.unlockedWonderBadge, true);
+  assert.ok(r3.nextState.pedagogical.earnedBadges.includes('wonder_explorer'));
+  assert.equal(r3.nextState.narrative.solvedBiomeToys?.length, 3);
+
+  // Every biome toy has trilingual copy
+  for (const toyId of Object.keys(BIOME_TOY_COPY) as Array<keyof typeof BIOME_TOY_COPY>) {
+    for (const lang of ['es', 'eu', 'en'] as const) {
+      assert.ok(BIOME_TOY_COPY[toyId][lang].title.length > 4);
+      assert.ok(BIOME_TOY_COPY[toyId][lang].solvedDetail.length > 10);
+    }
+  }
+});
+
+test('ProgressManager.restore keeps backward compatibility for onboardingCompleted and biome toys', () => {
+  // Fresh new save -> onboardingCompleted starts false
+  const fresh = createInitialGameState();
+  assert.equal(fresh.narrative.onboardingCompleted, false);
+  assert.deepEqual(fresh.narrative.solvedBiomeToys, []);
+
+  // Legacy veteran save (missing onboardingCompleted, but already talked to Kimu or collected stars)
+  const legacyVeteran = createInitialGameState();
+  legacyVeteran.narrative.talkedToKimuIntro = true;
+  delete legacyVeteran.narrative.onboardingCompleted;
+  delete legacyVeteran.narrative.solvedBiomeToys;
+  delete legacyVeteran.narrative.dailyAdventure;
+  const restoredVeteran = ProgressManager.restore(JSON.stringify(legacyVeteran));
+  assert.equal(restoredVeteran.narrative.onboardingCompleted, true);
+  assert.deepEqual(restoredVeteran.narrative.solvedBiomeToys, []);
+  assert.equal(restoredVeteran.narrative.dailyAdventuresCompleted, 0);
+
+  // Legacy brand-new save (no progress at all) -> onboardingCompleted stays false
+  const legacyFresh = createInitialGameState();
+  delete legacyFresh.narrative.onboardingCompleted;
+  const restoredFresh = ProgressManager.restore(JSON.stringify(legacyFresh));
+  assert.equal(restoredFresh.narrative.onboardingCompleted, false);
+});
+
+test('3D biome toy coordinates stay inside island bounds and clear of workbench, stations, spawn, and relics', () => {
+  const stations: [number, number][] = [
+    [0, -12.2],
+    [12.2, -2.5],
+    [-12.2, -2.5],
+    [0, 15.8],
+    [0, 11.2],
+  ];
+
+  const checkPad = (world: 'ku' | 'natura' | 'zientzia' | 'historia', id: string, x: number, z: number) => {
+    const radial = Math.hypot(x, z);
+    assert.ok(radial <= 16.5, `${world}:${id} radial=${radial.toFixed(2)} exceeds safe island radius`);
+
+    // Must NOT overlap the shared workbench collider x in [0.55, 3.65], z in [0.7, 3.8] (with 1.1m pad margin)
+    const hitsBench = x >= -0.55 && x <= 4.75 && z >= -0.4 && z <= 4.9;
+    assert.equal(hitsBench, false, `${world}:${id} at (${x},${z}) overlaps workbench collider`);
+
+    // Must stay clear of north/east/west stations, return portal, and spawn point
+    for (const [sx, sz] of stations) {
+      const d = Math.hypot(x - sx, z - sz);
+      assert.ok(d >= 2.8, `${world}:${id} too close (${d.toFixed(2)}m) to station (${sx},${sz})`);
+    }
+
+    // Must stay clear of world relics in that same biome
+    for (const relic of WORLD_RELICS.filter((r) => r.worldId === world)) {
+      const d = Math.hypot(x - relic.position[0], z - relic.position[2]);
+      assert.ok(d >= 2.2, `${world}:${id} too close (${d.toFixed(2)}m) to relic ${relic.id}`);
+    }
+  };
+
+  for (let i = 0; i < KU_FRACTION_STONES.length; i++) {
+    const s = KU_FRACTION_STONES[i];
+    checkPad('ku', s.id, s.x, s.z);
+    if (i > 0) {
+      assert.ok(s.value > KU_FRACTION_STONES[i - 1].value, 'Ku fraction stones must be strictly ascending');
+    }
+  }
+  for (const u of NATURA_WIND_UPDRAFTS) {
+    checkPad('natura', u.id, u.x, u.z);
+    assert.ok(u.orbY >= 2.8 && u.orbY <= 4.5);
+  }
+  for (const c of ZIENTZIA_CONSTELLATIONS) {
+    checkPad('zientzia', c.id, c.padX, c.padZ);
+    for (const [a, b] of c.edges) {
+      assert.ok(a >= 0 && a < c.stars.length && b >= 0 && b < c.stars.length);
+    }
+  }
+  for (const e of HISTORIA_ERAS) {
+    checkPad('historia', e.id, e.x, e.z);
+  }
+});
+
+test('OnboardingGuide and DailyAdventureModal SSR render cleanly in ES, EU, and EN', () => {
+  const noop = () => {};
+  const dateKey = '2026-12-23';
+  const freshState = createInitialGameState();
+  const readyState = createInitialGameState();
+  readyState.narrative.dailyAdventure = {
+    dateKey,
+    completedGoalIds: getDailyAdventureGoals(dateKey, 'es').map((g) => g.id),
+    chestClaimed: false,
+  };
+
+  for (const lang of ['es', 'eu', 'en'] as const) {
+    const guideHtml = renderToStaticMarkup(
+      React.createElement(OnboardingGuide, {
+        language: lang,
+        progress: { moved: true, collectedStar: false, usedSkill: false, enteredPortal: false },
+        isTouch: false,
+        nearestStarMeters: 7,
+        onTriggerHoverboard: noop,
+        onSkip: noop,
+      })
+    );
+    assert.ok(guideHtml.includes('data-testid="onboarding-guide"'));
+    assert.ok(guideHtml.includes('1/4'));
+
+    const freshModalHtml = renderToStaticMarkup(
+      React.createElement(DailyAdventureModal, {
+        language: lang,
+        gameState: freshState,
+        dateKey,
+        onExecuteGoalAction: noop,
+        onClaimChest: noop,
+        onTravelDistrict: noop,
+        onClose: noop,
+      })
+    );
+    assert.ok(freshModalHtml.includes('data-testid="daily-adventure-modal"'));
+    assert.equal(freshModalHtml.includes('data-testid="claim-daily-chest"'), false);
+
+    const readyModalHtml = renderToStaticMarkup(
+      React.createElement(DailyAdventureModal, {
+        language: lang,
+        gameState: readyState,
+        dateKey,
+        onExecuteGoalAction: noop,
+        onClaimChest: noop,
+        onTravelDistrict: noop,
+        onClose: noop,
+      })
+    );
+    assert.ok(readyModalHtml.includes('data-testid="daily-adventure-modal"'));
+    assert.ok(readyModalHtml.includes('data-testid="claim-daily-chest"'));
+  }
+});
+
 
 
 

@@ -29,63 +29,63 @@ interface SkyTheme {
 
 const SKY_THEMES: Record<SkyPreset, SkyTheme> = {
   morning: {
-    topColor: '#4c8ac9',
-    midColor: '#98c7ea',
-    horizonColor: '#e4dfd2',
+    topColor: '#4888cb',
+    midColor: '#9bcceb',
+    horizonColor: '#ece4d3',
     sunPos: [72, 46, 52],
     sunColor: '#ffe7be',
-    sunIntensity: 1.55,
-    hemiSky: '#d4eaff',
-    hemiGround: '#4d6f49',
-    hemiIntensity: 0.88,
-    cloudColor: '#fff9f0',
-    ridgeNear: '#4d8278',
-    ridgeFar: '#86aeb8',
+    sunIntensity: 1.62,
+    hemiSky: '#d8eeff',
+    hemiGround: '#54784d',
+    hemiIntensity: 0.92,
+    cloudColor: '#fffaf2',
+    ridgeNear: '#4d857b',
+    ridgeFar: '#8ab1bc',
     isNight: false,
   },
   noon: {
-    topColor: '#367bc7',
-    midColor: '#87c1ea',
-    horizonColor: '#cbe4f2',
+    topColor: '#2f78c8',
+    midColor: '#84c2ee',
+    horizonColor: '#d0e8f4',
     sunPos: [-51, 65, 36],
-    sunColor: '#fff6e3',
-    sunIntensity: 2.25,
-    hemiSky: '#d8f0ff',
-    hemiGround: '#547b49',
-    hemiIntensity: 1.25,
+    sunColor: '#fff6e1',
+    sunIntensity: 2.3,
+    hemiSky: '#ddf2ff',
+    hemiGround: '#5b8452',
+    hemiIntensity: 1.28,
     cloudColor: '#ffffff',
-    ridgeNear: '#48817b',
-    ridgeFar: '#7faec9',
+    ridgeNear: '#47847d',
+    ridgeFar: '#82b2ce',
     isNight: false,
   },
   sunset: {
-    topColor: '#2c4875',
-    midColor: '#b56e62',
-    horizonColor: '#f2b880',
-    sunPos: [-78, 28, -42],
-    sunColor: '#ffb573',
-    sunIntensity: 1.65,
-    hemiSky: '#ffd2a8',
-    hemiGround: '#3d523c',
-    hemiIntensity: 0.78,
-    cloudColor: '#ffe0c2',
-    ridgeNear: '#584e66',
-    ridgeFar: '#946d7a',
+    topColor: '#29406e',
+    midColor: '#d0715f',
+    horizonColor: '#f7ba7d',
+    sunPos: [-78, 26, -42],
+    sunColor: '#ffba73',
+    sunIntensity: 1.75,
+    hemiSky: '#ffd9b0',
+    hemiGround: '#435840',
+    hemiIntensity: 0.84,
+    cloudColor: '#ffe3c4',
+    ridgeNear: '#5d4d68',
+    ridgeFar: '#9d6e7b',
     isNight: false,
   },
   night: {
-    topColor: '#071124',
-    midColor: '#102342',
-    horizonColor: '#1d3659',
+    topColor: '#071126',
+    midColor: '#122749',
+    horizonColor: '#1f3b61',
     sunPos: [-52, 62, 48],
-    sunColor: '#cfe5ff',
-    sunIntensity: 0.95,
-    hemiSky: '#5c83b8',
-    hemiGround: '#1a2f2e',
-    hemiIntensity: 0.56,
-    cloudColor: '#324869',
-    ridgeNear: '#152b44',
-    ridgeFar: '#1d395c',
+    sunColor: '#d2e8ff',
+    sunIntensity: 1.0,
+    hemiSky: '#638cc2',
+    hemiGround: '#1b3332',
+    hemiIntensity: 0.6,
+    cloudColor: '#344c6e',
+    ridgeNear: '#162f4b',
+    ridgeFar: '#1f3e63',
     isNight: true,
   },
 };
@@ -131,9 +131,10 @@ const SHADOW_FRUSTUM_HALF = 38;
 
 /**
  * SkyAndAtmosphere: Procedural Basque Valley gradient sky dome (Morning/Noon/Sunset/Starry Night),
- * player-anchored texel-snapped directional shadows, layered Basque mountain silhouette horizons,
- * glowing sun/moon disc, twinkling starfield dome, drifting stylized clouds, soaring mountain birds,
- * floating sunlit motes / golden fireflies, and a scenic gliding IkasiGune hot-air balloon.
+ * smooth time-lapse preset interpolation, player-anchored texel-snapped directional shadows,
+ * layered Basque mountain silhouette horizons, glowing sun/moon disc, twinkling starfield dome,
+ * drifting stylized clouds, soaring mountain birds, floating sunlit motes / golden fireflies,
+ * and a scenic gliding IkasiGune hot-air balloon.
  */
 export const SkyAndAtmosphere: React.FC<SkyAndAtmosphereProps> = ({
   skyPreset,
@@ -145,6 +146,7 @@ export const SkyAndAtmosphere: React.FC<SkyAndAtmosphereProps> = ({
   const theme = SKY_THEMES[skyPreset];
 
   const sunLightRef = useRef<THREE.DirectionalLight>(null);
+  const hemiLightRef = useRef<THREE.HemisphereLight>(null);
   const sunTargetObj = useMemo(() => new THREE.Object3D(), []);
   const cloudsGroupRef = useRef<THREE.Group>(null);
   const birdsGroupRef = useRef<THREE.Group>(null);
@@ -153,29 +155,60 @@ export const SkyAndAtmosphere: React.FC<SkyAndAtmosphereProps> = ({
   const starsDomeRef = useRef<THREE.Points>(null);
   const balloonRef = useRef<THREE.Group>(null);
 
+  const skyTargets = useMemo(
+    () => ({
+      top: new THREE.Color(theme.topColor),
+      mid: new THREE.Color(theme.midColor),
+      horizon: new THREE.Color(theme.horizonColor),
+      sunGlow: new THREE.Color(theme.sunColor),
+      sunDir: new THREE.Vector3(...theme.sunPos).normalize(),
+      hemiSky: new THREE.Color(theme.hemiSky),
+      hemiGround: new THREE.Color(theme.hemiGround),
+      glowStrength: theme.isNight ? 0.16 : 0.44,
+      sunIntensity: theme.sunIntensity,
+      hemiIntensity: theme.hemiIntensity,
+    }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    []
+  );
+
   const shadowsEnabled = !isSoftwareGl && graphicsQuality !== 'low';
   const shadowSize = graphicsQuality === 'high' ? 2048 : 1024;
 
   useEffect(() => {
-    const horizon = new THREE.Color(theme.horizonColor);
-    scene.background = horizon;
+    if (!(scene.background instanceof THREE.Color)) {
+      scene.background = new THREE.Color(theme.horizonColor);
+    }
     const fogDensity =
-      graphicsQuality === 'low' ? 0.0064 : graphicsQuality === 'medium' ? 0.0044 : 0.0033;
-    scene.fog = new THREE.FogExp2(theme.horizonColor, fogDensity);
+      graphicsQuality === 'low' ? 0.0064 : graphicsQuality === 'medium' ? 0.0044 : 0.0031;
+    if (!(scene.fog instanceof THREE.FogExp2)) {
+      scene.fog = new THREE.FogExp2(theme.horizonColor, fogDensity);
+    } else {
+      scene.fog.density = fogDensity;
+    }
     return () => {
       scene.fog = null;
     };
-  }, [scene, theme.horizonColor, graphicsQuality]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [scene, graphicsQuality]);
 
   // Attach directional sun target to the Three.js scene so player-anchored shadows update cleanly
   useEffect(() => {
     scene.add(sunTargetObj);
     if (sunLightRef.current) {
       sunLightRef.current.target = sunTargetObj;
+      sunLightRef.current.color.copy(skyTargets.sunGlow);
+      sunLightRef.current.intensity = skyTargets.sunIntensity;
+    }
+    if (hemiLightRef.current) {
+      hemiLightRef.current.color.copy(skyTargets.hemiSky);
+      hemiLightRef.current.groundColor.copy(skyTargets.hemiGround);
+      hemiLightRef.current.intensity = skyTargets.hemiIntensity;
     }
     return () => {
       scene.remove(sunTargetObj);
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [scene, sunTargetObj]);
 
   const skyShaderMat = useMemo(() => {
@@ -217,7 +250,7 @@ export const SkyAndAtmosphere: React.FC<SkyAndAtmosphereProps> = ({
           float sunDot = max(dot(dir, normalize(uSunDir)), 0.0);
           float haloWide = pow(sunDot, 5.0) * uGlowStrength * 0.65;
           float haloCore = pow(sunDot, 36.0) * uGlowStrength * 1.15;
-          float horizonBand = exp(-abs(h - 0.04) * 14.0) * 0.16;
+          float horizonBand = exp(-abs(h - 0.035) * 13.0) * 0.2;
           col += uSunGlow * (haloWide + haloCore + horizonBand * uGlowStrength);
           gl_FragColor = vec4(col, 1.0);
           #include <tonemapping_fragment>
@@ -228,17 +261,21 @@ export const SkyAndAtmosphere: React.FC<SkyAndAtmosphereProps> = ({
   }, []);
 
   useEffect(() => {
-    skyShaderMat.uniforms.uTop.value.set(theme.topColor);
-    skyShaderMat.uniforms.uMid.value.set(theme.midColor);
-    skyShaderMat.uniforms.uHorizon.value.set(theme.horizonColor);
-    skyShaderMat.uniforms.uSunDir.value.set(...theme.sunPos).normalize();
-    skyShaderMat.uniforms.uSunGlow.value.set(theme.sunColor);
-    skyShaderMat.uniforms.uGlowStrength.value = theme.isNight
+    skyTargets.top.set(theme.topColor);
+    skyTargets.mid.set(theme.midColor);
+    skyTargets.horizon.set(theme.horizonColor);
+    skyTargets.sunDir.set(...theme.sunPos).normalize();
+    skyTargets.sunGlow.set(theme.sunColor);
+    skyTargets.hemiSky.set(theme.hemiSky);
+    skyTargets.hemiGround.set(theme.hemiGround);
+    skyTargets.glowStrength = theme.isNight
       ? 0.16
       : skyPreset === 'sunset'
-        ? 0.62
-        : 0.42;
-  }, [skyShaderMat, theme, skyPreset]);
+        ? 0.66
+        : 0.44;
+    skyTargets.sunIntensity = theme.sunIntensity;
+    skyTargets.hemiIntensity = theme.hemiIntensity;
+  }, [skyTargets, theme, skyPreset]);
 
   useEffect(() => {
     return () => {
@@ -338,6 +375,42 @@ export const SkyAndAtmosphere: React.FC<SkyAndAtmosphereProps> = ({
   useFrame((state, rawDelta) => {
     const dt = Math.min(rawDelta, 0.05);
     const t = state.clock.elapsedTime;
+    const skyLerp = 1 - Math.exp(-3.4 * dt);
+
+    // Smooth cinematic interpolation across Dawn / Noon / Sunset / Night transitions
+    skyShaderMat.uniforms.uTop.value.lerp(skyTargets.top, skyLerp);
+    skyShaderMat.uniforms.uMid.value.lerp(skyTargets.mid, skyLerp);
+    skyShaderMat.uniforms.uHorizon.value.lerp(skyTargets.horizon, skyLerp);
+    skyShaderMat.uniforms.uSunGlow.value.lerp(skyTargets.sunGlow, skyLerp);
+    skyShaderMat.uniforms.uSunDir.value.lerp(skyTargets.sunDir, skyLerp).normalize();
+    skyShaderMat.uniforms.uGlowStrength.value = THREE.MathUtils.lerp(
+      skyShaderMat.uniforms.uGlowStrength.value,
+      skyTargets.glowStrength,
+      skyLerp
+    );
+    if (scene.background instanceof THREE.Color) {
+      scene.background.lerp(skyTargets.horizon, skyLerp);
+    }
+    if (scene.fog instanceof THREE.FogExp2) {
+      scene.fog.color.lerp(skyTargets.horizon, skyLerp);
+    }
+    if (hemiLightRef.current) {
+      hemiLightRef.current.color.lerp(skyTargets.hemiSky, skyLerp);
+      hemiLightRef.current.groundColor.lerp(skyTargets.hemiGround, skyLerp);
+      hemiLightRef.current.intensity = THREE.MathUtils.lerp(
+        hemiLightRef.current.intensity,
+        skyTargets.hemiIntensity,
+        skyLerp
+      );
+    }
+    if (sunLightRef.current) {
+      sunLightRef.current.color.lerp(skyTargets.sunGlow, skyLerp);
+      sunLightRef.current.intensity = THREE.MathUtils.lerp(
+        sunLightRef.current.intensity,
+        skyTargets.sunIntensity,
+        skyLerp
+      );
+    }
 
     // Anchor directional shadow frustum to player position (snapped to shadow texel grid to avoid shimmer)
     if (sunLightRef.current && runtimeRef?.current) {
@@ -480,12 +553,10 @@ export const SkyAndAtmosphere: React.FC<SkyAndAtmosphereProps> = ({
       </group>
 
       {/* Primary Lighting Rig synchronized with Sky Preset + player-anchored crisp shadow map */}
-      <hemisphereLight args={[theme.hemiSky, theme.hemiGround, theme.hemiIntensity]} />
+      <hemisphereLight ref={hemiLightRef} />
       <directionalLight
         ref={sunLightRef}
         position={theme.sunPos}
-        intensity={theme.sunIntensity}
-        color={theme.sunColor}
         castShadow={shadowsEnabled}
         shadow-mapSize-width={shadowSize}
         shadow-mapSize-height={shadowSize}
