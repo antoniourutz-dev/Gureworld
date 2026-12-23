@@ -157,6 +157,8 @@ export const PortalArch3D: React.FC<PortalArch3DProps> = ({
           col += uColorB * rimGlow;
           float alpha = smoothstep(1.0, 0.84, r) * (0.82 + 0.16 * energy);
           gl_FragColor = vec4(col, alpha);
+          #include <tonemapping_fragment>
+          #include <colorspace_fragment>
         }
       `,
     });
@@ -500,6 +502,95 @@ export const PortalArch3D: React.FC<PortalArch3DProps> = ({
             </mesh>
             <mesh rotation={[0, 0, -Math.PI / 4]} material={mats.trim}>
               <boxGeometry args={[1.28, 0.2, 0.2]} />
+            </mesh>
+          </group>
+        </group>
+      )}
+
+      {theme === 'arte' && (
+        <group>
+          {/* Sculpted Atelier Stained-Glass Archway with Palette Capitals & Mosaic Gems */}
+          {[-2.85, 2.85].map((px, i) => (
+            <group key={i} position={[px, 0.45, 0]}>
+              <mesh position={[0, 0.22, 0]} material={mats.frame} castShadow>
+                <cylinderGeometry args={[0.62, 0.72, 0.44, 12]} />
+              </mesh>
+              <mesh position={[0, 2.65, 0]} material={mats.frame} castShadow>
+                <cylinderGeometry args={[0.42, 0.5, 4.7, 12]} />
+              </mesh>
+              <mesh position={[0, 5.12, 0]} material={mats.trim} castShadow>
+                <cylinderGeometry args={[0.64, 0.46, 0.36, 12]} />
+              </mesh>
+              {/* Luminous stained-glass side inlay */}
+              <mesh position={[0, 2.7, 0.46]} material={mats.accent}>
+                <boxGeometry args={[0.2, 3.2, 0.08]} />
+              </mesh>
+            </group>
+          ))}
+          {/* Curved gilded archway with 5 polychrome stained-glass mosaic jewels */}
+          <mesh position={[0, 3.35, 0]} material={mats.frame} castShadow>
+            <torusGeometry args={[2.92, 0.34, 10, 28, Math.PI]} />
+          </mesh>
+          {['#f43f5e', '#f59e0b', '#10b981', '#38bdf8', '#a855f7'].map((gemCol, idx) => {
+            const a = Math.PI * (0.18 + idx * 0.16);
+            return (
+              <mesh key={idx} position={[Math.cos(a) * 2.92, 3.35 + Math.sin(a) * 2.92, 0.34]}>
+                <octahedronGeometry args={[0.26, 0]} />
+                <meshStandardMaterial color={gemCol} emissive={gemCol} emissiveIntensity={1.1} roughness={0.2} />
+              </mesh>
+            );
+          })}
+          {/* Floating Golden Prism & Brush Halo Crown */}
+          <group ref={crownRef} position={[0, 6.85, 0]}>
+            <mesh material={mats.accent}>
+              <octahedronGeometry args={[0.62, 0]} />
+            </mesh>
+            <mesh rotation={[Math.PI / 4, 0, 0]} material={mats.trim}>
+              <torusGeometry args={[1.05, 0.075, 8, 24]} />
+            </mesh>
+          </group>
+        </group>
+      )}
+
+      {theme === 'english' && (
+        <group>
+          {/* Coastal Lighthouse Twin Towers with Red & Cream Maritime Stripes */}
+          {[-2.9, 2.9].map((px, i) => (
+            <group key={i} position={[px, 0.45, 0]}>
+              <mesh position={[0, 2.55, 0]} castShadow>
+                <cylinderGeometry args={[0.42, 0.64, 5.1, 14]} />
+                <meshStandardMaterial color="#fff3d6" roughness={0.55} />
+              </mesh>
+              {[1.1, 2.6, 4.1].map((sy, j) => (
+                <mesh key={j} position={[0, sy, 0]} castShadow>
+                  <cylinderGeometry args={[0.58 - j * 0.06, 0.62 - j * 0.06, 0.62, 14]} />
+                  <meshStandardMaterial color="#e8533a" roughness={0.52} />
+                </mesh>
+              ))}
+              {/* Navy maritime balcony & glowing lantern dome */}
+              <mesh position={[0, 5.18, 0]} material={mats.frame} castShadow>
+                <cylinderGeometry args={[0.58, 0.52, 0.22, 14]} />
+              </mesh>
+              <mesh position={[0, 5.52, 0]} material={mats.trim}>
+                <cylinderGeometry args={[0.36, 0.36, 0.48, 12]} />
+              </mesh>
+              <mesh position={[0, 5.95, 0]} castShadow>
+                <coneGeometry args={[0.48, 0.48, 12]} />
+                <meshStandardMaterial color="#e8533a" roughness={0.48} />
+              </mesh>
+            </group>
+          ))}
+          {/* Curved nautical navy & brass bridge arch */}
+          <mesh position={[0, 3.35, 0]} material={mats.frame} castShadow>
+            <torusGeometry args={[2.94, 0.32, 10, 28, Math.PI]} />
+          </mesh>
+          {/* Floating Golden Compass-Beacon Crown */}
+          <group ref={crownRef} position={[0, 6.85, 0]}>
+            <mesh material={mats.trim}>
+              <torusGeometry args={[0.88, 0.09, 8, 24]} />
+            </mesh>
+            <mesh material={mats.accent}>
+              <octahedronGeometry args={[0.46, 0]} />
             </mesh>
           </group>
         </group>

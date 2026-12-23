@@ -313,6 +313,9 @@ function useLandscape({
   useEffect(() => {
     scene.background = new THREE.Color(palette.fogColor);
     scene.fog = new THREE.FogExp2(palette.fogColor, palette.fogDensity);
+    return () => {
+      scene.fog = null;
+    };
   }, [scene, palette.fogColor, palette.fogDensity]);
 
   // Custom gradient sky dome shader for vivid atmosphere in each world
@@ -343,6 +346,7 @@ function useLandscape({
           vec3 col = mix(uHorizon, uMid, smoothstep(0.0, 0.34, h));
           col = mix(col, uTop, smoothstep(0.28, 0.88, h));
           gl_FragColor = vec4(col, 1.0);
+          #include <tonemapping_fragment>
           #include <colorspace_fragment>
         }
       `,
@@ -621,21 +625,20 @@ function useLandscape({
     [textures],
   );
 
+  useEffect(() => () => skyDomeMat.dispose(), [skyDomeMat]);
+  useEffect(() => () => auroraMat.dispose(), [auroraMat]);
   useEffect(() => {
     return () => {
-      skyDomeMat.dispose();
-      auroraMat.dispose();
-      signs.north.dispose();
-      signs.east.dispose();
-      signs.west.dispose();
-      signs.astro.dispose();
-      signs.grid.dispose();
-      signs.returnPortal.dispose();
-      particleGeo.dispose();
-      cosmicStarsGeo.dispose();
+      Object.values(signs).forEach((tex) => tex.dispose());
+    };
+  }, [signs]);
+  useEffect(() => () => particleGeo.dispose(), [particleGeo]);
+  useEffect(() => () => cosmicStarsGeo.dispose(), [cosmicStarsGeo]);
+  useEffect(() => {
+    return () => {
       Object.values(mats).forEach((m) => m.dispose());
     };
-  }, [skyDomeMat, auroraMat, signs, particleGeo, cosmicStarsGeo, mats]);
+  }, [mats]);
 
   useFrame((state, rawDelta) => {
     const dt = Math.min(rawDelta, 0.05);
@@ -655,7 +658,10 @@ function useLandscape({
 
     if (floatingIslandsRef.current) {
       floatingIslandsRef.current.children.forEach((child, idx) => {
-        child.position.y = Math.sin(t * 0.75 + idx * 1.1) * 0.65;
+        if (child.userData.baseY === undefined) {
+          child.userData.baseY = child.position.y;
+        }
+        child.position.y = (child.userData.baseY as number) + Math.sin(t * 0.75 + idx * 1.1) * 0.65;
       });
     }
 

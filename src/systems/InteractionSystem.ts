@@ -2,7 +2,7 @@ import { festivalName, storyFor } from '../valley/stories';
 import { subjects } from '../valley/learning';
 import { WorldId, AcademyId, AppLanguage, InteractableTarget, SceneId } from '../types/world';
 import { TREASURE_CHESTS } from './CollisionSystem';
-import { WORLD_NPCS } from './NPCSystem';
+import { NPCSystem, WORLD_NPCS } from './NPCSystem';
 import { SCHOOL_REGISTRY } from './SchoolRegistry';
 
 export interface WorldRelicDefinition {
@@ -283,7 +283,7 @@ const STATIC_INTERACTABLES: InteractableTarget[] = [
     scene: 'exterior',
     type: 'sign',
     label: 'Leer Señalización de Portales',
-    sublabel: 'Mapa de los 7 Mundos y zonas divertidas',
+    sublabel: 'Mapa de los 8 Mundos y zonas divertidas',
     position: [5.5, 0, 7.5],
     radius: 3.3,
     payload: 'plaza_sign',
@@ -762,8 +762,8 @@ const LOCALIZED_TARGETS: Record<
     en: { label: 'Open Quest Board', sublabel: 'Kimu Plaza · Journal & goals' },
   },
   plaza_signpost: {
-    eu: { label: 'Irakurri Atarien Seinaleak', sublabel: '6 Mundu akademiko eta jolas guneen mapa' },
-    en: { label: 'Read Portal Signpost', sublabel: 'Guide to all 6 Learning Worlds & fun zones' },
+    eu: { label: 'Irakurri Atarien Seinaleak', sublabel: '8 Munduen eta jolas guneen mapa' },
+    en: { label: 'Read Portal Signpost', sublabel: 'Guide to all 8 Learning Worlds & fun zones' },
   },
   arena_race_totem: {
     eu: { label: 'Hasi Eraztunen Lasterketa', sublabel: 'IkasiGune Arena · 8 eraztunen erronka' },
@@ -939,22 +939,57 @@ export function localizeInteractable(
   target: InteractableTarget | null,
   lang: AppLanguage
 ): InteractableTarget | null {
-  if (!target || lang === 'es') return target;
-  if(target.id==='exit_english')return {...target,label:lang==='eu'?'Itzuli haranera':'Return to the valley'};
-  if(target.type==='workbench')return target.scene==='english'?target:{...target,label:lang==='eu'?'3D laborategia':'3D lab',sublabel:lang==='eu'?'Aurreikusi eta esperimentatu':'Predict and experiment'};
-  if(target.type==='beacon')return {...target,label:lang==='eu'?'Itsasargiko kutxa':'Lighthouse chest',sublabel:lang==='eu'?'Misioak eta altxorrak':'Missions and treasures'};
+  if (!target) return target;
+  if (target.id === 'door_english') {
+    return {
+      ...target,
+      sublabel: lang === 'eu' ? 'Hitz egin Pip-ekin' : lang === 'en' ? 'Speak with Pip' : 'Habla con Pip',
+    };
+  }
+  if (target.id === 'exit_english') {
+    return {
+      ...target,
+      label: lang === 'eu' ? 'Itzuli haranera' : lang === 'en' ? 'Return to the valley' : 'Volver al valle',
+    };
+  }
+  if (target.type === 'workbench' && target.scene === 'english') {
+    const sub =
+      target.payload === 'cafe'
+        ? lang === 'eu' ? 'Eskatu merienda ingelesez' : lang === 'en' ? 'Order a snack in English' : 'Pide algo en inglés'
+        : target.payload === 'route'
+          ? lang === 'eu' ? 'Aurkitu bidea ingelesez' : lang === 'en' ? 'Find the way in English' : 'Encuentra el camino en inglés'
+          : lang === 'eu' ? 'Bidali mezua irratiz' : lang === 'en' ? 'Send a radio message' : 'Envía un mensaje por radio';
+    return { ...target, sublabel: sub };
+  }
+  if (target.type === 'npc') {
+    const npcName = target.label.replace(/^Hablar con\s+/, '');
+    const role = target.payload ? NPCSystem.getLocalizedRole(target.payload, lang, target.sublabel ?? '') : target.sublabel;
+    return {
+      ...target,
+      label: lang === 'eu' ? `Hitz egin ${npcName}(r)ekin` : lang === 'en' ? `Talk to ${npcName}` : target.label,
+      sublabel: role,
+    };
+  }
+  if (lang === 'es') return target;
+  if (target.type === 'workbench') {
+    return {
+      ...target,
+      label: lang === 'eu' ? '3D laborategia' : '3D lab',
+      sublabel: lang === 'eu' ? 'Aurreikusi eta esperimentatu' : 'Predict and experiment',
+    };
+  }
+  if (target.type === 'beacon') {
+    return {
+      ...target,
+      label: lang === 'eu' ? 'Itsasargiko kutxa' : 'Lighthouse chest',
+      sublabel: lang === 'eu' ? 'Misioak eta altxorrak' : 'Missions and treasures',
+    };
+  }
   if (target.type === 'lantern') {
     return {
       ...target,
       label: storyFor(target.payload as WorldId, lang).title,
       sublabel: festivalName(lang),
-    };
-  }
-  if (target.type === 'npc') {
-    const npcName = target.label.replace(/^Hablar con\s+/, '');
-    return {
-      ...target,
-      label: lang === 'eu' ? `Hitz egin ${npcName}(r)ekin` : `Talk to ${npcName}`,
     };
   }
   if (target.type === 'chest') {

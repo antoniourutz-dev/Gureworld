@@ -263,11 +263,15 @@ function Game({ session }: { session: Session | null }) {
               select(null);
               assign(null);
             }}
-            earn={task ? (next) => setGame((g) => ({ ...g, pedagogical: arrive(next, task) })) : undefined}
+            earn={
+              task
+                ? (next, fallback) => setGame((g) => ({ ...g, pedagogical: arrive(next, task, fallback) }))
+                : undefined
+            }
             complete={
               task
-                ? (next) => {
-                    setGame((g) => ({ ...g, pedagogical: arrive(next, task) }));
+                ? (next, fallback) => {
+                    setGame((g) => ({ ...g, pedagogical: arrive(next, task, fallback) }));
                     select(null);
                     assign(null);
                   }
@@ -302,9 +306,15 @@ function Game({ session }: { session: Session | null }) {
 
 function Root() {
   const [session, change] = useState<Session | null>(null);
+  const [reloadEpoch, bump] = useState(0);
+  const reload = async () => {
+    if (!session) return;
+    const next = await session.reload();
+    if (next) bump((n) => n + 1);
+  };
   return (
-    <Account.Provider value={{ session, change }}>
-      <Game key={session?.id ?? 'local'} session={session} />
+    <Account.Provider value={{ session, change, reload }}>
+      <Game key={session ? `${session.id}:${reloadEpoch}` : 'local'} session={session} />
     </Account.Provider>
   );
 }

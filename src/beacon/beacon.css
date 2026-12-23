@@ -1,44 +1,3 @@
-.valley .v-festival.be-launch {
-  display: flex;
-  align-items: center;
-  padding: 0 6px;
-  gap: 3px;
-  background: linear-gradient(#1a5975, #102d4a);
-}
-.be-launch button {
-  gap: 5px;
-  min-height: 40px;
-  padding: 3px 8px;
-  position: relative;
-}
-.be-quest svg {
-  color: #ffdc6b;
-}
-.be-quest em {
-  position: absolute;
-  top: -8px;
-  left: -9px;
-  border: 2px solid #fff4d6;
-  background: #aa3538;
-  color: white;
-  border-radius: 20px;
-  min-width: 24px;
-  font: 900 13px/20px Nunito;
-}
-.be-launch .be-lanterns {
-  border-left: 1px solid #ffffff50;
-  padding-left: 9px;
-}
-.be-pin {
-  position: absolute;
-  bottom: -6px;
-  right: -4px;
-  background: #ffe69d;
-  color: #782f11;
-  border-radius: 50%;
-  padding: 4px;
-  box-shadow: 0 2px 0 #673724;
-}
 .v-sheet.beacon {
   width: min(750px, 96vw);
   background: #fffaf0;
@@ -829,20 +788,6 @@
     animation: none !important;
     transition: none !important;
   }
-}
-.be-city {
-  display: flex;
-  gap: 5px;
-}
-.be-city .adv-stations-open {
-  flex: 1;
-  font-size: 13px;
-  padding: 4px 5px;
-}
-.be-city .adv-stations-open:first-child {
-  color: #ffe28d;
-  border-color: #ffbf437d;
-  background: #86512485;
 }
 .be-pots button > svg {
   width: 53px;

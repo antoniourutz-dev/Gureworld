@@ -74,10 +74,11 @@ export function SongTracker({
             <button
               className="song-other"
               onClick={onToggle}
-              aria-label={t('Otras misiones', 'Beste misioak', 'Other quests')}
-              title={t('Otras misiones', 'Beste misioak', 'Other quests')}
+              aria-label={t('Ver misiones del valle', 'Ikusi haraneko misioak', 'View valley quests')}
+              title={t('Ver misiones del valle', 'Ikusi haraneko misioak', 'View valley quests')}
             >
               <BookOpen />
+              <span>{t('Misiones', 'Misioak', 'Quests')}</span>
             </button>
           </div>
         </div>

@@ -131,3 +131,15 @@ test('load version 4 without losing prior stars, validate corrupt song data', ()
     Reflect.deleteProperty(globalThis, 'window');
   }
 });
+test('WaterSong musician Oier does not collide with Lur from the lighthouse campaign', () => {
+  assert.equal(route[4].name, 'Oier');
+  for (const lang of ['es', 'eu', 'en'] as const) {
+    for (let i = 0; i < route.length; i++) {
+      const task = songTask(i, lang);
+      assert.ok(!/\bLur\b/.test(task.line + task.hint + task.end), `${lang} step ${i}`);
+    }
+    const recall = recallTask(5, lang, 0);
+    assert.ok(!/\bLur\b/.test(recall.line + recall.hint + recall.end), `${lang} recall`);
+    assert.ok(recall.line.includes('Oier'), `${lang} recall mentions Oier`);
+  }
+});

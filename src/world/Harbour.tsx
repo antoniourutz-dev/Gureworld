@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
+import * as THREE from 'three';
 import type { Group } from 'three';
 import { voiceWins, type Voyage } from '../voyage/progress';
 import { ports, stars, labs, medals, levels, isPort, type LabBook } from '../labs/progress';
@@ -127,7 +128,19 @@ function Stall({ i, n, act }: { i: number; n: number; act: Click }) {
     </group>
   );
 }
-export function Harbour({ book, act, lit, v }: { book: LabBook; act: Click; lit: boolean; v: Voyage }) {
+export function Harbour({
+  book,
+  act,
+  lit,
+  v,
+  low = false,
+}: {
+  book: LabBook;
+  act: Click;
+  lit: boolean;
+  v: Voyage;
+  low?: boolean;
+}) {
   const count = (id: (typeof labs)[number]) =>
     isPort(id)
       ? Math.max(stars(book, id), levels.filter((l) => voiceWins(v, id, l) === 3).length)
@@ -135,15 +148,82 @@ export function Harbour({ book, act, lit, v }: { book: LabBook; act: Click; lit:
   const earned = medals(book).length;
   const light = useRef<Group>(null),
     gulls = useRef<Group>(null),
-    fleet = useRef<Group>(null);
+    fleet = useRef<Group>(null),
+    buoyRef = useRef<Group>(null);
   const sign = useMemo(() => plaque('IkasiGune', 'Valley', '#66edc4'), []);
   useEffect(() => () => sign.dispose(), [sign]);
+
+  // Stylized animated coastal sea shader with rolling waves & shoreline surf around the harbour island
+  const seaMat = useMemo(
+    () =>
+      new THREE.ShaderMaterial({
+        uniforms: {
+          uTime: { value: 0 },
+        },
+        vertexShader: `
+          varying vec3 vWorldPos;
+          uniform float uTime;
+          void main() {
+            vec3 pos = position;
+            float r = length(pos.xy);
+            pos.z += sin(r * 0.45 - uTime * 2.1) * 0.08 + cos(pos.x * 0.16 + pos.y * 0.14 + uTime * 1.4) * 0.06;
+            vec4 wp = modelMatrix * vec4(pos, 1.0);
+            vWorldPos = wp.xyz;
+            gl_Position = projectionMatrix * viewMatrix * wp;
+          }
+        `,
+        fragmentShader: `
+          uniform float uTime;
+          varying vec3 vWorldPos;
+          void main() {
+            float r = length(vWorldPos.xz);
+            float wave1 = sin(r * 0.62 - uTime * 2.15 + sin(vWorldPos.x * 0.12) * 1.8);
+            float wave2 = cos(vWorldPos.x * 0.24 - vWorldPos.z * 0.21 + uTime * 1.45);
+            vec3 deep = vec3(0.05, 0.46, 0.62);
+            vec3 turquoise = vec3(0.11, 0.72, 0.78);
+            vec3 col = mix(turquoise, deep, smoothstep(22.0, 74.0, r));
+            col += vec3(0.12, 0.22, 0.25) * smoothstep(0.35, 0.95, (wave1 + wave2) * 0.5 + 0.5);
+
+            // Lapping white surf rings right around the sandy harbour coastline (r ≈ 22.4)
+            float shoreDist = abs(r - 22.9);
+            float foamWave = sin(r * 2.1 - uTime * 3.0) * 0.5 + 0.5;
+            float shoreFoam = smoothstep(2.4, 0.15, shoreDist) * (0.45 + 0.55 * foamWave);
+            float glint = pow(max(0.0, sin(vWorldPos.x * 0.7 + uTime * 1.6) * cos(vWorldPos.z * 0.65 - uTime * 1.3)), 8.0);
+            col = mix(col, vec3(0.95, 0.99, 1.0), clamp(shoreFoam * 0.85, 0.0, 0.9));
+            col += vec3(1.0, 0.97, 0.84) * glint * 0.45;
+
+            // Match harbour horizon fog gently into the distance
+            float fogMix = smoothstep(42.0, 108.0, r);
+            col = mix(col, vec3(0.74, 0.92, 1.0), fogMix * 0.75);
+
+            gl_FragColor = vec4(col, 1.0);
+            #include <tonemapping_fragment>
+            #include <colorspace_fragment>
+          }
+        `,
+      }),
+    []
+  );
+  useEffect(() => () => seaMat.dispose(), [seaMat]);
+
   useFrame(({ clock }) => {
     const t = clock.elapsedTime;
+    seaMat.uniforms.uTime.value = t;
     light.current!.rotation.y = t * 0.66;
     if (fleet.current) fleet.current.rotation.y = t * 0.084;
-    gulls.current!.rotation.y = t * 0.092;
-    gulls.current!.position.y = 0.7 * Math.sin(t * 1.4);
+    if (buoyRef.current) {
+      buoyRef.current.position.y = -0.68 + Math.sin(t * 2.4) * 0.12;
+      buoyRef.current.rotation.z = Math.sin(t * 1.8) * 0.14;
+    }
+    if (gulls.current) {
+      gulls.current.rotation.y = t * 0.092;
+      gulls.current.position.y = 0.7 * Math.sin(t * 1.4);
+      gulls.current.children.forEach((gull, idx) => {
+        const flap = Math.sin(t * 7.2 + idx * 1.7) * 0.42;
+        if (gull.children[0]) gull.children[0].rotation.z = 0.26 + flap;
+        if (gull.children[1]) gull.children[1].rotation.z = -0.26 - flap;
+      });
+    }
   });
   return (
     <>
@@ -154,16 +234,28 @@ export function Harbour({ book, act, lit, v }: { book: LabBook; act: Click; lit:
         position={[12, 18, 14]}
         intensity={2.12}
         color="#fff4e4"
-        castShadow
+        castShadow={!low}
         shadow-mapSize={[1024, 1024]}
+        shadow-bias={-0.0006}
+        shadow-normalBias={0.03}
         shadow-camera-left={-22}
         shadow-camera-top={22}
         shadow-camera-bottom={-22}
         shadow-camera-right={22}
       />
-      <Disc p={[0, -1.301, 0]} h={0.86} r={116} c="#109cb2" />
+      {/* Animated coastal ocean surface */}
+      <mesh position={[0, -0.88, 0]} rotation={[-Math.PI / 2, 0, 0]} material={seaMat}>
+        <circleGeometry args={[118, 64]} />
+      </mesh>
       <Disc p={[0, -0.609, 0]} h={1.16} r={22.61} c="#e1ae65" top={22.12} />
       <Disc p={[0, -0.059, 0]} h={0.115} r={22.11} c="#fad495" />
+      {/* Bobbing coastal marker buoy off the starboard bow */}
+      <group ref={buoyRef} position={[-18.5, -0.68, -22.5]}>
+        <Disc p={[0, 0.35, 0]} r={0.62} top={0.34} h={0.95} c={coral} />
+        <Disc p={[0, 0.65, 0]} r={0.44} h={0.22} c={white} />
+        <Disc p={[0, 1.05, 0]} r={0.06} h={0.68} c={navy} />
+        <Orb p={[0, 1.45, 0]} size={[0.2, 0.2, 0.2]} c={gold} light />
+      </group>
       <Block p={[0, 0.019, 3.412]} size={[6.35, 0.032, 17.704]} c="#b97843" />
       {Array.from({ length: 22 }, (_, j) => (
         <Block
@@ -261,21 +353,33 @@ export function Harbour({ book, act, lit, v }: { book: LabBook; act: Click; lit:
         <Disc p={[0, 10.64, 0]} r={1.577} h={1.367} top={0.092} c={coral} />
         <group ref={light} position-y={9.274}>
           <Orb p={[1.078, 0, 0]} size={[0.49, 0.587, 0.58]} c="#fff7a1" light />
+          {/* Sweeping translucent golden lighthouse volumetric beam */}
+          <mesh position={[9.2, -0.6, 0]} rotation={[0, 0, Math.PI / 2 - 0.06]}>
+            <coneGeometry args={[3.4, 16.5, 16, 1, true]} />
+            <meshBasicMaterial
+              color="#fff3a8"
+              transparent
+              opacity={lit || earned ? 0.16 : 0.09}
+              blending={THREE.AdditiveBlending}
+              depthWrite={false}
+              side={THREE.DoubleSide}
+            />
+          </mesh>
         </group>
       </group>
       {labs.map((id, i) => (
-        <group key={i} position={[(i % 2 ? 1 : -1) * 5.82, 0.012, 10 - i * 0.88]}>
-          <Disc p={[0, 0.679, 0]} r={0.079} h={1.358} c={navy} />
+        <group key={i} position={[(i % 2 ? 1 : -1) * 3.85, 0.012, 10.4 - Math.floor(i / 2) * 3.1]}>
+          <Disc p={[0, 0.58, 0]} r={0.075} h={1.16} c={navy} />
           <Orb
-            p={[0, 1.471, 0]}
-            size={[0.302, 0.342, 0.302]}
+            p={[0, 1.26, 0]}
+            size={[0.25, 0.28, 0.25]}
             c={count(id) > 0 ? gold : '#257483'}
             light={count(id) > 0}
           />
           {count(id) === 3 && (
             <group>
-              <Disc p={[0, 1.078, 0]} r={0.089} h={2.156} c={coral} />
-              <Block p={[0.366, 2, 0]} size={[0.763, 0.502, 0.049]} c={i % 2 ? aqua : coral} />
+              <Disc p={[0, 1.0, 0]} r={0.082} h={2.0} c={coral} />
+              <Block p={[0.34, 1.86, 0]} size={[0.72, 0.46, 0.049]} c={i % 2 ? aqua : coral} />
             </group>
           )}
         </group>

@@ -49,6 +49,14 @@
   padding: 10px;
   background: #ffe5cb;
 }
+.echo-notice {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.echo-notice p {
+  margin: 0;
+}
 .echo-grade.clear {
   background: #d9f6e5;
 }

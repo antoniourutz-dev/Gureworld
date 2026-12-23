@@ -349,7 +349,7 @@ export default function Voyage({ p, lang, update, send, close, atlas, visit, mus
         </button>
         <button onClick={toggle} aria-pressed={music}>
           <Music size={16} />
-          {t('Música', 'Musika', 'Music')} {music ? '✓' : '–'}
+          {t('Música', 'Musika', 'Music')} · {music ? t('Sí', 'Bai', 'On') : t('No', 'Ez', 'Off')}
         </button>
       </div>
     </Sheet>

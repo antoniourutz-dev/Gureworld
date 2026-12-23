@@ -101,6 +101,9 @@ export const ArcadeWorldScene: React.FC<ArcadeWorldSceneProps> = ({
   useEffect(() => {
     scene.background = new THREE.Color('#130826');
     scene.fog = new THREE.FogExp2('#1b0b33', 0.011);
+    return () => {
+      scene.fog = null;
+    };
   }, [scene]);
 
   // Custom GLSL twilight gradient sky dome
@@ -131,6 +134,8 @@ export const ArcadeWorldScene: React.FC<ArcadeWorldSceneProps> = ({
           vec3 col = mix(uHorizon, uMid, smoothstep(0.0, 0.42, h));
           col = mix(col, uTop, smoothstep(0.38, 1.0, h));
           gl_FragColor = vec4(col, 1.0);
+          #include <tonemapping_fragment>
+          #include <colorspace_fragment>
         }
       `,
     });

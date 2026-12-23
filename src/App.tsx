@@ -29,7 +29,6 @@ import {
 } from './types/world';
 import { ALL_DISTRICTS, SCHOOL_REGISTRY } from './systems/SchoolRegistry';
 import {
-  ARENA_RACE_RINGS,
   COLLECTIBLE_STARS,
   TREASURE_CHESTS,
 } from './systems/CollisionSystem';
@@ -78,32 +77,32 @@ function getLocalizedSignDialogue(key: string, lang: AppLanguage): DialogueSessi
     if (lang === 'eu') {
       return {
         speaker: 'Atarien Seinalea · Kimu Plaza',
-        role: '6 Munduen Orientazioa',
+        role: '8 Munduen Orientazioa',
         accentColor: '#2ea873',
         lines: [
-          '6 Atari Dimentsional: Ipar-mendebaldean Matematika (Ku) · Ipar-ekialdean Musika (Doinu) · Hego-mendebaldean Euskara (Bira) · Ekialdean Zientzia · Hegoaldean Natura · Hegoalde urrunean Historia (Denboraren Gotorlekua).',
-          'Atari bakoitzak 3D mundu guztiz desberdina irekitzen du, azalpen-makina eta joko propioekin!',
+          '8 Mundu Haranean: Ipar-mendebaldean Matematika (Ku) · Ipar-ekialdean Musika (Doinu) · Hego-mendebaldean Euskara (Bira) · Ekialdean Zientzia, Zubiko Arte Galeria eta English Harbour · Hegoaldean Natura eta Historia.',
+          'Atari bakoitzak 3D mundu guztiz desberdina irekitzen du, tailer, laborategi eta joko propioekin!',
         ],
       };
     }
     if (lang === 'en') {
       return {
         speaker: 'Portal Signpost · Kimu Plaza',
-        role: 'Guide to the 6 Worlds',
+        role: 'Guide to the 8 Worlds',
         accentColor: '#2ea873',
         lines: [
-          '6 Dimensional Portals: NW Math (Ku) · NE Music (Doinu) · SW Basque (Bira) · East Science (Zientzia) · South Nature (Biosphere) · Far South History (Citadel of Time).',
-          'Every portal opens a completely unique 3D world with interactive learning machines and playable challenges!',
+          '8 Valley Worlds: NW Math (Ku) · NE Music (Doinu) · SW Basque (Bira) · East Science, Bridge Art Gallery & English Harbour · South Nature & History (Citadel of Time).',
+          'Every portal opens a unique 3D world with interactive labs, creative workshops, and playable challenges!',
         ],
       };
     }
     return {
       speaker: 'Señalización de Portales · Kimu Plaza',
-      role: 'Orientación de los 6 Mundos',
+      role: 'Orientación de los 8 Mundos',
       accentColor: '#2ea873',
       lines: [
-        '6 Portales Dimensionales: Noroeste Matemáticas (Ku) · Noreste Música (Doinu) · Suroeste Euskera (Bira) · Este tras el puente Ciencia · Sur Naturaleza · Sur lejano Historia (Ciudadela del Tiempo).',
-        '¡Cada portal abre un mundo 3D totalmente distinto con máquinas interactivas y juegos propios!',
+        '8 Mundos del Valle: Noroeste Matemáticas (Ku) · Noreste Música (Doinu) · Suroeste Euskera (Bira) · Este Ciencia, Galería de Arte y English Harbour · Sur Naturaleza e Historia (Ciudadela del Tiempo).',
+        '¡Cada portal abre un mundo 3D distinto con talleres, laboratorios y juegos propios!',
       ],
     };
   }
@@ -393,14 +392,24 @@ export default function App({ gameState, setGameState, onMap,initialRun,initialW
         window.setTimeout(() => {
           setIsTransitioning(false);
           if (justUnlockedVoyager) {
+            const curLang: AppLanguage = gameStateRef.current.preferences.language ?? 'es';
+            const t = translator(curLang);
             AudioManager.playSuccess();
             runtimeRef.current.kimuCelebrateTimer = 2.4;
             setCelebration({
               id: `portal_voyager_${Date.now()}`,
               kind: 'badge_unlocked',
-              subtitle: 'Insignia Desbloqueada · Mundos Dimensionales',
-              title: 'Viajero de los Mundos',
-              rewardText: '+100 XP por cruzar los Portales Dimensionales',
+              subtitle: t(
+                'Insignia Desbloqueada · Mundos Dimensionales',
+                'Domina Desblokeatuta · Mundu Dimentsionalak',
+                'Badge Unlocked · Dimensional Worlds'
+              ),
+              title: t('Viajero de los Mundos', 'Munduen Bidaiaria', 'Portal Voyager'),
+              rewardText: t(
+                '+100 XP por cruzar los Portales Dimensionales',
+                '+100 XP Atari Dimentsionalak zeharkatzeagatik',
+                '+100 XP for crossing the Dimensional Portals'
+              ),
               accentColor: '#38bdf8',
             });
           }
@@ -455,14 +464,204 @@ export default function App({ gameState, setGameState, onMap,initialRun,initialW
     });
   }, [setGameState]);
 
-  // 12Hz HUD & Live World Gameplay Loop (discoveries, stars, Plaza Sonora melody puzzle, Arena race)
+  // Instant 60 Hz gameplay trigger handlers invoked by WorldTriggers60Hz inside R3F useFrame
+  const handleMelodySolved60Hz = useCallback(() => {
+    const curState = gameStateRef.current;
+    const rt = runtimeRef.current;
+    const curLang: AppLanguage = curState.preferences.language ?? 'es';
+    const t = translator(curLang);
+    AudioManager.playMelodySolved();
+    rt.kimuCelebrateTimer = 2.4;
+    const alreadySolved = curState.narrative.melodyPuzzleSolved;
+    showToast(
+      t(
+        '¡Melodía Secreta del Valle despertada!',
+        'Haraneko Melodia Sekretua esnatuta!',
+        'Secret Valley Melody Awakened!'
+      ),
+      alreadySolved
+        ? t(
+            '¡Do · Mi · Sol · La! Qué armonía tan brillante en la Plaza Sonora.',
+            'Do · Mi · Sol · La! Zein harmonia distiratsua Plaza Sonoran.',
+            'C · E · G · A! What a bright harmony in Plaza Sonora.'
+          )
+        : t(
+            'Has tocado Do · Mi · Sol · La · Insignia "Oído del Valle" +100 XP.',
+            'Do · Mi · Sol · La jo duzu · "Haraneko Belarria" domina +100 XP.',
+            'You played C · E · G · A · "Valley Ear" badge +100 XP.'
+          ),
+      5400
+    );
+    if (!alreadySolved) {
+      setGameState((prev) => ({
+        ...prev,
+        narrative: { ...prev.narrative, melodyPuzzleSolved: true },
+        pedagogical: {
+          ...prev.pedagogical,
+          earnedBadges: prev.pedagogical.earnedBadges.includes('melody_keeper')
+            ? prev.pedagogical.earnedBadges
+            : [...prev.pedagogical.earnedBadges, 'melody_keeper'],
+          totalPoints: prev.pedagogical.totalPoints + 100,
+        },
+      }));
+    }
+  }, [showToast]);
+
+  const handleCollectStar60Hz = useCallback(
+    (starId: string) => {
+      const curState = gameStateRef.current;
+      if (curState.narrative.collectedStars.includes(starId)) return;
+      const star = COLLECTIBLE_STARS.find((s) => s.id === starId);
+      if (!star) return;
+      const curLang: AppLanguage = curState.preferences.language ?? 'es';
+      const t = translator(curLang);
+      AudioManager.playStarCollect();
+      runtimeRef.current.kimuCelebrateTimer = 1.4;
+      const nextCount = curState.narrative.collectedStars.length + 1;
+      showToast(
+        t(
+          `¡${star.label} recogida! (${nextCount}/${COLLECTIBLE_STARS.length})`,
+          `Jakintza Izarra bilduta! (${nextCount}/${COLLECTIBLE_STARS.length})`,
+          `Knowledge Star collected! (${nextCount}/${COLLECTIBLE_STARS.length})`
+        ),
+        t(
+          '+30 XP de Exploración · Sigue buscando por puentes, plataformas y montes.',
+          '+30 Esplorazio XP · Jarraitu zubi, plataforma eta mendietan bilatzen.',
+          '+30 Exploration XP · Keep searching across bridges, platforms, and hills.'
+        ),
+        4200
+      );
+      setGameState((prev) => {
+        if (prev.narrative.collectedStars.includes(starId)) return prev;
+        const nextStars = [...prev.narrative.collectedStars, starId];
+        const unlockHunter =
+          nextStars.length >= 6 && !prev.pedagogical.earnedBadges.includes('star_hunter');
+        return {
+          ...prev,
+          narrative: {
+            ...prev.narrative,
+            collectedStars: nextStars,
+          },
+          pedagogical: {
+            ...prev.pedagogical,
+            totalPoints: prev.pedagogical.totalPoints + 30 + (unlockHunter ? 80 : 0),
+            coins: (prev.pedagogical.coins ?? 0) + 25,
+            earnedBadges: unlockHunter
+              ? [...prev.pedagogical.earnedBadges, 'star_hunter']
+              : prev.pedagogical.earnedBadges,
+          },
+        };
+      });
+    },
+    [showToast]
+  );
+
+  const handleArenaRingPass60Hz = useCallback(
+    (ringIndex: number, finished: boolean, finalTimeSec?: number) => {
+      AudioManager.playRingPass(ringIndex);
+      if (!finished || finalTimeSec === undefined) return;
+      const curState = gameStateRef.current;
+      const curLang: AppLanguage = curState.preferences.language ?? 'es';
+      const t = translator(curLang);
+      runtimeRef.current.kimuCelebrateTimer = 2.4;
+      AudioManager.playSuccess();
+      showToast(
+        t(
+          `¡Carrera del Arena completada en ${finalTimeSec}s!`,
+          `Arenako lasterketa ${finalTimeSec}s-tan osatuta!`,
+          `Arena Race completed in ${finalTimeSec}s!`
+        ),
+        t(
+          'Has atravesado los 8 anillos luminosos · Insignia Atleta del Arena +120 XP.',
+          '8 eraztun argitsuak zeharkatu dituzu · Arenako Atleta domina +120 XP.',
+          'You flew through all 8 glowing rings · Arena Athlete badge +120 XP.'
+        ),
+        5600
+      );
+      setGameState((prev) => {
+        const prevBest = prev.narrative.bestArenaTimeSec;
+        const bestTime = prevBest === null ? finalTimeSec : Math.min(prevBest, finalTimeSec);
+        const hasBadge = prev.pedagogical.earnedBadges.includes('arena_athlete');
+        return {
+          ...prev,
+          narrative: {
+            ...prev.narrative,
+            bestArenaTimeSec: bestTime,
+          },
+          pedagogical: {
+            ...prev.pedagogical,
+            earnedBadges: hasBadge
+              ? prev.pedagogical.earnedBadges
+              : [...prev.pedagogical.earnedBadges, 'arena_athlete'],
+            totalPoints: prev.pedagogical.totalPoints + (hasBadge ? 40 : 120),
+          },
+        };
+      });
+    },
+    [showToast]
+  );
+
+  const handleCollectRelic60Hz = useCallback(
+    (relicId: string) => {
+      const curState = gameStateRef.current;
+      const collectedRelics = curState.narrative.collectedRelics ?? [];
+      if (collectedRelics.includes(relicId)) return;
+      const relic = WORLD_RELICS.find((r) => r.id === relicId);
+      if (!relic) return;
+      const curLang: AppLanguage = curState.preferences.language ?? 'es';
+      AudioManager.playStarCollect();
+      runtimeRef.current.kimuCelebrateTimer = 1.8;
+      const nextTotal = collectedRelics.length + 1;
+      showToast(
+        `${relic.label[curLang]} (${nextTotal}/${WORLD_RELICS.length})`,
+        `${relic.hint[curLang]} · +50 XP`,
+        4800
+      );
+      setGameState((prev) => {
+        const prevRelics = prev.narrative.collectedRelics ?? [];
+        if (prevRelics.includes(relicId)) return prev;
+        return {
+          ...prev,
+          narrative: {
+            ...prev.narrative,
+            collectedRelics: [...prevRelics, relicId],
+          },
+          pedagogical: {
+            ...prev.pedagogical,
+            totalPoints: prev.pedagogical.totalPoints + 50,
+            coins: (prev.pedagogical.coins ?? 0) + 50,
+          },
+        };
+      });
+    },
+    [showToast]
+  );
+
+  const handlePortalEnter60Hz = useCallback(
+    (dest: Exclude<SceneId, 'exterior' | 'etxea'>, districtId: DistrictId) => {
+      transitionToScene(dest, [0, 0, 11.2], Math.PI, districtId);
+    },
+    [transitionToScene]
+  );
+
+  const handlePortalReturn60Hz = useCallback(
+    (fromScene: Exclude<SceneId, 'exterior' | 'etxea'>) => {
+      const districtId: DistrictId = fromScene === 'zientzia' ? 'zientzia_gunea' : fromScene;
+      const school = SCHOOL_REGISTRY[districtId] ?? SCHOOL_REGISTRY.kimu_plaza;
+      const [rx, , rz] = school.exteriorReturnPosition;
+      const returnYaw = Math.atan2(-rx, -rz);
+      transitionToScene('exterior', school.exteriorReturnPosition, returnYaw);
+    },
+    [transitionToScene]
+  );
+
+  // Calm HUD & District Discovery sync (hot pickups & portals run at 60 Hz inside WorldTriggers60Hz)
   useEffect(() => {
     const interval = window.setInterval(() => {
       const rt = runtimeRef.current;
       if (rt.controlsLocked) return;
       const curState = gameStateRef.current;
       const px = rt.playerPos.x;
-      const py = rt.playerPos.y;
       const pz = rt.playerPos.z;
 
       const curLang: AppLanguage = curState.preferences.language ?? 'es';
@@ -477,7 +676,6 @@ export default function App({ gameState, setGameState, onMap,initialRun,initialW
 
       let zoneTitle = getUiCopy(curLang).valleyLabel;
       if (rt.scene === 'exterior') {
-        // 1. District Discovery detection
         for (let i = 0; i < ALL_DISTRICTS.length; i++) {
           const d = ALL_DISTRICTS[i];
           const dist = Math.hypot(px - d.position[0], pz - d.position[2]);
@@ -502,207 +700,25 @@ export default function App({ gameState, setGameState, onMap,initialRun,initialW
             break;
           }
         }
-
-        // 2. Plaza Sonora Secret Melody Puzzle trigger!
-        if (rt.melodySolvedTrigger) {
-          rt.melodySolvedTrigger = false;
-          AudioManager.playMelodySolved();
-          rt.kimuCelebrateTimer = 2.4;
-          const alreadySolved = curState.narrative.melodyPuzzleSolved;
-          showToast(
-            '¡Melodía Secreta del Valle despertada!',
-            alreadySolved
-              ? '¡Do · Mi · Sol · La! Qué armonía tan brillante en la Plaza Sonora.'
-              : 'Has tocado Do · Mi · Sol · La · Insignia "Oído del Valle" +100 XP.',
-            5400
-          );
-          if (!alreadySolved) {
-            setGameState((prev) => ({
-              ...prev,
-              narrative: { ...prev.narrative, melodyPuzzleSolved: true },
-              pedagogical: {
-                ...prev.pedagogical,
-                earnedBadges: prev.pedagogical.earnedBadges.includes('melody_keeper')
-                  ? prev.pedagogical.earnedBadges
-                  : [...prev.pedagogical.earnedBadges, 'melody_keeper'],
-                totalPoints: prev.pedagogical.totalPoints + 100,
-              },
-            }));
-          }
-        }
-
-        // 3. Collectible 3D Knowledge Stars detection
-        for (let i = 0; i < COLLECTIBLE_STARS.length; i++) {
-          const star = COLLECTIBLE_STARS[i];
-          if (curState.narrative.collectedStars.includes(star.id)) continue;
-          const dist3d = Math.hypot(px - star.x, py + 0.9 - star.y, pz - star.z);
-          if (dist3d <= 1.85) {
-            AudioManager.playStarCollect();
-            rt.kimuCelebrateTimer = 1.4;
-            const nextCount = curState.narrative.collectedStars.length + 1;
-            showToast(
-              `¡${star.label} recogida! (${nextCount}/${COLLECTIBLE_STARS.length})`,
-              '+30 XP de Exploración · Sigue buscando por puentes, plataformas y montes.',
-              4200
-            );
-            setGameState((prev) => {
-              if (prev.narrative.collectedStars.includes(star.id)) return prev;
-              const nextStars = [...prev.narrative.collectedStars, star.id];
-              const unlockHunter =
-                nextStars.length >= 6 && !prev.pedagogical.earnedBadges.includes('star_hunter');
-              return {
-                ...prev,
-                narrative: {
-                  ...prev.narrative,
-                  collectedStars: nextStars,
-                },
-                pedagogical: {
-                  ...prev.pedagogical,
-                  totalPoints: prev.pedagogical.totalPoints + 30 + (unlockHunter ? 80 : 0),
-                  coins: (prev.pedagogical.coins ?? 0) + 25,
-                  earnedBadges: unlockHunter
-                    ? [...prev.pedagogical.earnedBadges, 'star_hunter']
-                    : prev.pedagogical.earnedBadges,
-                },
-              };
-            });
-            break;
-          }
-        }
-
-        // 4. IkasiGune Arena Timed Energy Ring Run
-        if (rt.arenaRaceActive) {
-          rt.arenaRaceElapsedSec = (performance.now() - rt.arenaRaceStartMs) / 1000;
-          const targetRing = ARENA_RACE_RINGS[rt.arenaRaceRingIndex];
-          if (targetRing) {
-            const distRing = Math.hypot(
-              px - targetRing[0],
-              py + 0.9 - targetRing[1],
-              pz - targetRing[2]
-            );
-            if (distRing <= 2.45) {
-              AudioManager.playRingPass(rt.arenaRaceRingIndex);
-              if (rt.arenaRaceRingIndex + 1 >= ARENA_RACE_RINGS.length) {
-                const finalTime = Number(rt.arenaRaceElapsedSec.toFixed(1));
-                rt.arenaRaceActive = false;
-                rt.arenaRaceRingIndex = 0;
-                rt.kimuCelebrateTimer = 2.4;
-                AudioManager.playSuccess();
-                showToast(
-                  `¡Carrera del Arena completada en ${finalTime}s!`,
-                  'Has atravesado los 8 anillos luminosos · Insignia Atleta del Arena +120 XP.',
-                  5600
-                );
-                setGameState((prev) => {
-                  const prevBest = prev.narrative.bestArenaTimeSec;
-                  const bestTime = prevBest === null ? finalTime : Math.min(prevBest, finalTime);
-                  const hasBadge = prev.pedagogical.earnedBadges.includes('arena_athlete');
-                  return {
-                    ...prev,
-                    narrative: {
-                      ...prev.narrative,
-                      bestArenaTimeSec: bestTime,
-                    },
-                    pedagogical: {
-                      ...prev.pedagogical,
-                      earnedBadges: hasBadge
-                        ? prev.pedagogical.earnedBadges
-                        : [...prev.pedagogical.earnedBadges, 'arena_athlete'],
-                      totalPoints: prev.pedagogical.totalPoints + (hasBadge ? 40 : 120),
-                    },
-                  };
-                });
-              } else {
-                rt.arenaRaceRingIndex += 1;
-              }
-            }
-          }
-        }
       } else {
         zoneTitle = getSceneTitle(rt.scene, curLang);
-
-        // 5. Collectible 3D Pioneer Field Relics inside each themed world
-        if (rt.scene !== 'etxea') {
-          const collectedRelics = curState.narrative.collectedRelics ?? [];
-          for (let i = 0; i < WORLD_RELICS.length; i++) {
-            const relic = WORLD_RELICS[i];
-            if (relic.worldId !== rt.scene) continue;
-            if (collectedRelics.includes(relic.id)) continue;
-            const dRelic = Math.hypot(px - relic.position[0], pz - relic.position[2]);
-            if (dRelic <= 2.1) {
-              AudioManager.playStarCollect();
-              rt.kimuCelebrateTimer = 1.8;
-              const nextTotal = collectedRelics.length + 1;
-              showToast(
-                `${relic.label[curLang]} (${nextTotal}/${WORLD_RELICS.length})`,
-                `${relic.hint[curLang]} · +50 XP`,
-                4800
-              );
-              setGameState((prev) => {
-                const prevRelics = prev.narrative.collectedRelics ?? [];
-                if (prevRelics.includes(relic.id)) return prev;
-                return {
-                  ...prev,
-                  narrative: {
-                    ...prev.narrative,
-                    collectedRelics: [...prevRelics, relic.id],
-                  },
-                  pedagogical: {
-                    ...prev.pedagogical,
-                    totalPoints: prev.pedagogical.totalPoints + 50,
-                    coins: (prev.pedagogical.coins ?? 0) + 50,
-                  },
-                };
-              });
-              break;
-            }
-          }
-        }
       }
 
-      // Seamless walk-through teleportation when stepping straight into a dimensional portal vortex
-      if (!rt.controlsLocked && !rt.expedition && performance.now() > rt.portalCooldownUntil) {
-        if (rt.scene === 'exterior') {
-          const portalEntries: {
-            id: DistrictId;
-            dest: Exclude<SceneId, 'exterior' | 'etxea'>;
-            x: number;
-            z: number;
-          }[] = [
-            { id: 'ku', dest: 'ku', x: -28, z: -22 },
-            { id: 'doinu', dest: 'doinu', x: 26, z: -22 },
-            { id: 'bira', dest: 'bira', x: -26, z: 24 },
-            { id: 'zientzia_gunea', dest: 'zientzia', x: 63, z: 0 },
-            { id: 'natura', dest: 'natura', x: 0, z: 32 },
-            { id: 'historia', dest: 'historia', x: 0, z: 56 },
-            {id:'english',dest:'english',x:0,z:-22},
-            { id: 'arte', dest: 'arte', x: 20, z: 0 },
-            { id: 'arcade', dest: 'arcade', x: -36, z: 0 },
-          ];
-          for (let i = 0; i < portalEntries.length; i++) {
-            const p = portalEntries[i];
-            if (Math.hypot(px - p.x, pz - p.z) < 2.15) {
-              transitionToScene(p.dest, [0, 0, 11.2], Math.PI, p.id);
-              break;
-            }
-          }
-        } else if (rt.scene !== 'etxea') {
-          if (Math.hypot(px, pz - 15.8) < 2.15) {
-            const districtId: DistrictId =
-              rt.scene === 'zientzia' ? 'zientzia_gunea' : rt.scene;
-            const school = SCHOOL_REGISTRY[districtId] ?? SCHOOL_REGISTRY.kimu_plaza;
-            const [rx, , rz] = school.exteriorReturnPosition;
-            const returnYaw = Math.atan2(-rx, -rz);
-            transitionToScene('exterior', school.exteriorReturnPosition, returnYaw);
-          }
+      setHud((previous) => {
+        if (
+          Math.abs(previous.x - px) < 0.04 &&
+          Math.abs(previous.z - pz) < 0.04 &&
+          Math.abs(previous.cameraYaw - rt.cameraYaw) < 0.02 &&
+          Math.abs(previous.playerYaw - rt.playerYaw) < 0.02 &&
+          previous.zoneTitle === zoneTitle &&
+          previous.nearestTarget?.id === nearestTarget?.id &&
+          previous.nearestTarget?.label === nearestTarget?.label &&
+          previous.hoverboardActive === rt.hoverboardActive &&
+          !previous.arenaRaceActive &&
+          !rt.arenaRaceActive
+        ) {
+          return previous;
         }
-      }
-
-      setHud(previous => {
-        if (previous.x === px && previous.z === pz && previous.cameraYaw === rt.cameraYaw &&
-          previous.playerYaw === rt.playerYaw && previous.zoneTitle === zoneTitle &&
-          previous.nearestTarget?.id === nearestTarget?.id && previous.nearestTarget?.label === nearestTarget?.label &&
-          previous.hoverboardActive === rt.hoverboardActive && !previous.arenaRaceActive && !rt.arenaRaceActive) return previous;
         return {
           x: px,
           z: pz,
@@ -716,7 +732,7 @@ export default function App({ gameState, setGameState, onMap,initialRun,initialW
           arenaRaceElapsedSec: rt.arenaRaceElapsedSec,
         };
       });
-    }, 85);
+    }, 120);
 
     const saveInterval = window.setInterval(savePosition, 2500);
 
@@ -724,12 +740,22 @@ export default function App({ gameState, setGameState, onMap,initialRun,initialW
       window.clearInterval(interval);
       window.clearInterval(saveInterval);
     };
-  }, [showToast, transitionToScene, savePosition]);
+  }, [showToast, savePosition]);
 
   const handleToggleHoverboard = useCallback(() => {
     const rt = runtimeRef.current;
+    const curLang: AppLanguage = gameStateRef.current.preferences.language ?? 'es';
+    const t = translator(curLang);
     if (rt.scene === 'etxea') {
-      showToast('Solo al aire libre', 'El Eco-Patinete Volador se usa en el valle y en los Mundos.', 2800);
+      showToast(
+        t('Solo al aire libre', 'Kanpoaldean bakarrik', 'Outdoors only'),
+        t(
+          'El Eco-Patinete Volador se usa en el valle y en los Mundos.',
+          'Eko-Aeropatinetea haranean eta Munduetan erabiltzen da.',
+          'The Eco-Hoverboard is used outdoors in the valley and worlds.'
+        ),
+        2800
+      );
       return;
     }
     const next = !rt.hoverboardActive;
@@ -737,7 +763,15 @@ export default function App({ gameState, setGameState, onMap,initialRun,initialW
     AudioManager.playHoverToggle(next);
     if (next) {
       rt.kimuCelebrateTimer = 0.8;
-      showToast('Eco-Patinete activado', 'Deslízate rápido por el valle · Mantén Shift para turbo.', 2800);
+      showToast(
+        t('Eco-Patinete activado', 'Eko-Aeropatinetea aktibatuta', 'Eco-Hoverboard active'),
+        t(
+          'Deslízate rápido por el valle · Mantén Shift para turbo.',
+          'Irristatu azkar haranean zehar · Sakatu Shift turboa erabiltzeko.',
+          'Glide fast across the valley · Hold Shift for turbo.'
+        ),
+        2800
+      );
     }
   }, [showToast]);
 
@@ -775,18 +809,18 @@ export default function App({ gameState, setGameState, onMap,initialRun,initialW
           curLang === 'eu'
             ? [
                 'Ongi etorri IkasiGune World-era! Kimu naiz eta haranean zehar esploratzen, jolasten eta ikasten lagunduko dizut.',
-                '6 atari dimentsional dituzu plazaren inguruan: Matematika (Ku), Musika (Doinu), Euskara (Bira), Zientzia, Natura eta Historia (Denboraren Gotorlekua).',
+                '8 mundu dituzu zain haranean: Matematika (Ku), Musika (Doinu), Euskara (Bira), Zientzia, Natura, Historia, Arte Galeria eta English Harbour.',
                 'Sakatu V aeropatinetea aktibatzeko edo aldatu hizkuntza (ES/EU/EN) beheko barran nahi duzunean!',
               ]
             : curLang === 'en'
               ? [
                   'Welcome to IkasiGune World! I am Kimu, your companion across the valley as you explore, play, and learn.',
-                  'Around the plaza wait 6 glowing portals: Math (Ku), Music (Doinu), Basque (Bira), Science, Nature, and History (Citadel of Time).',
+                  'Eight worlds await around the valley: Math (Ku), Music (Doinu), Basque (Bira), Science, Nature, History, the Art Gallery, and English Harbour!',
                   'Press V for your Eco-Hoverboard or switch between Spanish, Basque, and English anytime from the bottom bar!',
                 ]
               : [
                   '¡Ongi etorri a IkasiGune World! Soy Kimu y te acompañaré mientras exploras, juegas y aprendes por todo el valle.',
-                  'Alrededor de la plaza te esperan 6 portales luminosos: Matemáticas (Ku), Música (Doinu), Euskera (Bira), Ciencia, Naturaleza e Historia (Ciudadela del Tiempo).',
+                  'Alrededor del valle te esperan 8 mundos: Matemáticas (Ku), Música (Doinu), Euskera (Bira), Ciencia, Naturaleza, Historia, Galería de Arte y English Harbour.',
                   'Pulsa V para tu Eco-Patinete Volador o cambia el idioma entre Español, Euskara e Inglés en un clic desde la barra inferior.',
                 ],
       });
@@ -1040,7 +1074,11 @@ export default function App({ gameState, setGameState, onMap,initialRun,initialW
       accentColor: '#2ea873',
       lines: [
         active.currentStepHint,
-        `Llevas ${cur.narrative.collectedStars.length}/${COLLECTIBLE_STARS.length} estrellas y ${cur.pedagogical.totalPoints} XP. Recuerda: V activa el Eco-Patinete y F saluda.`,
+        translator(curLang)(
+          `Llevas ${cur.narrative.collectedStars.length}/${COLLECTIBLE_STARS.length} estrellas y ${cur.pedagogical.totalPoints} XP. Recuerda: V activa el Eco-Patinete y F saluda.`,
+          `${cur.narrative.collectedStars.length}/${COLLECTIBLE_STARS.length} izar eta ${cur.pedagogical.totalPoints} XP dituzu. Gogoratu: V-k Eko-Aeropatinetea aktibatzen du eta F-k agurtzen du.`,
+          `You have ${cur.narrative.collectedStars.length}/${COLLECTIBLE_STARS.length} stars and ${cur.pedagogical.totalPoints} XP. Remember: V toggles your Eco-Hoverboard and F waves.`
+        ),
       ],
     });
     setDialogueIndex(0);
@@ -1048,6 +1086,7 @@ export default function App({ gameState, setGameState, onMap,initialRun,initialW
 
   const startArenaRace = useCallback(() => {
     const rt = runtimeRef.current;
+    const t = translator(gameStateRef.current.preferences.language ?? 'es');
     AudioManager.playSuccess();
     rt.arenaRaceActive = true;
     rt.arenaRaceRingIndex = 0;
@@ -1055,8 +1094,12 @@ export default function App({ gameState, setGameState, onMap,initialRun,initialW
     rt.arenaRaceElapsedSec = 0;
     rt.kimuCelebrateTimer = 1.2;
     showToast(
-      '¡Carrera del Arena en marcha!',
-      'Usa Shift (o el Eco-Patinete con V) y atraviesa los 8 anillos dorados en orden.',
+      t('¡Carrera del Arena en marcha!', 'Arenako lasterketa martxan!', 'Arena Race underway!'),
+      t(
+        'Usa Shift (o el Eco-Patinete con V) y atraviesa los 8 anillos dorados en orden.',
+        'Erabili Shift (edo Eko-Aeropatinetea V-rekin) eta zeharkatu 8 eraztunak ordenan.',
+        'Hold Shift (or press V for Hoverboard) and dash through all 8 golden rings in order.'
+      ),
       3800
     );
   }, [showToast]);
@@ -1068,6 +1111,7 @@ export default function App({ gameState, setGameState, onMap,initialRun,initialW
       setActiveExplainer(academyId);
 
       const cur = gameStateRef.current;
+      const t = translator(cur.preferences.language ?? 'es');
       const alreadyExplored = cur.narrative.exploredExplainers ?? [];
       if (!alreadyExplored.includes(academyId)) {
         const nextExplored: AcademyId[] = [...alreadyExplored, academyId];
@@ -1102,15 +1146,27 @@ export default function App({ gameState, setGameState, onMap,initialRun,initialW
           setCelebration({
             id: `badge_curious_${Date.now()}`,
             kind: 'badge_unlocked',
-            subtitle: 'Insignia Desbloqueada',
-            title: 'Mente Curiosa · 4/4 Máquinas',
-            rewardText: '+120 XP por experimentar en todas las academias',
+            subtitle: t('Insignia Desbloqueada', 'Domina Desblokeatuta', 'Badge Unlocked'),
+            title: t('Mente Curiosa · 4 Máquinas', 'Burmuin Jakin-mina · 4 Makina', 'Curious Mind · 4 Machines'),
+            rewardText: t(
+              '+120 XP por experimentar en las máquinas interactivas',
+              '+120 XP makina interaktiboetan esperimentatzeagatik',
+              '+120 XP for experimenting with the interactive machines'
+            ),
             accentColor: '#38bdf8',
           });
         } else {
           showToast(
-            '¡Descubrimiento interactivo! (+40 XP)',
-            `Has probado ${nextExplored.length}/6 máquinas vivas del valle. ¡Explora 4 para ganar "Mente Curiosa"!`,
+            t(
+              '¡Descubrimiento interactivo! (+40 XP)',
+              'Aurkikuntza interaktiboa! (+40 XP)',
+              'Interactive Discovery! (+40 XP)'
+            ),
+            t(
+              `Has probado ${nextExplored.length}/6 máquinas vivas del valle. ¡Explora 4 para ganar "Mente Curiosa"!`,
+              `Haraneko ${nextExplored.length}/6 makina probatu dituzu. Esploratu 4 "Burmuin Jakin-mina" lortzeko!`,
+              `You tried ${nextExplored.length}/6 living machines. Explore 4 to earn "Curious Mind"!`
+            ),
             4200
           );
         }
@@ -1122,6 +1178,7 @@ export default function App({ gameState, setGameState, onMap,initialRun,initialW
   const handleCompleteLab = useCallback(
     (academyId: AcademyId) => {
       const cur = gameStateRef.current;
+      const t = translator(cur.preferences.language ?? 'es');
       const prevLabs = cur.narrative.completedLabs ?? [];
       const firstTime = !prevLabs.includes(academyId);
       const nextLabs = firstTime ? [...prevLabs, academyId] : prevLabs;
@@ -1159,20 +1216,31 @@ export default function App({ gameState, setGameState, onMap,initialRun,initialW
           setCelebration({
             id: `badge_labs_${Date.now()}`,
             kind: 'badge_unlocked',
-            subtitle: 'Insignia Práctica Desbloqueada',
-            title: 'Creador de Laboratorio',
-            rewardText: '+160 XP por superar 3 talleres prácticos interactivos',
+            subtitle: t(
+              'Insignia Práctica Desbloqueada',
+              'Domina Praktikoa Desblokeatuta',
+              'Hands-On Badge Unlocked'
+            ),
+            title: t('Creador de Laboratorio', 'Laborategiko Sortzailea', 'Hands-On Maker'),
+            rewardText: t(
+              '+160 XP por superar 3 talleres prácticos interactivos',
+              '+160 XP 3 tailer praktiko gainditzeagatik',
+              '+160 XP for completing 3 hands-on workshops'
+            ),
             accentColor: '#38bdf8',
           });
         } else {
-          const curLang = cur.preferences.language ?? 'es';
           showToast(
-            curLang === 'eu'
-              ? `Laborategi Praktikoa osatuta! (${nextLabs.length}/6)`
-              : curLang === 'en'
-                ? `Hands-On Lab Completed! (${nextLabs.length}/6)`
-                : `¡Laboratorio Práctico completado! (${nextLabs.length}/6)`,
-            '+70 XP · ¡Gran experimento práctico!',
+            t(
+              `¡Laboratorio Práctico completado! (${nextLabs.length}/6)`,
+              `Laborategi Praktikoa osatuta! (${nextLabs.length}/6)`,
+              `Hands-On Lab Completed! (${nextLabs.length}/6)`
+            ),
+            t(
+              '+70 XP · ¡Gran experimento práctico!',
+              '+70 XP · Esperimentu praktiko bikaina!',
+              '+70 XP · Great hands-on experiment!'
+            ),
             4400
           );
         }
@@ -1629,8 +1697,12 @@ export default function App({ gameState, setGameState, onMap,initialRun,initialW
   );
 
   const handleRespawn = useCallback(() => {
+    const t = translator(gameStateRef.current.preferences.language ?? 'es');
     transitionToScene('exterior', [0, 0, 9.2], Math.PI);
-    showToast('Reaparición segura', 'Has regresado a Kimu Plaza.');
+    showToast(
+      t('Reaparición segura', 'Itzulera segurua', 'Safe Respawn'),
+      t('Has regresado a Kimu Plaza.', 'Kimu Plazara itzuli zara.', 'Safe and sound back in Kimu Plaza!')
+    );
   }, [showToast, transitionToScene]);
 
   const handleBuyShopItem = useCallback(
@@ -1683,6 +1755,7 @@ export default function App({ gameState, setGameState, onMap,initialRun,initialW
   const handleCompleteStory = useCallback(
     (storyId: string) => {
       const cur = gameStateRef.current;
+      const t = translator(cur.preferences.language ?? 'es');
       const prevStories = cur.narrative.readStories ?? [];
       if (prevStories.includes(storyId)) return;
       const nextCount = prevStories.length + 1;
@@ -1717,9 +1790,13 @@ export default function App({ gameState, setGameState, onMap,initialRun,initialW
         setCelebration({
           id: `badge_story_${Date.now()}`,
           kind: 'badge_unlocked',
-          subtitle: 'Insignia de Crónicas Desbloqueada',
-          title: 'Cronista del Valle',
-          rewardText: '+35 monedas · +120 XP',
+          subtitle: t(
+            'Insignia de Crónicas Desbloqueada',
+            'Kroniken Domina Desblokeatuta',
+            'Chronicles Badge Unlocked'
+          ),
+          title: t('Cronista del Valle', 'Haraneko Kronikaria', 'Story Keeper'),
+          rewardText: t('+35 monedas · +120 XP', '+35 txanpon · +120 XP', '+35 coins · +120 XP'),
           accentColor: '#fb7185',
         });
       }
@@ -1731,6 +1808,7 @@ export default function App({ gameState, setGameState, onMap,initialRun,initialW
     (academyId: AcademyId, score: number, xpEarned: number, coinsEarned: number) => {
       runtimeRef.current.kimuCelebrateTimer = 2.0;
       const cur = gameStateRef.current;
+      const t = translator(cur.preferences.language ?? 'es');
       const prevScores = cur.narrative.arcadeHighScores ?? {
         ku: 0,
         doinu: 0,
@@ -1784,9 +1862,17 @@ export default function App({ gameState, setGameState, onMap,initialRun,initialW
         setCelebration({
           id: `badge_arcade_${Date.now()}`,
           kind: 'badge_unlocked',
-          subtitle: 'Insignia Neo-Retro Desbloqueada',
-          title: 'Campeón Neo-Retro',
-          rewardText: `+${coinsEarned} monedas · +${xpEarned + 90} XP`,
+          subtitle: t(
+            'Insignia Neo-Retro Desbloqueada',
+            'Neo-Retro Domina Desblokeatuta',
+            'Neo-Retro Badge Unlocked'
+          ),
+          title: t('Campeón Neo-Retro', 'Neo-Retro Txapelduna', 'Neo-Retro Champion'),
+          rewardText: t(
+            `+${coinsEarned} monedas · +${xpEarned + 90} XP`,
+            `+${coinsEarned} txanpon · +${xpEarned + 90} XP`,
+            `+${coinsEarned} coins · +${xpEarned + 90} XP`
+          ),
           accentColor: '#e879f9',
         });
       }
@@ -1795,7 +1881,11 @@ export default function App({ gameState, setGameState, onMap,initialRun,initialW
   );
 
   const handleResetProgress = useCallback(() => {
+    const prevLang = gameStateRef.current.preferences.language ?? 'es';
+    const t = translator(prevLang);
     const fresh = ProgressManager.resetProgress();
+    fresh.preferences.language = prevLang;
+    ProgressManager.saveSync(fresh);
     setGameState(fresh);
     setActiveMenu(null);
     setActiveActivity(null);
@@ -1809,7 +1899,14 @@ export default function App({ gameState, setGameState, onMap,initialRun,initialW
     runtimeRef.current.arenaRaceActive = false;
     runtimeRef.current.hoverboardActive = false;
     transitionToScene('exterior', [0, 0, 9.2], Math.PI);
-    showToast('Progreso reiniciado', 'Comienzas una nueva aventura en IkasiGune World.');
+    showToast(
+      t('Progreso reiniciado', 'Aurrerapena berrezarrita', 'Progress reset'),
+      t(
+        'Comienzas una nueva aventura en IkasiGune World.',
+        'Abentura berri bat hasi da IkasiGune World-en.',
+        'A brand-new adventure begins in IkasiGune World.'
+      )
+    );
   }, [showToast, transitionToScene]);
 
   const handlePauseKey = useCallback(() => {
@@ -1884,10 +1981,42 @@ export default function App({ gameState, setGameState, onMap,initialRun,initialW
     }));
   }, []);
 
+  const ambienceActive =
+    gameState.preferences.soundEnabled &&
+    !hub.active &&
+    !run &&
+    songIndex === null &&
+    !activeActivity &&
+    !activeExplainer &&
+    !activeMiniGame &&
+    !activeArcadeGame &&
+    !challengeOpen &&
+    !isTransitioning;
+  const audioDucked = Boolean(dialogue || activeMenu || storybookOpen || atlasOpen);
+
+  useEffect(() => {
+    AudioManager.setAmbience(
+      gameState.narrative.scene,
+      ambienceActive,
+      gameState.preferences.masterVolume,
+      audioDucked
+    );
+  }, [gameState.narrative.scene, ambienceActive, gameState.preferences.masterVolume, audioDucked]);
+
+  useEffect(() => {
+    return () => {
+      AudioManager.setAmbience('exterior', false, 0, false);
+    };
+  }, []);
+
   return (
     <main className="w-screen h-screen overflow-hidden relative bg-[#0e171f]">
-      <Soundtrack scene={gameState.narrative.scene} volume={gameState.preferences.masterVolume}
-        active={!!gameState.preferences.musicEnabled && gameState.preferences.soundEnabled && !hub.active && !run && songIndex===null && !activeMenu && !activeActivity && !activeExplainer && !activeMiniGame && !activeArcadeGame && !storybookOpen && !challengeOpen && !dialogue && !isTransitioning && !atlasOpen} />
+      <Soundtrack
+        scene={gameState.narrative.scene}
+        volume={gameState.preferences.masterVolume}
+        active={!!gameState.preferences.musicEnabled && ambienceActive}
+        ducked={audioDucked}
+      />
       <WorldEngine
         sceneId={gameState.narrative.scene}
         language={language}
@@ -1904,7 +2033,20 @@ export default function App({ gameState, setGameState, onMap,initialRun,initialW
         gallery={gameState.pedagogical.gallery}
         voyage={gameState.pedagogical.voyage}
         level={isIsland(gameState.narrative.scene)?growth(gameState.pedagogical,gameState.narrative.scene):0}
-        labs={gameState.pedagogical.labs} labOpen={hub.active} beacon={gameState.pedagogical.beacon} lanterns={gameState.pedagogical.lanterns}
+        labs={gameState.pedagogical.labs}
+        paused={Boolean(
+          hub.active ||
+            activeMenu ||
+            activeActivity ||
+            activeExplainer ||
+            activeMiniGame ||
+            activeArcadeGame ||
+            storybookOpen ||
+            challengeOpen ||
+            atlasOpen
+        )}
+        beacon={gameState.pedagogical.beacon}
+        lanterns={gameState.pedagogical.lanterns}
         crystals={crystals}
         earnedBadges={gameState.pedagogical.earnedBadges}
         collectedStars={gameState.narrative.collectedStars}
@@ -1921,6 +2063,12 @@ export default function App({ gameState, setGameState, onMap,initialRun,initialW
         onRespawnKey={run?()=>setRun({...run}):handleRespawn}
         onHoverToggleKey={handleToggleHoverboard}
         onEmoteKey={handleEmote}
+        onCollectStar={handleCollectStar60Hz}
+        onCollectRelic={handleCollectRelic60Hz}
+        onArenaRingPass={handleArenaRingPass60Hz}
+        onMelodySolved={handleMelodySolved60Hz}
+        onPortalEnter={handlePortalEnter60Hz}
+        onPortalReturn={handlePortalReturn60Hz}
       />
 
       {cache!==-1&&<Cache index={cache} lang={language} onClose={()=>setCache(-1)}
@@ -2013,6 +2161,7 @@ export default function App({ gameState, setGameState, onMap,initialRun,initialW
         isTransitioning={isTransitioning}
         onInteract={handleInteract}
         onToggleHoverboard={handleToggleHoverboard}
+        onEmote={handleEmote}
         onCancelArenaRace={() => {
           runtimeRef.current.arenaRaceActive = false;
         }}

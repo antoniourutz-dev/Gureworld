@@ -58,7 +58,10 @@ const balance: Build = (t, l, k) => {
         'What happens with 2 kg at 3 m against 3 kg at 2 m?',
       ),
     ][l],
-    options: [...parts, t('Equilibrio', 'Oreka', 'Balance')],
+    options: [
+      ...parts.map((s) => s.charAt(0).toUpperCase() + s.slice(1)),
+      t('Equilibrio', 'Oreka', 'Balance'),
+    ],
     correct,
     reason: t(
       'Compara masa × distancia en ambos lados. La gravedad actúa igual en los dos.',

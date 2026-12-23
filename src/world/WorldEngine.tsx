@@ -16,6 +16,7 @@ import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment
 import {
   AppLanguage,
   AvatarCustomization,
+  DistrictId,
   GraphicsQuality,
   HomeThemeId,
   InteractableTarget,
@@ -28,6 +29,8 @@ import { CharacterController } from './CharacterController';
 import { CameraController } from './CameraController';
 import { KimuCompanion } from './KimuCompanion';
 import { SkyAndAtmosphere } from './SkyAndAtmosphere';
+import { JuiceFX3D } from './JuiceFX3D';
+import { WorldTriggers60Hz } from './WorldTriggers60Hz';
 
 import { InteractableMarkers3D } from './InteractableMarkers3D';
 import type { Atlas, Run } from '../systems/Atlas';
@@ -48,7 +51,7 @@ const ThemedWorldsScene = React.lazy(() =>
   import('./ThemedWorldsScene').then((m) => ({ default: m.ThemedWorldsScene })),
 );
 interface WorldEngineProps {
-  labOpen: boolean;
+  paused: boolean;
   sceneId: SceneId;
   graphicsQuality: GraphicsQuality;
   skyPreset: SkyPreset;
@@ -82,6 +85,12 @@ interface WorldEngineProps {
   onRespawnKey: () => void;
   onHoverToggleKey: () => void;
   onEmoteKey: () => void;
+  onCollectStar: (starId: string) => void;
+  onCollectRelic: (relicId: string) => void;
+  onArenaRingPass: (ringIndex: number, finished: boolean, finalTimeSec?: number) => void;
+  onMelodySolved: () => void;
+  onPortalEnter: (dest: Exclude<SceneId, 'exterior' | 'etxea'>, districtId: DistrictId) => void;
+  onPortalReturn: (fromScene: Exclude<SceneId, 'exterior' | 'etxea'>) => void;
 }
 
 function detectSoftwareWebGL(): boolean | null {
@@ -105,13 +114,16 @@ const EnvironmentAndLightingRig: React.FC<{
   graphicsQuality: GraphicsQuality;
   skyPreset: SkyPreset;
   isSoftwareGl: boolean;
-}> = ({ sceneId, graphicsQuality, skyPreset, isSoftwareGl }) => {
+  runtimeRef: React.MutableRefObject<WorldRuntimeState>;
+}> = ({ sceneId, graphicsQuality, skyPreset, isSoftwareGl, runtimeRef }) => {
   const { gl, scene } = useThree();
 
   // Procedural RoomEnvironment IBL on every device for crisp PBR metals & glass
   useEffect(() => {
     const pmrem = new THREE.PMREMGenerator(gl);
-    const envTarget = pmrem.fromScene(new RoomEnvironment(), 0.04);
+    const roomEnv = new RoomEnvironment();
+    const envTarget = pmrem.fromScene(roomEnv, 0.04);
+    roomEnv.dispose();
     scene.environment = envTarget.texture;
     return () => {
       scene.environment = null;
@@ -131,12 +143,20 @@ const EnvironmentAndLightingRig: React.FC<{
       const indoorBg = '#1b2733';
       scene.background = new THREE.Color(indoorBg);
       scene.fog = new THREE.FogExp2(indoorBg, 0.012);
+      return () => {
+        scene.fog = null;
+      };
     }
   }, [scene, sceneId]);
 
   if (sceneId === 'exterior') {
     return (
-      <SkyAndAtmosphere skyPreset={skyPreset} graphicsQuality={graphicsQuality} isSoftwareGl={isSoftwareGl} />
+      <SkyAndAtmosphere
+        skyPreset={skyPreset}
+        graphicsQuality={graphicsQuality}
+        isSoftwareGl={isSoftwareGl}
+        runtimeRef={runtimeRef}
+      />
     );
   }
 
@@ -195,6 +215,12 @@ const SceneContents: React.FC<{
   avatar: AvatarCustomization;
   homeTheme: HomeThemeId;
   onClickInteractable: (target: InteractableTarget) => void;
+  onCollectStar: (starId: string) => void;
+  onCollectRelic: (relicId: string) => void;
+  onArenaRingPass: (ringIndex: number, finished: boolean, finalTimeSec?: number) => void;
+  onMelodySolved: () => void;
+  onPortalEnter: (dest: Exclude<SceneId, 'exterior' | 'etxea'>, districtId: DistrictId) => void;
+  onPortalReturn: (fromScene: Exclude<SceneId, 'exterior' | 'etxea'>) => void;
 }> = ({
   sceneId,
   graphicsQuality,
@@ -225,6 +251,12 @@ const SceneContents: React.FC<{
   avatar,
   homeTheme,
   onClickInteractable,
+  onCollectStar,
+  onCollectRelic,
+  onArenaRingPass,
+  onMelodySolved,
+  onPortalEnter,
+  onPortalReturn,
 }) => {
   const { gl } = useThree();
   const textures = useMemo(() => {
@@ -245,6 +277,7 @@ const SceneContents: React.FC<{
         graphicsQuality={graphicsQuality}
         skyPreset={skyPreset}
         isSoftwareGl={isSoftwareGl}
+        runtimeRef={runtimeRef}
       />
       <CharacterController
         runtimeRef={runtimeRef}
@@ -253,6 +286,18 @@ const SceneContents: React.FC<{
       />
       <CameraController runtimeRef={runtimeRef} sensitivity={cameraSensitivity} />
       <KimuCompanion runtimeRef={runtimeRef} crystals={crystals} />
+      <JuiceFX3D runtimeRef={runtimeRef} />
+      <WorldTriggers60Hz
+        runtimeRef={runtimeRef}
+        collectedStars={collectedStars}
+        collectedRelics={collectedRelics}
+        onCollectStar={onCollectStar}
+        onCollectRelic={onCollectRelic}
+        onArenaRingPass={onArenaRingPass}
+        onMelodySolved={onMelodySolved}
+        onPortalEnter={onPortalEnter}
+        onPortalReturn={onPortalReturn}
+      />
       {sceneId !== 'arte' && sceneId !== 'english' && (
         <LivingWorld
           key={sceneId}
@@ -263,7 +308,16 @@ const SceneContents: React.FC<{
         />
       )}
       <TrailScene atlas={atlas} run={run} rt={runtimeRef} scene={sceneId} />
-      {!run && <Growth v={voyage} level={level} scene={sceneId} rt={runtimeRef} act={onClickInteractable} />}
+      {!run && (
+        <Growth
+          v={voyage}
+          level={level}
+          scene={sceneId}
+          rt={runtimeRef}
+          act={onClickInteractable}
+          hasFamiliar={atlas.equipped !== null}
+        />
+      )}
       <Bench lang={language} scene={sceneId} book={labs} act={onClickInteractable} />
       {!run && <BeaconChest scene={sceneId} beacon={beacon} />}
       {!run && <LanternScene scene={sceneId} lanterns={lanterns} />}
@@ -295,14 +349,19 @@ const SceneContents: React.FC<{
           />
         ) : sceneId === 'etxea' ? (
           <InteriorScene
-            sceneId={sceneId}
             textures={textures}
             runtimeRef={runtimeRef}
             earnedBadges={earnedBadges}
             homeTheme={homeTheme}
           />
         ) : sceneId === 'english' ? (
-          <Harbour v={voyage} act={onClickInteractable} book={labs} lit={beacon.lit} />
+          <Harbour
+            v={voyage}
+            act={onClickInteractable}
+            book={labs}
+            lit={beacon.lit}
+            low={isSoftwareGl || graphicsQuality === 'low'}
+          />
         ) : sceneId === 'arte' ? (
           <GalleryScene gallery={gallery} current={lanterns.arte} lang={language} />
         ) : sceneId === 'arcade' ? (
@@ -336,7 +395,7 @@ export const WorldEngine: React.FC<WorldEngineProps> = ({
   language,
   cameraSensitivity,
   runtimeRef,
-  labOpen,
+  paused,
   atlas,
   run,
   waterStage,
@@ -364,6 +423,12 @@ export const WorldEngine: React.FC<WorldEngineProps> = ({
   onRespawnKey,
   onHoverToggleKey,
   onEmoteKey,
+  onCollectStar,
+  onCollectRelic,
+  onArenaRingPass,
+  onMelodySolved,
+  onPortalEnter,
+  onPortalReturn,
 }) => {
   const isSoftwareGl = useMemo(() => detectSoftwareWebGL(), []);
   if (isSoftwareGl === null) throw new Error('WebGL 2 unavailable');
@@ -567,7 +632,7 @@ export const WorldEngine: React.FC<WorldEngineProps> = ({
       }}
     >
       <Canvas
-        frameloop={labOpen ? 'never' : 'always'}
+        frameloop={paused ? 'never' : 'always'}
         shadows={!isSoftwareGl && graphicsQuality !== 'low'}
         dpr={dpr}
         camera={{ fov: 52, near: 0.2, far: farPlane, position: [0, 4.5, 16] }}
@@ -619,6 +684,12 @@ export const WorldEngine: React.FC<WorldEngineProps> = ({
           avatar={avatar}
           homeTheme={homeTheme}
           onClickInteractable={onClickInteractable}
+          onCollectStar={onCollectStar}
+          onCollectRelic={onCollectRelic}
+          onArenaRingPass={onArenaRingPass}
+          onMelodySolved={onMelodySolved}
+          onPortalEnter={onPortalEnter}
+          onPortalReturn={onPortalReturn}
         />
       </Canvas>
     </div>

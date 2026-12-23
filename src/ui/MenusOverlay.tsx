@@ -42,6 +42,10 @@ import {
   AVATAR_HATS,
   AVATAR_JACKET_SWATCHES,
   AVATAR_SCARF_SWATCHES,
+  getLocalizedBadge,
+  getLocalizedHat,
+  getLocalizedHomeThemeName,
+  getLocalizedItem,
   HOME_THEME_CATALOG,
   HOVERBOARD_SKINS,
   InventorySystem,
@@ -101,6 +105,10 @@ export const MenusOverlay: React.FC<MenusOverlayProps> = ({
   onResetProgress,
 }) => {
   const [shopCategory, setShopCategory] = React.useState<'all' | ShopItemDef['category']>('all');
+  const [confirmingReset, setConfirmingReset] = React.useState(false);
+  React.useEffect(() => {
+    setConfirmingReset(false);
+  }, [activeTab]);
   const ui = getUiCopy(language);
   const { narrative, pedagogical, preferences } = gameState;
   const items = InventorySystem.getItems(pedagogical.inventoryIds);
@@ -461,6 +469,7 @@ export const MenusOverlay: React.FC<MenusOverlayProps> = ({
                   {allBadges.map((badge) => {
                     const unlocked = pedagogical.earnedBadges.includes(badge.id);
                     const result = badge.schoolId ? pedagogical.activities[badge.schoolId] : null;
+                    const badgeCopy = getLocalizedBadge(badge, language);
                     return (
                       <div
                         key={badge.id}
@@ -471,7 +480,7 @@ export const MenusOverlay: React.FC<MenusOverlayProps> = ({
                         }`}
                       >
                         <div className="flex items-center justify-between gap-2">
-                          <span className="text-sm font-bold text-white">{badge.title}</span>
+                          <span className="text-sm font-bold text-white">{badgeCopy.title}</span>
                           <span
                             className="text-xs font-semibold"
                             style={{ color: unlocked ? badge.color : '#64748b' }}
@@ -480,7 +489,7 @@ export const MenusOverlay: React.FC<MenusOverlayProps> = ({
                           </span>
                         </div>
                         <p className="text-xs text-slate-400 mt-1 leading-relaxed">
-                          {badge.description}
+                          {badgeCopy.description}
                         </p>
                         {result && result.attempts > 0 && (
                           <div className="flex items-center justify-between mt-2 pt-2 border-t border-white/5 text-xs font-mono-num text-slate-300">
@@ -513,20 +522,29 @@ export const MenusOverlay: React.FC<MenusOverlayProps> = ({
                   <p className="text-xs text-slate-400">{ui.emptyInventory}</p>
                 ) : (
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    {items.map((item) => (
-                      <div
-                        key={item.id}
-                        className="p-3.5 rounded-xl border border-white/10 bg-[#0e1821]"
-                      >
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="text-sm font-semibold text-white">{item.name}</span>
-                          <span className="text-xs text-slate-400">
-                            {item.category === 'trophy' ? 'Nire Etxea' : 'Gear'}
-                          </span>
+                    {items.map((item) => {
+                      const itemCopy = getLocalizedItem(item, language);
+                      return (
+                        <div
+                          key={item.id}
+                          className="p-3.5 rounded-xl border border-white/10 bg-[#0e1821]"
+                        >
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="text-sm font-semibold text-white">{itemCopy.name}</span>
+                            <span className="text-xs text-slate-400">
+                              {item.category === 'trophy'
+                                ? 'Nire Etxea'
+                                : language === 'eu'
+                                  ? 'Tresna'
+                                  : language === 'en'
+                                    ? 'Gear'
+                                    : 'Equipo'}
+                            </span>
+                          </div>
+                          <p className="text-xs text-slate-400 mt-1">{itemCopy.description}</p>
                         </div>
-                        <p className="text-xs text-slate-400 mt-1">{item.description}</p>
-                      </div>
-                    ))}
+                      );
+                    })}
                   </div>
                 )}
               </div>
@@ -639,7 +657,7 @@ export const MenusOverlay: React.FC<MenusOverlayProps> = ({
                           className="w-4 h-4 rounded-full border border-white/30"
                           style={{ backgroundColor: sw.color }}
                         />
-                        {sw.label}
+                        {sw.label[language]}
                       </button>
                     );
                   })}
@@ -670,7 +688,7 @@ export const MenusOverlay: React.FC<MenusOverlayProps> = ({
                             className="w-3.5 h-3.5 rounded-full border border-white/30"
                             style={{ backgroundColor: sw.color }}
                           />
-                          {sw.label}
+                          {sw.label[language]}
                         </button>
                       );
                     })}
@@ -699,7 +717,7 @@ export const MenusOverlay: React.FC<MenusOverlayProps> = ({
                             className="w-3.5 h-3.5 rounded-full border border-white/30"
                             style={{ backgroundColor: sw.color }}
                           />
-                          {sw.label}
+                          {sw.label[language]}
                         </button>
                       );
                     })}
@@ -726,6 +744,7 @@ export const MenusOverlay: React.FC<MenusOverlayProps> = ({
                     const isStarter = !hat.requiredBadge && !hat.shopItemId;
                     const locked = !(isStarter || hasBadge || ownsFromShop);
                     const selected = narrative.avatar.hat === hat.id;
+                    const hatCopy = getLocalizedHat(hat, language);
                     return (
                       <button
                         key={hat.id}
@@ -740,8 +759,8 @@ export const MenusOverlay: React.FC<MenusOverlayProps> = ({
                         }`}
                       >
                         <div>
-                          <div className="text-sm font-semibold">{hat.label}</div>
-                          <div className="text-[11px] text-slate-400">{hat.hint}</div>
+                          <div className="text-sm font-semibold">{hatCopy.label}</div>
+                          <div className="text-[11px] text-slate-400">{hatCopy.hint}</div>
                         </div>
                         {locked ? (
                           <Lock className="w-4 h-4 text-amber-300 shrink-0" />
@@ -873,7 +892,9 @@ export const MenusOverlay: React.FC<MenusOverlayProps> = ({
                               style={{ backgroundColor: theme.sofaColor }}
                             />
                           </div>
-                          <div className="text-xs font-semibold">{theme.name}</div>
+                          <div className="text-xs font-semibold">
+                            {getLocalizedHomeThemeName(theme.id, language)}
+                          </div>
                         </button>
                       );
                     }
@@ -1227,18 +1248,23 @@ export const MenusOverlay: React.FC<MenusOverlayProps> = ({
                   >
                     {preferences.soundEnabled ? (
                       <>
-                        <Volume2 className="w-4 h-4 text-emerald-400" /> ON
+                        <Volume2 className="w-4 h-4 text-emerald-400" />{' '}
+                        {language === 'eu' ? 'BAI' : language === 'es' ? 'SÍ' : 'ON'}
                       </>
                     ) : (
                       <>
-                        <VolumeX className="w-4 h-4 text-slate-400" /> OFF
+                        <VolumeX className="w-4 h-4 text-slate-400" />{' '}
+                        {language === 'eu' ? 'EZ' : language === 'es' ? 'NO' : 'OFF'}
                       </>
                     )}
                   </button>
                 </div>
                 <div className="flex items-center gap-3">
                   <button type="button" className="text-sm font-bold rounded-lg bg-white/10 py-2 px-3 text-white" aria-pressed={!!preferences.musicEnabled} onClick={()=>onUpdatePreferences({musicEnabled:!preferences.musicEnabled,soundEnabled:true})}>
-                    ♫ {preferences.language==='es'?'Música':preferences.language==='eu'?'Musika':'Music'} · {preferences.musicEnabled?'ON':'OFF'}
+                    ♫ {language === 'es' ? 'Música' : language === 'eu' ? 'Musika' : 'Music'} ·{' '}
+                    {preferences.musicEnabled
+                      ? language === 'eu' ? 'BAI' : language === 'es' ? 'SÍ' : 'ON'
+                      : language === 'eu' ? 'EZ' : language === 'es' ? 'NO' : 'OFF'}
                   </button>
                 </div>
                 <div className="flex items-center gap-3">
@@ -1277,12 +1303,15 @@ export const MenusOverlay: React.FC<MenusOverlayProps> = ({
                         : 'bg-white/10 text-slate-200'
                     }`}
                   >
-                    Touch: {preferences.showTouchControls ? 'ON' : 'OFF'}
+                    {language === 'eu' ? 'Ukipen' : language === 'es' ? 'Táctil' : 'Touch'}:{' '}
+                    {preferences.showTouchControls
+                      ? language === 'eu' ? 'BAI' : language === 'es' ? 'SÍ' : 'ON'
+                      : language === 'eu' ? 'EZ' : language === 'es' ? 'NO' : 'OFF'}
                   </button>
                 </div>
 
                 <div className="text-xs text-slate-400 pt-2 border-t border-white/10 leading-relaxed">
-                  {ui.controlsCamera} · {ui.controlsJumpSprint} · {ui.controlsInteract}
+                  {ui.controlsCamera} · {ui.controlsJumpSprint} · {ui.controlsInteract} · {ui.controlsMenus}
                 </div>
               </div>
 
@@ -1299,13 +1328,42 @@ export const MenusOverlay: React.FC<MenusOverlayProps> = ({
                   {ui.safeRespawnBtn}
                 </button>
 
-                <button
-                  type="button"
-                  onClick={onResetProgress}
-                  className="px-4 py-2.5 rounded-lg border border-red-400/35 text-xs font-semibold text-red-300 hover:bg-red-500/15 transition-colors"
-                >
-                  {ui.resetProgressBtn}
-                </button>
+                {!confirmingReset ? (
+                  <button
+                    type="button"
+                    onClick={() => setConfirmingReset(true)}
+                    className="px-4 py-2.5 rounded-lg border border-red-400/35 text-xs font-semibold text-red-300 hover:bg-red-500/15 transition-colors"
+                  >
+                    {ui.resetProgressBtn}
+                  </button>
+                ) : (
+                  <div
+                    role="alertdialog"
+                    aria-label={ui.resetProgressBtn}
+                    className="w-full p-3.5 rounded-xl border border-red-400/45 bg-red-950/50 flex flex-wrap items-center justify-between gap-3"
+                  >
+                    <span className="text-xs font-semibold text-red-100">{ui.resetConfirmText}</span>
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setConfirmingReset(false)}
+                        className="px-3.5 py-2 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-semibold text-white transition-colors"
+                      >
+                        {ui.resetCancel}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setConfirmingReset(false);
+                          onResetProgress();
+                        }}
+                        className="px-3.5 py-2 rounded-lg bg-red-600 hover:bg-red-500 text-xs font-bold text-white transition-colors"
+                      >
+                        {ui.resetConfirm}
+                      </button>
+                    </div>
+                  </div>
+                )}
               </div>
             </div>
           )}

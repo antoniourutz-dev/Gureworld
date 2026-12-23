@@ -16,8 +16,9 @@ type Props = {
   l: number;
   stage: (talk: boolean, won: boolean) => ReactNode;
   complete?: (p: Progress) => void;
+  onFallback?: () => void;
 };
-export default function Repeat({ p, lang, id, l, update, stage, complete }: Props) {
+export default function Repeat({ p, lang, id, l, update, stage, complete, onFallback }: Props) {
   const t = translator(lang),
     start = voiceStart(id, l);
   const saved = p.voyage.voice.slice(start, start + 3);
@@ -236,13 +237,27 @@ export default function Repeat({ p, lang, id, l, update, stage, complete }: Prop
         </div>
         {local && <small>{t('Voz del dispositivo', 'Gailuaren ahotsa', 'Device voice')}</small>}
         {ready === false ? (
-          <p className="echo-notice">
-            {t(
-              'Azure no está conectado. Puedes escuchar y practicar. La victoria oral requiere evaluación.',
-              'Azure ez dago konektatuta. Entzun eta praktikatu. Irabazteko ebaluazioa behar da.',
-              'Azure is offline. Listen and practise. A voice win requires assessment.',
+          <div className="echo-notice">
+            <p>
+              {onFallback
+                ? t(
+                    'El evaluador de voz Azure no está disponible ahora. Puedes completar esta misión en modo Conversación (con tu micrófono del navegador o escribiendo) para seguir el viaje.',
+                    'Azure ahots-ebaluatzailea ez dago erabilgarri orain. Elkarrizketa moduan (nabigatzailearen mikrofonoarekin edo idatziz) osa dezakezu misio hau bidaiarekin jarraitzeko.',
+                    'Azure speech assessment is offline right now. You can complete this mission in Conversation mode (with browser speech or typing) to continue the voyage.',
+                  )
+                : t(
+                    'Azure no está conectado. Puedes escuchar y practicar. La victoria oral requiere evaluación.',
+                    'Azure ez dago konektatuta. Entzun eta praktikatu. Irabazteko ebaluazioa behar da.',
+                    'Azure is offline. Listen and practise. A voice win requires assessment.',
+                  )}
+            </p>
+            {onFallback && (
+              <button type="button" className="echo-mic" onClick={onFallback}>
+                {t('Continuar en Conversación', 'Jarraitu Elkarrizketan', 'Continue in Conversation')}
+                <ArrowRight size={17} />
+              </button>
             )}
-          </p>
+          </div>
         ) : (
           <>
             <small>

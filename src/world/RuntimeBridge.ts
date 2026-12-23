@@ -1,6 +1,14 @@
 import * as THREE from 'three';
 import { PlayerInputState, SceneId } from '../types/world';
 
+export interface FxBurstEvent {
+  x: number;
+  y: number;
+  z: number;
+  color: string;
+  kind: 'star' | 'ring' | 'relic' | 'bounce' | 'jump';
+}
+
 /**
  * Shared mutable 60 FPS runtime state bridge between Three.js/R3F loop
  * and lightweight React HUD polling. Keeps the 3D render loop 100% free of GC/re-renders.
@@ -43,6 +51,8 @@ export interface WorldRuntimeState {
   arenaRaceElapsedSec: number;
   // Live 3D coordinates for roaming NPCs (updated in useFrame, zero React allocations)
   npcPositions: Record<string, { x: number; y: number; z: number }>;
+  // Transient 3D VFX burst queue consumed by JuiceFX3D inside useFrame
+  fxQueue: FxBurstEvent[];
 }
 
 export function createWorldRuntimeState(
@@ -98,5 +108,6 @@ export function createWorldRuntimeState(
     arenaRaceStartMs: 0,
     arenaRaceElapsedSec: 0,
     npcPositions: {},
+    fxQueue: [],
   };
 }

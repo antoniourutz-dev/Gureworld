@@ -496,13 +496,22 @@ const FABLE_SETTINGS: FableChoice[] = [
   { id: 'mendia', eu: 'Anbotoko mendi tontorrean', es: 'en la cima del monte Anboto', en: 'atop Mount Anboto', color: '#f472b6' },
 ];
 
-const FABLE_MORALS: FableChoice[] = [
+interface FableMoral extends FableChoice {
+  meaning: Record<AppLanguage, string>;
+}
+
+const FABLE_MORALS: FableMoral[] = [
   {
     id: 'elkarlana',
     eu: '«Elkarrekin lan eginez, mendiak ere mugitzen dira.»',
     es: '«Trabajando juntos, hasta las montañas se mueven.»',
     en: '"Working together, even mountains can move."',
     color: '#34d399',
+    meaning: {
+      es: 'Cooperar en equipo logra metas enormes',
+      eu: 'Taldean eta elkarlanean helburu handiak lortzen dira',
+      en: 'Teamwork achieves giant goals together',
+    },
   },
   {
     id: 'jakinmina',
@@ -510,6 +519,11 @@ const FABLE_MORALS: FableChoice[] = [
     es: '«Quien pregunta con curiosidad encuentra el camino.»',
     en: '"The one who asks with curiosity finds the path."',
     color: '#38bdf8',
+    meaning: {
+      es: 'Hacer preguntas y sentir curiosidad nos guía',
+      eu: 'Galderak egiteak eta jakin-minak bidea argitzen dute',
+      en: 'Asking curious questions lights the way forward',
+    },
   },
   {
     id: 'pazientzia',
@@ -517,6 +531,11 @@ const FABLE_MORALS: FableChoice[] = [
     es: '«Con paciencia y corazón, la semilla pequeña se hace roble.»',
     en: '"With patience and heart, a tiny seed becomes a mighty oak."',
     color: '#fbbf24',
+    meaning: {
+      es: 'La constancia y el cariño hacen crecer lo pequeño',
+      eu: 'Iraunkortasunez eta maitasunez txikia handi bihurtzen da',
+      en: 'Steady patience and heart help small beginnings grow strong',
+    },
   },
 ];
 
@@ -528,18 +547,21 @@ const BiraFableLab: React.FC<{
   const [heroId, setHeroId] = useState<string>('azeria');
   const [settingId, setSettingId] = useState<string>('haritza');
   const [moralId, setMoralId] = useState<string>('elkarlana');
+  const [pickedMeaningId, setPickedMeaningId] = useState<string | null>(null);
   const interactedCount =
     Number(heroId !== 'azeria') + Number(settingId !== 'haritza') + Number(moralId !== 'elkarlana');
 
   const hero = FABLE_HEROES.find((h) => h.id === heroId) ?? FABLE_HEROES[0];
   const setting = FABLE_SETTINGS.find((s) => s.id === settingId) ?? FABLE_SETTINGS[0];
   const moral = FABLE_MORALS.find((m) => m.id === moralId) ?? FABLE_MORALS[0];
+  const comprehensionSolved = completed || pickedMeaningId === moral.id;
+  const wrongMeaning = pickedMeaningId !== null && pickedMeaningId !== moral.id;
 
   const basqueStory = `${hero.eu} ${setting.eu} ibili zen, eta lagunei hau irakatsi zien: ${moral.eu}`;
   const translatedStory =
     lang === 'en'
-      ? `${hero.en} walked ${setting.en}, and taught friends this lesson: ${moral.en}`
-      : `${hero.es} caminó ${setting.es}, y enseñó a sus amigos esta lección: ${moral.es}`;
+      ? `${hero.en} walked ${setting.en}, and taught friends this lesson: ${comprehensionSolved ? moral.en : '…'}`
+      : `${hero.es} caminó ${setting.es}, y enseñó a sus amigos esta lección: ${comprehensionSolved ? moral.es : '…'}`;
 
   return (
     <div className="space-y-4">
@@ -555,9 +577,9 @@ const BiraFableLab: React.FC<{
         <p className="text-xs text-slate-300 mt-0.5">
           {t(
             lang,
-            'Combina protagonista, escenario y moraleja en euskera, observa la ilustración viva y publica tu cuento.',
-            'Konbinatu protagonista, lekua eta irakaspena euskaraz, ikusi ilustrazio bizia eta argitaratu zure ipuina.',
-            'Combine hero, setting, and Basque proverb, watch the scene transform live, and publish your fable.'
+            'Personaliza tu fábula en euskera y demuestra qué enseña el proverbio (atsotitza) elegido antes de publicarla.',
+            'Pertsonalizatu zure alegia euskaraz eta erakutsi aukeratutako atsotitzaren esanahia argitaratu aurretik.',
+            'Customize your Basque fable and match the meaning of your chosen Basque proverb before publishing.'
           )}
         </p>
       </div>
@@ -704,6 +726,7 @@ const BiraFableLab: React.FC<{
                   onClick={() => {
                     AudioManager.playUiClick();
                     setMoralId(item.id);
+                    setPickedMeaningId(null);
                   }}
                   className={`px-3 py-2 rounded-lg border text-left text-xs transition-colors ${
                     moralId === item.id
@@ -717,15 +740,64 @@ const BiraFableLab: React.FC<{
             </div>
           </div>
 
+          {/* 4. Proverb Comprehension Check */}
+          <div className="p-3 rounded-xl bg-[#0e1821] border border-amber-400/25 space-y-2">
+            <div className="text-[11px] font-bold uppercase tracking-wider text-amber-300">
+              4.{' '}
+              {t(
+                lang,
+                '¿Qué enseña tu moraleja en euskera?',
+                'Zer irakasten du zure atsotitzak?',
+                'What does your Basque proverb teach?'
+              )}
+            </div>
+            <div className="grid grid-cols-1 gap-1.5">
+              {[FABLE_MORALS[1], FABLE_MORALS[2], FABLE_MORALS[0]].map((opt) => {
+                const selected = pickedMeaningId === opt.id;
+                const isRight = opt.id === moral.id;
+                return (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    onClick={() => {
+                      if (isRight) AudioManager.playSuccess();
+                      else AudioManager.playUiClick();
+                      setPickedMeaningId(opt.id);
+                    }}
+                    className={`px-3 py-2 rounded-lg border text-left text-xs transition-colors ${
+                      selected && isRight
+                        ? 'bg-emerald-500/25 border-emerald-400 text-emerald-100 font-bold'
+                        : selected && !isRight
+                          ? 'bg-rose-500/20 border-rose-400 text-rose-200'
+                          : 'bg-[#0b131b] border-white/10 text-slate-300 hover:border-white/25'
+                    }`}
+                  >
+                    {opt.meaning[lang]}
+                  </button>
+                );
+              })}
+            </div>
+            {wrongMeaning && (
+              <p className="text-[11px] text-rose-300">
+                {t(
+                  lang,
+                  'Fíjate en las palabras clave del proverbio en euskera e inténtalo de nuevo.',
+                  'Begiratu arretaz atsotitzaren hitz gakoei eta saiatu berriro.',
+                  'Look closely at the key Basque words in the proverb and try again.'
+                )}
+              </p>
+            )}
+          </div>
+
           <button
             type="button"
-            disabled={interactedCount < 2 && !completed}
+            disabled={(interactedCount < 2 || !comprehensionSolved) && !completed}
             onClick={() => {
               AudioManager.playSuccess();
               onComplete();
             }}
             className={`w-full py-2.5 px-4 rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition-colors ${
-              interactedCount >= 2 || completed
+              (interactedCount >= 2 && comprehensionSolved) || completed
                 ? 'bg-emerald-400 hover:bg-emerald-300 text-slate-950'
                 : 'bg-slate-800 text-slate-500 cursor-not-allowed'
             }`}
@@ -733,9 +805,11 @@ const BiraFableLab: React.FC<{
             <CheckCircle2 className="w-4 h-4" />
             {completed
               ? t(lang, 'Fábula Publicada (+70 XP)', 'Alegia Argitaratuta', 'Fable Published')
-              : interactedCount >= 2
-                ? t(lang, 'Publicar Fábula en Euskera (+70 XP)', 'Argitaratu Alegia (+70 XP)', 'Publish Basque Fable (+70 XP)')
-                : t(lang, 'Personaliza al menos 2 elementos', 'Pertsonalizatu gutxienez 2 elementu', 'Customize at least 2 parts')}
+              : interactedCount < 2
+                ? t(lang, 'Personaliza al menos 2 elementos', 'Pertsonalizatu gutxienez 2 elementu', 'Customize at least 2 parts')
+                : !comprehensionSolved
+                  ? t(lang, 'Responde el paso 4 para publicar', 'Erantzun 4. urratsa argitaratzeko', 'Solve step 4 to publish')
+                  : t(lang, 'Publicar Fábula en Euskera (+70 XP)', 'Argitaratu Alegia (+70 XP)', 'Publish Basque Fable (+70 XP)')}
           </button>
         </div>
       </div>
@@ -749,6 +823,7 @@ const BiraFableLab: React.FC<{
 interface SpecimenDef {
   id: string;
   name: Record<AppLanguage, string>;
+  densityClue: Record<AppLanguage, string>;
   hiddenFinding: Record<AppLanguage, string>;
   minEnergy: number;
   maxEnergy: number;
@@ -758,6 +833,11 @@ const CURIE_SPECIMENS: SpecimenDef[] = [
   {
     id: 'pitchblende',
     name: { es: 'Mineral Pechblenda', eu: 'Pekblenda Minerala', en: 'Pitchblende Mineral' },
+    densityClue: {
+      es: 'Densidad muy alta',
+      eu: 'Dentsitate oso handia',
+      en: 'Very high density',
+    },
     hiddenFinding: {
       es: 'El mineral presenta zonas de distinta densidad. Una radiografía por sí sola no identifica los elementos.',
       eu: 'Mineralak dentsitate desberdineko eremuak ditu. Erradiografia batek bakarrik ezin ditu elementuak identifikatu.',
@@ -769,6 +849,11 @@ const CURIE_SPECIMENS: SpecimenDef[] = [
   {
     id: 'fossil',
     name: { es: 'Roca con Fósil', eu: 'Fosildun Harria', en: 'Fossilized Stone' },
+    densityClue: {
+      es: 'Caliza · densidad media',
+      eu: 'Kareharria · dentsitate ertaina',
+      en: 'Limestone · medium density',
+    },
     hiddenFinding: {
       es: 'Esqueleto de pez prehistórico visible gracias a rayos X penetrantes sin romper la roca.',
       eu: 'Historiaurreko arrainaren eskeletoa agerian harria hautsi gabe X izpiei esker.',
@@ -783,6 +868,11 @@ const CURIE_SPECIMENS: SpecimenDef[] = [
       es: 'Estudio Médico (Petite Curie)',
       eu: 'Medikuntza Eskanerra',
       en: 'Medical Scan (Petite Curie)',
+    },
+    densityClue: {
+      es: 'Hueso · densidad media-alta',
+      eu: 'Hezurra · dentsitate ertain-handia',
+      en: 'Bone · medium-high density',
     },
     hiddenFinding: {
       es: 'Radiografía clara del hueso: las ambulancias móviles de Curie ayudaron a curar a miles de personas.',
@@ -943,9 +1033,32 @@ const ZientziaCurieLab: React.FC<{
                 <span className="text-cyan-300 font-semibold">
                   ● {t(lang, '¡Señal enfocada! Pulsa Escanear Muestra.', 'Seinalea fokatuta! Sakatu Eskaneatu.', 'Signal locked! Press Scan Specimen.')}
                 </span>
+              ) : energy < specimen.minEnergy ? (
+                <span className="text-amber-300">
+                  ▲{' '}
+                  {energy < 65
+                    ? t(
+                        lang,
+                        'Ondas demasiado suaves: sube la energía hasta la banda de Rayos X.',
+                        'Uhin leunegiak: igo energia X izpien bandaraino.',
+                        'Waves too weak to penetrate: raise energy into the X-Ray band.'
+                      )
+                    : t(
+                        lang,
+                        'Casi enfocado: sube un poco más la energía para atravesar esta densidad.',
+                        'Ia fokatuta: igo energia pixka bat gehiago dentsitate hau zeharkatzeko.',
+                        'Getting close: increase energy slightly more to penetrate this density.'
+                      )}
+                </span>
               ) : (
                 <span className="text-amber-300">
-                  ▲ {t(lang, `Ajusta la energía entre ${specimen.minEnergy} y ${specimen.maxEnergy} keV`, `Doitu energia ${specimen.minEnergy}–${specimen.maxEnergy} keV artera`, `Tune energy between ${specimen.minEnergy}–${specimen.maxEnergy} keV`)}
+                  ▼{' '}
+                  {t(
+                    lang,
+                    'Haz demasiado intenso: baja un poco la energía para enfocar con claridad.',
+                    'Izpia biziegia da: jaitsi energia pixka bat garbi fokatzeko.',
+                    'Beam too intense: lower the energy slightly to bring the interior into focus.'
+                  )}
                 </span>
               )}
             </div>
@@ -968,10 +1081,10 @@ const ZientziaCurieLab: React.FC<{
               className="w-full accent-cyan-400"
             />
             <div className="flex justify-between text-[10px] text-slate-400 font-mono-num">
-              <span>Radio</span>
-              <span>Luz</span>
+              <span>{t(lang, 'Radio', 'Irratia', 'Radio')}</span>
+              <span>{t(lang, 'Luz', 'Argia', 'Light')}</span>
               <span>UV</span>
-              <span>Rayos X</span>
+              <span>{t(lang, 'Rayos X', 'X izpiak', 'X-Ray')}</span>
             </div>
           </div>
 
@@ -993,8 +1106,8 @@ const ZientziaCurieLab: React.FC<{
                   }`}
                 >
                   <span>{s.name[lang]}</span>
-                  <span className={done ? 'text-emerald-400 font-semibold' : 'text-slate-500'}>
-                    {done ? '● OK' : `${s.minEnergy}-${s.maxEnergy} keV`}
+                  <span className={done ? 'text-emerald-400 font-semibold font-mono-num' : 'text-slate-400 text-[11px]'}>
+                    {done ? `● ${s.minEnergy}–${s.maxEnergy} keV` : s.densityClue[lang]}
                   </span>
                 </button>
               );
@@ -1133,25 +1246,25 @@ const NaturaTerrariumLab: React.FC<{
             <div className="p-2 rounded-lg bg-[#0e1821] border border-white/10 flex justify-between">
               <span className="text-slate-300">O₂</span>
               <span className={metrics.oxygenOk ? 'text-emerald-400 font-bold' : 'text-amber-300 font-bold'}>
-                {metrics.oxygenOk ? '● OK' : '▲ AJUSTAR'}
+                {metrics.oxygenOk ? '● OK' : t(lang, '▲ AJUSTAR', '▲ DOITU', '▲ ADJUST')}
               </span>
             </div>
             <div className="p-2 rounded-lg bg-[#0e1821] border border-white/10 flex justify-between">
               <span className="text-slate-300">{t(lang, 'Agua', 'Ura', 'Water')}</span>
               <span className={metrics.waterOk ? 'text-emerald-400 font-bold' : 'text-amber-300 font-bold'}>
-                {metrics.waterOk ? '● OK' : '▲ AJUSTAR'}
+                {metrics.waterOk ? '● OK' : t(lang, '▲ AJUSTAR', '▲ DOITU', '▲ ADJUST')}
               </span>
             </div>
             <div className="p-2 rounded-lg bg-[#0e1821] border border-white/10 flex justify-between">
               <span className="text-slate-300">{t(lang, 'Polen', 'Polena', 'Pollen')}</span>
               <span className={metrics.pollOk ? 'text-emerald-400 font-bold' : 'text-amber-300 font-bold'}>
-                {metrics.pollOk ? '● OK' : '▲ AJUSTAR'}
+                {metrics.pollOk ? '● OK' : t(lang, '▲ AJUSTAR', '▲ DOITU', '▲ ADJUST')}
               </span>
             </div>
             <div className="p-2 rounded-lg bg-[#0e1821] border border-white/10 flex justify-between">
               <span className="text-slate-300">{t(lang, 'Trófica', 'Trofikoa', 'Food Web')}</span>
               <span className={metrics.foodWebOk ? 'text-emerald-400 font-bold' : 'text-amber-300 font-bold'}>
-                {metrics.foodWebOk ? '● OK' : '▲ AJUSTAR'}
+                {metrics.foodWebOk ? '● OK' : t(lang, '▲ AJUSTAR', '▲ DOITU', '▲ ADJUST')}
               </span>
             </div>
           </div>

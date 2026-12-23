@@ -2,11 +2,13 @@ import React, { useEffect, useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { GraphicsQuality, SkyPreset } from '../types/world';
+import { WorldRuntimeState } from './RuntimeBridge';
 
 interface SkyAndAtmosphereProps {
   skyPreset: SkyPreset;
   graphicsQuality: GraphicsQuality;
   isSoftwareGl: boolean;
+  runtimeRef?: React.MutableRefObject<WorldRuntimeState>;
 }
 
 interface SkyTheme {
@@ -20,6 +22,8 @@ interface SkyTheme {
   hemiGround: string;
   hemiIntensity: number;
   cloudColor: string;
+  ridgeNear: string;
+  ridgeFar: string;
   isNight: boolean;
 }
 
@@ -35,6 +39,8 @@ const SKY_THEMES: Record<SkyPreset, SkyTheme> = {
     hemiGround: '#4d6f49',
     hemiIntensity: 0.88,
     cloudColor: '#fff9f0',
+    ridgeNear: '#4d8278',
+    ridgeFar: '#86aeb8',
     isNight: false,
   },
   noon: {
@@ -48,6 +54,8 @@ const SKY_THEMES: Record<SkyPreset, SkyTheme> = {
     hemiGround: '#547b49',
     hemiIntensity: 1.25,
     cloudColor: '#ffffff',
+    ridgeNear: '#48817b',
+    ridgeFar: '#7faec9',
     isNight: false,
   },
   sunset: {
@@ -61,6 +69,8 @@ const SKY_THEMES: Record<SkyPreset, SkyTheme> = {
     hemiGround: '#3d523c',
     hemiIntensity: 0.78,
     cloudColor: '#ffe0c2',
+    ridgeNear: '#584e66',
+    ridgeFar: '#946d7a',
     isNight: false,
   },
   night: {
@@ -74,12 +84,54 @@ const SKY_THEMES: Record<SkyPreset, SkyTheme> = {
     hemiGround: '#1a2f2e',
     hemiIntensity: 0.56,
     cloudColor: '#324869',
+    ridgeNear: '#152b44',
+    ridgeFar: '#1d395c',
     isNight: true,
   },
 };
 
+function createMountainRidgeGeometry(
+  radius: number,
+  baseY: number,
+  minHeight: number,
+  maxHeight: number,
+  segments: number,
+  seed: number
+): THREE.BufferGeometry {
+  const positions: number[] = [];
+  const indices: number[] = [];
+  for (let i = 0; i <= segments; i++) {
+    const a = (i / segments) * Math.PI * 2;
+    const cos = Math.cos(a);
+    const sin = Math.sin(a);
+    // Layered Basque karst peak silhouette (Anboto/Txindoki/Aizkorri-style jagged & rolling ridges)
+    const wave =
+      0.42 * Math.sin(a * 5 + seed) +
+      0.28 * Math.cos(a * 9 - seed * 1.4) +
+      0.18 * Math.sin(a * 17 + seed * 2.1) +
+      0.12 * Math.abs(Math.sin(a * 3 + seed * 0.7));
+    const h = minHeight + (maxHeight - minHeight) * Math.max(0, Math.min(1, 0.5 + wave * 0.55));
+    // Lower skirt vertex & upper ridge peak vertex
+    positions.push(cos * radius, baseY, sin * radius);
+    positions.push(cos * radius, baseY + h, sin * radius);
+  }
+  for (let i = 0; i < segments; i++) {
+    const k = i * 2;
+    indices.push(k, k + 1, k + 2);
+    indices.push(k + 2, k + 1, k + 3);
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  geo.setIndex(indices);
+  geo.computeVertexNormals();
+  return geo;
+}
+
+const SHADOW_FRUSTUM_HALF = 38;
+
 /**
  * SkyAndAtmosphere: Procedural Basque Valley gradient sky dome (Morning/Noon/Sunset/Starry Night),
+ * player-anchored texel-snapped directional shadows, layered Basque mountain silhouette horizons,
  * glowing sun/moon disc, twinkling starfield dome, drifting stylized clouds, soaring mountain birds,
  * floating sunlit motes / golden fireflies, and a scenic gliding IkasiGune hot-air balloon.
  */
@@ -87,10 +139,13 @@ export const SkyAndAtmosphere: React.FC<SkyAndAtmosphereProps> = ({
   skyPreset,
   graphicsQuality,
   isSoftwareGl,
+  runtimeRef,
 }) => {
   const { scene } = useThree();
   const theme = SKY_THEMES[skyPreset];
 
+  const sunLightRef = useRef<THREE.DirectionalLight>(null);
+  const sunTargetObj = useMemo(() => new THREE.Object3D(), []);
   const cloudsGroupRef = useRef<THREE.Group>(null);
   const birdsGroupRef = useRef<THREE.Group>(null);
   const butterfliesGroupRef = useRef<THREE.Group>(null);
@@ -98,13 +153,30 @@ export const SkyAndAtmosphere: React.FC<SkyAndAtmosphereProps> = ({
   const starsDomeRef = useRef<THREE.Points>(null);
   const balloonRef = useRef<THREE.Group>(null);
 
+  const shadowsEnabled = !isSoftwareGl && graphicsQuality !== 'low';
+  const shadowSize = graphicsQuality === 'high' ? 2048 : 1024;
+
   useEffect(() => {
     const horizon = new THREE.Color(theme.horizonColor);
     scene.background = horizon;
     const fogDensity =
-      graphicsQuality === 'low' ? 0.0068 : graphicsQuality === 'medium' ? 0.0048 : 0.0036;
+      graphicsQuality === 'low' ? 0.0064 : graphicsQuality === 'medium' ? 0.0044 : 0.0033;
     scene.fog = new THREE.FogExp2(theme.horizonColor, fogDensity);
+    return () => {
+      scene.fog = null;
+    };
   }, [scene, theme.horizonColor, graphicsQuality]);
+
+  // Attach directional sun target to the Three.js scene so player-anchored shadows update cleanly
+  useEffect(() => {
+    scene.add(sunTargetObj);
+    if (sunLightRef.current) {
+      sunLightRef.current.target = sunTargetObj;
+    }
+    return () => {
+      scene.remove(sunTargetObj);
+    };
+  }, [scene, sunTargetObj]);
 
   const skyShaderMat = useMemo(() => {
     const sunDir = new THREE.Vector3(...theme.sunPos).normalize();
@@ -148,6 +220,8 @@ export const SkyAndAtmosphere: React.FC<SkyAndAtmosphereProps> = ({
           float horizonBand = exp(-abs(h - 0.04) * 14.0) * 0.16;
           col += uSunGlow * (haloWide + haloCore + horizonBand * uGlowStrength);
           gl_FragColor = vec4(col, 1.0);
+          #include <tonemapping_fragment>
+          #include <colorspace_fragment>
         }
       `,
     });
@@ -171,6 +245,41 @@ export const SkyAndAtmosphere: React.FC<SkyAndAtmosphereProps> = ({
       skyShaderMat.dispose();
     };
   }, [skyShaderMat]);
+
+  // Layered distant Basque mountain silhouette rings (2 draw calls total, atmospheric perspective)
+  const mountainRidges = useMemo(() => {
+    const nearGeo = createMountainRidgeGeometry(148, -6, 17, 40, 72, 0.9);
+    const farGeo = createMountainRidgeGeometry(184, -8, 28, 58, 72, 3.1);
+    const nearMat = new THREE.MeshBasicMaterial({
+      color: theme.ridgeNear,
+      side: THREE.DoubleSide,
+      fog: false,
+      transparent: true,
+      opacity: 0.82,
+    });
+    const farMat = new THREE.MeshBasicMaterial({
+      color: theme.ridgeFar,
+      side: THREE.DoubleSide,
+      fog: false,
+      transparent: true,
+      opacity: 0.62,
+    });
+    return { nearGeo, farGeo, nearMat, farMat };
+  }, []);
+
+  useEffect(() => {
+    mountainRidges.nearMat.color.set(theme.ridgeNear);
+    mountainRidges.farMat.color.set(theme.ridgeFar);
+  }, [mountainRidges, theme.ridgeNear, theme.ridgeFar]);
+
+  useEffect(() => {
+    return () => {
+      mountainRidges.nearGeo.dispose();
+      mountainRidges.farGeo.dispose();
+      mountainRidges.nearMat.dispose();
+      mountainRidges.farMat.dispose();
+    };
+  }, [mountainRidges]);
 
   const clouds = useMemo(() => {
     const list: { x: number; y: number; z: number; scale: number; speed: number }[] = [
@@ -229,6 +338,21 @@ export const SkyAndAtmosphere: React.FC<SkyAndAtmosphereProps> = ({
   useFrame((state, rawDelta) => {
     const dt = Math.min(rawDelta, 0.05);
     const t = state.clock.elapsedTime;
+
+    // Anchor directional shadow frustum to player position (snapped to shadow texel grid to avoid shimmer)
+    if (sunLightRef.current && runtimeRef?.current) {
+      const p = runtimeRef.current.playerPos;
+      const texelWorld = (SHADOW_FRUSTUM_HALF * 2) / shadowSize;
+      const snapX = Math.round(p.x / texelWorld) * texelWorld;
+      const snapZ = Math.round(p.z / texelWorld) * texelWorld;
+      sunTargetObj.position.set(snapX, 0, snapZ);
+      sunTargetObj.updateMatrixWorld();
+      sunLightRef.current.position.set(
+        snapX + theme.sunPos[0] * 0.65,
+        theme.sunPos[1] * 0.85,
+        snapZ + theme.sunPos[2] * 0.65
+      );
+    }
 
     if (cloudsGroupRef.current) {
       cloudsGroupRef.current.children.forEach((child, idx) => {
@@ -295,8 +419,6 @@ export const SkyAndAtmosphere: React.FC<SkyAndAtmosphereProps> = ({
     }
   });
 
-  const shadowsEnabled = !isSoftwareGl && graphicsQuality !== 'low';
-  const shadowSize = graphicsQuality === 'high' ? 2048 : 1024;
   const sunWorldPos: [number, number, number] = [
     theme.sunPos[0] * 1.9,
     theme.sunPos[1] * 1.9,
@@ -310,6 +432,10 @@ export const SkyAndAtmosphere: React.FC<SkyAndAtmosphereProps> = ({
       <mesh material={skyShaderMat} frustumCulled={false}>
         <sphereGeometry args={[215, 24, 16]} />
       </mesh>
+
+      {/* Layered Basque Cordillera Silhouette Rings (atmospheric depth around the valley) */}
+      <mesh geometry={mountainRidges.farGeo} material={mountainRidges.farMat} frustumCulled={false} />
+      <mesh geometry={mountainRidges.nearGeo} material={mountainRidges.nearMat} frustumCulled={false} />
 
       {/* Starfield Dome (visible at Night & subtly at Sunset) */}
       {(skyPreset === 'night' || skyPreset === 'sunset') && (
@@ -353,9 +479,10 @@ export const SkyAndAtmosphere: React.FC<SkyAndAtmosphereProps> = ({
         </mesh>
       </group>
 
-      {/* Primary Lighting Rig synchronized with Sky Preset */}
+      {/* Primary Lighting Rig synchronized with Sky Preset + player-anchored crisp shadow map */}
       <hemisphereLight args={[theme.hemiSky, theme.hemiGround, theme.hemiIntensity]} />
       <directionalLight
+        ref={sunLightRef}
         position={theme.sunPos}
         intensity={theme.sunIntensity}
         color={theme.sunColor}
@@ -363,13 +490,13 @@ export const SkyAndAtmosphere: React.FC<SkyAndAtmosphereProps> = ({
         shadow-mapSize-width={shadowSize}
         shadow-mapSize-height={shadowSize}
         shadow-camera-near={5}
-        shadow-camera-far={200}
-        shadow-camera-left={-82}
-        shadow-camera-right={82}
-        shadow-camera-top={82}
-        shadow-camera-bottom={-82}
-        shadow-bias={-0.0005}
-        shadow-normalBias={0.03}
+        shadow-camera-far={165}
+        shadow-camera-left={-SHADOW_FRUSTUM_HALF}
+        shadow-camera-right={SHADOW_FRUSTUM_HALF}
+        shadow-camera-top={SHADOW_FRUSTUM_HALF}
+        shadow-camera-bottom={-SHADOW_FRUSTUM_HALF}
+        shadow-bias={-0.0004}
+        shadow-normalBias={0.028}
       />
       <directionalLight
         position={[-45, 28, -40]}

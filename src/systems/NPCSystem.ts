@@ -246,7 +246,7 @@ export const WORLD_NPCS: NPCDefinition[] = [
   {
     id: 'npc_maddalen_shop',
     name: 'Maddalen',
-    role: 'Tendería de Estilo · IkasiGune Denda',
+    role: 'Tendera de Estilo · IkasiGune Denda',
     scene: 'exterior',
     position: [12.0, 0, 11.2],
     yaw: -2.3,
@@ -298,6 +298,30 @@ export const WORLD_NPCS: NPCDefinition[] = [
   },
 ];
 
+const NPC_ROLES_I18N: Record<string, Record<AppLanguage, string>> = {
+  npc_ane_plaza: { es: 'Guía de los Portales · Kimu Plaza', eu: 'Atarien Gida · Kimu Plaza', en: 'Portal Guide · Kimu Plaza' },
+  npc_aitor_parkea: { es: 'Monitor · Jolas Parkea', eu: 'Begiralea · Jolas Parkea', en: 'Park Guide · Jolas Parkea' },
+  npc_ibon_bridge: { es: 'Molinero del Puente · Uraren kantua', eu: 'Zubiko Errotaria · Uraren kantua', en: 'Bridge Miller · Water Song' },
+  npc_leire_mill: { es: 'Guardiana del Molino · Uraren kantua', eu: 'Errotako Zaindaria · Uraren kantua', en: 'Mill Keeper · Water Song' },
+  npc_lur_stones: { es: 'Músico de las Piedras · Uraren kantua', eu: 'Harri Musikalen Musikaria · Uraren kantua', en: 'Stone Musician · Water Song' },
+  npc_gorka_zientzia: { es: 'Astro-Ingeniero · Observatorio Cósmico', eu: 'Astro-Ingeniaria · Behatoki Kosmikoa', en: 'Astro-Engineer · Cosmic Observatory' },
+  npc_miren_arena: { es: 'Entrenadora · IkasiGune Arena', eu: 'Entrenatzailea · IkasiGune Arena', en: 'Coach · IkasiGune Arena' },
+  npc_unai_ku: { es: 'Arquitecto del Archipiélago · Ku', eu: 'Artxipelagoko Arkitektoa · Ku', en: 'Archipelago Architect · Ku' },
+  npc_maialen_doinu: { es: 'Directora de las Islas Sinfónicas · Doinu', eu: 'Uharte Sinfonikoen Zuzendaria · Doinu', en: 'Symphonic Isles Director · Doinu' },
+  npc_iker_bira: { es: 'Guardián del Bosque de Leyendas · Bira', eu: 'Kondairaren Basoko Zaindaria · Bira', en: 'Forest of Legends Keeper · Bira' },
+  npc_oihane_natura: { es: 'Bióloga de la Biosfera · Natura', eu: 'Biosferako Biologoa · Natura', en: 'Biosphere Biologist · Natura' },
+  npc_ander_historia: { es: 'Historiador de la Ciudadela · Historia', eu: 'Ziudadelako Historialaria · Historia', en: 'Citadel Historian · History' },
+  npc_maddalen_shop: { es: 'Tendera de Estilo · IkasiGune Denda', eu: 'Estilo Dendaria · IkasiGune Denda', en: 'Style Shopkeeper · IkasiGune Denda' },
+  npc_pioneer_marie_curie: { es: 'Pionera de la Física y la Química · 2 Premios Nobel', eu: 'Fisika eta Kimikako Aitzindaria · 2 Nobel Sari', en: 'Physics & Chemistry Pioneer · 2× Nobel Laureate' },
+  npc_pioneer_ada_lovelace: { es: 'Pionera de las Matemáticas y la Programación', eu: 'Matematika eta Programazioaren Aitzindaria', en: 'Mathematics & Programming Pioneer' },
+  npc_pioneer_clara_schumann: { es: 'Pianista Virtuosa y Compositora Romántica', eu: 'Pianista Birtuoso eta Konpositore Erromantikoa', en: 'Virtuoso Pianist & Romantic Composer' },
+  npc_pioneer_bizenta_mogel: { es: 'Primera Escritora Publicada en Euskera (1804)', eu: 'Euskaraz Argitaratutako Lehen Idazlea (1804)', en: 'First Published Basque Author (1804)' },
+  npc_pioneer_jane_goodall: { es: 'Primatóloga y Defensora de la Naturaleza', eu: 'Primatologoa eta Naturaren Defendatzailea', en: 'Primatologist & Nature Conservationist' },
+  npc_pioneer_elbira_zipitria: { es: 'Pedagoga Pionera de las Ikastolas', eu: 'Ikastolen Pedagogo Aitzindaria', en: 'Basque Ikastola Education Pioneer' },
+  npc_pioneer_hedy_lamarr: { es: 'Inventora del Salto de Frecuencia (Wi-Fi y Bluetooth)', eu: 'Maiztasun-Jauziaren Asmatzailea (Wi-Fi eta Bluetooth)', en: 'Frequency-Hopping Inventor (Wi-Fi & Bluetooth)' },
+  npc_pioneer_hypatia: { es: 'Astrónoma, Matemática y Filósofa de la Antigüedad', eu: 'Antzinaroko Astronomo, Matematikari eta Filosofoa', en: 'Ancient Astronomer, Mathematician & Philosopher' },
+};
+
 export const PIONEER_NPC_IDS: string[] = WORLD_NPCS.filter((n) => n.isPioneer).map((n) => n.id);
 export const WORLD_PIONEER_IDS: string[] = WORLD_NPCS.filter(
   (n) => n.isPioneer && n.scene !== 'exterior'
@@ -310,6 +334,10 @@ export class NPCSystem {
 
   static getById(npcId: string): NPCDefinition | undefined {
     return WORLD_NPCS.find((npc) => npc.id === npcId);
+  }
+
+  static getLocalizedRole(npcId: string, lang: AppLanguage, fallback = ''): string {
+    return NPC_ROLES_I18N[npcId]?.[lang] ?? fallback;
   }
 
   static getDialogue(
@@ -347,17 +375,17 @@ export class NPCSystem {
           lines:
             language === 'eu'
               ? [
-                  'Kaixo! Haran honetan 6 Atari Dimentsional handi daude, bakoitza mundu ezberdin batera irekia.',
-                  'Zeharkatu Matematika (Ku), Musika (Doinu), Euskara (Bira), Zientzia, Natura eta hegoaldeko Historia atari klasikoa!',
+                  'Kaixo! Haran honetan 8 mundu handi daude zain, bakoitza bere paisaia eta abenturarekin.',
+                  'Zeharkatu Matematika (Ku), Musika (Doinu), Euskara (Bira), Zientzia, Natura, Historia, Zubiko Arte Galeria eta English Harbour!',
                 ]
               : language === 'en'
                 ? [
-                    'Kaixo! Around Kimu Plaza you will find 6 giant Dimensional Portals leading to totally different open worlds.',
-                    'Step through Sapphire (Math), Gold (Music), Emerald (Basque), Cyan (Science), Nature, and the South Citadel Portal (History)!',
+                    'Kaixo! Around Kimu Plaza you will find portals to 8 distinct open worlds across the valley.',
+                    'Explore Math (Ku), Music (Doinu), Basque (Bira), Science, Nature, History, the Bridge Art Gallery, and English Harbour!',
                   ]
                 : [
-                    '¡Kaixo! Alrededor del valle se alzan 6 grandes Portales Dimensionales hacia mundos totalmente distintos.',
-                    'Cruza Matemáticas (Ku), Música (Doinu), Euskera (Bira), Ciencia (Zientzia), Naturaleza (Natura) y el portal clásico del sur (Historia).',
+                    '¡Kaixo! Alrededor del valle te esperan 8 grandes mundos con paisajes y retos totalmente distintos.',
+                    'Cruza hacia Matemáticas (Ku), Música (Doinu), Euskera (Bira), Ciencia, Naturaleza, Historia, la Galería de Arte y English Harbour.',
                   ],
         };
       case 'npc_miren_arena':

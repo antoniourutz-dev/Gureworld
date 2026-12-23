@@ -87,7 +87,7 @@ export const CelebrationOverlay: React.FC<CelebrationOverlayProps> = ({ event, o
           <button
             type="button"
             onClick={onDismiss}
-            aria-label="Cerrar celebración"
+            aria-label="Close"
             className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors"
           >
             <X className="w-4 h-4" />

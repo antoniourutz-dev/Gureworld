@@ -1413,7 +1413,7 @@ const TimeRunnerGame: React.FC<{
         {language === 'eu'
           ? 'Oroitu: Anakronismoa bere garaitik kanpo dagoen objektu bat da (adib. smartphone bat Erroman!).'
           : language === 'en'
-            ? 'Time Tip: An anachronism is an object out of its true historical era—dodge the red decoys!'
+            ? 'Time Tip: An anachronism is an object out of its true historical era — catch authentic artifacts and dodge the impostors!'
             : 'Pista histórica: Un anacronismo es un objeto fuera de su época (como un móvil en el Imperio Romano).'}
       </div>
     </div>

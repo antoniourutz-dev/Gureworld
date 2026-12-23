@@ -127,6 +127,7 @@ export function createInitialGameState(): SavedGameState {
       graphicsQuality: isTouchDevice ? 'medium' : 'high',
       skyPreset: 'noon',
       soundEnabled: true,
+      musicEnabled: true,
       masterVolume: 0.65,
       showTouchControls: isTouchDevice,
       cameraSensitivity: 1.0,
@@ -212,6 +213,7 @@ export class ProgressManager {
 
       const studio = restoreStudio(parsed.pedagogical?.studio);
       const journey = restoreJourney(parsed.pedagogical?.journey);
+      const labs = readLabs(parsed.pedagogical?.labs);
       return {
         version: CURRENT_VERSION,
         updatedAt: parsed.updatedAt ?? fallback.updatedAt,
@@ -270,8 +272,8 @@ export class ProgressManager {
           waterSong: restoreSong(parsed.pedagogical?.waterSong),
           atlas: restoreAtlas(parsed.pedagogical?.atlas),
           studio,
-          voyage:restoreVoyage(parsed.pedagogical?.voyage),
-          labs:readLabs(parsed.pedagogical?.labs),
+          voyage: restoreVoyage(parsed.pedagogical?.voyage, labs),
+          labs,
           beacon: restoreBeacon(parsed.pedagogical?.beacon,studio),
           journey,
           gallery: restoreGallery(parsed.pedagogical?.gallery),

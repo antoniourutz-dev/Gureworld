@@ -48,7 +48,7 @@ export const cast = {
   },
   lur: {
     id: 'npc_lur_music',
-    name: 'Lur',
+    name: 'Oier',
     x: -16.5,
     z: 1.2,
     shirt: '#673d91',
@@ -213,9 +213,9 @@ export function songTask(n: number, lang: AppLanguage) {
         'A quarter is half of a half. Find two equal amounts.',
       ),
       end: t(
-        '10 + 5 + 5 = 20. Si el total cambia, la mitad también. ¡Mira las flores de la fuente! Lur te espera en las piedras musicales.',
-        '10 + 5 + 5 = 20. Guztizkoa aldatuz gero, erdia ere aldatzen da. Begira iturriko loreei! Lur musika-harrietan dago.',
-        '10 + 5 + 5 = 20. When the total changes, so does its half. Look at those flowers! Lur is by the musical stones.',
+        '10 + 5 + 5 = 20. Si el total cambia, la mitad también. ¡Mira las flores de la fuente! Oier te espera en las piedras musicales.',
+        '10 + 5 + 5 = 20. Guztizkoa aldatuz gero, erdia ere aldatzen da. Begira iturriko loreei! Oier musika-harrietan dago.',
+        '10 + 5 + 5 = 20. When the total changes, so does its half. Look at those flowers! Oier is by the musical stones.',
       ),
     },
     {
@@ -262,9 +262,9 @@ export function songTask(n: number, lang: AppLanguage) {
       answer: [1, 3, 2, 1],
       sample: [0, 2, 1, 0],
       hint: t(
-        'Empieza en Re. Conserva los saltos entre las cinco teclas de Lur.',
-        'Hasi Ren. Mantendu jauziak Lurren bost tekletan.',
-        'Start on D. Keep the jumps on Lur’s five keys.',
+        'Empieza en Re. Conserva los saltos entre las cinco teclas de Oier.',
+        'Hasi Ren. Mantendu jauziak Oierren bost tekletan.',
+        'Start on D. Keep the jumps on Oier’s five keys.',
       ),
       end: t(
         '¡Ahí está! La rueda sopla, los tubos cantan y las luces vuelven a la plaza. Dejemos un mensaje para quien venga mañana.',
@@ -378,9 +378,9 @@ export function recallTask(n: number, lang: AppLanguage, variant: number) {
     sample,
     answer,
     line: t(
-      'Lur ha encontrado un eco nuevo bajo el puente.',
-      'Lurrek beste oihartzun bat aurkitu du zubi azpian.',
-      'Lur found a new echo beneath the bridge.',
+      'Oier ha encontrado un eco nuevo bajo el puente.',
+      'Oierrek beste oihartzun bat aurkitu du zubi azpian.',
+      'Oier found a new echo beneath the bridge.',
     ),
     prompt: t(
       'Desplaza cada nota una tecla a la izquierda.',

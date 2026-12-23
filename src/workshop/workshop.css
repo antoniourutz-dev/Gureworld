@@ -1,28 +1,3 @@
-.valley .v-pin-arte:before {
-  inset: -1.6vh 0;
-}
-.valley .v-pin-arte .v-medal {
-  background: linear-gradient(140deg, #fe9664 4%, #e64873 48%, #ac39a9 100%);
-}
-.valley .v-pin-arte .v-medal:after {
-  content: '';
-  position: absolute;
-  inset: -8px;
-  border: 2px solid #ffeab1;
-  border-radius: 50%;
-  box-shadow: 0 0 15px #fdbe5d;
-  opacity: 0.8;
-}
-.valley .v-pin-arte {
-  z-index: 1;
-}
-.valley .v-pin:hover,
-.valley .v-pin:focus-visible {
-  z-index: 2;
-}
-.valley .v-pin-arte .v-peek {
-  pointer-events: none;
-}
 .adv .adv-play section.workshop,
 .v-sheet section.workshop {
   gap: 13px;

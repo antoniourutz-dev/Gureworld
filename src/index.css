@@ -1,6 +1,30 @@
 @import "tailwindcss";
 
+@font-face {
+  font-family: Fredoka;
+  font-weight: 700;
+  src: url('/fonts/fredoka.woff2') format('woff2');
+  font-display: swap;
+}
+
+@font-face {
+  font-family: Nunito;
+  font-weight: 200 1000;
+  src: url('/fonts/nunito.woff2') format('woff2');
+  font-display: swap;
+}
+
 @layer base {
+  :root {
+    --ink: #142f46;
+    --ink-deep: #0d2638;
+    --cream: #fff8df;
+    --gold: #ffce40;
+    --rim: #ffefb5;
+    --mint: #34d399;
+    --sky: #38bdf8;
+  }
+
   html,
   body,
   #root {
@@ -17,13 +41,218 @@
     touch-action: manipulation;
   }
 
-  h1, h2, h3, .font-display {
+  h1, h2, h3 {
     font-family: 'Nunito', system-ui, sans-serif;
   }
 
+  .font-display {
+    font-family: 'Fredoka', 'Nunito', system-ui, sans-serif;
+  }
+
   .font-mono-num {
-    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-family: 'Nunito', ui-monospace, monospace;
     font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Unified Storybook Vasco 3D HUD surfaces (replaces legacy !important overrides) */
+@layer components {
+  .city-tracker-card {
+    border: 2px solid rgba(255, 239, 191, 0.9);
+    border-radius: 20px;
+    background: linear-gradient(150deg, rgba(18, 51, 72, 0.95), rgba(13, 48, 66, 0.92));
+    box-shadow:
+      0 4px 0 #0f233e,
+      0 10px 24px rgba(5, 36, 61, 0.34);
+  }
+
+  .city-dock-toggle {
+    padding: 8px 20px;
+    background: rgba(20, 51, 73, 0.96);
+    color: #fff4dc;
+    border: 2px solid #fff4dc;
+    border-radius: 24px;
+    font-family: 'Fredoka', 'Nunito', system-ui, sans-serif;
+    font-weight: 700;
+    font-size: 14px;
+    box-shadow: 0 3px 0 #102f45;
+  }
+
+  .city-dock-toggle:hover {
+    background: rgba(26, 66, 94, 0.98);
+    color: #ffffff;
+  }
+
+  .city-dock-bar {
+    border: 2px solid rgba(255, 239, 191, 0.72);
+    border-radius: 18px;
+    background: linear-gradient(150deg, rgba(18, 51, 72, 0.96), rgba(13, 44, 62, 0.94));
+    box-shadow:
+      0 4px 0 #0f233e,
+      0 12px 26px rgba(5, 36, 61, 0.38);
+  }
+
+  .city-prompt-btn {
+    background: linear-gradient(150deg, rgba(18, 47, 67, 0.96), rgba(13, 39, 58, 0.95));
+    border-radius: 20px;
+    box-shadow:
+      0 4px 0 #0d2236,
+      0 12px 24px rgba(5, 24, 42, 0.4);
+  }
+
+  .city-dialogue-card {
+    border: 2px solid rgba(255, 239, 191, 0.85);
+    border-radius: 22px;
+    background: linear-gradient(160deg, rgba(17, 45, 65, 0.97), rgba(12, 34, 52, 0.96));
+    box-shadow:
+      0 5px 0 #0c1f34,
+      0 16px 32px rgba(4, 20, 36, 0.46);
+  }
+
+  /* 3D island & English Harbour HUD quick-action buttons (kept eager so lazy WorldPlay never causes HUD FOUC) */
+  .adv-city {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    color: #ffe8a6;
+    background: #25475c;
+    border: 1px solid rgba(255, 239, 191, 0.25);
+    border-radius: 12px;
+    padding: 5px 10px;
+    font: 700 15px/1.2 Fredoka, Nunito, system-ui, sans-serif;
+    min-height: 40px;
+    text-align: left;
+  }
+
+  .adv-city span {
+    margin-left: auto;
+  }
+
+  .adv-city .lantern {
+    width: 22px;
+    flex-shrink: 0;
+  }
+
+  .adv-stations-open {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    min-height: 38px;
+    width: 100%;
+    padding: 5px 8px;
+    color: #b1f8df;
+    background: #11605596;
+    border: 1px solid #78f2bd4d;
+    font-weight: 800;
+    font-size: 13.5px;
+    border-radius: 12px;
+  }
+
+  .adv-stations-open:hover,
+  .adv-city:hover {
+    filter: brightness(1.16);
+  }
+
+  .be-city {
+    display: flex;
+    gap: 5px;
+  }
+
+  .be-city .adv-stations-open {
+    flex: 1;
+    font-size: 13px;
+    padding: 4px 6px;
+  }
+
+  .be-city .adv-stations-open:first-child {
+    color: #ffe28d;
+    border-color: #ffbf437d;
+    background: #86512485;
+  }
+
+  .city-tracker .lab-door {
+    border: 1px solid #65afa4;
+    border-radius: 12px;
+    padding: 6px 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    background: linear-gradient(125deg, #0f525e, #144574);
+    color: #fff3be;
+    font-weight: 900;
+    font-size: 13.5px;
+    min-height: 36px;
+    width: 100%;
+    cursor: pointer;
+    pointer-events: auto;
+  }
+
+  .city-tracker .lab-door:hover {
+    filter: brightness(1.14);
+  }
+
+  .lab-harbour {
+    color: #fff4b6;
+    text-align: left;
+    padding: 2px 0 0;
+  }
+
+  .lab-harbour-head {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    letter-spacing: 0.01em;
+    cursor: pointer;
+    list-style: none;
+    padding: 4px 8px;
+    border-radius: 10px;
+    background: rgba(15, 82, 94, 0.55);
+  }
+
+  .lab-harbour-head::-webkit-details-marker {
+    display: none;
+  }
+
+  .lab-harbour-head::after {
+    content: '▾';
+    margin-left: auto;
+    opacity: 0.8;
+  }
+
+  .lab-harbour[open] .lab-harbour-head::after {
+    content: '▴';
+  }
+
+  .lab-harbour-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-top: 5px;
+  }
+
+  .city-tracker .lab-harbour-row .lab-door {
+    flex: 1 1 auto;
+    min-height: 28px;
+    padding: 4px 7px;
+    font-size: 11.5px;
+    gap: 4px;
+    border-radius: 10px;
+    white-space: nowrap;
+  }
+
+  .city-tracker .lab-harbour-row .lab-door b {
+    color: #80f4d8;
+    font-weight: 800;
+  }
+}
+
+@media (max-height: 540px) {
+  .city-tracker:has(.adv-stations-open) .city-tracker-card > button:last-child {
+    display: none;
   }
 }
 
@@ -41,3 +270,9 @@
 
 canvas { touch-action: none; }
 button:not(:disabled) { cursor: pointer; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+  }
+}

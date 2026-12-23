@@ -507,25 +507,6 @@
   color: #402756;
   outline: 3px solid var(--ink);
 }
-.adv-city {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  width: 100%;
-  color: #ffe8a6;
-  background: #25475c;
-  border-radius: 10px;
-  padding: 4px 9px;
-  font: 700 16px Fredoka;
-  min-height: 42px;
-  text-align: left;
-}
-.adv-city span {
-  margin-left: auto;
-}
-.adv-city .lantern {
-  width: 22px;
-}
 @media (max-width: 760px) {
   .v-sheet.adv {
     width: min(550px, 96vw);
@@ -725,30 +706,6 @@
 }
 .adv-stations .v-list small {
   line-height: 1.28;
-}
-.adv-stations-open {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
-  min-height: 40px;
-  width: 100%;
-  padding: 5px 8px;
-  color: #b1f8df;
-  background: #11605596;
-  border: 1px solid #78f2bd4d;
-  font-weight: 800;
-  font-size: 14px;
-  border-radius: 10px;
-}
-.adv-stations-open:hover,
-.adv-city:hover {
-  filter: brightness(1.2);
-}
-@media (max-height: 540px) {
-  .city-tracker:has(.adv-stations-open) > div > button:last-child {
-    display: none;
-  }
 }
 .v-concert {
   width: 100%;

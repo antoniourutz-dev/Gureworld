@@ -61,8 +61,8 @@ type Props = {
   selection: Selected;
   close: () => void;
   open: (id: LabId, l?: number, speech?: boolean) => void;
-  earn?: (p: PedagogicalProgress) => void;
-  complete?: (p: PedagogicalProgress) => void;
+  earn?: (p: PedagogicalProgress, fallback?: boolean) => void;
+  complete?: (p: PedagogicalProgress, fallback?: boolean) => void;
   visit?: (id: WorldId | 'english') => void;
 };
 class SafeStage extends Component<{ children: ReactNode; fallback: ReactNode }> {
@@ -811,6 +811,7 @@ export default function Lab({ p, update, lang, selection, close, open, visit, co
     t = translator(lang),
     book = p.labs;
   const [speech, mode] = useState(english && selection.speech !== false);
+  const [offlineFallback, setOfflineFallback] = useState(false);
   const [l] = useState(
     () =>
       selection.l ??
@@ -928,6 +929,14 @@ export default function Lab({ p, update, lang, selection, close, open, visit, co
             update={earn ?? update}
             lang={lang}
             complete={complete}
+            onFallback={
+              complete
+                ? () => {
+                    setOfflineFallback(true);
+                    mode(false);
+                  }
+                : undefined
+            }
             stage={(talk, won) => (
               <Theatre id={id} v={[]} meta={[]} active={talk ? 1 : 0} hit={() => {}} won={won} label="Pip" />
             )}
@@ -941,8 +950,8 @@ export default function Lab({ p, update, lang, selection, close, open, visit, co
           update={update}
           open={(k, n) => open(k, n, false)}
           lang={lang}
-          complete={complete}
-          earn={earn}
+          complete={complete ? (next) => complete(next, offlineFallback) : undefined}
+          earn={earn ? (next) => earn(next, offlineFallback) : undefined}
         />
       )}
       {!complete && (

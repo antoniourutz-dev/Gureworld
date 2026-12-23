@@ -157,3 +157,64 @@ test('profile switching keeps the legacy save and prevents cross-pupil rewards',
     Object.defineProperty(globalThis, 'window', { configurable: true, value: prior });
   }
 });
+test('offline conversation fallback unblocks English chapters 7 and 8 and persists across restore', () => {
+  let state = createInitialGameState();
+  let p = state.pedagogical;
+  p = { ...p, voyage: { ...p.voyage, chapter: 6, steps: [] } };
+  const ch7English = tutor(p).find((a) => a.subject === 'english')!;
+  assert.equal(ch7English.id, 'radio');
+  // Without completing conversation or speech, fallback still refuses to advance
+  assert.equal(arrive(p, ch7English, true), p);
+  // Completing Conversation lab advances ONLY when explicit offline fallback is passed
+  p = mark(p, 'radio', ch7English.l, 0, true);
+  assert.equal(arrive(p, ch7English), p);
+  p = arrive(p, ch7English, true);
+  assert.deepEqual(p.voyage.steps, ['english']);
+  // Survives full ProgressManager serialization & restore
+  state = { ...state, pedagogical: p };
+  const restored = ProgressManager.restore(JSON.stringify(state));
+  assert.deepEqual(restored.pedagogical.voyage.steps, ['english']);
+  // Chapter 8 (route) also works with offline fallback and reaches Itsaso finale
+  const ch7Sci = tutor(p).find((a) => a.subject === 'zientzia')!;
+  p = mark(p, ch7Sci.id, ch7Sci.l, 0, true);
+  p = arrive(p, ch7Sci);
+  p = unlock(p, 6, true);
+  assert.equal(p.voyage.chapter, 7);
+  const ch8English = tutor(p).find((a) => a.subject === 'english')!;
+  assert.equal(ch8English.id, 'route');
+  p = mark(p, 'route', ch8English.l, 0, true);
+  p = arrive(p, ch8English, true);
+  const ch8Math = tutor(p).find((a) => a.subject === 'ku')!;
+  p = mark(p, ch8Math.id, ch8Math.l, 0, true);
+  p = arrive(p, ch8Math);
+  p = unlock(p, 7, true);
+  assert.equal(p.voyage.chapter, 8);
+  assert.ok(p.earnedBadges.includes('island_crew'));
+});
+test('P1 invariants: music enabled by default, all shop hats resolvable, and localized badges/NPC prompts', async () => {
+  const { AVATAR_HATS, SHOP_CATALOG, BADGE_CATALOG, getLocalizedBadge } = await import('../src/systems/InventorySystem');
+  const { InteractionSystem, localizeInteractable } = await import('../src/systems/InteractionSystem');
+  const init = createInitialGameState();
+  assert.equal(init.preferences.musicEnabled, true);
+
+  const shopIds = new Set(SHOP_CATALOG.map((item) => item.id));
+  for (const hat of AVATAR_HATS) {
+    if (hat.shopItemId) {
+      assert.ok(shopIds.has(hat.shopItemId), `Missing shop item for hat ${hat.id}: ${hat.shopItemId}`);
+    }
+  }
+
+  for (const badge of Object.values(BADGE_CATALOG)) {
+    for (const lang of ['es', 'eu', 'en'] as const) {
+      const copy = getLocalizedBadge(badge, lang);
+      assert.ok(copy.title.length > 0 && copy.description.length > 0);
+    }
+  }
+
+  const ane = InteractionSystem.getInteractablesForScene('exterior').find((t) => t.payload === 'npc_ane_plaza')!;
+  assert.ok(ane);
+  assert.match(localizeInteractable(ane, 'en')!.sublabel ?? '', /Portal Guide/);
+  assert.match(localizeInteractable(ane, 'eu')!.sublabel ?? '', /Atarien Gida/);
+  const englishDoor = InteractionSystem.getInteractablesForScene('exterior').find((t) => t.id === 'door_english')!;
+  assert.equal(localizeInteractable(englishDoor, 'es')!.sublabel, 'Habla con Pip');
+});

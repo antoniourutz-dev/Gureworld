@@ -305,9 +305,9 @@ const EXTERIOR_BOXES: BoxCollider[] = [
 ];
 
 const EXTERIOR_CYLINDERS: CylinderCollider[] = [
-  { id: 'plaza_fountain', x: 0, z: 0, radius: 3.05, minY: 0, maxY: 3.2, blocksCamera: false },
+  { id: 'plaza_fountain', x: 0, z: 0, radius: 3.05, minY: 0, maxY: 2.8, blocksCamera: true },
   { id: 'plaza_signpost', x: 5.5, z: 7.5, radius: 0.45, minY: 0, maxY: 3.0, blocksCamera: false },
-  { id: 'wind_turbine', x: 69.5, z: 12.5, radius: 1.1, minY: 0, maxY: 20, blocksCamera: false },
+  { id: 'wind_turbine', x: 69.5, z: 12.5, radius: 1.1, minY: 0, maxY: 20, blocksCamera: true },
   ...Array.from({ length: 14 }, (_, i) => {
     const angle = (i / 14) * Math.PI * 2;
     const x = Math.cos(angle) * 16.5;
@@ -495,7 +495,8 @@ export class CollisionSystem {
     out.copy(desired);
 
     const boxes = this.getBoxes(scene);
-    const steps = 12;
+    const cylinders = this.getCylinders(scene);
+    const steps = 24;
     const pad = 0.42;
 
     for (let s = 1; s <= steps; s++) {
@@ -518,6 +519,21 @@ export class CollisionSystem {
         ) {
           blocked = true;
           break;
+        }
+      }
+
+      if (!blocked && cylinders.length > 0) {
+        for (let i = 0; i < cylinders.length; i++) {
+          const c = cylinders[i];
+          if (!c.blocksCamera) continue;
+          if (py < c.minY - pad || py > c.maxY + pad) continue;
+          const dx = px - c.x;
+          const dz = pz - c.z;
+          const r = c.radius + pad;
+          if (dx * dx + dz * dz <= r * r) {
+            blocked = true;
+            break;
+          }
         }
       }
 

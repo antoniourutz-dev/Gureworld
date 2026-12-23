@@ -3,9 +3,7 @@ import {spoken,voiceStart,growth,isIsland} from '../voyage/progress';
 import {labName,stars,ports,titles} from '../labs/progress';
 import {FlaskConical,Headphones} from 'lucide-react';
 import {fragments} from '../beacon/progress';
-import { AcademyMenu } from './AcademyMenu';
 import { translator } from '../valley/puzzles';
-import { WorldPlay } from '../play/Studio';
 import { studioInfo } from '../play/model';
 import { Lantern } from '../valley/Lantern';
 import { storyFor } from '../valley/stories';
@@ -66,10 +64,12 @@ import { getExplorerLevelTitle, getUiCopy, LANGUAGE_META } from '../systems/i18n
 import { WorldRuntimeState } from '../world/RuntimeBridge';
 import { Minimap } from './Minimap';
 import type { ActiveMenuTab } from './MenusOverlay';
-import { DailyBlitzModal } from './DailyBlitzModal';
 import { CelebrationOverlay } from './CelebrationOverlay';
 import { MobileControls } from './MobileControls';
 
+const AcademyMenu = React.lazy(() => import('./AcademyMenu').then(m => ({ default: m.AcademyMenu })));
+const WorldPlay = React.lazy(() => import('../play/Studio').then(m => ({ default: m.WorldPlay })));
+const DailyBlitzModal = React.lazy(() => import('./DailyBlitzModal').then(m => ({ default: m.DailyBlitzModal })));
 const MenusOverlay = React.lazy(() => import('./MenusOverlay').then(m => ({ default: m.MenusOverlay })));
 const ActivityModal = React.lazy(() => import('./ActivityModal').then(m => ({ default: m.ActivityModal })));
 const InteractiveExplainerModal = React.lazy(() => import('./InteractiveExplainerModal').then(m => ({ default: m.InteractiveExplainerModal })));
@@ -142,6 +142,7 @@ interface WorldUIProps {
   isTransitioning: boolean;
   onInteract: () => void;
   onToggleHoverboard: () => void;
+  onEmote: () => void;
   onCancelArenaRace: () => void;
   onSelectActiveQuest: (questId: QuestId) => void;
   onToggleQuestPause: () => void;
@@ -232,6 +233,7 @@ export const WorldUI: React.FC<WorldUIProps> = ({
   isTransitioning,
   onInteract,
   onToggleHoverboard,
+  onEmote,
   onCancelArenaRace,
   onSelectActiveQuest,
   onToggleQuestPause,
@@ -303,23 +305,20 @@ export const WorldUI: React.FC<WorldUIProps> = ({
       />
 
       {/* TOP-LEFT: Compact Brand, Explorer Level, Stars & Active Mission */}
-      <div className="city-tracker fixed top-4 left-4 z-20 max-w-[300px] sm:max-w-[340px] pointer-events-auto">
-        <div
-          className="px-3.5 py-2.5 rounded-xl border border-white/12 shadow-lg space-y-1.5"
-          style={{ backgroundColor: 'rgba(14, 23, 31, 0.85)' }}
-        >
-          <div className="flex items-center justify-between gap-3">
-            <span className="font-display text-sm font-bold tracking-tight text-white whitespace-nowrap">
+      <div className="city-tracker fixed top-4 left-4 z-20 max-w-[300px] sm:max-w-[390px] pointer-events-auto">
+        <div className="city-tracker-card px-3.5 py-2.5 space-y-1.5">
+          <div className="city-tracker-head flex items-center justify-between gap-3">
+            <span className="font-display text-sm font-bold tracking-tight text-[#fff8df] whitespace-nowrap">
               IkasiGune World
             </span>
-            <span className="text-[11px] font-medium text-emerald-300 truncate">
+            <span className="text-[11px] font-semibold text-emerald-300 truncate">
               {hud.zoneTitle}
               {isIsland(gameState.narrative.scene)&&' · ✦ '+growth(gameState.pedagogical,gameState.narrative.scene)+'/3'}
             </span>
           </div>
 
-          <div className="space-y-1">
-            <div className="flex items-center justify-between gap-2 text-[11px] text-slate-300 font-mono-num">
+          <div className="city-tracker-stats space-y-1">
+            <div className="flex items-center justify-between gap-2 text-[11px] text-slate-200 font-mono-num">
               <span className="truncate">
                 {ui.levelPrefix}
                 {levelInfo.level} · {levelTitle}
@@ -330,13 +329,13 @@ export const WorldUI: React.FC<WorldUIProps> = ({
                   <Coins className="w-3 h-3 text-amber-300" />
                   {gameState.pedagogical.coins ?? 0}
                 </span>
-                <span className="inline-flex items-center gap-0.5 text-amber-300">
+                <span className="city-tracker-stars inline-flex items-center gap-0.5 text-amber-300">
                   <Star className="w-3 h-3 fill-amber-400 text-amber-400" />
                   {gameState.narrative.collectedStars.length}/{COLLECTIBLE_STARS.length}
                 </span>
               </span>
             </div>
-            <div className="h-1.5 w-full rounded-full bg-slate-800 overflow-hidden">
+            <div className="h-1.5 w-full rounded-full bg-slate-900/70 overflow-hidden">
               <div
                 className="h-full rounded-full bg-gradient-to-r from-emerald-400 to-amber-300 transition-all duration-500"
                 style={{ width: `${Math.max(6, levelInfo.progressPct)}%` }}
@@ -364,15 +363,35 @@ export const WorldUI: React.FC<WorldUIProps> = ({
             </button>}</div>
             </>
           )}
-          {gameState.narrative.scene==='english'&&!anyModalOpen&&<div className="lab-harbour"><strong>English Harbour · {spoken(gameState.pedagogical.voyage)}/27</strong>
-           {ports.map(w=><button className="lab-door" key={w} onClick={()=>hub.open(w)}><Headphones size={16}/>{titles(language)[w]} · {gameState.pedagogical.voyage.voice.slice(voiceStart(w,0),voiceStart(w,0)+9).filter(x=>x.best).length}/9</button>)}</div>}
+          {gameState.narrative.scene === 'english' && !anyModalOpen && (
+            <details className="lab-harbour">
+              <summary className="lab-harbour-head">
+                <Headphones size={13} />
+                <strong>English Harbour · {spoken(gameState.pedagogical.voyage)}/27</strong>
+              </summary>
+              <div className="lab-harbour-row">
+                {ports.map((w) => (
+                  <button className="lab-door" key={w} onClick={() => hub.open(w)}>
+                    <Headphones size={13} />
+                    <span>{titles(language)[w]}</span>
+                    <b>
+                      {gameState.pedagogical.voyage.voice
+                        .slice(voiceStart(w, 0), voiceStart(w, 0) + 9)
+                        .filter((x) => x.best).length}
+                      /9
+                    </b>
+                  </button>
+                ))}
+              </div>
+            </details>
+          )}
           {!guide&&gameState.narrative.scene!=='english'&&gameState.narrative.scene!==world&&(<button
             type="button"
             onClick={() => onOpenMenu('missions')}
-            className="w-full text-left pt-1.5 border-t border-white/10 group"
+            className="w-full text-left pt-1.5 border-t border-amber-100/20 group"
           >
-            <div className="flex items-center justify-between gap-2 text-[11px] text-slate-400">
-              <span className="font-semibold text-slate-200 group-hover:text-emerald-300 transition-colors truncate">
+            <div className="flex items-center justify-between gap-2 text-[11px] text-slate-300">
+              <span className="font-semibold text-[#fff8df] group-hover:text-emerald-300 transition-colors truncate">
                 {activeQuest.isPaused ? ui.missionLabel : activeQuest.title}
               </span>
               <span className="font-mono-num shrink-0 text-emerald-300">
@@ -381,7 +400,7 @@ export const WorldUI: React.FC<WorldUIProps> = ({
                   : `${completedCount}/${activeQuest.objectives.length}`}
               </span>
             </div>
-            <p className="text-xs text-slate-300 leading-snug mt-0.5 line-clamp-2">
+            <p className="city-quest-hint text-xs text-slate-200/90 leading-snug mt-0.5 line-clamp-2">
               {activeQuest.isPaused ? ui.pauseMissionNotice : activeQuest.currentStepHint}
             </p>
           </button>)}
@@ -417,10 +436,7 @@ export const WorldUI: React.FC<WorldUIProps> = ({
       {/* ACTIVE ARENA TIMED RING RACE TRACKER (Top-Center) */}
       {hud.arenaRaceActive && !anyModalOpen && (
         <div className="fixed top-4 left-1/2 -translate-x-1/2 z-30 pointer-events-auto">
-          <div
-            className="px-4 py-2 rounded-xl border border-amber-400/45 shadow-xl flex items-center gap-4"
-            style={{ backgroundColor: 'rgba(18, 22, 30, 0.92)' }}
-          >
+          <div className="city-tracker-card px-4 py-2 flex items-center gap-4">
             <div className="flex items-center gap-2 text-amber-300 font-semibold text-xs">
               <Timer className="w-4 h-4" />
               <span>{ui.arenaRaceTitle}</span>
@@ -434,7 +450,7 @@ export const WorldUI: React.FC<WorldUIProps> = ({
             <button
               type="button"
               onClick={onCancelArenaRace}
-              className="text-[11px] text-slate-400 hover:text-white underline"
+              className="text-[11px] text-slate-300 hover:text-white underline"
             >
               {ui.closeLabel}
             </button>
@@ -445,12 +461,9 @@ export const WorldUI: React.FC<WorldUIProps> = ({
       {/* KIMU CONTEXTUAL NOTIFICATION BANNER */}
       {kimuToast && !anyModalOpen && !hud.arenaRaceActive && (
         <div className="city-toast fixed top-4 left-1/2 -translate-x-1/2 z-30 max-w-md w-[90vw] pointer-events-none">
-          <div
-            className="px-4 py-2.5 rounded-xl border border-emerald-400/35 shadow-xl text-center"
-            style={{ backgroundColor: 'rgba(14, 26, 28, 0.92)' }}
-          >
-            <div className="text-xs font-bold text-emerald-300">{kimuToast.title}</div>
-            <div className="text-xs text-slate-200 mt-0.5 leading-snug">{kimuToast.message}</div>
+          <div className="city-tracker-card px-4 py-2.5 text-center">
+            <div className="font-display text-xs font-bold text-amber-200">{kimuToast.title}</div>
+            <div className="text-xs text-slate-100 mt-0.5 leading-snug">{kimuToast.message}</div>
           </div>
         </div>
       )}
@@ -462,15 +475,14 @@ export const WorldUI: React.FC<WorldUIProps> = ({
       {hud.nearestTarget && !anyModalOpen && (() => {
         const { color, Icon } = getInteractAccent(hud.nearestTarget.type);
         return (
-          <div className={`city-prompt ${dockCollapsed?"dock-closed":""} fixed bottom-24 left-1/2 -translate-x-1/2 z-20 pointer-events-auto`}>
+          <div
+            className={`city-prompt ${dockCollapsed ? 'dock-closed bottom-24' : 'bottom-32'} fixed left-1/2 -translate-x-1/2 z-20 pointer-events-auto transition-[bottom] duration-150`}
+          >
             <button
               type="button"
               onClick={onInteract}
-              className="flex items-center gap-3 px-4 py-2.5 rounded-xl border-2 shadow-2xl transition-transform hover:scale-[1.02] active:scale-[0.98]"
-              style={{
-                backgroundColor: 'rgba(14, 23, 31, 0.94)',
-                borderColor: color,
-              }}
+              className="city-prompt-btn flex items-center gap-3 px-4 py-2.5 border-2 transition-transform hover:scale-[1.02] active:scale-[0.98]"
+              style={{ borderColor: color }}
             >
               <span
                 className="w-8 h-8 rounded-lg text-slate-950 font-bold text-xs font-mono-num flex items-center justify-center shrink-0"
@@ -479,14 +491,16 @@ export const WorldUI: React.FC<WorldUIProps> = ({
                 E
               </span>
               <div className="text-left">
-                <div className="flex items-center gap-1.5 text-sm font-bold text-white whitespace-nowrap leading-tight">
+                <div className="flex items-center gap-1.5 font-display text-sm font-bold text-[#fff8df] whitespace-nowrap leading-tight">
                   <Icon className="w-3.5 h-3.5 shrink-0" style={{ color }} />
                   <span>{hud.nearestTarget.label}</span>
                 </div>
-                <div className="text-[11px] text-slate-300 whitespace-nowrap leading-tight mt-0.5">
-                  {gameState.preferences.showTouchControls ? hud.nearestTarget.sublabel : hud.nearestTarget.sublabel
-                    ? `${hud.nearestTarget.sublabel} · ${ui.clickOrPressE} E`
-                    : `${ui.clickOrPressE} E`}
+                <div className="city-prompt-sub text-[11px] text-slate-200 whitespace-nowrap leading-tight mt-0.5">
+                  {gameState.preferences.showTouchControls
+                    ? hud.nearestTarget.sublabel || ui.clickOrPressE
+                    : hud.nearestTarget.sublabel
+                      ? `${hud.nearestTarget.sublabel} · ${ui.clickOrPressE} E`
+                      : `${ui.clickOrPressE} E`}
                 </div>
               </div>
             </button>
@@ -497,18 +511,15 @@ export const WorldUI: React.FC<WorldUIProps> = ({
       {/* DIALOGUE BAR */}
       {dialogue && !activeActivity && !activeExplainer && !activeMiniGame && !activeArcadeGame && !storybookOpen && !activeMenu && !challengeOpen && (
         <div className="fixed bottom-20 left-1/2 -translate-x-1/2 z-30 w-[min(640px,92vw)] pointer-events-auto">
-          <div
-            className="p-5 rounded-2xl border border-white/15 shadow-2xl space-y-3"
-            style={{ backgroundColor: 'rgba(15, 24, 33, 0.95)' }}
-          >
+          <div className="city-dialogue-card p-5 space-y-3">
             <div className="flex items-center justify-between gap-3">
               <div>
-                <span className="text-sm font-bold" style={{ color: dialogue.accentColor }}>
+                <span className="font-display text-base font-bold" style={{ color: dialogue.accentColor }}>
                   {dialogue.speaker}
                 </span>
-                <span className="text-xs text-slate-400 ml-2">{dialogue.role}</span>
+                <span className="text-xs text-slate-300 ml-2">{dialogue.role}</span>
               </div>
-              <span className="text-xs font-mono-num text-slate-400">
+              <span className="text-xs font-mono-num text-slate-300">
                 {dialogueIndex + 1}/{dialogue.lines.length}
               </span>
             </div>
@@ -526,7 +537,7 @@ export const WorldUI: React.FC<WorldUIProps> = ({
                     onCloseDialogue();
                     fn?.();
                   }}
-                  className="px-4 py-2 rounded-lg text-xs font-semibold text-slate-950 transition-colors"
+                  className="px-4 py-2 rounded-xl text-xs font-bold text-slate-950 transition-colors"
                   style={{ backgroundColor: dialogue.accentColor }}
                 >
                   {dialogue.actionLabel}
@@ -536,7 +547,7 @@ export const WorldUI: React.FC<WorldUIProps> = ({
               <button
                 type="button"
                 onClick={onAdvanceDialogue}
-                className="px-4 py-2 rounded-lg bg-[#2ea873] hover:bg-[#38bd83] text-slate-950 text-xs font-semibold transition-colors"
+                className="px-4 py-2 rounded-xl bg-[#2ea873] hover:bg-[#38bd83] text-slate-950 text-xs font-bold transition-colors"
               >
                 {dialogueIndex + 1 < dialogue.lines.length ? ui.nextBtn : ui.continueBtn}
               </button>
@@ -552,6 +563,10 @@ export const WorldUI: React.FC<WorldUIProps> = ({
           runtimeRef={runtimeRef}
           hasInteractable={Boolean(hud.nearestTarget)}
           onInteract={onInteract}
+          canHover={gameState.narrative.scene !== 'etxea'}
+          hoverboardActive={hud.hoverboardActive}
+          onToggleHoverboard={onToggleHoverboard}
+          onEmote={onEmote}
         />
       )}
 
@@ -561,8 +576,7 @@ export const WorldUI: React.FC<WorldUIProps> = ({
           <button
             type="button"
             onClick={() => setDockCollapsed((v) => !v)}
-            className="mb-1 inline-flex items-center gap-1.5 px-3 py-1 rounded-t-lg text-[11px] font-medium text-slate-300 hover:text-white border border-white/12 transition-colors"
-            style={{ backgroundColor: 'rgba(14, 23, 31, 0.84)' }}
+            className="city-dock-toggle mb-1 inline-flex items-center gap-1.5 transition-colors"
           >
             {dockCollapsed ? (
               <>
@@ -576,10 +590,7 @@ export const WorldUI: React.FC<WorldUIProps> = ({
           </button>
 
           {!dockCollapsed && (
-            <div
-              className="flex items-center gap-1 px-2.5 py-1.5 rounded-xl border border-white/12 shadow-xl overflow-x-auto max-w-full"
-              style={{ backgroundColor: 'rgba(14, 23, 31, 0.88)' }}
-            >
+            <div className="city-dock-bar flex items-center gap-1 px-2.5 py-1.5 overflow-x-auto max-w-full">
               <button
                 type="button"
                 onClick={() => onOpenMenu('missions')}

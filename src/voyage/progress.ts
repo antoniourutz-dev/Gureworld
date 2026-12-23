@@ -1,5 +1,5 @@
 import type { PedagogicalProgress as Progress } from '../types/world';
-import { evidence, stars, ports, type LabId, type Port, levels } from '../labs/progress';
+import { evidence, stars, ports, type LabBook, type LabId, type Port, levels } from '../labs/progress';
 import { studyDay, lights, currentStreak, dateKey } from '../valley/learning';
 import { lines, passed, metric, isGrade, passMark, type Grade } from '../../shared/voice';
 
@@ -30,7 +30,7 @@ export type Voyage = {
 };
 const count = (v: unknown, max: number): v is number =>
   typeof v === 'number' && Number.isInteger(v) && v >= 0 && v <= max;
-export function restoreVoyage(v?: Voyage): Voyage {
+export function restoreVoyage(v?: Voyage, labs?: LabBook): Voyage {
   const chapter = count(v?.chapter, islands.length) ? v!.chapter : 0;
   const voice = lines.map((_, i) => {
     const s = v?.voice?.[i];
@@ -39,6 +39,7 @@ export function restoreVoyage(v?: Voyage): Voyage {
       retries: count(s?.retries, 99) ? s!.retries : 0,
     };
   });
+  const englishPort: Port = chapter === 6 ? 'radio' : 'route';
   const steps = (pairs[chapter] ?? []).filter(
     (id) =>
       Array.isArray(v?.steps) &&
@@ -46,7 +47,8 @@ export function restoreVoyage(v?: Voyage): Voyage {
       (id !== 'english' ||
         voice
           .slice(chapter === 6 ? 18 : 9, chapter === 6 ? 27 : 18)
-          .some((_, j, a) => j % 3 === 0 && a.slice(j, j + 3).every((x) => x.best))),
+          .some((_, j, a) => j % 3 === 0 && a.slice(j, j + 3).every((x) => x.best)) ||
+        (!!labs && levels.some((l) => evidence(labs, englishPort, l).wins > 0))),
   );
   return {
     chapter,
@@ -164,13 +166,16 @@ export function tutor(p: Progress, day = studyDay()): Assignment[] {
     })
     .sort((a, b) => a.priority - b.priority);
 }
-export function arrive(p: Progress, task: Assignment) {
+export function arrive(p: Progress, task: Assignment, allowConversationFallback = false) {
   const v = p.voyage;
   if (!pairs[v.chapter]?.includes(task.subject) || v.steps.includes(task.subject) || !levels.includes(task.l))
     return p;
   if (task.subject === 'english') {
     const port = v.chapter === 6 ? 'radio' : 'route';
-    if (task.id !== port || voiceWins(v, port, task.l) !== 3) return p;
+    if (task.id !== port) return p;
+    const oralCleared = voiceWins(v, port, task.l) === 3;
+    const conversationCleared = allowConversationFallback && evidence(p.labs, port, task.l).wins > 0;
+    if (!oralCleared && !conversationCleared) return p;
   } else if (task.subject !== task.id || !evidence(p.labs, task.id, task.l).wins) return p;
   return { ...p, voyage: { ...v, steps: [...v.steps, task.subject] } };
 }

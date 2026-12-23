@@ -265,12 +265,29 @@
   min-height: 39px;
   border-radius: 12px;
   font-weight: 900;
-  font-size: 14px;
-  padding: 5px 9px;
+  font-size: 13px;
+  padding: 5px 10px;
   background: #ffffff17;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
 }
 .song-guide .song-go {
   flex: 1;
+}
+.song-guide .song-other {
+  color: #fff4d8;
+  border: 1px solid #ffefbf66;
+  white-space: nowrap;
+}
+.song-guide .song-other:hover {
+  background: #ffffff29;
+}
+.song-guide .song-other svg {
+  width: 15px;
+  height: 15px;
+  color: #ffdc76;
 }
 .song-go span {
   font-size: 12px;
@@ -282,32 +299,8 @@
   width: 100%;
   color: #ffdc76;
 }
-.city-tracker:has(.song-tracker) > div {
-  border: 2px solid #ffefbfed;
-  border-radius: 21px;
-  background: linear-gradient(150deg, #123348f7, #0d3042ec) !important;
-  box-shadow:
-    0 4px #0f233e,
-    0 9px 22px #05243d3b;
-}
-.city-tracker:has(.song-guide) > div > div:first-child {
-  display: none;
-}
 .city-tracker:has(.song-guide) {
-  width: min(296px, calc(100vw - 130px));
-}
-.city-dock > button {
-  padding: 9px 21px !important;
-  background: #143349f5 !important;
-  color: #fff4dc;
-  border: 2px solid #fff4dc;
-  border-radius: 24px !important;
-  font: 700 15px Fredoka !important;
-  box-shadow: 0 3px #102f45;
-}
-.city-prompt > button {
-  background: #122f43f5 !important;
-  border-radius: 20px;
+  width: min(326px, calc(100vw - 130px));
 }
 .festival {
   position: fixed;
@@ -341,8 +334,8 @@
   .city-prompt.dock-closed {
     bottom: 79px;
   }
-  .city-tracker:has(.song-guide) > div {
-    padding: 14px;
+  .city-tracker:has(.song-guide) .city-tracker-card {
+    padding: 13px 14px;
   }
 }
 @media (max-width: 700px) {
@@ -390,9 +383,12 @@
     gap: 5px;
   }
   .song-tracker button {
-    padding: 6px;
+    padding: 6px 8px;
     gap: 4px;
-    font-size: 13px;
+    font-size: 12px;
+  }
+  .song-guide .song-other span {
+    display: none;
   }
   .song-guide small {
     font-size: 12px;
@@ -401,7 +397,7 @@
     max-width: 290px;
     width: calc(100vw - 121px);
   }
-  .city-tracker:has(.song-guide) > div > div:nth-child(2) {
+  .city-tracker:has(.song-guide) .city-tracker-stats {
     display: none;
   }
 }

@@ -21,6 +21,33 @@ async function request(path: string, body?: object, jwt?: string, method = body 
   return r.status === 204 ? null : r.json();
 }
 const saves = '/rest/v1/gureworld_saves?select=state,revision';
+const POSITION_DEBOUNCE_MS = 15000;
+
+export function isPositionOnlyChange(prev: Game | undefined, next: Game): boolean {
+  if (!prev) return false;
+  if (prev === next) return true;
+  if (prev.pedagogical !== next.pedagogical || prev.preferences !== next.preferences) return false;
+  if (prev.narrative === next.narrative) return true;
+  const { playerPosition: _ap, playerYaw: _ay, ...prevRest } = prev.narrative;
+  const { playerPosition: _bp, playerYaw: _by, ...nextRest } = next.narrative;
+  return JSON.stringify(prevRest) === JSON.stringify(nextRest);
+}
+
+function restoreRemoteState(state: unknown): Game {
+  if (!state || typeof state !== 'object') throw Error('version');
+  const currentVersion = createInitialGameState().version;
+  const remoteVersion = (state as { version?: unknown }).version;
+  if (
+    typeof remoteVersion !== 'number' ||
+    !Number.isInteger(remoteVersion) ||
+    remoteVersion < 1 ||
+    remoteVersion > currentVersion
+  ) {
+    throw Error('version');
+  }
+  return ProgressManager.restore(JSON.stringify(state));
+}
+
 export class Session {
   id = crypto.randomUUID();
   initial!: Game;
@@ -28,6 +55,8 @@ export class Session {
   status: 'saved' | 'pending' | 'error' | 'conflict' = 'saved';
   private expires: number;
   private latest?: Game;
+  private lastQueued?: Game;
+  private timer?: ReturnType<typeof setTimeout>;
   private busy = false;
   private listeners = new Set<() => void>();
   subscribe = (f: () => void) => {
@@ -41,27 +70,68 @@ export class Session {
     this.status = status;
     this.listeners.forEach((f) => f());
   }
+  private clearTimer() {
+    if (this.timer !== undefined) {
+      clearTimeout(this.timer);
+      this.timer = undefined;
+    }
+  }
   constructor(private token: Tokens) {
     this.expires = Date.now() + token.expires_in * 1000;
   }
   async open() {
     const [row] = await request(saves, undefined, this.token.access_token);
     if (row) {
-      if (row.state.version !== createInitialGameState().version) throw Error('version');
-      this.initial = ProgressManager.restore(JSON.stringify(row.state));
+      this.initial = restoreRemoteState(row.state);
+      this.lastQueued = this.initial;
       this.revision = row.revision;
     }
     return !!row;
   }
+  async reload(): Promise<Game | null> {
+    if (this.busy) return null;
+    this.clearTimer();
+    this.busy = true;
+    try {
+      const [row] = await request(saves, undefined, this.token.access_token);
+      if (!row) return null;
+      this.initial = restoreRemoteState(row.state);
+      this.lastQueued = this.initial;
+      this.revision = row.revision;
+      this.latest = undefined;
+      this.report('saved');
+      return this.initial;
+    } catch {
+      return null;
+    } finally {
+      this.busy = false;
+    }
+  }
   async logout() {
+    this.clearTimer();
     await request('/auth/v1/logout?scope=local', {}, this.token.access_token).catch(() => {});
   }
-  enqueue(game: Game) {
-    if (game === this.initial && this.revision) return;
+  enqueue(game: Game, debounceMs = 0) {
+    if (game === this.initial && this.revision) {
+      this.lastQueued = game;
+      return;
+    }
+    const positionOnly = debounceMs > 0 && this.revision > 0 && isPositionOnlyChange(this.lastQueued, game);
     this.latest = game;
-    if (this.status !== 'conflict') void this.flush();
+    this.lastQueued = game;
+    if (this.status === 'conflict') return;
+    this.clearTimer();
+    if (positionOnly) {
+      this.timer = setTimeout(() => {
+        this.timer = undefined;
+        void this.flush();
+      }, debounceMs);
+      return;
+    }
+    void this.flush();
   }
   async flush() {
+    this.clearTimer();
     if (this.busy || !this.latest || this.status === 'conflict') return;
     this.busy = true;
     this.report('pending');
@@ -95,9 +165,14 @@ export class Session {
     }
   }
 }
-export const Account = createContext<{ session: Session | null; change: (s: Session | null) => void }>({
+export const Account = createContext<{
+  session: Session | null;
+  change: (s: Session | null) => void;
+  reload: () => Promise<void>;
+}>({
   session: null,
   change: () => {},
+  reload: async () => {},
 });
 const idle = () => 'saved' as const;
 const noop = () => () => {};
@@ -105,10 +180,11 @@ function useStatus(s: Session | null) {
   return useSyncExternalStore(s?.subscribe ?? noop, s?.snapshot ?? idle);
 }
 export function useSave(s: Session | null, game: Game) {
+  const { reload } = useContext(Account);
   const status = useStatus(s);
   const t = translator(game.preferences.language);
   useEffect(() => {
-    s?.enqueue(game);
+    s?.enqueue(game, POSITION_DEBOUNCE_MS);
   }, [s, game]);
   useEffect(() => {
     if (!s) return;
@@ -118,29 +194,82 @@ export function useSave(s: Session | null, game: Game) {
         e.returnValue = true;
       }
     }
+    function onOnline() {
+      if (s?.status === 'error') void s.flush();
+    }
+    function onVisibility() {
+      if (document.visibilityState === 'hidden') void s?.flush();
+    }
     window.addEventListener('beforeunload', warn);
-    return () => window.removeEventListener('beforeunload', warn);
+    window.addEventListener('online', onOnline);
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => {
+      window.removeEventListener('beforeunload', warn);
+      window.removeEventListener('online', onOnline);
+      document.removeEventListener('visibilitychange', onVisibility);
+    };
   }, [s]);
   return status === 'error' || status === 'conflict' ? (
     <div
       role="alert"
       style={{
         position: 'fixed',
-        bottom: 6,
-        left: 8,
+        bottom: 10,
+        left: 10,
         zIndex: 9999,
         background: '#742c27',
         color: 'white',
-        padding: 8,
-        pointerEvents: 'none',
+        padding: '8px 12px',
+        borderRadius: 12,
+        boxShadow: '0 6px 18px rgba(0,0,0,0.35)',
+        display: 'flex',
+        alignItems: 'center',
+        gap: 10,
+        fontSize: 13,
+        fontWeight: 700,
       }}
     >
-      {t('Sin guardar · Abre el diario', 'Gorde gabe · Ireki egunkaria', 'Unsaved · Open journal')}
+      <span>
+        {status === 'conflict'
+          ? t('Otro dispositivo guardó antes', 'Beste gailu batek gorde du', 'Another device saved first')
+          : t('Sin guardar en la nube', 'Hodeian gorde gabe', 'Cloud save failed')}
+      </span>
+      {status === 'error' ? (
+        <button
+          type="button"
+          onClick={() => void s?.flush()}
+          style={{
+            background: '#ffe285',
+            color: '#1b2b34',
+            border: 'none',
+            borderRadius: 8,
+            padding: '4px 10px',
+            fontWeight: 800,
+          }}
+        >
+          {t('Reintentar', 'Saiatu berriro', 'Retry')}
+        </button>
+      ) : (
+        <button
+          type="button"
+          onClick={() => void reload()}
+          style={{
+            background: '#ffe285',
+            color: '#1b2b34',
+            border: 'none',
+            borderRadius: 8,
+            padding: '4px 10px',
+            fontWeight: 800,
+          }}
+        >
+          {t('Cargar nube', 'Kargatu hodeitik', 'Load cloud')}
+        </button>
+      )}
     </div>
   ) : null;
 }
 export function CloudPanel({ state }: { state: Game }) {
-  const { session, change } = useContext(Account);
+  const { session, change, reload } = useContext(Account);
   const status = useStatus(session);
   const [busy, lock] = useState(false);
   const [msg, say] = useState('');
@@ -187,14 +316,24 @@ export function CloudPanel({ state }: { state: Game }) {
       }
       ProgressManager.cloud = true;
       change(s);
-    } catch {
-      say(
-        t(
-          'No se pudo acceder. Comprueba tu conexión, correo y contraseña.',
-          'Ezin izan da sartu. Egiaztatu konexioa, posta eta pasahitza.',
-          'Access failed. Check connection, email and password.',
-        ),
-      );
+    } catch (e) {
+      if (e instanceof Error && e.message === 'version') {
+        say(
+          t(
+            'Esta partida se guardó en una versión más nueva del juego. Actualiza la página.',
+            'Partida hau jokoaren bertsio berriago batean gorde da. Eguneratu orria.',
+            'This save was created by a newer version of the game. Refresh the page.',
+          ),
+        );
+      } else {
+        say(
+          t(
+            'No se pudo acceder. Comprueba tu conexión, correo y contraseña.',
+            'Ezin izan da sartu. Egiaztatu konexioa, posta eta pasahitza.',
+            'Access failed. Check connection, email and password.',
+          ),
+        );
+      }
     } finally {
       lock(false);
     }
@@ -213,17 +352,25 @@ export function CloudPanel({ state }: { state: Game }) {
                 pending: t('Guardando…', 'Gordetzen…', 'Saving…'),
                 error: t('Error al guardar', 'Errorea gordetzean', 'Save failed'),
                 conflict: t(
-                  'Otro dispositivo guardó antes. Vuelve a entrar para recuperar esa versión.',
-                  'Beste gailu batek gorde du. Sartu berriro bertsio hori irekitzeko.',
-                  'Another device saved first. Sign in again to load that version.',
+                  'Otro dispositivo guardó antes. Carga esa versión para continuar sincronizando.',
+                  'Beste gailu batek gorde du. Kargatu bertsio hori sinkronizatzen jarraitzeko.',
+                  'Another device saved first. Load that cloud version to keep syncing.',
                 ),
               }[status]
             }
           </p>
           {status === 'error' && (
-            <button onClick={() => session.flush()}>{t('Reintentar', 'Saiatu berriro', 'Retry')}</button>
+            <button type="button" onClick={() => void session.flush()}>
+              {t('Reintentar', 'Saiatu berriro', 'Retry')}
+            </button>
+          )}
+          {status === 'conflict' && (
+            <button type="button" onClick={() => void reload()}>
+              {t('Cargar versión de la nube', 'Kargatu hodeiko bertsioa', 'Load cloud version')}
+            </button>
           )}
           <button
+            type="button"
             disabled={status === 'pending'}
             onClick={() => {
               if (

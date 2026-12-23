@@ -382,11 +382,39 @@ export const BasqueCityScene: React.FC<BasqueCitySceneProps> = ({
         roughness: 0.9,
         metalness: 0.02,
       }),
-      foliage: new THREE.MeshStandardMaterial({
-        color: '#ffffff',
-        roughness: 0.82,
-        metalness: 0.02,
-      }),
+      foliage: (() => {
+        const m = new THREE.MeshStandardMaterial({
+          color: '#ffffff',
+          roughness: 0.82,
+          metalness: 0.02,
+        });
+        m.userData.windTime = { value: 0 };
+        m.onBeforeCompile = (shader) => {
+          shader.uniforms.uWindTime = m.userData.windTime;
+          shader.vertexShader = shader.vertexShader
+            .replace(
+              '#include <common>',
+              `#include <common>
+               uniform float uWindTime;`
+            )
+            .replace(
+              '#include <begin_vertex>',
+              `#include <begin_vertex>
+               #ifdef USE_INSTANCING
+                 vec3 instPos = vec3(instanceMatrix[3][0], instanceMatrix[3][1], instanceMatrix[3][2]);
+                 float phase = instPos.x * 0.23 + instPos.z * 0.19;
+               #else
+                 float phase = 0.0;
+               #endif
+               float heightMask = smoothstep(-0.4, 1.4, position.y);
+               float gust = sin(uWindTime * 1.45 + phase) * 0.11 + cos(uWindTime * 2.3 + phase * 1.7) * 0.04;
+               transformed.x += gust * heightMask;
+               transformed.z += cos(uWindTime * 1.18 + phase * 1.3) * 0.075 * heightMask;`
+            );
+        };
+        m.customProgramCacheKey = () => 'basque-foliage-wind-v1';
+        return m;
+      })(),
       rock: new THREE.MeshStandardMaterial({
         color: '#ffffff',
         roughness: 0.88,
@@ -399,6 +427,86 @@ export const BasqueCityScene: React.FC<BasqueCitySceneProps> = ({
       }),
     };
   }, [textures]);
+
+  // Stylized animated Basque river shader (flowing ripples, frothy banks, sunlit sparkles, tone-mapped)
+  const riverMat = useMemo(() => {
+    return new THREE.ShaderMaterial({
+      transparent: true,
+      depthWrite: false,
+      uniforms: {
+        uTime: { value: 0 },
+        uDeepColor: { value: new THREE.Color('#196c87') },
+        uShallowColor: { value: new THREE.Color('#42b6c9') },
+        uSkyColor: { value: new THREE.Color('#b9e4f7') },
+        uFoamColor: { value: new THREE.Color('#eefcff') },
+        uSparkle: { value: 0.55 },
+      },
+      vertexShader: `
+        varying vec2 vUv;
+        varying vec3 vWorldPos;
+        uniform float uTime;
+        void main() {
+          vUv = uv;
+          vec3 pos = position;
+          pos.y += sin(uv.y * 5.0 - uTime * 2.2 + uv.x * 4.0) * 0.032;
+          vec4 wp = modelMatrix * vec4(pos, 1.0);
+          vWorldPos = wp.xyz;
+          gl_Position = projectionMatrix * viewMatrix * wp;
+        }
+      `,
+      fragmentShader: `
+        uniform float uTime;
+        uniform vec3 uDeepColor;
+        uniform vec3 uShallowColor;
+        uniform vec3 uSkyColor;
+        uniform vec3 uFoamColor;
+        uniform float uSparkle;
+        varying vec2 vUv;
+        varying vec3 vWorldPos;
+
+        void main() {
+          float flow = vUv.y * 2.4 - uTime * 0.95;
+          float waveA = sin(flow * 4.2 + sin(vUv.x * 7.5 + uTime * 0.9) * 1.4);
+          float waveB = cos(flow * 6.8 - vUv.x * 11.0 + uTime * 1.3);
+          float caustic = smoothstep(0.38, 0.92, (waveA + waveB) * 0.5 + 0.5);
+
+          float bankDist = abs(vUv.x - 0.5) * 2.0;
+          vec3 col = mix(uDeepColor, uShallowColor, smoothstep(0.15, 0.92, bankDist) * 0.72 + caustic * 0.22);
+
+          vec3 viewDir = normalize(cameraPosition - vWorldPos);
+          float fresnel = pow(1.0 - max(viewDir.y, 0.0), 3.0);
+          col = mix(col, uSkyColor, clamp(fresnel * 0.55, 0.0, 0.55));
+
+          float foamEdge = smoothstep(0.76, 0.96, bankDist + sin(flow * 5.0 + vUv.x * 6.0) * 0.055);
+          float glint = pow(max(0.0, sin(flow * 9.0 + vUv.x * 14.0) * cos(flow * 5.5 - vUv.x * 9.0)), 6.0) * uSparkle;
+          col = mix(col, uFoamColor, foamEdge * 0.78);
+          col += uFoamColor * (caustic * 0.1 + glint * 0.7);
+
+          float alpha = mix(0.86, 0.52, smoothstep(0.86, 1.0, bankDist));
+          gl_FragColor = vec4(col, alpha);
+          #include <tonemapping_fragment>
+          #include <colorspace_fragment>
+        }
+      `,
+    });
+  }, []);
+
+  useEffect(() => {
+    const palette: Record<SkyPreset, { deep: string; shallow: string; sky: string; foam: string; sparkle: number }> = {
+      morning: { deep: '#1b6d8a', shallow: '#46b8c9', sky: '#cbe9f7', foam: '#f0fdff', sparkle: 0.58 },
+      noon: { deep: '#166f94', shallow: '#3fc2d4', sky: '#b8e3fa', foam: '#ffffff', sparkle: 0.72 },
+      sunset: { deep: '#244b6d', shallow: '#4c8b9c', sky: '#f6bc87', foam: '#ffe7cc', sparkle: 0.64 },
+      night: { deep: '#0b223a', shallow: '#164566', sky: '#3d6394', foam: '#9ec8eb', sparkle: 0.34 },
+    };
+    const p = palette[skyPreset];
+    riverMat.uniforms.uDeepColor.value.set(p.deep);
+    riverMat.uniforms.uShallowColor.value.set(p.shallow);
+    riverMat.uniforms.uSkyColor.value.set(p.sky);
+    riverMat.uniforms.uFoamColor.value.set(p.foam);
+    riverMat.uniforms.uSparkle.value = p.sparkle;
+  }, [riverMat, skyPreset]);
+
+  useEffect(() => () => riverMat.dispose(), [riverMat]);
 
   // Architectural sign textures for the 6 Dimensional Portals & Valley Landmarks (localized!)
   const signs = useMemo(() => {
@@ -429,6 +537,21 @@ export const BasqueCityScene: React.FC<BasqueCitySceneProps> = ({
     const misiones = createSignTexture(misionesCopy.title, misionesCopy.subtitle, '#2ea873');
     const shop = createSignTexture(shopCopy.title, shopCopy.subtitle, '#f59e0b');
     const stories = createSignTexture(storiesCopy.title, storiesCopy.subtitle, '#fb7185');
+    const dirNorth = createSignTexture(
+      language === 'eu' ? '↑ ENGLISH · KU' : language === 'en' ? '↑ ENGLISH · KU' : '↑ INGLÉS · KU',
+      language === 'eu' ? 'Iparraldea' : language === 'en' ? 'North Portals' : 'Portales Norte',
+      '#38bdf8'
+    );
+    const dirEast = createSignTexture(
+      language === 'eu' ? '→ ARTE · ZIENTZIA' : language === 'en' ? '→ ART · SCIENCE' : '→ ARTE · CIENCIA',
+      language === 'eu' ? 'Zubia eta Behatokia' : language === 'en' ? 'Bridge & Lab' : 'Puente y Ciencia',
+      '#f59e0b'
+    );
+    const dirSouth = createSignTexture(
+      language === 'eu' ? '↓ NATURA · HISTORIA' : language === 'en' ? '↓ NATURE · HISTORY' : '↓ NATURA · HISTORIA',
+      language === 'eu' ? 'Hegoaldeko bidea' : language === 'en' ? 'South Trail' : 'Ruta Sur',
+      '#34d399'
+    );
     return {
       ku,
       doinu,
@@ -436,7 +559,11 @@ export const BasqueCityScene: React.FC<BasqueCitySceneProps> = ({
       zientzia,
       natura,
       historia,
-      english:createSignTexture('ENGLISH HARBOUR','Speak with Pip','#ffc64c'),
+      english: createSignTexture(
+        'ENGLISH HARBOUR',
+        language === 'eu' ? 'Hitz egin Pip-ekin' : language === 'en' ? 'Speak with Pip' : 'Habla con Pip',
+        '#ffc64c'
+      ),
       arte,
       arcade,
       etxea,
@@ -444,6 +571,9 @@ export const BasqueCityScene: React.FC<BasqueCitySceneProps> = ({
       misiones,
       shop,
       stories,
+      dirNorth,
+      dirEast,
+      dirSouth,
     };
   }, [language]);
 
@@ -687,17 +817,15 @@ export const BasqueCityScene: React.FC<BasqueCitySceneProps> = ({
     const dt = Math.min(rawDelta, 0.05);
     const t = state.clock.elapsedTime;
 
-    // Flowing Basque river & fountain surface ripple drift
+    // Flowing Basque river shader, fountain ripple drift & per-tree vertex wind
+    riverMat.uniforms.uTime.value = t;
+    if (mats.foliage.userData.windTime) {
+      mats.foliage.userData.windTime.value = t;
+    }
     textures.waterRipple.offset.y = (textures.waterRipple.offset.y - dt * 0.26) % 1;
     textures.waterRipple.offset.x = Math.sin(t * 0.35) * 0.06;
     textures.waterRippleBump.offset.y = textures.waterRipple.offset.y;
     textures.waterRippleBump.offset.x = textures.waterRipple.offset.x;
-
-    // Subtle mountain breeze rippling through upper Basque oak crowns (0 extra draw calls)
-    if (canopyTopInstRef.current) {
-      canopyTopInstRef.current.position.x = Math.sin(t * 0.95) * 0.075;
-      canopyTopInstRef.current.position.z = Math.cos(t * 0.72) * 0.055;
-    }
 
     if (windBladesRef.current) {
       windBladesRef.current.rotation.z -= dt * (zientziaCompleted ? 2.65 : 1.35);
@@ -805,7 +933,7 @@ export const BasqueCityScene: React.FC<BasqueCitySceneProps> = ({
       </mesh>
 
       {/* MEANDERING RIVER */}
-      <mesh geometry={riverGeo} material={mats.water} receiveShadow />
+      <mesh geometry={riverGeo} material={riverMat} />
 
       {/* ================================================================
           KIMU PLAZA (Center 0, 0, 0)
@@ -973,15 +1101,45 @@ export const BasqueCityScene: React.FC<BasqueCitySceneProps> = ({
           <mesh position={[0, 1.45, 0]} material={mats.darkTimber} castShadow>
             <cylinderGeometry args={[0.13, 0.16, 2.9, 10]} />
           </mesh>
-          <mesh position={[-0.55, 2.38, -0.25]} rotation={[0, 0.55, 0]} material={mats.timber} castShadow>
-            <boxGeometry args={[1.35, 0.24, 0.08]} />
-          </mesh>
-          <mesh position={[0.55, 2.04, -0.25]} rotation={[0, -0.55, 0]} material={mats.timber} castShadow>
-            <boxGeometry args={[1.35, 0.24, 0.08]} />
-          </mesh>
-          <mesh position={[-0.48, 1.7, 0.32]} rotation={[0, -0.5, 0]} material={mats.timber} castShadow>
-            <boxGeometry args={[1.25, 0.24, 0.08]} />
-          </mesh>
+          <group position={[-0.55, 2.38, -0.25]} rotation={[0, 0.55, 0]}>
+            <mesh material={mats.timber} castShadow>
+              <boxGeometry args={[1.38, 0.34, 0.08]} />
+            </mesh>
+            <mesh position={[0, 0, 0.045]}>
+              <planeGeometry args={[1.28, 0.28]} />
+              <meshStandardMaterial map={signs.dirNorth} roughness={0.45} />
+            </mesh>
+            <mesh position={[0, 0, -0.045]} rotation={[0, Math.PI, 0]}>
+              <planeGeometry args={[1.28, 0.28]} />
+              <meshStandardMaterial map={signs.dirNorth} roughness={0.45} />
+            </mesh>
+          </group>
+          <group position={[0.55, 1.98, -0.25]} rotation={[0, -0.55, 0]}>
+            <mesh material={mats.timber} castShadow>
+              <boxGeometry args={[1.38, 0.34, 0.08]} />
+            </mesh>
+            <mesh position={[0, 0, 0.045]}>
+              <planeGeometry args={[1.28, 0.28]} />
+              <meshStandardMaterial map={signs.dirEast} roughness={0.45} />
+            </mesh>
+            <mesh position={[0, 0, -0.045]} rotation={[0, Math.PI, 0]}>
+              <planeGeometry args={[1.28, 0.28]} />
+              <meshStandardMaterial map={signs.dirEast} roughness={0.45} />
+            </mesh>
+          </group>
+          <group position={[-0.48, 1.58, 0.32]} rotation={[0, -0.5, 0]}>
+            <mesh material={mats.timber} castShadow>
+              <boxGeometry args={[1.32, 0.34, 0.08]} />
+            </mesh>
+            <mesh position={[0, 0, 0.045]}>
+              <planeGeometry args={[1.22, 0.28]} />
+              <meshStandardMaterial map={signs.dirSouth} roughness={0.45} />
+            </mesh>
+            <mesh position={[0, 0, -0.045]} rotation={[0, Math.PI, 0]}>
+              <planeGeometry args={[1.22, 0.28]} />
+              <meshStandardMaterial map={signs.dirSouth} roughness={0.45} />
+            </mesh>
+          </group>
           <mesh position={[0, 2.96, 0]} material={mats.brushedBrass}>
             <sphereGeometry args={[0.16, 12, 12]} />
           </mesh>

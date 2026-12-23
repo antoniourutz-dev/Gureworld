@@ -1,4 +1,4 @@
-import React, { useMemo, useRef } from 'react';
+import React, { useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { WorldRuntimeState } from './RuntimeBridge';
@@ -60,6 +60,12 @@ export const KimuCompanion: React.FC<KimuCompanionProps> = ({ runtimeRef, crysta
     }),
     []
   );
+
+  useEffect(() => {
+    return () => {
+      Object.values(mats).forEach((m) => m.dispose());
+    };
+  }, [mats]);
 
   useFrame((state, rawDelta) => {
     const dt = Math.min(rawDelta, 0.05);

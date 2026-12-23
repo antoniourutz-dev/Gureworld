@@ -10,7 +10,15 @@ import { InteractionSystem } from '../systems/InteractionSystem';
 const gold = '#ffc15c',
   navy = '#143755',
   cloud = '#fff2ca';
-function Companion({ id, rt }: { id: Island; rt: RefObject<WorldRuntimeState> }) {
+function Companion({
+  id,
+  rt,
+  hasFamiliar,
+}: {
+  id: Island;
+  rt: RefObject<WorldRuntimeState>;
+  hasFamiliar?: boolean;
+}) {
   const ref = useRef<Group>(null),
     tail = useRef<Group>(null),
     eyes = useRef<Group>(null);
@@ -23,14 +31,17 @@ function Companion({ id, rt }: { id: Island; rt: RefObject<WorldRuntimeState> })
     if (!obj || !r) return;
     const dt = Math.min(0.05, delta),
       t = clock.elapsedTime;
-    const a = r.playerYaw + 2.03;
+    // Atlas Familiar occupies playerYaw + 1.93 (r=1.35); step behind-left when both are equipped.
+    const a = r.playerYaw + (hasFamiliar ? 2.52 : 2.03);
+    const radius = hasFamiliar ? 1.74 : 1.22;
+    const baseHeight = hasFamiliar ? 1.08 : 0.84;
     const bounce = r.isMoving
       ? 0.18 * Math.abs(Math.sin(t * (r.isRunning ? 11 : 7)))
       : 0.068 * Math.sin(2 * t);
     const dest = target.current.set(
-      r.playerPos.x + Math.sin(a) * 1.22,
-      r.playerPos.y + 0.84 + bounce,
-      r.playerPos.z + Math.cos(a) * 1.22,
+      r.playerPos.x + Math.sin(a) * radius,
+      r.playerPos.y + baseHeight + bounce,
+      r.playerPos.z + Math.cos(a) * radius,
     );
     if (dest.distanceToSquared(obj.position) > 16) obj.position.copy(dest);
     obj.position.lerp(dest, 1 - Math.exp(-dt * (r.isRunning ? 7 : 4)));
@@ -248,16 +259,18 @@ export function Growth({
   scene,
   rt,
   act,
+  hasFamiliar,
 }: {
   v: Voyage;
   level: number;
   scene: SceneId;
   rt: RefObject<WorldRuntimeState>;
   act: (a: InteractableTarget) => void;
+  hasFamiliar?: boolean;
 }) {
   return (
     <>
-      {v.friend && <Companion id={v.friend} rt={rt} />}
+      {v.friend && <Companion id={v.friend} rt={rt} hasFamiliar={hasFamiliar} />}
       {isIsland(scene) && level > 0 && (
         <Sanctuary
           id={scene}

@@ -1,17 +1,69 @@
 import React, { useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
-import { AvatarCustomization } from '../types/world';
+import { AvatarCustomization, SceneId } from '../types/world';
 import {
   BOUNCE_PADS,
   CollisionSystem,
   MUSICAL_STONES,
   groundHeightAt,
+  isOnBridge,
 } from '../systems/CollisionSystem';
-import { RoundedBox } from '@react-three/drei';
-import { AudioManager } from '../systems/AudioManager';
+import { AudioManager, FootstepSurface } from '../systems/AudioManager';
 import { HOVERBOARD_SKINS } from '../systems/InventorySystem';
 import { WorldRuntimeState } from './RuntimeBridge';
+
+const HOVER_TRAIL_COUNT = 10;
+
+function getFootstepSurface(scene: SceneId, x: number, z: number): FootstepSurface {
+  if (scene === 'etxea' || scene === 'english') return 'wood';
+  if (scene === 'exterior') {
+    if (isOnBridge(x, z)) return 'wood';
+    if (Math.hypot(x, z) > 16.2) return 'grass';
+  }
+  return 'stone';
+}
+
+interface RoundedBoxProps {
+  args: [number, number, number];
+  radius?: number;
+  smoothness?: number;
+  material: THREE.Material;
+  position?: [number, number, number];
+  castShadow?: boolean;
+}
+
+const RoundedBox: React.FC<RoundedBoxProps> = React.memo(
+  ({ args, radius = 0.05, smoothness = 2, material, position, castShadow }) => {
+    const [w, h, d] = args;
+    const geometry = useMemo(() => {
+      const r = Math.min(radius, w / 2 - 1e-4, h / 2 - 1e-4, d / 2 - 1e-4);
+      const iw = Math.max(1e-4, w - 2 * r);
+      const ih = Math.max(1e-4, h - 2 * r);
+      const id = Math.max(1e-4, d - 2 * r);
+      const shape = new THREE.Shape();
+      shape.moveTo(-iw / 2, -ih / 2);
+      shape.lineTo(iw / 2, -ih / 2);
+      shape.lineTo(iw / 2, ih / 2);
+      shape.lineTo(-iw / 2, ih / 2);
+      shape.closePath();
+      const geo = new THREE.ExtrudeGeometry(shape, {
+        depth: id,
+        bevelEnabled: true,
+        bevelThickness: r,
+        bevelSize: r,
+        bevelSegments: smoothness,
+        curveSegments: smoothness,
+      });
+      geo.center();
+      return geo;
+    }, [w, h, d, radius, smoothness]);
+
+    useEffect(() => () => geometry.dispose(), [geometry]);
+
+    return <mesh geometry={geometry} material={material} position={position} castShadow={castShadow} />;
+  }
+);
 
 interface CharacterControllerProps {
   runtimeRef: React.MutableRefObject<WorldRuntimeState>;
@@ -84,6 +136,14 @@ export const CharacterController: React.FC<CharacterControllerProps> = ({
   const wasGrounded = useRef(true);
   const lastStoneId = useRef<string | null>(null);
   const bounceCooldown = useRef(0);
+  const trailPts = useRef(
+    Array.from({ length: HOVER_TRAIL_COUNT }, () => ({ x: 0, y: 0, z: 0, age: 1 }))
+  );
+  const trailHead = useRef(0);
+  const trailSampleTimer = useRef(0);
+  const trailLastPos = useRef(new THREE.Vector3());
+  const trailGeo = useMemo(() => new THREE.SphereGeometry(1, 8, 8), []);
+  useEffect(() => () => trailGeo.dispose(), [trailGeo]);
 
   const mats = useMemo(
     () => ({
@@ -296,6 +356,13 @@ export const CharacterController: React.FC<CharacterControllerProps> = ({
       jumpBuffer.current = 0;
       doubleJumpRingTimer.current = 0.42;
       airSpinTimer.current = 0.38;
+      rt.fxQueue.push({
+        x: rt.playerPos.x,
+        y: rt.playerPos.y + 0.25,
+        z: rt.playerPos.z,
+        color: '#38bdf8',
+        kind: 'jump',
+      });
       AudioManager.playDoubleJump();
     }
 
@@ -324,7 +391,9 @@ export const CharacterController: React.FC<CharacterControllerProps> = ({
       if (!wasGrounded.current && rt.playerVel.y < -3.6) {
         landingSquash.current = 1.0;
         landingRingTimer.current = 0.34;
-        if (!ridingBoard) AudioManager.playFootstep(true);
+        if (!ridingBoard) {
+          AudioManager.playFootstep(true, getFootstepSurface(rt.scene, rt.playerPos.x, rt.playerPos.z));
+        }
       }
       rt.playerPos.y = groundY;
       rt.playerVel.y = 0;
@@ -354,6 +423,13 @@ export const CharacterController: React.FC<CharacterControllerProps> = ({
             rt.bounceRecoilTimer = 0.35;
             rt.kimuCelebrateTimer = 0.7;
             bounceCooldown.current = 0.32;
+            rt.fxQueue.push({
+              x: pad.x,
+              y: pad.y + 0.35,
+              z: pad.z,
+              color: '#f472b6',
+              kind: 'bounce',
+            });
             AudioManager.playBouncePad();
             break;
           }
@@ -435,7 +511,9 @@ export const CharacterController: React.FC<CharacterControllerProps> = ({
     if(walking){
       const before=stridePhase.current;
       stridePhase.current+=Math.min(.6,distance)*Math.PI/(1.59+.47*jog.current);
-      if(Math.floor((before+1.23)/Math.PI)!==Math.floor((stridePhase.current+1.23)/Math.PI))AudioManager.playFootstep(rt.isRunning);
+      if(Math.floor((before+1.23)/Math.PI)!==Math.floor((stridePhase.current+1.23)/Math.PI)){
+        AudioManager.playFootstep(rt.isRunning, getFootstepSurface(rt.scene, rt.playerPos.x, rt.playerPos.z));
+      }
     }
 
     landingSquash.current = THREE.MathUtils.damp(landingSquash.current, 0, 12, dt);
@@ -601,21 +679,52 @@ export const CharacterController: React.FC<CharacterControllerProps> = ({
     }
 
     if (hoverTrailRef.current) {
-      const showTrail = ridingBoard && horizontalSpeed > 2.2;
-      hoverTrailRef.current.visible = showTrail;
-      if (showTrail) {
-        const speedNorm = Math.min(1.4, horizontalSpeed / HOVER_CRUISE_SPEED);
-        hoverTrailRef.current.children.forEach((orb, idx) => {
-          const cycle = (t * 4.4 + idx * 0.25) % 1;
-          orb.position.set(
-            Math.sin(t * 7 + idx * 1.6) * 0.08,
-            0.22 + Math.sin(cycle * Math.PI) * 0.08,
-            -0.68 - cycle * (1.25 * speedNorm)
-          );
-          const s = (1 - cycle) * (0.14 + speedNorm * 0.05);
-          orb.scale.setScalar(Math.max(0.01, s));
-        });
+      const pts = trailPts.current;
+      const distSq = trailLastPos.current.distanceToSquared(rt.playerPos);
+      if (distSq > 25 || rt.closeUp) {
+        for (let i = 0; i < HOVER_TRAIL_COUNT; i++) pts[i].age = 1;
       }
+      trailLastPos.current.copy(rt.playerPos);
+
+      const emitting = ridingBoard && !rt.closeUp && horizontalSpeed > 1.8;
+      if (emitting) {
+        trailSampleTimer.current += dt;
+        if (trailSampleTimer.current >= 0.042) {
+          trailSampleTimer.current = 0;
+          const pt = pts[trailHead.current];
+          const sinY = Math.sin(rt.playerYaw);
+          const cosY = Math.cos(rt.playerYaw);
+          pt.x = rt.playerPos.x - sinY * 0.72;
+          pt.y = rt.playerPos.y + 0.24 + Math.sin(t * 5.2) * 0.04;
+          pt.z = rt.playerPos.z - cosY * 0.72;
+          pt.age = 0;
+          trailHead.current = (trailHead.current + 1) % HOVER_TRAIL_COUNT;
+        }
+      } else {
+        trailSampleTimer.current = 0.042;
+      }
+
+      const speedNorm = Math.min(1.4, horizontalSpeed / HOVER_CRUISE_SPEED);
+      const decay = emitting ? 2.1 : 3.2;
+      let anyVisible = false;
+      const children = hoverTrailRef.current.children;
+      for (let i = 0; i < children.length && i < HOVER_TRAIL_COUNT; i++) {
+        const pt = pts[i];
+        const orb = children[i];
+        if (pt.age < 1) {
+          pt.age = Math.min(1, pt.age + dt * decay);
+        }
+        if (pt.age < 0.99 && !rt.closeUp) {
+          anyVisible = true;
+          orb.visible = true;
+          orb.position.set(pt.x, pt.y + pt.age * 0.1, pt.z);
+          const s = (1 - pt.age) * (0.14 + speedNorm * 0.055);
+          orb.scale.setScalar(Math.max(0.008, s));
+        } else {
+          orb.visible = false;
+        }
+      }
+      hoverTrailRef.current.visible = anyVisible;
     }
 
     if (doubleJumpRingRef.current) {
@@ -678,6 +787,7 @@ export const CharacterController: React.FC<CharacterControllerProps> = ({
   });
 
   return (
+    <>
     <group ref={rootRef} name="player-adventurer">
       {/* Grounded radial contact shadow */}
       <mesh ref={shadowRef} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.03, 0]} renderOrder={2}>
@@ -722,15 +832,6 @@ export const CharacterController: React.FC<CharacterControllerProps> = ({
       >
         <ringGeometry args={[0.3, 0.54, 20]} />
       </mesh>
-
-      {/* Eco-Patinete glowing cyan energy trail */}
-      <group ref={hoverTrailRef} visible={false}>
-        {[0, 1, 2, 3].map((idx) => (
-          <mesh key={idx} material={mats.boardGlow}>
-            <sphereGeometry args={[1, 8, 8]} />
-          </mesh>
-        ))}
-      </group>
 
       {/* Sprint dust puffs */}
       <group ref={dustRef} visible={false}>
@@ -1155,5 +1256,13 @@ export const CharacterController: React.FC<CharacterControllerProps> = ({
       </group>
   </group>
     </group>
+
+    {/* World-space Eco-Patinete glowing energy ribbon trail */}
+    <group ref={hoverTrailRef} visible={false} name="hoverboard-world-trail">
+      {Array.from({ length: HOVER_TRAIL_COUNT }, (_, idx) => (
+        <mesh key={idx} geometry={trailGeo} material={mats.boardGlow} visible={false} />
+      ))}
+    </group>
+    </>
   );
 };

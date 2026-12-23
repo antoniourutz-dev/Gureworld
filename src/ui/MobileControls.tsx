@@ -1,4 +1,5 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
+import { Compass, Hand, Wind } from 'lucide-react';
 import { AppLanguage } from '../types/world';
 import { getUiCopy } from '../systems/i18n';
 import { WorldRuntimeState } from '../world/RuntimeBridge';
@@ -8,19 +9,27 @@ interface MobileControlsProps {
   runtimeRef: React.MutableRefObject<WorldRuntimeState>;
   hasInteractable: boolean;
   onInteract: () => void;
+  canHover?: boolean;
+  hoverboardActive?: boolean;
+  onToggleHoverboard?: () => void;
+  onEmote?: () => void;
 }
 
 /**
  * Responsive touch overlay for tablets and phones:
  * - Analog virtual joystick (bottom-left)
  * - Touch camera drag surface (right side)
- * - Jump, Sprint toggle, and contextual Interact buttons (bottom-right)
+ * - Jump, Sprint toggle, Hoverboard, Emote, Camera Recenter & contextual Interact buttons (bottom-right)
  */
 export const MobileControls: React.FC<MobileControlsProps> = ({
   language,
   runtimeRef,
   hasInteractable,
   onInteract,
+  canHover = false,
+  hoverboardActive = false,
+  onToggleHoverboard,
+  onEmote,
 }) => {
   const ui = getUiCopy(language);
   const [knobOffset, setKnobOffset] = useState({ x: 0, y: 0 });
@@ -30,6 +39,30 @@ export const MobileControls: React.FC<MobileControlsProps> = ({
   const joyOrigin = useRef({ x: 0, y: 0 });
 
   const MAX_RADIUS = 40;
+
+  // Keep sprintLocked and virtual joystick synchronized on modal open, tab hide, blur, or unmount
+  useEffect(() => {
+    const resetTouchState = () => {
+      joyTouchId.current = null;
+      setKnobOffset({ x: 0, y: 0 });
+      setSprintLocked(false);
+      runtimeRef.current.input.joystickX = 0;
+      runtimeRef.current.input.joystickY = 0;
+      runtimeRef.current.input.sprint = false;
+    };
+    const onVisibility = () => {
+      if (document.hidden) resetTouchState();
+    };
+    window.addEventListener('blur', resetTouchState);
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => {
+      window.removeEventListener('blur', resetTouchState);
+      document.removeEventListener('visibilitychange', onVisibility);
+      runtimeRef.current.input.joystickX = 0;
+      runtimeRef.current.input.joystickY = 0;
+      runtimeRef.current.input.sprint = false;
+    };
+  }, [runtimeRef]);
 
   const onJoyStart = (e: React.PointerEvent) => {
     e.stopPropagation();
@@ -71,6 +104,10 @@ export const MobileControls: React.FC<MobileControlsProps> = ({
     runtimeRef.current.input.sprint = next;
   };
 
+  const recenterLabel =
+    language === 'eu' ? 'Kamera zentratu' : language === 'en' ? 'Center camera' : 'Centrar cámara';
+  const emoteLabel = language === 'eu' ? 'Agurtu' : language === 'en' ? 'Wave' : 'Saludar';
+
   return (
     <>
       {/* Bottom-left Analog Virtual Joystick */}
@@ -79,37 +116,85 @@ export const MobileControls: React.FC<MobileControlsProps> = ({
         onPointerMove={onJoyMove}
         onPointerUp={onJoyEnd}
         onPointerCancel={onJoyEnd}
-        className="fixed bottom-20 left-5 z-20 w-28 h-28 rounded-full border border-white/20 flex items-center justify-center touch-none pointer-events-auto"
-        style={{ backgroundColor: 'rgba(14, 23, 31, 0.56)' }}
+        className="fixed bottom-20 left-5 z-20 w-28 h-28 rounded-full border-2 border-[#fff0cf]/30 flex items-center justify-center touch-none pointer-events-auto shadow-lg"
+        style={{ backgroundColor: 'rgba(19, 31, 41, 0.62)' }}
         aria-label="Joystick"
       >
         <div
-          className="w-12 h-12 rounded-full bg-white/80 shadow-md pointer-events-none"
+          className="w-12 h-12 rounded-full bg-[#fff8df]/85 shadow-md pointer-events-none"
           style={{ transform: `translate(${knobOffset.x}px, ${knobOffset.y}px)` }}
         />
       </div>
 
       {/* Bottom-right Action Buttons */}
-      <div className="fixed bottom-20 right-5 z-20 flex flex-col items-end gap-3 pointer-events-auto">
+      <div className="fixed bottom-20 right-5 z-20 flex flex-col items-end gap-2.5 pointer-events-auto">
+        {/* Utility row: Camera Recenter, Emote & Hoverboard */}
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => {
+              runtimeRef.current.cameraRecenterTimer = 0.48;
+            }}
+            aria-label={recenterLabel}
+            title={recenterLabel}
+            className="w-10 h-10 rounded-full text-[#fff8df] border border-[#fff0cf]/25 flex items-center justify-center active:scale-95 transition-transform shadow-md"
+            style={{ backgroundColor: 'rgba(19, 31, 41, 0.78)' }}
+          >
+            <Compass className="w-4 h-4 text-sky-300" />
+          </button>
+
+          {onEmote && (
+            <button
+              type="button"
+              onClick={onEmote}
+              aria-label={emoteLabel}
+              title={emoteLabel}
+              className="w-10 h-10 rounded-full text-[#fff8df] border border-[#fff0cf]/25 flex items-center justify-center active:scale-95 transition-transform shadow-md"
+              style={{ backgroundColor: 'rgba(19, 31, 41, 0.78)' }}
+            >
+              <Hand className="w-4 h-4 text-amber-300" />
+            </button>
+          )}
+
+          {canHover && onToggleHoverboard && (
+            <button
+              type="button"
+              onClick={onToggleHoverboard}
+              aria-label={ui.dockHover}
+              title={ui.dockHover}
+              className={`h-10 px-3 rounded-full text-xs font-bold border inline-flex items-center gap-1.5 active:scale-95 transition-all shadow-md ${
+                hoverboardActive
+                  ? 'bg-sky-400 text-slate-950 border-sky-200'
+                  : 'text-[#fff8df] border-[#fff0cf]/25'
+              }`}
+              style={hoverboardActive ? undefined : { backgroundColor: 'rgba(19, 31, 41, 0.78)' }}
+            >
+              <Wind className="w-3.5 h-3.5" />
+              <span>{ui.dockHover}</span>
+            </button>
+          )}
+        </div>
+
         {hasInteractable && (
           <button
             type="button"
             onClick={onInteract}
-            className="w-14 h-14 rounded-full bg-[#2ea873] text-slate-950 font-bold text-sm shadow-lg border border-white/25 active:scale-95 transition-transform"
+            className="w-14 h-14 rounded-full bg-[#2ea873] text-slate-950 font-bold text-sm shadow-lg border-2 border-[#fff8df]/40 active:scale-95 transition-transform"
           >
             E
           </button>
         )}
+
         <div className="flex items-center gap-3">
           <button
             type="button"
             onClick={toggleSprint}
-            className={`px-4 h-12 rounded-full text-xs font-bold border transition-colors ${
+            className={`px-4 h-12 rounded-full text-xs font-bold border-2 transition-colors shadow-md ${
               sprintLocked
                 ? 'bg-amber-400 text-slate-950 border-amber-200'
-                : 'text-white border-white/20'
+                : 'text-[#fff8df] border-[#fff0cf]/25'
             }`}
-            style={sprintLocked ? undefined : { backgroundColor: 'rgba(14, 23, 31, 0.78)' }}
+            style={sprintLocked ? undefined : { backgroundColor: 'rgba(19, 31, 41, 0.82)' }}
           >
             {ui.mobileRun}
           </button>
@@ -118,8 +203,8 @@ export const MobileControls: React.FC<MobileControlsProps> = ({
             onPointerDown={() => {
               runtimeRef.current.input.jumpPressed = true;
             }}
-            className="w-14 h-14 rounded-full text-white font-bold text-xs border border-white/25 active:scale-95 transition-transform"
-            style={{ backgroundColor: 'rgba(14, 23, 31, 0.82)' }}
+            className="w-14 h-14 rounded-full text-[#fff8df] font-bold text-xs border-2 border-[#fff0cf]/30 active:scale-95 transition-transform shadow-md"
+            style={{ backgroundColor: 'rgba(19, 31, 41, 0.85)' }}
           >
             {ui.mobileJump}
           </button>

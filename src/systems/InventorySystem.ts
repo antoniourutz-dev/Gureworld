@@ -301,29 +301,29 @@ export const INVENTORY_CATALOG: Record<string, InventoryItem> = {
   },
 };
 
-export const AVATAR_JACKET_SWATCHES = [
-  { label: 'Bosque', color: '#1f6f63' },
-  { label: 'Cantábrico', color: '#2563a8' },
-  { label: 'Terracota', color: '#b85038' },
-  { label: 'Pizarra', color: '#334155' },
-  { label: 'Violeta', color: '#6d3fb5' },
-  { label: 'Ocre', color: '#b4741f' },
+export const AVATAR_JACKET_SWATCHES: { label: Record<AppLanguage, string>; color: string }[] = [
+  { label: { es: 'Bosque', eu: 'Basoa', en: 'Forest' }, color: '#1f6f63' },
+  { label: { es: 'Cantábrico', eu: 'Kantauria', en: 'Ocean' }, color: '#2563a8' },
+  { label: { es: 'Terracota', eu: 'Terrakota', en: 'Terracotta' }, color: '#b85038' },
+  { label: { es: 'Pizarra', eu: 'Arbela', en: 'Slate' }, color: '#334155' },
+  { label: { es: 'Violeta', eu: 'Morea', en: 'Violet' }, color: '#6d3fb5' },
+  { label: { es: 'Ocre', eu: 'Okrea', en: 'Ochre' }, color: '#b4741f' },
 ];
 
-export const AVATAR_SCARF_SWATCHES = [
-  { label: 'Ámbar', color: '#d98a36' },
-  { label: 'Esmeralda', color: '#2ea873' },
-  { label: 'Carmesí', color: '#dc4c4c' },
-  { label: 'Cielo', color: '#38bdf8' },
-  { label: 'Crema', color: '#e9e4d8' },
+export const AVATAR_SCARF_SWATCHES: { label: Record<AppLanguage, string>; color: string }[] = [
+  { label: { es: 'Ámbar', eu: 'Anbarra', en: 'Amber' }, color: '#d98a36' },
+  { label: { es: 'Esmeralda', eu: 'Esmeralda', en: 'Emerald' }, color: '#2ea873' },
+  { label: { es: 'Carmesí', eu: 'Karmesina', en: 'Crimson' }, color: '#dc4c4c' },
+  { label: { es: 'Cielo', eu: 'Zerua', en: 'Sky' }, color: '#38bdf8' },
+  { label: { es: 'Crema', eu: 'Krema', en: 'Cream' }, color: '#e9e4d8' },
 ];
 
-export const AVATAR_HAIR_SWATCHES = [
-  { label: 'Castaño', color: '#2e221d' },
-  { label: 'Avellana', color: '#6e472d' },
-  { label: 'Dorado', color: '#c49445' },
-  { label: 'Azabache', color: '#16181f' },
-  { label: 'Cobrizo', color: '#8f3b24' },
+export const AVATAR_HAIR_SWATCHES: { label: Record<AppLanguage, string>; color: string }[] = [
+  { label: { es: 'Castaño', eu: 'Gaztaina', en: 'Chestnut' }, color: '#2e221d' },
+  { label: { es: 'Avellana', eu: 'Hurra', en: 'Hazel' }, color: '#6e472d' },
+  { label: { es: 'Dorado', eu: 'Urrea', en: 'Golden' }, color: '#c49445' },
+  { label: { es: 'Azabache', eu: 'Beltza', en: 'Jet Black' }, color: '#16181f' },
+  { label: { es: 'Cobrizo', eu: 'Kobrea', en: 'Copper' }, color: '#8f3b24' },
 ];
 
 export const AVATAR_HAIR_STYLES: {
@@ -553,6 +553,33 @@ export const SHOP_CATALOG: ShopItemDef[] = [
     applyPatch: { hat: 'arcade_headphones' },
   },
   {
+    id: 'shop_hat_visor',
+    category: 'hat',
+    price: 95,
+    accentColor: '#38bdf8',
+    name: { es: 'Visor Zientzia', eu: 'Zientzia Bisorea', en: 'Zientzia Visor' },
+    description: {
+      es: 'Visor óptico futurista del Observatorio Cósmico de Zientzia.',
+      eu: 'Zientziako Behatoki Kosmikoko bisore optiko futurista.',
+      en: 'Futuristic optical visor from the Zientzia Cosmic Observatory.',
+    },
+    applyPatch: { hat: 'zientzia_visor' },
+  },
+  {
+    id: 'shop_hat_crown',
+    category: 'hat',
+    price: 120,
+    accentColor: '#fbbf24',
+    requiredTreasures: 3,
+    name: { es: 'Corona Estelar', eu: 'Izarretako Koroa', en: 'Starlight Crown' },
+    description: {
+      es: 'Diadema luminosa reservada a grandes exploradores de estrellas.',
+      eu: 'Izar-ehiztari handientzako koroa argitsua.',
+      en: 'Luminous starlight crown for dedicated valley star hunters.',
+    },
+    applyPatch: { hat: 'star_crown' },
+  },
+  {
     id: 'shop_pack_nature',
     category: 'backpack',
     price: 80,
@@ -734,6 +761,259 @@ const LEVEL_TIERS = [
   { xp: 1000, title: 'Sabio de IkasiGune' },
   { xp: 1450, title: 'Leyenda del Valle' },
 ];
+
+const HAT_I18N: Record<AvatarHatId, Record<AppLanguage, { label: string; hint: string }>> = {
+  none: {
+    es: { label: 'Sin sombrero', hint: 'Estilo clásico de aventura' },
+    eu: { label: 'Txapelik gabe', hint: 'Abentura estilo klasikoa' },
+    en: { label: 'No hat', hint: 'Classic explorer style' },
+  },
+  txapela: {
+    es: { label: 'Txapela Vasca', hint: 'Disponible desde el inicio' },
+    eu: { label: 'Euskal Txapela', hint: 'Hasieratik eskuragarri' },
+    en: { label: 'Basque Txapela', hint: 'Available from the start' },
+  },
+  explorer_cap: {
+    es: { label: 'Gorra Explorador', hint: 'Disponible desde el inicio' },
+    eu: { label: 'Esploratzaile Txanoa', hint: 'Hasieratik eskuragarri' },
+    en: { label: 'Explorer Cap', hint: 'Available from the start' },
+  },
+  beret_artist: {
+    es: { label: 'Boina Artista', hint: 'Disponible en IkasiGune Denda' },
+    eu: { label: 'Artistaren Txapela', hint: 'IkasiGune Dendan eskuragarri' },
+    en: { label: 'Artist Beret', hint: 'Available in IkasiGune Shop' },
+  },
+  arcade_headphones: {
+    es: { label: 'Cascos Neo-Arcade', hint: 'Disponible en IkasiGune Denda' },
+    eu: { label: 'Neo-Arcade Entzungailuak', hint: 'IkasiGune Dendan eskuragarri' },
+    en: { label: 'Neo-Arcade Headphones', hint: 'Available in IkasiGune Shop' },
+  },
+  zientzia_visor: {
+    es: { label: 'Visor Zientzia', hint: 'Desbloqueado con Zientzia Berritzailea o Tienda' },
+    eu: { label: 'Zientzia Bisorea', hint: 'Zientzia Berritzailea dominarekin edo Dendan' },
+    en: { label: 'Zientzia Visor', hint: 'Unlocked via Science Innovator badge or Shop' },
+  },
+  star_crown: {
+    es: { label: 'Corona Estelar', hint: 'Desbloqueada con Cazador de Estrellas o Tienda' },
+    eu: { label: 'Izarretako Koroa', hint: 'Izar-Ehiztaria dominarekin edo Dendan' },
+    en: { label: 'Starlight Crown', hint: 'Unlocked via Star Hunter badge or Shop' },
+  },
+  laurel_crown: {
+    es: { label: 'Corona de Laurel', hint: 'Disponible en IkasiGune Denda · Mundo Historia' },
+    eu: { label: 'Ereñotz Koroa', hint: 'IkasiGune Dendan · Historia Mundua' },
+    en: { label: 'Golden Laurel Wreath', hint: 'Available in IkasiGune Shop · History World' },
+  },
+};
+
+const HOME_THEME_I18N: Record<'bosque' | 'costa' | 'atardecer', Record<AppLanguage, string>> = {
+  bosque: { es: 'Bosque Vasco', eu: 'Euskal Basoa', en: 'Basque Forest' },
+  costa: { es: 'Costa Cantábrica', eu: 'Kantauri Kosta', en: 'Cantabrian Coast' },
+  atardecer: { es: 'Atardecer Dorado', eu: 'Urrezko Ilunabarra', en: 'Golden Sunset' },
+};
+
+const BADGE_I18N: Record<string, { eu: { title: string; description: string }; en: { title: string; description: string } }> = {
+  ku_architect: {
+    eu: { title: 'Ku Arkitektoa', description: 'Matematikako zubia eraiki zenuen neurriak eta eragiketak zehaztasunez kalkulatuz.' },
+    en: { title: 'Ku Architect', description: 'Built the math bridge by calculating lengths and operations accurately.' },
+  },
+  doinu_musician: {
+    eu: { title: 'Doinu Musikaria', description: 'Doinuko estudio interaktiboan melodia-sekuentziak jo zenituen.' },
+    en: { title: 'Doinu Musician', description: 'Performed melodic sequences inside the Doinu music studio.' },
+  },
+  bira_speaker: {
+    eu: { title: 'Bira Hizlaria', description: 'Euskarazko esaldien eraikuntza menderatu zenuen Birako liburutegian.' },
+    en: { title: 'Bira Speaker', description: 'Mastered Basque sentence building in the Bira library.' },
+  },
+  zientzia_innovator: {
+    eu: { title: 'Zientzia Berritzailea', description: 'Energia eolikoa, eguzkia eta hidraulikoa orekatu zenituen hiria elikatzeko.' },
+    en: { title: 'Science Innovator', description: 'Balanced wind, solar, and hydro power to supply clean energy.' },
+  },
+  arena_athlete: {
+    eu: { title: 'Arenako Atleta', description: 'Estadioko 8 eraztun argitsuen lasterketa osatu zenuen.' },
+    en: { title: 'Arena Athlete', description: 'Completed the timed 8-ring energy race at the stadium.' },
+  },
+  star_hunter: {
+    eu: { title: 'Izar-Ehiztaria', description: 'Haraneko zubi, mendi eta plataformetan gutxienez 6 Jakintza Izar bildu zenituen.' },
+    en: { title: 'Star Hunter', description: 'Collected at least 6 Knowledge Stars across bridges, hills, and platforms.' },
+  },
+  ikasigune_explorer: {
+    eu: { title: 'IkasiGune Esploratzailea', description: 'Lehen hiru akademiak esploratu, erronkak gainditu eta Kimu Plazara itzuli zinen.' },
+    en: { title: 'IkasiGune Explorer', description: 'Explored the three starter academies, completed their challenges, and returned to Kimu Plaza.' },
+  },
+  melody_keeper: {
+    eu: { title: 'Haraneko Belarria', description: 'Harri Musikaletan Do-Mi-Sol-La melodia sekretua jo zenuen.' },
+    en: { title: 'Valley Ear', description: 'Played the secret C-E-G-A melody on the Musical Stones.' },
+  },
+  valley_guardian: {
+    eu: { title: 'Haraneko Zaindaria', description: 'Zientzia Gunea orekatu, Jolas Parkea aurkitu eta Jakintza Izarrak bildu zenituen.' },
+    en: { title: 'Valley Guardian', description: 'Balanced Science Hub, discovered Jolas Parkea, and gathered Knowledge Stars.' },
+  },
+  island_crew: {
+    eu: { title: 'Itsaso', description: 'Zortzi izakiak bildu eta uhartearen sekretua argitu zenuen.' },
+    en: { title: 'Itsaso', description: 'Rescued all eight creatures and uncovered the island’s secret.' },
+  },
+  pip_echo: {
+    eu: { title: 'Echo', description: 'Pipen ahozko misioetako 27 esaldiak gainditu zenituen.' },
+    en: { title: 'Echo', description: 'Passed all 27 spoken lines across Pip’s English missions.' },
+  },
+  harbour_voice: {
+    eu: { title: 'English Harbour', description: 'Bederatzi elkarrizketak eta ulermen probak osatu zenituen.' },
+    en: { title: 'English Harbour', description: 'Completed all nine conversations and comprehension checks.' },
+  },
+  lab_explorer: {
+    eu: { title: 'Itsasargi Lab', description: 'Hamar laborategiko zigiluak bildu eta portua berreskuratu zenuen.' },
+    en: { title: 'Itsasargi Lab', description: 'Restored the harbour with all ten 3D lab stamps.' },
+  },
+  itsasargi: {
+    eu: { title: 'Itsasargi', description: 'Zazpi altxorrak bildu eta ontzia portura gidatu zenuen.' },
+    en: { title: 'Itsasargi', description: 'Collected all seven treasures and guided Lur’s ship home.' },
+  },
+  eguzki: {
+    eu: { title: 'Eguzki', description: 'Sei letrak aurkitu eta egunsentiko zaindariak elkartu zenituen.' },
+    en: { title: 'Eguzki', description: 'Found all six letters and reunited the dawn guardians.' },
+  },
+  water_song: {
+    eu: { title: 'Uraren kantua', description: 'Gutuna argitu, ura banatu eta iturriari bere ahotsa itzuli zenion.' },
+    en: { title: 'Water Song', description: 'Decoded the letter, balanced the water, and restored the fountain’s voice.' },
+  },
+  valley_keeper: {
+    eu: { title: 'Haraneko Zaindaria', description: 'Haraneko ibilbideko eszena guztiak osatu dituzu.' },
+    en: { title: 'Valley Keeper', description: 'Completed every scene along your valley adventure.' },
+  },
+  blitz_champion: {
+    eu: { title: 'Tximista Burua', description: 'Eguneko erronkako gutxienez hiru proba lehen saiakeran eta pistarik gabe ebatzi zenituen.' },
+    en: { title: 'Blitz Champion', description: 'Solved at least three daily challenge tasks unaided on the first try.' },
+  },
+  curious_mind: {
+    eu: { title: 'Burmuin Jakin-mina', description: 'Mundu bakoitzeko makina interaktiboekin esperimentatu zenuen.' },
+    en: { title: 'Curious Mind', description: 'Experimented with the interactive learning machines across the worlds.' },
+  },
+  portal_voyager: {
+    eu: { title: 'Munduen Bidaiaria', description: 'Atari dimentsionalak zeharkatu zenituen haraneko munduak esploratzeko.' },
+    en: { title: 'Portal Voyager', description: 'Crossed dimensional portals to explore the themed worlds.' },
+  },
+  astronomy_navigator: {
+    eu: { title: 'Kosmoseko Astronomoa', description: 'Eguzki-sistemako 8 planetak ordenatu, Ilargiaren faseak menderatu eta teleskopioa kalibratu zenuen.' },
+    en: { title: 'Cosmos Astronomer', description: 'Ordered all 8 planets, mastered lunar phases, and calibrated the telescope.' },
+  },
+  energy_architect: {
+    eu: { title: 'Sare Garbiaren Maisua', description: 'Harana 24 orduz argituta mantendu zenuen energia berriztagarriak konbinatuz.' },
+    en: { title: 'Clean Grid Architect', description: 'Kept the valley powered for 24 hours with clean renewable energy.' },
+  },
+  natura_guardian: {
+    eu: { title: 'Biosferaren Zaindaria', description: 'Fotosintesia, uraren zikloa, kate trofikoak eta ekosistemak menderatu zenituen.' },
+    en: { title: 'Biosphere Guardian', description: 'Mastered photosynthesis, the water cycle, food webs, and ecosystems.' },
+  },
+  historia_chronicler: {
+    eu: { title: 'Denboraren Kronikaria', description: 'Historiako 5 aro handiak eta haien asmakizunak ordenatu zenituen.' },
+    en: { title: 'Time Chronicler', description: 'Ordered the 5 great eras of history and their key inventions.' },
+  },
+  ikasigune_master: {
+    eu: { title: 'IkasiGuneko Kondaira', description: 'Maila aurreratua, Arena lasterketa eta zure estiloaren pertsonalizazioa osatu zenituen.' },
+    en: { title: 'IkasiGune Legend', description: 'Mastered advanced challenges, completed the Arena race, and customized your style.' },
+  },
+  pioneers_chronicle: {
+    eu: { title: 'Aitzindarien Ahotsak', description: 'Marie Curie, Ada Lovelace, Clara Schumann, Bizenta Mogel, Jane Goodall eta Hipatiaren istorioak entzun zenituen.' },
+    en: { title: 'Voices of Pioneers', description: 'Met Marie Curie, Ada Lovelace, Clara Schumann, Bizenta Mogel, Jane Goodall, and Hypatia.' },
+  },
+  hands_on_scientist: {
+    eu: { title: 'Laborategiko Sortzailea', description: 'Gutxienez 3 laborategi praktiko osatu zenituen eraikiz, konposatuz eta esperimentatuz.' },
+    en: { title: 'Hands-On Maker', description: 'Completed at least 3 hands-on labs by building, composing, digging, and experimenting.' },
+  },
+  grand_expedition: {
+    eu: { title: 'Espedizio Handiko Bidaiaria', description: 'Munduetako 3D errelikiak bildu eta diziplinarteko esperimentuak osatu zenituen.' },
+    en: { title: 'Grand Explorer', description: 'Gathered 3D field relics across worlds and completed cross-subject labs.' },
+  },
+  cronicas_historia_badge: {
+    eu: { title: 'Memoriaren Zaindaria', description: 'Alexandriako Hipatia ezagutu, estratu historikoak induskatu eta Denbora-Lerroa ordenatu zenuen.' },
+    en: { title: 'Keeper of Memory', description: 'Met Hypatia of Alexandria, excavated strata, and restored the timeline.' },
+  },
+  arcade_champion: {
+    eu: { title: 'Neo-Retro Txapelduna', description: 'Arcade Munduko gutxienez 3 kabina hezitzailetan jokatu eta puntuatu zenuen.' },
+    en: { title: 'Neo-Retro Champion', description: 'Played and scored on at least 3 learning cabinets in Arcade World.' },
+  },
+  treasure_finder: {
+    eu: { title: 'Altxor-Bilatzailea', description: 'Haranean ezkutatutako gutxienez 3 altxor-kutxa ireki zenituen.' },
+    en: { title: 'Treasure Finder', description: 'Unlocked at least 3 hidden treasure chests across the valley.' },
+  },
+  story_keeper: {
+    eu: { title: 'Haraneko Kronikaria', description: 'Kroniken Totemean 3 istorio interaktibo irakurri eta esploratu zenituen.' },
+    en: { title: 'Story Keeper', description: 'Read and explored 3 interactive stories at the Chronicles Totem.' },
+  },
+};
+
+const ITEM_I18N: Record<string, { eu: { name: string; description: string }; en: { name: string; description: string } }> = {
+  brujula_kimu: {
+    eu: { name: 'Kimuren Iparrorratza', description: 'Zure pausoak gidatzen ditu haranean zehar eta minimapa sinkronizatzen du.' },
+    en: { name: 'Kimu’s Compass', description: 'Guides your steps along the valley trails and syncs your minimap.' },
+  },
+  cuaderno_campo: {
+    eu: { name: 'Ikasketa Koadernoa', description: 'Aurkitutako lekuak, jakintza izarrak eta zure esploratzaile maila gordetzen ditu.' },
+    en: { name: 'Field Study Journal', description: 'Tracks discovered places, knowledge stars, notes, and explorer level.' },
+  },
+  eco_patinete: {
+    eu: { name: 'Eko-Aeropatinetea (V)', description: 'Zientzia Guneko irristagailu elektrikoa: sakatu V azkar ibiltzeko.' },
+    en: { name: 'Eco-Hoverboard (V)', description: 'Electric glider from Science Hub: press V to glide rapidly above ground.' },
+  },
+  trofeo_ku: {
+    eu: { name: 'Ku Zubiaren Maketa', description: 'Nire Etxean erakusteko kristalezko garaikur geometrikoa.' },
+    en: { name: 'Ku Bridge Model', description: 'Blue crystal geometric trophy displayed in Nire Etxea.' },
+  },
+  trofeo_doinu: {
+    eu: { name: 'Doinu Brontzezko Diapasoia', description: 'Nire Etxean erakusteko kontserbatorioko garaikur akustikoa.' },
+    en: { name: 'Doinu Bronze Tuning Fork', description: 'Acoustic conservatory trophy displayed in Nire Etxea.' },
+  },
+  trofeo_bira: {
+    eu: { name: 'Birako Liburu Zizelkatua', description: 'Nire Etxean erakusteko haritz-egurrezko literatura garaikurra.' },
+    en: { name: 'Carved Bira Book', description: 'Oak-wood literary trophy displayed in Nire Etxea.' },
+  },
+  trofeo_zientzia: {
+    eu: { name: 'Zientzia Turbina', description: 'Nire Etxean erakusteko energia berriztagarriaren maketa.' },
+    en: { name: 'Zientzia Turbine', description: 'Clean energy scale model displayed in Nire Etxea.' },
+  },
+  trofeo_natura: {
+    eu: { name: 'Biosferako Terrarioa', description: 'Haritz biziarekin eta kristalekin egindako ekosistema txikia.' },
+    en: { name: 'Biosphere Terrarium', description: 'Miniature living oak ecosystem displayed in Nire Etxea.' },
+  },
+  trofeo_historia: {
+    eu: { name: 'Ziudadelako Eguzki-Erlojua', description: 'Historiako 5 aroen urrezko esfera armilarra.' },
+    en: { name: 'Citadel Sundial', description: 'Golden armillary sphere of the 5 historical eras.' },
+  },
+  trofeo_esploratzailea: {
+    eu: { name: 'IkasiGune Hilarria', description: 'Ongi-etorri misioa osatzean Kimuk emandako garaikurra.' },
+    en: { name: 'IkasiGune Stele', description: 'Commemorative emblem awarded by Kimu for the welcome quest.' },
+  },
+  trofeo_pioneras: {
+    eu: { name: 'Aitzindarien Domina', description: 'Marie Curie, Ada Lovelace, Clara Schumann, Bizenta Mogel, Jane Goodall, Hipatia eta Elbira Zipitriari omenaldia.' },
+    en: { name: 'Pioneers Medallion', description: 'Tribute to Marie Curie, Ada Lovelace, Clara Schumann, Bizenta Mogel, Jane Goodall, Hypatia, and Elbira Zipitria.' },
+  },
+  trofeo_expedicion: {
+    eu: { name: 'Astrolabio Diziplinartekoa', description: '3D errelikiak bildu eta laborategi praktikoak gainditzean lortutako garaikurra.' },
+    en: { name: 'Interdisciplinary Astrolabe', description: 'Expedition trophy earned from 3D relics and hands-on labs.' },
+  },
+  trofeo_cronicas: {
+    eu: { name: 'Denboraren Urrezko Kodizea', description: 'Historiako Kronikak osatzean Kimuk emandako errelikia.' },
+    en: { name: 'Golden Codex of Time', description: 'Relic awarded by Kimu upon completing the Chronicles of History.' },
+  },
+};
+
+export function getLocalizedHat(hat: HatOption, lang: AppLanguage): { label: string; hint: string } {
+  return HAT_I18N[hat.id]?.[lang] ?? { label: hat.label, hint: hat.hint };
+}
+
+export function getLocalizedHomeThemeName(themeId: 'bosque' | 'costa' | 'atardecer', lang: AppLanguage): string {
+  return HOME_THEME_I18N[themeId]?.[lang] ?? HOME_THEME_CATALOG[themeId].name;
+}
+
+export function getLocalizedBadge(badge: BadgeDefinition, lang: AppLanguage): { title: string; description: string } {
+  if (lang === 'es') return { title: badge.title, description: badge.description };
+  return BADGE_I18N[badge.id]?.[lang] ?? { title: badge.title, description: badge.description };
+}
+
+export function getLocalizedItem(item: InventoryItem, lang: AppLanguage): { name: string; description: string } {
+  if (lang === 'es') return { name: item.name, description: item.description };
+  return ITEM_I18N[item.id]?.[lang] ?? { name: item.name, description: item.description };
+}
 
 export class InventorySystem {
   static getStarterItemIds(): string[] {

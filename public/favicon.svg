@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 110 112">
+  <defs>
+    <radialGradient id="pod" cx=".35" cy=".2" r=".8">
+      <stop stop-color="#baff89"/>
+      <stop offset=".54" stop-color="#43d88a"/>
+      <stop offset="1" stop-color="#008372"/>
+    </radialGradient>
+    <linearGradient id="gold">
+      <stop stop-color="#eda231"/>
+      <stop offset=".5" stop-color="#fff4aa"/>
+      <stop offset="1" stop-color="#de8125"/>
+    </linearGradient>
+  </defs>
+  <g stroke="#10403a" stroke-width="3.5" stroke-linejoin="round">
+    <path fill="#51ca69" d="M55 35Q13 35 17 6Q52 4 55 35Z"/>
+    <path fill="#b9f455" d="M53 33Q51 2 88 4Q89 31 53 33Z"/>
+    <ellipse cx="55" cy="61" rx="39" ry="36" fill="url(#pod)"/>
+    <path fill="none" stroke="url(#gold)" stroke-width="5.5" d="M15 61C-4 108 115 79 95 43"/>
+    <rect x="25" y="43" width="60" height="38" rx="18" fill="#103347" stroke="#e4ffe5"/>
+  </g>
+  <g fill="#89ffdb">
+    <rect x="38" y="53" width="7" height="15" rx="4"/>
+    <rect x="65" y="53" width="7" height="15" rx="4"/>
+  </g>
+  <path d="M50 67Q55 74 60 67" stroke="#89ffdb" fill="none" stroke-width="3" stroke-linecap="round"/>
+</svg>

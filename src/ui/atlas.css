@@ -521,14 +521,6 @@
   .a-caption p {
     font-size: 13px;
   }
-  .valley .v-guide.atlas-trigger {
-    display: none;
-  }
-}
-@media (max-height: 680px) and (max-aspect-ratio: 1/1) {
-  .valley .v-guide.atlas-trigger {
-    display: none;
-  }
 }
 @media (min-width: 851px) {
   .a-nav {
