@@ -1,5 +1,26 @@
+import { useEffect, useMemo, useRef } from 'react';
+import { useFrame } from '@react-three/fiber';
+import * as THREE from 'three';
+import { AudioManager } from '../../systems/AudioManager';
 import type { Landscape } from '../ThemedWorldsScene';
+
+// Ascending C4 -> F5 scale from south portal (idx 10) toward north concert stage (idx 0)
+const PIANO_WHITE_FREQS = [
+  698.46, // F5
+  659.25, // E5
+  587.33, // D5
+  523.25, // C5
+  493.88, // B4
+  440.0,  // A4
+  392.0,  // G4
+  349.23, // F4
+  329.63, // E4
+  293.66, // D4
+  261.63, // C4
+];
+
 export default function Realm({
+  runtimeRef,
   heroLandmarkRef,
   stationSpinNorthRef,
   stationSpinEastRef,
@@ -9,6 +30,69 @@ export default function Realm({
   mats,
   outerRingNodes,
 }: Landscape) {
+  const keyMeshRefs = useRef<(THREE.Mesh | null)[]>([]);
+  const keyPressRef = useRef<number[]>(Array(11).fill(0));
+  const lastActiveKeyRef = useRef<number>(-1);
+
+  const activeKeyMat = useMemo(
+    () =>
+      new THREE.MeshStandardMaterial({
+        color: '#fef08a',
+        emissive: '#f59e0b',
+        emissiveIntensity: 1.15,
+        roughness: 0.25,
+      }),
+    []
+  );
+
+  useEffect(() => () => activeKeyMat.dispose(), [activeKeyMat]);
+
+  useFrame((_, rawDelta) => {
+    const dt = Math.min(rawDelta, 0.05);
+    const rt = runtimeRef.current;
+    const px = rt.playerPos.x;
+    const py = rt.playerPos.y;
+    const pz = rt.playerPos.z;
+
+    let hitIdx = -1;
+    if (rt.scene === 'doinu' && py < 0.75 && Math.abs(px) <= 2.45) {
+      for (let i = 0; i < 11; i++) {
+        const worldZ = 1.5 + (-8.5 + i * 1.65);
+        if (Math.abs(pz - worldZ) <= 0.74) {
+          hitIdx = i;
+          break;
+        }
+      }
+    }
+
+    if (hitIdx !== -1 && hitIdx !== lastActiveKeyRef.current) {
+      const freq = PIANO_WHITE_FREQS[hitIdx];
+      AudioManager.playPianoNote(freq, 0.92, 0.42, 'piano');
+      const worldZ = 1.5 + (-8.5 + hitIdx * 1.65);
+      rt.fxQueue.push({
+        x: THREE.MathUtils.clamp(px, -2.1, 2.1),
+        y: 0.34,
+        z: worldZ,
+        color: '#fbbf24',
+        kind: 'star',
+      });
+    }
+    lastActiveKeyRef.current = hitIdx;
+
+    for (let i = 0; i < 11; i++) {
+      const target = i === hitIdx ? 1 : 0;
+      keyPressRef.current[i] = THREE.MathUtils.damp(keyPressRef.current[i], target, 18, dt);
+      const mesh = keyMeshRefs.current[i];
+      if (mesh) {
+        mesh.position.y = -keyPressRef.current[i] * 0.075;
+        const desiredMat = keyPressRef.current[i] > 0.25 ? activeKeyMat : mats.pianoWhite;
+        if (mesh.material !== desiredMat) {
+          mesh.material = desiredMat;
+        }
+      }
+    }
+  });
+
   return (
     <group>
       {/* Floating warm honey-oak & sandstone musical amphitheater */}
@@ -22,14 +106,20 @@ export default function Realm({
         <circleGeometry args={[16.5, 32]} />
       </mesh>
 
-      {/* GIANT WALKABLE 3D PIANO KEYBOARD RUNWAY from Portal to Concert Stage */}
+      {/* GIANT WALKABLE 3D PIANO KEYBOARD RUNWAY from Portal to Concert Stage (Live playable!) */}
       <group position={[0, 0.05, 1.5]}>
         {Array.from({ length: 11 }, (_, i) => {
           const kz = -8.5 + i * 1.65;
           const hasSharp = i % 7 !== 2 && i % 7 !== 6 && i < 10;
           return (
             <group key={i} position={[0, 0, kz]}>
-              <mesh material={mats.pianoWhite} receiveShadow>
+              <mesh
+                ref={(el) => {
+                  keyMeshRefs.current[i] = el;
+                }}
+                material={mats.pianoWhite}
+                receiveShadow
+              >
                 <boxGeometry args={[4.8, 0.1, 1.48]} />
               </mesh>
               {hasSharp && (

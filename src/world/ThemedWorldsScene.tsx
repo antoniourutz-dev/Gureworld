@@ -738,6 +738,7 @@ function useLandscape({
   );
 
   return {
+    runtimeRef,
     npcs,
     shadowsEnabled,
     shadowSize,

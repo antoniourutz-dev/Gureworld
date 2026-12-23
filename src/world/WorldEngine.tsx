@@ -71,9 +71,12 @@ interface WorldEngineProps {
   lanterns: Lanterns;
   crystals: string[];
   earnedBadges: string[];
+  ownedShopIds: string[];
   collectedStars: string[];
   collectedRelics: string[];
   collectedChests: string[];
+  foundGaltzagorris: string[];
+  masteryScore: number;
   arenaRaceActive: boolean;
   arenaRaceRingIndex: number;
   zientziaCompleted: boolean;
@@ -87,6 +90,7 @@ interface WorldEngineProps {
   onEmoteKey: () => void;
   onCollectStar: (starId: string) => void;
   onCollectRelic: (relicId: string) => void;
+  onFindGaltzagorri: (galtzagorriId: string) => void;
   onArenaRingPass: (ringIndex: number, finished: boolean, finalTimeSec?: number) => void;
   onMelodySolved: () => void;
   onPortalEnter: (dest: Exclude<SceneId, 'exterior' | 'etxea'>, districtId: DistrictId) => void;
@@ -206,9 +210,12 @@ const SceneContents: React.FC<{
   lanterns: Lanterns;
   crystals: string[];
   earnedBadges: string[];
+  ownedShopIds: string[];
   collectedStars: string[];
   collectedRelics: string[];
   collectedChests: string[];
+  foundGaltzagorris: string[];
+  masteryScore: number;
   arenaRaceActive: boolean;
   arenaRaceRingIndex: number;
   zientziaCompleted: boolean;
@@ -217,6 +224,7 @@ const SceneContents: React.FC<{
   onClickInteractable: (target: InteractableTarget) => void;
   onCollectStar: (starId: string) => void;
   onCollectRelic: (relicId: string) => void;
+  onFindGaltzagorri: (galtzagorriId: string) => void;
   onArenaRingPass: (ringIndex: number, finished: boolean, finalTimeSec?: number) => void;
   onMelodySolved: () => void;
   onPortalEnter: (dest: Exclude<SceneId, 'exterior' | 'etxea'>, districtId: DistrictId) => void;
@@ -242,9 +250,12 @@ const SceneContents: React.FC<{
   lanterns,
   crystals,
   earnedBadges,
+  ownedShopIds,
   collectedStars,
   collectedRelics,
   collectedChests,
+  foundGaltzagorris,
+  masteryScore,
   arenaRaceActive,
   arenaRaceRingIndex,
   zientziaCompleted,
@@ -253,6 +264,7 @@ const SceneContents: React.FC<{
   onClickInteractable,
   onCollectStar,
   onCollectRelic,
+  onFindGaltzagorri,
   onArenaRingPass,
   onMelodySolved,
   onPortalEnter,
@@ -291,8 +303,10 @@ const SceneContents: React.FC<{
         runtimeRef={runtimeRef}
         collectedStars={collectedStars}
         collectedRelics={collectedRelics}
+        foundGaltzagorris={foundGaltzagorris}
         onCollectStar={onCollectStar}
         onCollectRelic={onCollectRelic}
+        onFindGaltzagorri={onFindGaltzagorri}
         onArenaRingPass={onArenaRingPass}
         onMelodySolved={onMelodySolved}
         onPortalEnter={onPortalEnter}
@@ -343,6 +357,8 @@ const SceneContents: React.FC<{
             questTargetPos={questTargetPos}
             collectedStars={collectedStars}
             collectedChests={collectedChests}
+            foundGaltzagorris={foundGaltzagorris}
+            masteryScore={masteryScore}
             arenaRaceActive={arenaRaceActive}
             arenaRaceRingIndex={arenaRaceRingIndex}
             zientziaCompleted={zientziaCompleted}
@@ -353,6 +369,8 @@ const SceneContents: React.FC<{
             runtimeRef={runtimeRef}
             earnedBadges={earnedBadges}
             homeTheme={homeTheme}
+            ownedShopIds={ownedShopIds}
+            gallery={gallery}
           />
         ) : sceneId === 'english' ? (
           <Harbour
@@ -409,9 +427,12 @@ export const WorldEngine: React.FC<WorldEngineProps> = ({
   lanterns,
   crystals,
   earnedBadges,
+  ownedShopIds,
   collectedStars,
   collectedRelics,
   collectedChests,
+  foundGaltzagorris,
+  masteryScore,
   arenaRaceActive,
   arenaRaceRingIndex,
   zientziaCompleted,
@@ -425,6 +446,7 @@ export const WorldEngine: React.FC<WorldEngineProps> = ({
   onEmoteKey,
   onCollectStar,
   onCollectRelic,
+  onFindGaltzagorri,
   onArenaRingPass,
   onMelodySolved,
   onPortalEnter,
@@ -639,6 +661,7 @@ export const WorldEngine: React.FC<WorldEngineProps> = ({
         gl={{
           antialias: !isSoftwareGl && graphicsQuality !== 'low',
           powerPreference: 'high-performance',
+          preserveDrawingBuffer: true,
           toneMapping: THREE.ACESFilmicToneMapping,
           toneMappingExposure: 1.06,
           outputColorSpace: THREE.SRGBColorSpace,
@@ -675,9 +698,12 @@ export const WorldEngine: React.FC<WorldEngineProps> = ({
           lanterns={lanterns}
           crystals={crystals}
           earnedBadges={earnedBadges}
+          ownedShopIds={ownedShopIds}
           collectedStars={collectedStars}
           collectedRelics={collectedRelics}
           collectedChests={collectedChests}
+          foundGaltzagorris={foundGaltzagorris}
+          masteryScore={masteryScore}
           arenaRaceActive={arenaRaceActive}
           arenaRaceRingIndex={arenaRaceRingIndex}
           zientziaCompleted={zientziaCompleted}
@@ -686,6 +712,7 @@ export const WorldEngine: React.FC<WorldEngineProps> = ({
           onClickInteractable={onClickInteractable}
           onCollectStar={onCollectStar}
           onCollectRelic={onCollectRelic}
+          onFindGaltzagorri={onFindGaltzagorri}
           onArenaRingPass={onArenaRingPass}
           onMelodySolved={onMelodySolved}
           onPortalEnter={onPortalEnter}

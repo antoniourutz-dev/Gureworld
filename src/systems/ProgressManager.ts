@@ -65,6 +65,7 @@ export function createInitialGameState(): SavedGameState {
       completedLabs: [],
       collectedRelics: [],
       collectedChests: [],
+      foundGaltzagorris: [],
       readStories: [],
       arcadeHighScores: {
         ku: 0,
@@ -255,6 +256,9 @@ export class ProgressManager {
           collectedChests: Array.isArray(parsed.narrative?.collectedChests)
             ? parsed.narrative.collectedChests
             : fallback.narrative.collectedChests,
+          foundGaltzagorris: Array.isArray(parsed.narrative?.foundGaltzagorris)
+            ? parsed.narrative.foundGaltzagorris
+            : fallback.narrative.foundGaltzagorris,
           readStories: Array.isArray(parsed.narrative?.readStories)
             ? parsed.narrative.readStories
             : fallback.narrative.readStories,

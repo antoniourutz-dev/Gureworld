@@ -1096,35 +1096,46 @@ export function getPortalSignCopy(
 }
 
 export function getExplorerLevelTitle(level: number, lang: AppLanguage): string {
-  const titles: Record<AppLanguage, string[]> = {
+  const ranks: Record<AppLanguage, string[]> = {
     es: [
       'Viajero Recién Llegado',
       'Explorador de Kimu',
       'Aprendiz de los 8 Mundos',
       'Constructor del Valle',
+      'Navegante del Cantábrico',
       'Guardián del Tiempo y Biosfera',
-      'Maestro de IkasiGune',
-      'Leyenda de IkasiGune',
+      'Tejedor de Melodías y Versos',
+      'Maestro de las Pioneras',
+      'Sabio de IkasiGune',
+      'Leyenda de Itsaso',
     ],
     eu: [
       'Bidaiari Hasiberria',
       'Kimuren Esploratzailea',
       '8 Munduetako Ikaslea',
       'Haraneko Eraikitzailea',
+      'Kantauriko Nabigatzailea',
       'Denbora eta Biosferaren Zaindaria',
-      'IkasiGuneko Maisua',
-      'IkasiGuneko Kondaira',
+      'Doinu eta Bertsoen Ehulea',
+      'Aitzindarien Maisua',
+      'IkasiGuneko Jakintsua',
+      'Itsasoren Kondaira',
     ],
     en: [
       'Newcomer Traveler',
       'Kimu Explorer',
       'Apprentice of the 8 Worlds',
       'Valley Builder',
+      'Cantabrian Navigator',
       'Guardian of Time & Biosphere',
-      'Master of IkasiGune',
-      'Legend of IkasiGune',
+      'Weaver of Melodies & Verses',
+      'Master of the Pioneers',
+      'Sage of IkasiGune',
+      'Legend of Itsaso',
     ],
   };
-  const list = titles[lang];
-  return list[Math.min(list.length - 1, Math.max(0, level - 1))];
+  const list = ranks[lang];
+  const clamped = Math.max(1, Math.min(30, Math.floor(level)));
+  const tierIdx = Math.min(list.length - 1, Math.floor((clamped - 1) / 3));
+  return list[tierIdx];
 }

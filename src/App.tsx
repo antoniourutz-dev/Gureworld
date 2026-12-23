@@ -30,10 +30,16 @@ import {
 import { ALL_DISTRICTS, SCHOOL_REGISTRY } from './systems/SchoolRegistry';
 import {
   COLLECTIBLE_STARS,
+  GALTZAGORRI_HIDEOUTS,
   TREASURE_CHESTS,
 } from './systems/CollisionSystem';
 import { ProgressManager } from './systems/ProgressManager';
-import { InventorySystem, SHOP_CATALOG } from './systems/InventorySystem';
+import {
+  InventorySystem,
+  SHOP_CATALOG,
+  getArenaMedal,
+  getLocalizedArenaMedal,
+} from './systems/InventorySystem';
 import {
   EXPEDITION_QUEST_ID,
   HISTORIA_QUEST_ID,
@@ -565,23 +571,35 @@ export default function App({ gameState, setGameState, onMap,initialRun,initialW
       const t = translator(curLang);
       runtimeRef.current.kimuCelebrateTimer = 2.4;
       AudioManager.playSuccess();
+      const medal = getArenaMedal(finalTimeSec);
+      const medalLabel = medal ? ` · ${getLocalizedArenaMedal(medal, curLang)}` : '';
       showToast(
         t(
-          `¡Carrera del Arena completada en ${finalTimeSec}s!`,
-          `Arenako lasterketa ${finalTimeSec}s-tan osatuta!`,
-          `Arena Race completed in ${finalTimeSec}s!`
+          `¡Carrera del Arena en ${finalTimeSec}s${medalLabel}!`,
+          `Arenako lasterketa ${finalTimeSec}s-tan${medalLabel}!`,
+          `Arena Race in ${finalTimeSec}s${medalLabel}!`
         ),
-        t(
-          'Has atravesado los 8 anillos luminosos · Insignia Atleta del Arena +120 XP.',
-          '8 eraztun argitsuak zeharkatu dituzu · Arenako Atleta domina +120 XP.',
-          'You flew through all 8 glowing rings · Arena Athlete badge +120 XP.'
-        ),
+        medal === 'gold'
+          ? t(
+              '¡Tiempo récord de Oro (≤22s)! Insignia Relámpago de Oro +80 XP extra.',
+              'Urrezko errekorra (≤22s)! Urrezko Tximista domina +80 XP gehigarri.',
+              'Gold Medal record (≤22s)! Golden Lightning badge +80 bonus XP.'
+            )
+          : t(
+              'Has atravesado los 8 anillos luminosos · Baja de 22s para lograr el Oro.',
+              '8 eraztun argitsuak zeharkatu dituzu · Jaitsi 22s-tik behera Urrea lortzeko.',
+              'You flew through all 8 rings · Beat 22s to claim the Gold Medal.'
+            ),
         5600
       );
       setGameState((prev) => {
         const prevBest = prev.narrative.bestArenaTimeSec;
         const bestTime = prevBest === null ? finalTimeSec : Math.min(prevBest, finalTimeSec);
         const hasBadge = prev.pedagogical.earnedBadges.includes('arena_athlete');
+        const unlockGold = medal === 'gold' && !prev.pedagogical.earnedBadges.includes('arena_gold');
+        const nextBadges = [...prev.pedagogical.earnedBadges];
+        if (!hasBadge) nextBadges.push('arena_athlete');
+        if (unlockGold) nextBadges.push('arena_gold');
         return {
           ...prev,
           narrative: {
@@ -590,10 +608,60 @@ export default function App({ gameState, setGameState, onMap,initialRun,initialW
           },
           pedagogical: {
             ...prev.pedagogical,
-            earnedBadges: hasBadge
-              ? prev.pedagogical.earnedBadges
-              : [...prev.pedagogical.earnedBadges, 'arena_athlete'],
-            totalPoints: prev.pedagogical.totalPoints + (hasBadge ? 40 : 120),
+            earnedBadges: nextBadges,
+            totalPoints: prev.pedagogical.totalPoints + (hasBadge ? 40 : 120) + (unlockGold ? 80 : 0),
+            coins: (prev.pedagogical.coins ?? 0) + (medal === 'gold' ? 45 : medal === 'silver' ? 30 : 20),
+          },
+        };
+      });
+    },
+    [showToast]
+  );
+
+  const handleFindGaltzagorri60Hz = useCallback(
+    (galtzagorriId: string) => {
+      const curState = gameStateRef.current;
+      const prevFound = curState.narrative.foundGaltzagorris ?? [];
+      if (prevFound.includes(galtzagorriId)) return;
+      const g = GALTZAGORRI_HIDEOUTS.find((item) => item.id === galtzagorriId);
+      if (!g) return;
+      const curLang: AppLanguage = curState.preferences.language ?? 'es';
+      const t = translator(curLang);
+      AudioManager.playDiscovery();
+      runtimeRef.current.kimuCelebrateTimer = 2.0;
+      const nextCount = prevFound.length + 1;
+      const foundAll = nextCount >= GALTZAGORRI_HIDEOUTS.length;
+      showToast(
+        `${g.name[curLang]} (${nextCount}/${GALTZAGORRI_HIDEOUTS.length})`,
+        foundAll
+          ? t(
+              '¡Has encontrado a los 6 galtzagorris! Insignia Amigo de los Galtzagorris +140 XP.',
+              '6 galtzagorriak aurkitu dituzu! Galtzagorrien Laguna domina +140 XP.',
+              'You found all 6 galtzagorris! Friend of the Galtzagorris badge +140 XP.'
+            )
+          : `${g.hint[curLang]} · +40 XP · +35`,
+        4800
+      );
+      setGameState((prev) => {
+        const curList = prev.narrative.foundGaltzagorris ?? [];
+        if (curList.includes(galtzagorriId)) return prev;
+        const nextList = [...curList, galtzagorriId];
+        const unlockBadge =
+          nextList.length >= GALTZAGORRI_HIDEOUTS.length &&
+          !prev.pedagogical.earnedBadges.includes('galtzagorri_finder');
+        return {
+          ...prev,
+          narrative: {
+            ...prev.narrative,
+            foundGaltzagorris: nextList,
+          },
+          pedagogical: {
+            ...prev.pedagogical,
+            totalPoints: prev.pedagogical.totalPoints + 40 + (unlockBadge ? 100 : 0),
+            coins: (prev.pedagogical.coins ?? 0) + 35 + (unlockBadge ? 65 : 0),
+            earnedBadges: unlockBadge
+              ? [...prev.pedagogical.earnedBadges, 'galtzagorri_finder']
+              : prev.pedagogical.earnedBadges,
           },
         };
       });
@@ -1741,11 +1809,17 @@ export default function App({ gameState, setGameState, onMap,initialRun,initialW
       }));
       showToast(
         `${item.name[curLang]}`,
-        curLang === 'eu'
-          ? 'Erosita eta jantzita!'
-          : curLang === 'en'
-            ? 'Purchased & equipped!'
-            : '¡Comprado y equipado en tu personaje 3D!',
+        item.category === 'home'
+          ? curLang === 'eu'
+            ? 'Erosita eta Nire Etxean jarrita 3Dn!'
+            : curLang === 'en'
+              ? 'Purchased & placed inside Nire Etxea in 3D!'
+              : '¡Comprado y colocado en Nire Etxea en 3D!'
+          : curLang === 'eu'
+            ? 'Erosita eta jantzita!'
+            : curLang === 'en'
+              ? 'Purchased & equipped!'
+              : '¡Comprado y equipado en tu personaje 3D!',
         3800
       );
     },
@@ -2009,6 +2083,19 @@ export default function App({ gameState, setGameState, onMap,initialRun,initialW
     };
   }, []);
 
+  const foundGaltzagorris = gameState.narrative.foundGaltzagorris ?? [];
+  const masteryScore = Math.min(
+    6,
+    Math.floor(
+      (gameState.pedagogical.earnedBadges.length +
+        Math.floor(gameState.narrative.collectedStars.length / 3) +
+        (gameState.narrative.collectedRelics?.length ?? 0) +
+        Math.floor(foundGaltzagorris.length / 2) +
+        Object.keys(gameState.pedagogical.lanterns ?? {}).length) /
+        2
+    )
+  );
+
   return (
     <main className="w-screen h-screen overflow-hidden relative bg-[#0e171f]">
       <Soundtrack
@@ -2049,9 +2136,12 @@ export default function App({ gameState, setGameState, onMap,initialRun,initialW
         lanterns={gameState.pedagogical.lanterns}
         crystals={crystals}
         earnedBadges={gameState.pedagogical.earnedBadges}
+        ownedShopIds={gameState.pedagogical.ownedShopIds ?? []}
         collectedStars={gameState.narrative.collectedStars}
         collectedRelics={gameState.narrative.collectedRelics ?? []}
         collectedChests={gameState.narrative.collectedChests ?? []}
+        foundGaltzagorris={foundGaltzagorris}
+        masteryScore={masteryScore}
         arenaRaceActive={hud.arenaRaceActive}
         arenaRaceRingIndex={hud.arenaRaceRingIndex}
         zientziaCompleted={gameState.pedagogical.activities.zientzia.completed}
@@ -2065,6 +2155,7 @@ export default function App({ gameState, setGameState, onMap,initialRun,initialW
         onEmoteKey={handleEmote}
         onCollectStar={handleCollectStar60Hz}
         onCollectRelic={handleCollectRelic60Hz}
+        onFindGaltzagorri={handleFindGaltzagorri60Hz}
         onArenaRingPass={handleArenaRingPass60Hz}
         onMelodySolved={handleMelodySolved60Hz}
         onPortalEnter={handlePortalEnter60Hz}

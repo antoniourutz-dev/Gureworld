@@ -4,7 +4,17 @@ import type { AppLanguage } from '../types/world';
 import { translator } from '../valley/puzzles';
 import { AudioManager } from '../systems/AudioManager';
 
-export type Illustration = 'hedy' | 'rosalind' | 'katherine' | 'oak' | 'txalaparta' | 'astrolabe';
+export type Illustration =
+  | 'hedy'
+  | 'rosalind'
+  | 'katherine'
+  | 'oak'
+  | 'txalaparta'
+  | 'astrolabe'
+  | 'bertsolaritza'
+  | 'galtzagorri'
+  | 'flysch'
+  | 'txalupa';
 
 // Optional, unscored experiments. Both choices give an observation to take into the next page.
 export function ReadingLab({ kind, lang }: { kind: Illustration; lang: AppLanguage }) {
@@ -143,6 +153,98 @@ export function ReadingLab({ kind, lang }: { kind: Illustration; lang: AppLangua
           'La brújula te orienta con respecto al norte. Para observar las estrellas hace falta otro instrumento.',
           'Iparrorratzak iparra non dagoen adierazten du. Izarrak behatzeko beste tresna bat behar duzu.',
           'A compass shows direction relative to north. You need another instrument to study the stars.',
+        ),
+      ],
+    },
+    bertsolaritza: {
+      question: t(
+        'El bertsolari empieza cantando: «Goizean goiz jaiki eta / haranera noa...». ¿Qué cierre mantiene la rima en -oa?',
+        'Bertsolariak kantatu du: «Goizean goiz jaiki eta / haranera noa...». Zein amaierak eusten dio -oa errimari?',
+        'A bertsolari sings two lines ending in "-oa". Which closing word keeps the rhyme?',
+      ),
+      choices: [
+        t('«...doinu goxoa!»', '«...doinu goxoa!»', '"...doinu goxoa!" (sweet tune)'),
+        t('«...egun polita!»', '«...egun polita!»', '"...egun polita!" (nice day)'),
+      ],
+      results: [
+        t(
+          '¡Clavado! «noa / goxoa» enlazan el sonido final mientras la trikitixa marca el compás.',
+          'Bikain! «noa / goxoa» amaierak ederki errimatzen dute trikitixaren erritmoan.',
+          'Spot on! "noa / goxoa" lock the rhyme cleanly while the trikitixa accordion keeps the pulse.',
+        ),
+        t(
+          'Tiene un bonito sentido, pero rompe la rima en «-oa». En bertsolaritza se piensa primero el último verso.',
+          'Esanahi polita du, baina «-oa» errima hausten du. Bertsolaritzan azken puntua pentsatzen da lehenik.',
+          'Lovely meaning, yet it breaks the "-oa" rhyme. Bertsolaris craft the closing punchline first!',
+        ),
+      ],
+    },
+    galtzagorri: {
+      question: t(
+        'Los galtzagorris gritan «Zer egin? Zer egin?» («¿Qué hacemos?»). Si les pides algo demasiado fácil, volverán enseguida. ¿Qué encargo les darías?',
+        'Galtzagorriek «Zer egin? Zer egin?» oihukatzen dute. Zeregin errazegia emanez gero berehala itzuliko dira. Zer eskatuko zenieke?',
+        'The galtzagorris shout "Zer egin?" ("What shall we do?"). What clever task keeps them happily busy?',
+      ),
+      choices: [
+        t('Recoger tres manzanas', 'Hiru sagar biltzea', 'Pick three apples'),
+        t('Contar cada ola del Cantábrico', 'Kantauriko olatu guztiak zenbatzea', 'Count every wave in the sea'),
+      ],
+      results: [
+        t(
+          '¡En un abrir y cerrar de ojos ya han traído un cesto entero y vuelven a pedir más trabajo!',
+          'Begi-kliska batean saski osoa ekarri dute eta lan gehiago eskatzen ari dira berriro!',
+          'In the blink of an eye they brought a whole basket—and are already asking for another job!',
+        ),
+        t(
+          '¡Ingenioso! Igual que en los cuentos tradicionales, un reto imposible los mantiene riendo hasta el amanecer.',
+          'Burutsua! Ipuin zaharretan bezala, erronka amaigabe batek barrez mantentzen ditu egunsentira arte.',
+          'Clever! Just like in traditional Basque tales, an endless riddle keeps them laughing till dawn.',
+        ),
+      ],
+    },
+    flysch: {
+      question: t(
+        'En el acantilado del Flysch de Zumaia hay dos capas de roca apiladas: una abajo y otra arriba. ¿Cuál es más antigua?',
+        'Zumaiako Flyscheko labarrean bi harri-geruza daude bata bestearen gainean. Zein da zaharragoa?',
+        'In the Zumaia Flysch cliffs, two sedimentary layers sit stacked. Which layer is older?',
+      ),
+      choices: [
+        t('La capa inferior', 'Beheko geruza', 'The lower layer'),
+        t('La capa superior', 'Goiko geruza', 'The upper layer'),
+      ],
+      results: [
+        t(
+          '¡Exacto! Las rocas sedimentarias se depositan como páginas de un libro: lo que cayó primero queda debajo.',
+          'Zuzen! Harri sedimentarioak liburu baten orriak bezala pilatzen dira: lehenengo jalkitakoa behean geratzen da.',
+          'Right! Sedimentary rock builds up like pages in a stone book—earlier deposits lie underneath.',
+        ),
+        t(
+          'La capa de arriba llegó millones de años después, cubriendo los fósiles que ya estaban en el fondo marino.',
+          'Goiko geruza milioika urte geroago iritsi zen, itsas hondoan zeuden fosilak estaliz.',
+          'The upper layer arrived millions of years later, burying earlier seabed fossils beneath it.',
+        ),
+      ],
+    },
+    txalupa: {
+      question: t(
+        'Dos marineros de costas distintas quieren intercambiar madera y pescado sin compartir diccionario. ¿Qué ayuda primero?',
+        'Bi kostalde ezberdinetako marinelek egurra eta arraina trukatu nahi dituzte hiztegirik gabe. Zerk laguntzen du lehenik?',
+        'Sailors from two distant shores want to trade timber and fish without a dictionary. What helps first?',
+      ),
+      choices: [
+        t('Señalar objetos y pactar palabras cortas comunes', 'Objektuak seinalatu eta hitz labur komunak adostu', 'Point to items and agree on shared short words'),
+        t('Hablar muy rápido cada uno en su idioma', 'Bakoitzak bere hizkuntzan oso azkar hitz egin', 'Speak very fast in separate languages'),
+      ],
+      results: [
+        t(
+          '¡Así nació el pidgin vasco-algonquino en Terranova! Palabras compartidas como «kapitaina» o «anai» unieron dos culturas.',
+          'Horrela sortu zen euskal-algonkin pidgina Ternuan! «Kapitaina» edo «anai» bezalako hitzek bi kultura lotu zituzten.',
+          'That is how the Basque-Algonquian pidgin was born in Newfoundland—shared words bridged two oceans!',
+        ),
+        t(
+          'Hablar deprisa solo confunde más. Escuchar con paciencia y usar gestos claros siempre abre el entendimiento.',
+          'Azkar hitz egiteak nahasmena handitzen du. Pazientziaz entzuteak eta keinu argiek irekitzen dute bidea.',
+          'Rushing only adds confusion. Patient listening and clear gestures always build understanding.',
         ),
       ],
     },

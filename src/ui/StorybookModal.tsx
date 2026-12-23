@@ -260,6 +260,162 @@ export const INTERACTIVE_STORIES: InteractiveStory[] = [
     correctIdx: 0,
     illustration: 'astrolabe',
   },
+  {
+    id: 'story_bertsolaritza',
+    accent: '#f59e0b',
+    subject: { es: 'Oralidad y Música Vasca', eu: 'Bertsolaritza eta Musika', en: 'Basque Oral Art & Music' },
+    title: {
+      es: 'El Arte del Bertsolarismo, la Trikitixa y el Txistu',
+      eu: 'Bertsolaritza, Trikitixa eta Txistuaren Artea',
+      en: 'Bertsolaritza, Trikitixa & the Song of the Txistu',
+    },
+    pages: {
+      es: [
+        'En las plazas de Euskal Herria existe un deporte mental y musical único en el mundo: la bertsolaritza. Sin escribir una sola palabra en papel, el o la bertsolari escucha un tema y canta versos improvisados con métrica exacta y rima perfecta.',
+        '¿Cuál es su secreto? Construyen el verso al revés: primero imaginan la idea brillante del último verso (el azken puntua) y las rimas que encajarán, y luego cantan desde el principio guiados por una melodía tradicional.',
+        'Al terminar los bertsos, la plaza estalla en música: el txistu de tres agujeros (tocado con una sola mano mientras la otra golpea el tamboril) y la alegre trikitixa de botones acompañada de pandero invitan a todo el pueblo a bailar.',
+      ],
+      eu: [
+        'Euskal Herriko plazetan munduan bakarra den jolas musikal eta mental bat bizi da: bertsolaritza. Paperean hitz bakar bat idatzi gabe, bertsolariak gaia entzun eta neurri zein errima zehatzeko bertsoak bat-batean kantatzen ditu.',
+        'Zein da sekretua? Bertsoa atzetik aurrera pentsatzen dute: lehenengo azken puntuko ideia distiratsua eta errimak aukeratzen dituzte, eta gero doinu tradizional bati jarraituz hasieratik kantatzen dute.',
+        'Bertsoak amaitzean, festa lehertzen da plazan: esku bakarrarekin jotzen den hiru zuloko txistuak —danbolinarekin batera— eta panderoak lagundutako trikitixa alaiak dantzara gonbidatzen dute herri osoa.',
+      ],
+      en: [
+        'In Basque town squares lives a musical art form unlike any other: bertsolaritza. Without writing a single word down, a bertsolari hears a prompt and sings improvised verses in exact meter and rhyme on the spot.',
+        'Their secret? They compose backwards—imagining the final punchline (azken puntua) and rhyme words first, then singing effortlessly from line one along a traditional melody.',
+        'When the verses finish, music fills the square: the three-hole txistu flute (played with one hand while the other beats a small drum) and the lively trikitixa button accordion with tambourine invite everyone to dance.',
+      ],
+    },
+    question: {
+      es: '¿Qué parte del bertso suelen imaginar primero los bertsolaris al improvisar?',
+      eu: 'Bertsoaren zein zati pentsatzen dute lehenik bertsolariek bat-batean aritzean?',
+      en: 'Which part of a verse do bertsolaris usually plan first when improvising?',
+    },
+    options: {
+      es: ['El último verso (azken puntua) y las rimas', 'Solo el título en mayúsculas', 'Una lista de instrumentos eléctricos'],
+      eu: ['Azken puntua eta errimak', 'Izenburua letra larriz bakarrik', 'Tresna elektrikoen zerrenda'],
+      en: ['The closing line (azken puntua) and rhymes', 'Only a capital-letter title', 'A list of electric amplifiers'],
+    },
+    correctIdx: 0,
+    illustration: 'bertsolaritza',
+  },
+  {
+    id: 'story_galtzagorris_sugaar',
+    accent: '#ef4444',
+    subject: { es: 'Mitología Vasca Viva', eu: 'Euskal Mitologia Bizia', en: 'Living Basque Mythology' },
+    title: {
+      es: 'Galtzagorris, Sugaar y Tartalo: Guardianes del Monte',
+      eu: 'Galtzagorriak, Sugaar eta Tartalo: Mendiko Zaindariak',
+      en: 'Galtzagorris, Sugaar & Tartalo: Spirits of the Peaks',
+    },
+    pages: {
+      es: [
+        'Más allá de Mari y Basajaun, los montes vascos guardan seres fascinantes. Los más traviesos son los galtzagorris: diminutos duendecillos vestidos con calzones y capucha roja que viven dentro de alfileteros y gritan sin parar «Zer egin? Zer egin?» («¿Qué hacemos?»).',
+        'En lo alto de las tormentas surca el cielo Sugaar, el dragón-serpiente de fuego consorte de Mari: cuando ambos se reúnen en las cumbres de Anboto o Txindoki, los truenos anuncian la lluvia que alimenta los ríos del valle.',
+        'Y en las cuevas de las sierras habita Tartalo, un gigante de un solo ojo al que los pastores de los cuentos siempre vencen usando el ingenio, la calma y las buenas palabras en lugar de la fuerza.',
+      ],
+      eu: [
+        'Mari eta Basajaunez harago, euskal mendiek izaki harrigarriak gordetzen dituzte. Bihurrienak galtzagorriak dira: praka eta txano gorridun iratxo txikiak, orratzontzietan bizi direnak eta «Zer egin? Zer egin?» etengabe galdetzen dutenak.',
+        'Ekaitz handietan zerua zeharkatzen du Sugaarrek, Mariren lagun den suzko herensugeak: biak Anboto edo Txindokiko gailurretan elkartzen direnean, trumoiek haraneko ibaiak elikatzen dituen euria iragartzen dute.',
+        'Eta mendilerroetako kobazuloetan bizi da Tartalo, begi bakarreko erraldoia; ipuin zaharretako artzainek beti garaitzen dute indarraren ordez buru-argitasuna, lasaitasuna eta hitz egokiak erabiliz.',
+      ],
+      en: [
+        'Beyond Mari and Basajaun, the Basque mountains shelter wondrous spirits. The cheekiest are the galtzagorris—tiny red-capped helpers who sleep inside needle-cases and chirp endlessly, "Zer egin? Zer egin?" ("What shall we do?").',
+        'High above the storm clouds glides Sugaar, the fiery winged serpent-dragon who meets Mari on the peaks of Anboto and Txindoki, bringing the summer rainstorms that feed every valley river.',
+        'And in misty mountain caves lives Tartalo, a one-eyed giant whom clever shepherds in traditional stories always outsmart with wit, calm thinking, and kindness rather than brute strength.',
+      ],
+    },
+    question: {
+      es: '¿Qué preguntan sin cesar los pequeños galtzagorris de capucha roja?',
+      eu: 'Zer galdetzen dute etengabe txano gorridun galtzagorri txikiek?',
+      en: 'What do the tiny red-capped galtzagorris endlessly ask?',
+    },
+    options: {
+      es: ['«¿Qué hora es?»', '«Zer egin?» («¿Qué hacemos?»)', '«¿Dónde está la nieve?»'],
+      eu: ['«Zer ordu da?»', '«Zer egin?»', '«Non dago elurra?»'],
+      en: ['"What time is it?"', '"Zer egin?" ("What shall we do?")', '"Where is the snow?"'],
+    },
+    correctIdx: 1,
+    illustration: 'galtzagorri',
+  },
+  {
+    id: 'story_flysch_zumaia',
+    accent: '#a78bfa',
+    subject: { es: 'Geología y Costa Vasca', eu: 'Geologia eta Euskal Kosta', en: 'Geology & Basque Coast' },
+    title: {
+      es: 'El Libro de Piedra del Flysch de Zumaia',
+      eu: 'Zumaiako Flyscharen Harrizko Liburua',
+      en: 'The Stone Book of the Zumaia Flysch',
+    },
+    pages: {
+      es: [
+        'Entre Deba, Mutriku y Zumaia, los acantilados del Geoparque de la Costa Vasca parecen mil páginas gigantes inclinadas hacia el mar Cantábrico. Ese tesoro geológico se llama Flysch y guarda más de 60 millones de años de historia de la Tierra.',
+        'Cada banda clara de caliza y cada banda oscura de marga se formaron en el fondo de un antiguo océano. Cuando los Pirineos se elevaron, empujaron aquellas capas horizontales hasta ponerlas casi verticales, ¡abriendo el libro para que podamos leerlo caminando por la playa!',
+        'En sus rocas descansan espirales fósiles de amonites gigantes y una fina línea oscura rica en iridio: la huella exacta del asteroide que cambió la era de los dinosaurios hace 66 millones de años.',
+      ],
+      eu: [
+        'Deba, Mutriku eta Zumaia artean, Euskal Kostaldeko Geoparkeko labarrek Kantauri itsasora makurtutako milaka harri-orri erraldoi dirudite. Altxor geologiko horri Flysch deritzo, eta Lurraren 60 milioi urte baino gehiagoko historia gordetzen du.',
+        'Kareharri argiko eta tupa iluneko geruza bakoitza antzinako ozeano baten hondoan sortu zen. Pirinioak altxatzean geruza horizontal haiek ia zutik jarri ziren, hondartzatik oinez irakurtzeko liburu ireki bihurtuz!',
+        'Bere harrietan amonite erraldoien fosil kiribilak eta iridioz betetako marra ilun mehe bat aurkitzen dira: duela 66 milioi urte dinosauroen aroa amaitu zuen asteroidearen aztarna zehatza.',
+      ],
+      en: [
+        'Between Deba, Mutriku, and Zumaia, the cliffs of the Basque Coast Geopark look like thousands of giant stone pages tilted into the Cantabrian Sea. Called the Flysch, these layers record over 60 million years of Earth history.',
+        'Alternating bands of pale limestone and dark marl formed deep on an ancient ocean floor. When the Pyrenees rose, tectonic forces tilted the seabed almost upright—opening the book for scientists and explorers to read on foot!',
+        'Embedded in the cliffs lie coiled fossil ammonites and a thin dark iridium-rich line: the exact global fingerprint of the asteroid impact that ended the age of non-avian dinosaurs 66 million years ago.',
+      ],
+    },
+    question: {
+      es: '¿Qué evento de hace 66 millones de años dejó una fina línea oscura en el Flysch de Zumaia?',
+      eu: 'Duela 66 milioi urteko zein gertakarik utzi zuen marra ilun mehea Zumaiako Flyschean?',
+      en: 'What 66-million-year-old event left a thin dark layer inside the Zumaia Flysch?',
+    },
+    options: {
+      es: ['La construcción de un faro', 'El impacto del asteroide al final de la era de los dinosaurios', 'Una nevada de invierno'],
+      eu: ['Itsasargi baten eraikuntza', 'Dinosauroen aroa amaitu zuen asteroidearen talka', 'Neguko elurte bat'],
+      en: ['The building of a lighthouse', 'The asteroid impact at the end of the dinosaur era', 'A winter snowstorm'],
+    },
+    correctIdx: 1,
+    illustration: 'flysch',
+  },
+  {
+    id: 'story_basque_whalers',
+    accent: '#0ea5e9',
+    subject: { es: 'Historia Marítima y Lenguas', eu: 'Itsas Historia eta Hizkuntzak', en: 'Maritime History & Languages' },
+    title: {
+      es: 'Las Txalupas de Terranova y el Idioma del Atlántico',
+      eu: 'Ternuako Txalupak eta Atlantikoko Hizkuntza',
+      en: 'Basque Txalupas in Newfoundland & the Ocean Bridge',
+    },
+    pages: {
+      es: [
+        'En el siglo XVI, marineros vascos de puertos como Getaria, Pasaia, Orio y Bermeo cruzaban el océano Atlántico en naos de roble vasco hasta las costas heladas de Terranova y Labrador (Canadá), en bahías como Red Bay.',
+        'Llevaban ligeras barcas de remo llamadas txalupak, capaces de deslizarse con gran agilidad entre las olas. Y al llegar a tierra, conocieron a los pueblos indígenas mi’kmaq e innu, que conocían aquellos bosques y costas mejor que nadie.',
+        'Para comerciar y convivir en paz, nació algo extraordinario: el pidgin vasco-algonquino, una lengua puente llena de palabras de ambos mundos. Una prueba histórica de que viajar y escuchar idiomas distintos siempre tiende puentes.',
+      ],
+      eu: [
+        'XVI. mendean, Getaria, Pasaia, Orio eta Bermeoko marinelek euskal haritzeko naoetan zeharkatzen zuten Ozeano Atlantikoa Ternua eta Labradorreko kostalde hotzetaraino (Kanada), Red Bay bezalako badietara.',
+        'Olatuen artean bizkor irristatzen ziren txalupa arinak zeramatzaten. Lehorreratzean, baso eta kostalde haiek ondoen ezagutzen zituzten mi’kmaq eta innu herri indigenekin elkartu ziren.',
+        'Bakean merkataritzan aritzeko eta elkar ulertzeko, mirari linguistiko bat sortu zen: euskal-algonkin pidgina, bi kulturetako hitzez osatutako zubi-hizkuntza. Beste hizkuntzak entzuteak beti zubiak eraikitzen dituen froga bizia.',
+      ],
+      en: [
+        'In the 16th century, Basque mariners from ports like Getaria, Pasaia, Orio, and Bermeo sailed sturdy oak ships across the Atlantic to the wild shores of Newfoundland and Labrador (Canada), anchoring in harbors such as Red Bay.',
+        'They rowed swift, lightweight wooden boats called txalupak through icy swells—and met Indigenous Mi’kmaq and Innu communities who knew those northern coasts and forests intimately.',
+        'To trade and cooperate peacefully, both peoples created something remarkable: the Basque-Algonquian pidgin, a shared bridge language blending words from both sides of the ocean—proof that listening across languages builds friendship.',
+      ],
+    },
+    question: {
+      es: '¿Qué extraordinaria forma de comunicación nació entre marineros vascos y pueblos indígenas en Terranova?',
+      eu: 'Zer komunikazio-modu harrigarri sortu zen euskal marinelen eta Ternuako herri indigenen artean?',
+      en: 'What remarkable shared communication arose between Basque sailors and Indigenous peoples in Newfoundland?',
+    },
+    options: {
+      es: ['El pidgin vasco-algonquino (una lengua puente compartida)', 'Mensajes por satélite', 'Señales de tren'],
+      eu: ['Euskal-algonkin pidgina (zubi-hizkuntza partekatua)', 'Satelite bidezko mezuak', 'Tren-seinaleak'],
+      en: ['The Basque-Algonquian pidgin (a shared bridge language)', 'Satellite radio messages', 'Railway signals'],
+    },
+    correctIdx: 0,
+    illustration: 'txalupa',
+  },
 ];
 
 const StoryIllustration: React.FC<{ kind: InteractiveStory['illustration']; accent: string }> = ({
@@ -393,6 +549,80 @@ const StoryIllustration: React.FC<{ kind: InteractiveStory['illustration']; acce
             <path d="M 212 104 L 290 104 L 278 120 L 222 120 Z" fill="#92400e" stroke="#fde68a" strokeWidth="1.5" />
             <line x1="250" y1="46" x2="250" y2="104" stroke="#fef3c7" strokeWidth="3.5" />
             <path d="M 252 50 Q 284 72 252 94 Z" fill="#f8fafc" />
+          </g>
+        )}
+
+        {kind === 'bertsolaritza' && (
+          <g>
+            {/* Trikitixa accordion bellows + buttons + txistu flute + rhythmic lyric waves */}
+            <rect x="86" y="48" width="28" height="66" rx="5" fill="#dc2626" stroke="#fde68a" strokeWidth="2" />
+            <rect x="174" y="48" width="28" height="66" rx="5" fill="#dc2626" stroke="#fde68a" strokeWidth="2" />
+            {[0, 1, 2, 3, 4].map((i) => (
+              <rect key={i} x={118 + i * 11} y={54} width={7} height={54} rx={2} fill="#fef3c7" />
+            ))}
+            {[62, 78, 94].map((cy, idx) => (
+              <g key={idx}>
+                <circle cx="100" cy={cy} r="3.5" fill="#fde047" />
+                <circle cx="188" cy={cy} r="3.5" fill="#fde047" />
+              </g>
+            ))}
+            <line x1="242" y1="36" x2="278" y2="114" stroke="#d97706" strokeWidth="8" strokeLinecap="round" />
+            <circle cx="255" cy="64" r="2.5" fill="#1e293b" />
+            <circle cx="262" cy="79" r="2.5" fill="#1e293b" />
+            <circle cx="269" cy="94" r="2.5" fill="#1e293b" />
+            <path d="M 46 34 Q 145 14 235 32" fill="none" stroke="#fbbf24" strokeWidth="2.5" strokeDasharray="5 5" />
+          </g>
+        )}
+
+        {kind === 'galtzagorri' && (
+          <g>
+            {/* Basque mountain peaks + Sugaar golden arc + mischievous red-capped Galtzagorri */}
+            <polygon points="30,145 105,62 180,145" fill="#14532d" />
+            <polygon points="150,145 245,54 335,145" fill="#166534" />
+            <path d="M 55 42 Q 165 10 295 44" fill="none" stroke="#fbbf24" strokeWidth="4" strokeLinecap="round" />
+            <circle cx="295" cy="44" r="6" fill="#f97316" />
+            {/* Cheerful Galtzagorri silhouette */}
+            <circle cx="180" cy="92" r="14" fill="#f2c7a5" />
+            <polygon points="164,84 196,84 180,48" fill="#ef4444" stroke="#fde68a" strokeWidth="1.5" />
+            <rect x="168" y="106" width="24" height="24" rx="5" fill="#dc2626" />
+            <circle cx="175" cy="91" r="2.2" fill="#0f172a" />
+            <circle cx="185" cy="91" r="2.2" fill="#0f172a" />
+            <circle cx="212" cy="96" r="8" fill="#fde047" opacity="0.9" />
+          </g>
+        )}
+
+        {kind === 'flysch' && (
+          <g>
+            {/* Tilted Zumaia Flysch cliff layers dipping into Cantabrian waves + Ammonite spiral */}
+            {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => (
+              <polygon
+                key={i}
+                points={`${40 + i * 24},135 ${86 + i * 24},30 ${106 + i * 24},30 ${60 + i * 24},135`}
+                fill={i % 2 === 0 ? '#cbd5e1' : '#64748b'}
+                opacity="0.92"
+              />
+            ))}
+            <line x1="136" y1="135" x2="182" y2="30" stroke="#ef4444" strokeWidth="3.5" />
+            <rect x="0" y="122" width="360" height="28" fill="#0284c7" opacity="0.88" />
+            <circle cx="286" cy="72" r="24" fill="none" stroke="#c084fc" strokeWidth="4" />
+            <circle cx="286" cy="72" r="14" fill="none" stroke="#fde047" strokeWidth="3" />
+            <circle cx="286" cy="72" r="5" fill="#e9d5ff" />
+          </g>
+        )}
+
+        {kind === 'txalupa' && (
+          <g>
+            {/* Atlantic starry waves + Basque wooden txalupa + whale tail */}
+            <rect x="0" y="106" width="360" height="44" fill="#0369a1" />
+            <path d="M 0 112 Q 45 102 90 112 T 180 112 T 270 112 T 360 112" fill="none" stroke="#7dd3fc" strokeWidth="3" />
+            <path d="M 78 96 L 198 96 L 182 114 L 94 114 Z" fill="#92400e" stroke="#fde68a" strokeWidth="2" />
+            <line x1="138" y1="36" x2="138" y2="96" stroke="#fef3c7" strokeWidth="3.5" />
+            <path d="M 140 42 Q 178 66 140 88 Z" fill="#fef2f2" stroke="#dc2626" strokeWidth="2" />
+            {/* Friendly Atlantic whale tail rising in the distance */}
+            <path d="M 268 110 C 266 86, 250 76, 240 82 C 254 88, 260 98, 268 110 Z" fill="#38bdf8" />
+            <path d="M 268 110 C 272 86, 288 76, 298 82 C 284 88, 276 98, 268 110 Z" fill="#38bdf8" />
+            <circle cx="64" cy="30" r="2.5" fill="#fef08a" />
+            <circle cx="230" cy="26" r="2.5" fill="#fef08a" />
           </g>
         )}
       </svg>
@@ -573,7 +803,7 @@ export const StorybookModal: React.FC<StorybookModalProps> = ({
                 })}
               </div>
               {wrongMsg && <div role="status" className="text-sm text-rose-200">
-                <button className="underline min-h-11" onClick={()=>{setPageIdx(({hedy:1,rosalind:2,katherine:2,oak:language==='eu'?1:0,txalaparta:1,astrolabe:0})[story.illustration]);setWrongMsg(false);setPickedOpt(null)}}>
+                <button className="underline min-h-11" onClick={()=>{setPageIdx(({hedy:1,rosalind:2,katherine:2,oak:language==='eu'?1:0,txalaparta:1,astrolabe:0,bertsolaritza:1,galtzagorri:0,flysch:2,txalupa:2} as Record<Illustration, number>)[story.illustration]);setWrongMsg(false);setPickedOpt(null)}}>
                   {t('Busca la pista en el cuento','Bilatu pista ipuinean','Find the clue in the story')}
                 </button>
               </div>}

@@ -190,6 +190,7 @@ export interface NarrativeProgress {
   completedLabs: AcademyId[];
   collectedRelics: string[];
   collectedChests: string[];
+  foundGaltzagorris: string[];
   readStories: string[];
   arcadeHighScores: Record<AcademyId, number>;
   bestArenaTimeSec: number | null;

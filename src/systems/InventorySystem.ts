@@ -205,6 +205,20 @@ export const BADGE_CATALOG: Record<string, BadgeDefinition> = {
     description: 'Leíste y exploraste 3 historias interactivas en el Tótem de Crónicas.',
     color: '#fb7185',
   },
+  galtzagorri_finder: {
+    id: 'galtzagorri_finder',
+    title: 'Amigo de los Galtzagorris',
+    subtitle: 'Mitología Viva del Valle',
+    description: 'Encontraste a los 6 traviesos galtzagorris escondidos por los rincones de Kimu Plaza y el valle.',
+    color: '#ef4444',
+  },
+  arena_gold: {
+    id: 'arena_gold',
+    title: 'Relámpago de Oro',
+    subtitle: 'IkasiGune Arena · Medalla de Oro',
+    description: 'Completaste el circuito de los 8 anillos en 22 segundos o menos con tu Eco-Patinete.',
+    color: '#facc15',
+  },
 };
 
 export const INVENTORY_CATALOG: Record<string, InventoryItem> = {
@@ -468,7 +482,7 @@ export const HOVERBOARD_SKINS: HoverboardSkinOption[] = [
 
 export interface ShopItemDef {
   id: string;
-  category: 'outfit' | 'hat' | 'backpack' | 'hoverboard';
+  category: 'outfit' | 'hat' | 'backpack' | 'hoverboard' | 'home';
   price: number;
   accentColor: string;
   requiredTreasures?: number; // Stars + Relics + Chests
@@ -716,6 +730,74 @@ export const SHOP_CATALOG: ShopItemDef[] = [
     },
     applyPatch: { backpack: 'scroll_pack' },
   },
+  // NIRE ETXEA 3D HOME DECOR ITEMS (Phase 3)
+  {
+    id: 'shop_home_gramophone',
+    category: 'home',
+    price: 75,
+    accentColor: '#f59e0b',
+    name: { es: 'Gramófono de Doinu', eu: 'Doinuko Gramofonoa', en: 'Doinu Brass Gramophone' },
+    description: {
+      es: 'Bocina de latón y disco giratorio que decora tu mesa en Nire Etxea.',
+      eu: 'Letoizko bozgorailu eta disko birakaria zure Nire Etxea apaintzeko.',
+      en: 'Spinning brass horn gramophone displayed on your desk in Nire Etxea.',
+    },
+    applyPatch: {},
+  },
+  {
+    id: 'shop_home_oak_bonsai',
+    category: 'home',
+    price: 65,
+    accentColor: '#22c55e',
+    name: { es: 'Roble de Gernika en Maceta', eu: 'Gernikako Haritz Txikia', en: 'Mini Gernika Oak' },
+    description: {
+      es: 'Un brote vivo de haritza en cerámica artesanal junto al ventanal de tu casa.',
+      eu: 'Zeramikazko loreontzian hazten den haritz kimu bizia zure etxean.',
+      en: 'A sprouting Basque oak bonsai in handmade pottery by your window.',
+    },
+    applyPatch: {},
+  },
+  {
+    id: 'shop_home_orrery',
+    category: 'home',
+    price: 110,
+    accentColor: '#38bdf8',
+    requiredTreasures: 2,
+    name: { es: 'Planetario de Hipatia', eu: 'Hipatiaren Planetarioa', en: 'Hypatia’s Brass Orrery' },
+    description: {
+      es: 'Sistema solar mecánico en latón con planetas orbitando en vivo en Nire Etxea.',
+      eu: 'Planetak zuzenean biraka dituen letoizko eguzki-sistema mekanikoa.',
+      en: 'Animated mechanical brass solar system orbiting inside Nire Etxea.',
+    },
+    applyPatch: {},
+  },
+  {
+    id: 'shop_home_flysch_fossil',
+    category: 'home',
+    price: 95,
+    accentColor: '#a78bfa',
+    name: { es: 'Amonite del Flysch de Zumaia', eu: 'Zumaiako Flyscheko Amonitea', en: 'Zumaia Flysch Ammonite' },
+    description: {
+      es: 'Vitrina geológica con una espiral fósil de 66 millones de años para tu hogar.',
+      eu: '66 milioi urteko fosil kiribila beirazko erakusleihoan zure etxerako.',
+      en: 'Illuminated display case holding a 66-million-year-old coastal fossil.',
+    },
+    applyPatch: {},
+  },
+  {
+    id: 'shop_home_galtzagorri_lamp',
+    category: 'home',
+    price: 125,
+    accentColor: '#ef4444',
+    requiredTreasures: 3,
+    name: { es: 'Farol de los Galtzagorris', eu: 'Galtzagorrien Farola', en: 'Galtzagorri Firefly Lantern' },
+    description: {
+      es: 'Lámpara flotante rojo-oro que baña el sofá de Nire Etxea en luz mágica.',
+      eu: 'Nire Etxeko sofa argi magiko gorri-urrezkoz betetzen duen farol hegalaria.',
+      en: 'Floating crimson-gold lantern bathing your cozy reading sofa in warm glow.',
+    },
+    applyPatch: {},
+  },
 ];
 
 export const HOME_THEME_CATALOG = {
@@ -753,14 +835,44 @@ export interface ExplorerLevelInfo {
   progressPct: number;
 }
 
-const LEVEL_TIERS = [
-  { xp: 0, title: 'Aprendiz del Valle' },
-  { xp: 150, title: 'Explorador Curioso' },
-  { xp: 350, title: 'Ingeniero Joven' },
-  { xp: 650, title: 'Maestro de Academias' },
-  { xp: 1000, title: 'Sabio de IkasiGune' },
-  { xp: 1450, title: 'Leyenda del Valle' },
+export type ArenaMedal = 'gold' | 'silver' | 'bronze' | null;
+
+export function getArenaMedal(timeSec: number | null): ArenaMedal {
+  if (timeSec === null || !Number.isFinite(timeSec) || timeSec <= 0) return null;
+  if (timeSec <= 22) return 'gold';
+  if (timeSec <= 32) return 'silver';
+  if (timeSec <= 45) return 'bronze';
+  return null;
+}
+
+export function getLocalizedArenaMedal(medal: Exclude<ArenaMedal, null>, lang: AppLanguage): string {
+  const labels: Record<Exclude<ArenaMedal, null>, Record<AppLanguage, string>> = {
+    gold: { es: 'Medalla de Oro', eu: 'Urrezko Domina', en: 'Gold Medal' },
+    silver: { es: 'Medalla de Plata', eu: 'Zilarrezko Domina', en: 'Silver Medal' },
+    bronze: { es: 'Medalla de Bronce', eu: 'Brontzezko Domina', en: 'Bronze Medal' },
+  };
+  return labels[medal][lang];
+}
+
+// Smooth 30-level progression curve (Lv.1 = 0 XP up to Lv.30 = 12,470 XP)
+const LEVEL_RANK_NAMES = [
+  'Viajero Recién Llegado',
+  'Explorador de Kimu',
+  'Aprendiz de los 8 Mundos',
+  'Constructor del Valle',
+  'Navegante del Cantábrico',
+  'Guardián del Tiempo y Biosfera',
+  'Tejedor de Melodías y Versos',
+  'Maestro de las Pioneras',
+  'Sabio de IkasiGune',
+  'Leyenda de Itsaso',
 ];
+
+const LEVEL_TIERS = Array.from({ length: 30 }, (_, idx) => {
+  const xp = idx === 0 ? 0 : Math.round(idx * 120 + idx * idx * 10.6);
+  const rankIdx = Math.min(LEVEL_RANK_NAMES.length - 1, Math.floor(idx / 3));
+  return { xp, title: LEVEL_RANK_NAMES[rankIdx] };
+});
 
 const HAT_I18N: Record<AvatarHatId, Record<AppLanguage, { label: string; hint: string }>> = {
   none: {
@@ -939,6 +1051,14 @@ const BADGE_I18N: Record<string, { eu: { title: string; description: string }; e
   story_keeper: {
     eu: { title: 'Haraneko Kronikaria', description: 'Kroniken Totemean 3 istorio interaktibo irakurri eta esploratu zenituen.' },
     en: { title: 'Story Keeper', description: 'Read and explored 3 interactive stories at the Chronicles Totem.' },
+  },
+  galtzagorri_finder: {
+    eu: { title: 'Galtzagorrien Laguna', description: 'Kimu Plazan eta haranean ezkutatutako 6 galtzagorri bihurriak aurkitu zenituen.' },
+    en: { title: 'Friend of the Galtzagorris', description: 'Found all 6 mischievous Basque galtzagorris hiding across the valley.' },
+  },
+  arena_gold: {
+    eu: { title: 'Urrezko Tximista', description: 'Arenako 8 eraztunen lasterketa 22 segundo edo gutxiagoan osatu zenuen.' },
+    en: { title: 'Golden Lightning', description: 'Finished the 8-ring Arena race in 22 seconds or less on your hoverboard.' },
   },
 };
 

@@ -1,7 +1,7 @@
 import React, { useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { DistrictId, SceneId } from '../types/world';
-import { ARENA_RACE_RINGS, COLLECTIBLE_STARS } from '../systems/CollisionSystem';
+import { ARENA_RACE_RINGS, COLLECTIBLE_STARS, GALTZAGORRI_HIDEOUTS } from '../systems/CollisionSystem';
 import { WORLD_RELICS } from '../systems/InteractionSystem';
 import { WorldRuntimeState } from './RuntimeBridge';
 
@@ -9,8 +9,10 @@ export interface WorldTriggers60HzProps {
   runtimeRef: React.MutableRefObject<WorldRuntimeState>;
   collectedStars: string[];
   collectedRelics: string[];
+  foundGaltzagorris: string[];
   onCollectStar: (starId: string) => void;
   onCollectRelic: (relicId: string) => void;
+  onFindGaltzagorri: (galtzagorriId: string) => void;
   onArenaRingPass: (ringIndex: number, finished: boolean, finalTimeSec?: number) => void;
   onMelodySolved: () => void;
   onPortalEnter: (dest: Exclude<SceneId, 'exterior' | 'etxea'>, districtId: DistrictId) => void;
@@ -36,15 +38,17 @@ const EXTERIOR_PORTALS: {
 
 /**
  * WorldTriggers60Hz: Evaluates hot spatial gameplay triggers (Knowledge Stars,
- * Arena Energy Rings, Pioneer Relics, Plaza Sonora Melody & Dimensional Portals)
+ * Hidden Galtzagorris, Arena Energy Rings, Pioneer Relics, Plaza Sonora Melody & Dimensional Portals)
  * directly inside R3F's 60 Hz useFrame loop for zero-lag turbo pickups and instant 3D bursts.
  */
 export const WorldTriggers60Hz: React.FC<WorldTriggers60HzProps> = ({
   runtimeRef,
   collectedStars,
   collectedRelics,
+  foundGaltzagorris,
   onCollectStar,
   onCollectRelic,
+  onFindGaltzagorri,
   onArenaRingPass,
   onMelodySolved,
   onPortalEnter,
@@ -52,6 +56,7 @@ export const WorldTriggers60Hz: React.FC<WorldTriggers60HzProps> = ({
 }) => {
   const claimedStarsRef = useRef<Set<string>>(new Set());
   const claimedRelicsRef = useRef<Set<string>>(new Set());
+  const claimedGaltzasRef = useRef<Set<string>>(new Set());
 
   // Keep local fast-path claim sets synced on reset
   if (collectedStars.length === 0 && claimedStarsRef.current.size > 0) {
@@ -60,10 +65,14 @@ export const WorldTriggers60Hz: React.FC<WorldTriggers60HzProps> = ({
   if (collectedRelics.length === 0 && claimedRelicsRef.current.size > 0) {
     claimedRelicsRef.current.clear();
   }
+  if (foundGaltzagorris.length === 0 && claimedGaltzasRef.current.size > 0) {
+    claimedGaltzasRef.current.clear();
+  }
 
   const callbacksRef = useRef({
     onCollectStar,
     onCollectRelic,
+    onFindGaltzagorri,
     onArenaRingPass,
     onMelodySolved,
     onPortalEnter,
@@ -72,6 +81,7 @@ export const WorldTriggers60Hz: React.FC<WorldTriggers60HzProps> = ({
   callbacksRef.current = {
     onCollectStar,
     onCollectRelic,
+    onFindGaltzagorri,
     onArenaRingPass,
     onMelodySolved,
     onPortalEnter,
@@ -106,6 +116,20 @@ export const WorldTriggers60Hz: React.FC<WorldTriggers60HzProps> = ({
           claimedStarsRef.current.add(star.id);
           rt.fxQueue.push({ x: star.x, y: star.y, z: star.z, color: '#fde047', kind: 'star' });
           cb.onCollectStar(star.id);
+          break;
+        }
+      }
+
+      // 2b. Mischievous hidden Basque Galtzagorris!
+      for (let i = 0; i < GALTZAGORRI_HIDEOUTS.length; i++) {
+        const g = GALTZAGORRI_HIDEOUTS[i];
+        if (claimedGaltzasRef.current.has(g.id) || foundGaltzagorris.includes(g.id)) continue;
+        const dx = px - g.x;
+        const dz = pz - g.z;
+        if (dx * dx + dz * dz <= 2.2 * 2.2) {
+          claimedGaltzasRef.current.add(g.id);
+          rt.fxQueue.push({ x: g.x, y: py + 0.85, z: g.z, color: '#ef4444', kind: 'star' });
+          cb.onFindGaltzagorri(g.id);
           break;
         }
       }

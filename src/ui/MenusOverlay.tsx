@@ -941,6 +941,7 @@ export const MenusOverlay: React.FC<MenusOverlayProps> = ({
                 {(
                   [
                     { id: 'all', es: 'Todo', eu: 'Guztia', en: 'All' },
+                    { id: 'home', es: 'Nire Etxea 3D', eu: 'Nire Etxea 3D', en: 'Nire Etxea 3D' },
                     { id: 'outfit', es: 'Trajes', eu: 'Jantziak', en: 'Outfits' },
                     { id: 'hat', es: 'Sombreros', eu: 'Txapelak', en: 'Hats' },
                     { id: 'backpack', es: 'Mochilas y Alas 3D', eu: 'Motxilak eta Hegoak', en: '3D Packs & Wings' },
@@ -968,7 +969,9 @@ export const MenusOverlay: React.FC<MenusOverlayProps> = ({
                   (item) => shopCategory === 'all' || item.category === shopCategory
                 ).map((item) => {
                   const owned = ownedShopIds.includes(item.id);
+                  const isHomeDecor = item.category === 'home';
                   const equipped =
+                    !isHomeDecor &&
                     (!item.applyPatch.jacketColor ||
                       narrative.avatar.jacketColor === item.applyPatch.jacketColor) &&
                     (!item.applyPatch.hat || narrative.avatar.hat === item.applyPatch.hat) &&
@@ -1031,28 +1034,43 @@ export const MenusOverlay: React.FC<MenusOverlayProps> = ({
 
                       <div className="pt-1">
                         {owned ? (
-                          <button
-                            type="button"
-                            onClick={() => onUpdateAvatar(item.applyPatch)}
-                            className={`w-full py-2 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition-colors ${
-                              equipped
-                                ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/40'
-                                : 'bg-white/10 hover:bg-white/15 text-white'
-                            }`}
-                          >
-                            <CheckCircle2 className="w-3.5 h-3.5" />
-                            {equipped
-                              ? language === 'eu'
-                                ? 'Jantzita'
+                          isHomeDecor ? (
+                            <button
+                              type="button"
+                              onClick={() => onFastTravel('nire_etxea', true)}
+                              className="w-full py-2 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition-colors bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-400/40"
+                            >
+                              <CheckCircle2 className="w-3.5 h-3.5" />
+                              {language === 'eu'
+                                ? 'Nire Etxean jarrita · Ikusi'
                                 : language === 'en'
-                                  ? 'Equipped'
-                                  : 'Equipado'
-                              : language === 'eu'
-                                ? 'Jantzi'
-                                : language === 'en'
-                                  ? 'Equip'
-                                  : 'Equipar'}
-                          </button>
+                                  ? 'Placed in Nire Etxea · Visit'
+                                  : 'Colocado en Nire Etxea · Ver'}
+                            </button>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={() => onUpdateAvatar(item.applyPatch)}
+                              className={`w-full py-2 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition-colors ${
+                                equipped
+                                  ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/40'
+                                  : 'bg-white/10 hover:bg-white/15 text-white'
+                              }`}
+                            >
+                              <CheckCircle2 className="w-3.5 h-3.5" />
+                              {equipped
+                                ? language === 'eu'
+                                  ? 'Jantzita'
+                                  : language === 'en'
+                                    ? 'Equipped'
+                                    : 'Equipado'
+                                : language === 'eu'
+                                  ? 'Jantzi'
+                                  : language === 'en'
+                                    ? 'Equip'
+                                    : 'Equipar'}
+                            </button>
+                          )
                         ) : (
                           <button
                             type="button"

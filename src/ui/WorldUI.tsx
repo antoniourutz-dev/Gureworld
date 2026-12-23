@@ -15,6 +15,7 @@ import React, { useState } from 'react';
 import {
   Award,
   BookOpen,
+  Camera,
   ChevronDown,
   ChevronUp,
   Coins,
@@ -57,7 +58,8 @@ import {
   SkyPreset,
   UserPreferences,
 } from '../types/world';
-import { ARENA_RACE_RINGS, COLLECTIBLE_STARS } from '../systems/CollisionSystem';
+import { ARENA_RACE_RINGS, COLLECTIBLE_STARS, GALTZAGORRI_HIDEOUTS } from '../systems/CollisionSystem';
+import { AudioManager } from '../systems/AudioManager';
 import { InventorySystem } from '../systems/InventorySystem';
 import { QuestViewState } from '../systems/QuestEngine';
 import { getExplorerLevelTitle, getUiCopy, LANGUAGE_META } from '../systems/i18n';
@@ -66,6 +68,7 @@ import { Minimap } from './Minimap';
 import type { ActiveMenuTab } from './MenusOverlay';
 import { CelebrationOverlay } from './CelebrationOverlay';
 import { MobileControls } from './MobileControls';
+import { PhotoPostcardModal, captureStorybookPostcard } from './PhotoPostcardModal';
 
 const AcademyMenu = React.lazy(() => import('./AcademyMenu').then(m => ({ default: m.AcademyMenu })));
 const WorldPlay = React.lazy(() => import('../play/Studio').then(m => ({ default: m.WorldPlay })));
@@ -246,6 +249,7 @@ export const WorldUI: React.FC<WorldUIProps> = ({
   onResetProgress,
 }) => {
   const [dockCollapsed, setDockCollapsed] = useState(true);
+  const [photoDataUrl, setPhotoDataUrl] = useState<string | null>(null);
   const ui = getUiCopy(language);
 
   const challengeOpen = challenge !== null;
@@ -257,7 +261,8 @@ export const WorldUI: React.FC<WorldUIProps> = ({
       activeArcadeGame ||
       storybookOpen ||
       challengeOpen ||
-      dialogue
+      dialogue ||
+      photoDataUrl
   );
   const song=gameState.pedagogical.waterSong;
   const showGuide=gameState.narrative.scene==='exterior'&&!hud.arenaRaceActive&&!anyModalOpen&&!isTransitioning;
@@ -266,6 +271,33 @@ export const WorldUI: React.FC<WorldUIProps> = ({
   const completedCount = activeQuest.objectives.filter((o) => o.completed).length;
   const levelInfo = InventorySystem.getExplorerLevel(gameState.pedagogical.totalPoints);
   const levelTitle = getExplorerLevelTitle(levelInfo.level, language);
+
+  // Kimu proximity radar: senses nearby uncollected Knowledge Stars or hidden Galtzagorris (< 16m)
+  const nearbySense = (() => {
+    if (gameState.narrative.scene !== 'exterior' || anyModalOpen || hud.arenaRaceActive || kimuToast) {
+      return null;
+    }
+    let best: { kind: 'star' | 'galtzagorri'; dist: number } | null = null;
+    const foundGaltzas = gameState.narrative.foundGaltzagorris ?? [];
+    for (const g of GALTZAGORRI_HIDEOUTS) {
+      if (foundGaltzas.includes(g.id)) continue;
+      const d = Math.hypot(hud.x - g.x, hud.z - g.z);
+      if (d < 16 && (!best || d < best.dist)) best = { kind: 'galtzagorri', dist: Math.round(d) };
+    }
+    for (const s of COLLECTIBLE_STARS) {
+      if (gameState.narrative.collectedStars.includes(s.id)) continue;
+      const d = Math.hypot(hud.x - s.x, hud.z - s.z);
+      if (d < 15 && (!best || d < best.dist)) best = { kind: 'star', dist: Math.round(d) };
+    }
+    return best;
+  })();
+
+  const handleCapturePostcard = () => {
+    const img = captureStorybookPostcard(hud.zoneTitle, levelInfo.level, levelTitle);
+    if (!img) return;
+    AudioManager.playKimuChirp();
+    setPhotoDataUrl(img);
+  };
 
   const questDistanceMeters =
     gameState.narrative.scene === 'exterior' && activeQuest.targetPosition
@@ -464,6 +496,37 @@ export const WorldUI: React.FC<WorldUIProps> = ({
           <div className="city-tracker-card px-4 py-2.5 text-center">
             <div className="font-display text-xs font-bold text-amber-200">{kimuToast.title}</div>
             <div className="text-xs text-slate-100 mt-0.5 leading-snug">{kimuToast.message}</div>
+          </div>
+        </div>
+      )}
+
+      {/* KIMU PROXIMITY RADAR (Nearby Knowledge Star or hidden Galtzagorri) */}
+      {nearbySense && (
+        <div className="fixed top-4 left-1/2 -translate-x-1/2 z-20 pointer-events-none">
+          <div className="city-tracker-card px-3.5 py-1.5 inline-flex items-center gap-2 text-xs font-semibold">
+            {nearbySense.kind === 'galtzagorri' ? (
+              <>
+                <Sparkles className="w-3.5 h-3.5 text-rose-400" />
+                <span className="text-rose-200">
+                  {language === 'eu'
+                    ? `Galtzagorri bat gertu · ~${nearbySense.dist}m`
+                    : language === 'en'
+                      ? `Hidden Galtzagorri nearby · ~${nearbySense.dist}m`
+                      : `Galtzagorri escondido cerca · ~${nearbySense.dist}m`}
+                </span>
+              </>
+            ) : (
+              <>
+                <Star className="w-3.5 h-3.5 text-amber-300" />
+                <span className="text-amber-100">
+                  {language === 'eu'
+                    ? `Jakintza Izarra gertu · ~${nearbySense.dist}m`
+                    : language === 'en'
+                      ? `Knowledge Star nearby · ~${nearbySense.dist}m`
+                      : `Estrella del Saber cerca · ~${nearbySense.dist}m`}
+                </span>
+              </>
+            )}
           </div>
         </div>
       )}
@@ -698,6 +761,22 @@ export const WorldUI: React.FC<WorldUIProps> = ({
                 </button>
               )}
 
+              <button
+                type="button"
+                onClick={handleCapturePostcard}
+                title={
+                  language === 'eu'
+                    ? 'Haraneko Postal 3D'
+                    : language === 'en'
+                      ? '3D Postcard Photo'
+                      : 'Postal 3D'
+                }
+                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-amber-100 hover:bg-white/10 whitespace-nowrap shrink-0 transition-colors"
+              >
+                <Camera className="w-3.5 h-3.5 text-amber-300" />
+                {language === 'eu' ? 'Argazkia' : language === 'en' ? 'Photo' : 'Foto'}
+              </button>
+
               {/* 1-CLICK LANGUAGE SWITCHER (ES / EU / EN) */}
               <button
                 type="button"
@@ -870,6 +949,18 @@ export const WorldUI: React.FC<WorldUIProps> = ({
         </div>
       )}
       </React.Suspense>
+
+      {/* 3D VALLEY STORYBOOK PHOTO POSTCARD MODAL */}
+      {photoDataUrl && (
+        <PhotoPostcardModal
+          dataUrl={photoDataUrl}
+          zoneTitle={hud.zoneTitle}
+          level={levelInfo.level}
+          levelTitle={levelTitle}
+          language={language}
+          onClose={() => setPhotoDataUrl(null)}
+        />
+      )}
     </div>
   );
 };

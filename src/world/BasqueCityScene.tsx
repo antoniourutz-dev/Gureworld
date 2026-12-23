@@ -17,6 +17,7 @@ import { ProceduralTextureSet, createSignTexture } from './ProceduralTextures';
 import { NPCMesh } from './NPCMesh';
 import { FunZones3D } from './FunZones3D';
 import { PortalArch3D } from './PortalArch3D';
+import { ValleyLivingDetails } from './ValleyLivingDetails';
 import { WorldRuntimeState } from './RuntimeBridge';
 
 interface BasqueCitySceneProps {
@@ -29,6 +30,8 @@ interface BasqueCitySceneProps {
   questTargetPos: [number, number, number] | null;
   collectedStars: string[];
   collectedChests: string[];
+  foundGaltzagorris: string[];
+  masteryScore: number;
   arenaRaceActive: boolean;
   arenaRaceRingIndex: number;
   zientziaCompleted: boolean;
@@ -190,6 +193,8 @@ export const BasqueCityScene: React.FC<BasqueCitySceneProps> = ({
   questTargetPos,
   collectedStars,
   collectedChests,
+  foundGaltzagorris,
+  masteryScore,
   arenaRaceActive,
   arenaRaceRingIndex,
   zientziaCompleted,
@@ -1812,6 +1817,13 @@ export const BasqueCityScene: React.FC<BasqueCitySceneProps> = ({
           </group>
         ))}
       </group>
+
+      {/* PHASE 3: HIDDEN BASQUE GALTZAGORRIS & MASTERY-REACTIVE VALLEY BLOOM */}
+      <ValleyLivingDetails
+        foundGaltzagorris={foundGaltzagorris}
+        masteryScore={masteryScore}
+        skyPreset={skyPreset}
+      />
 
       {/* ================================================================
           EXTERIOR NPCs

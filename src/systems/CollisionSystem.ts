@@ -115,6 +115,63 @@ export const COLLECTIBLE_STARS: CollectibleStarDef[] = [
   { id: 'star_historia_arch', x: 8.5, y: 1.5, z: 48.0, label: 'Estrella de la Ciudadela' },
 ];
 
+export interface GaltzagorriDef {
+  id: string;
+  x: number;
+  z: number;
+  name: Record<'es' | 'eu' | 'en', string>;
+  hint: Record<'es' | 'eu' | 'en', string>;
+}
+
+/**
+ * 6 mischievous red-capped Basque Galtzagorri spirits hiding around Kimu Plaza and the valley.
+ * Finding all 6 unlocks the "Amigo de los Galtzagorris" badge and extra coins/XP.
+ */
+export const GALTZAGORRI_HIDEOUTS: GaltzagorriDef[] = [
+  {
+    id: 'galtza_plaza_bench',
+    x: -13.2,
+    z: -12.6,
+    name: { es: 'Galtzagorri Txiki', eu: 'Galtzagorri Txiki', en: 'Little Galtzagorri' },
+    hint: { es: 'Junto al banco noroeste de Kimu Plaza', eu: 'Kimu Plazako ipar-mendebaldeko bankuaren ondoan', en: 'By the northwest bench of Kimu Plaza' },
+  },
+  {
+    id: 'galtza_bira_garden',
+    x: -22.5,
+    z: 18.0,
+    name: { es: 'Galtzagorri Bertsolari', eu: 'Galtzagorri Bertsolaria', en: 'Rhyming Galtzagorri' },
+    hint: { es: 'Entre las flores hacia el Bosque Bira', eu: 'Bira Basorako loreen artean', en: 'Among the flowers toward Bira Forest' },
+  },
+  {
+    id: 'galtza_story_totem',
+    x: -14.8,
+    z: 16.5,
+    name: { es: 'Galtzagorri Kontalari', eu: 'Galtzagorri Kontalaria', en: 'Storyteller Galtzagorri' },
+    hint: { es: 'Asomándose tras el Tótem de Crónicas', eu: 'Kroniken Totemaren atzetik begira', en: 'Peeking behind the Chronicles Totem' },
+  },
+  {
+    id: 'galtza_river_bank',
+    x: 34.5,
+    z: 8.2,
+    name: { es: 'Galtzagorri Ibaikoa', eu: 'Ibaiko Galtzagorria', en: 'Riverbank Galtzagorri' },
+    hint: { es: 'Saltando junto a la orilla del río', eu: 'Ibaiaren ertzean saltoka', en: 'Hopping along the sunny riverbank' },
+  },
+  {
+    id: 'galtza_arena_gate',
+    x: 13.5,
+    z: -36.5,
+    name: { es: 'Galtzagorri Lasterkari', eu: 'Galtzagorri Lasterkaria', en: 'Sprinter Galtzagorri' },
+    hint: { es: 'En la entrada del IkasiGune Arena', eu: 'IkasiGune Arenako sarreran', en: 'By the IkasiGune Arena entrance' },
+  },
+  {
+    id: 'galtza_natura_oak',
+    x: 11.2,
+    z: 33.5,
+    name: { es: 'Galtzagorri Haritzekoa', eu: 'Haritzeko Galtzagorria', en: 'Oakwood Galtzagorri' },
+    hint: { es: 'En el sendero del robledal hacia Natura', eu: 'Naturarako hariztiaren bidezidorrean', en: 'Along the oak path toward Natura' },
+  },
+];
+
 export interface TreasureChestDef {
   id: string;
   position: [number, number, number];
