@@ -6,9 +6,12 @@ export function StudioDialog({ title, onClose, children, className = '' }: {
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
-    const element = ref.current!;
-    element.showModal();
-    return () => element.close();
+    const element = ref.current;
+    if (!element) return;
+    if (!element.open) element.showModal();
+    return () => {
+      if (element.open) element.close();
+    };
   }, []);
   return <dialog ref={ref} className={'studio-dialog ' + className} aria-label={title}
     onCancel={e => { e.preventDefault(); onClose(); }}

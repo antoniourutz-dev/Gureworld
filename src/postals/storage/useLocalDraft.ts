@@ -10,6 +10,8 @@ export function useLocalDraft(doc: ProjectDocument, editing: boolean, refresh: (
   const [status, setStatus] = useState<'pending' | 'saved' | 'error'>('pending');
   const current = useRef(doc);
   current.current = doc;
+  const refreshRef = useRef(refresh);
+  refreshRef.current = refresh;
   const queued = useRef<Promise<boolean>>(Promise.resolve(true));
   const pending = useRef<number | undefined>(undefined);
 
@@ -22,7 +24,7 @@ export function useLocalDraft(doc: ProjectDocument, editing: boolean, refresh: (
         await sharedImageCache.preloadDocument(cover);
         await saveProjectToDb(snapshot, generateProjectThumbnail(cover));
         if (snapshot === current.current) setStatus('saved');
-        await refresh();
+        await refreshRef.current();
         return true;
       } catch {
         if (snapshot === current.current) setStatus('error');
@@ -30,7 +32,7 @@ export function useLocalDraft(doc: ProjectDocument, editing: boolean, refresh: (
       }
     });
     return queued.current;
-  }, [refresh]);
+  }, []);
 
   useEffect(() => {
     if (!editing) return;

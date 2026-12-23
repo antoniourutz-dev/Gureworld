@@ -115,6 +115,7 @@ const palettes = [
 ];
 
 export function isLight(hex: string) {
+  if (!/^#[0-9a-f]{6}$/i.test(hex)) return false;
   return [1,3,5].reduce((sum, i, j) => sum + parseInt(hex.slice(i,i+2),16) * [0.299,0.587,0.114][j], 0) > 153;
 }
 
@@ -127,18 +128,18 @@ export function TextStyles({ lang, doc, update }: ToolProps) {
     items: prev.items.map(i => i.type === 'text' && !i.locked && i.visible ? { ...i, ...fn(i, i.fontSize >= largest * .65) } : i) }));
   return <section className="text-styles">
     <h3>{l.styles}</h3>
-    <div>{[1, 8, 4, 3, 6, 9].map(n => {
-      const pair = FONT_PAIRINGS[n];
-      return <button key={n} title={pair.title + ' / ' + pair.subtitle} onClick={() => style((_, title) => ({
-        fontFamily: title ? pair.title : pair.subtitle, fontWeight: title && (n === 8 || n === 4) ? '700' : '400',
+    <div>{FONT_PAIRINGS.slice(0, 6).map(pair => (
+      <button key={pair.name} type="button" title={pair.title + ' / ' + pair.subtitle} onClick={() => style((_, title) => ({
+        fontFamily: title ? pair.title : pair.subtitle,
+        fontWeight: title && (pair.title === 'Fraunces' || pair.title === 'Fredoka' || pair.title === 'Baloo 2') ? '700' : '400',
         fontStyle: 'normal', letterSpacing: 0,
       }))}>
-        <strong style={{ fontFamily: pair.title }}>{{ es: 'Navidad', eu: 'Gabonak', en: 'Christmas' }[lang]}</strong>
+        <strong style={{ fontFamily: pair.title }}>{{ es: 'Valle', eu: 'Harana', en: 'Valley' }[lang]}</strong>
         <span style={{ fontFamily: pair.subtitle }}>{pair.subtitle}</span>
-      </button>;
-    })}</div>
+      </button>
+    ))}</div>
     <h3>{l.colors}</h3>
-    <div>{palettes.map(colors => <button key={colors[0]} aria-label={colors.join(', ')} onClick={() => style((item, title) => ({
+    <div>{palettes.map(colors => <button key={colors[0]} type="button" aria-label={colors.join(', ')} onClick={() => style((item, title) => ({
       fill: colors[(isLight(item.fill) ? 0 : 2) + (title ? 0 : 1)], textEffect: 'none',
     }))}>{colors.map(c => <i key={c} style={{background: c}} />)}</button>)}</div>
   </section>;

@@ -26,7 +26,18 @@ import { GUREWORLD_VALLEY_ASSETS } from '../src/postals/assets/gureworldPack';
 import { SVG_ASSET_MANIFEST } from '../src/postals/assets/svgLibrary';
 import { GUREWORLD_VALLEY_TEMPLATES } from '../src/postals/templates/gureworldTemplates';
 import { TEMPLATE_CATEGORIES, TEMPLATES_CATALOG } from '../src/postals/templates/templatesCatalog';
+import React from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
 import { decodeCard, encodeCard } from '../src/postals/storage/cardLink';
+import { WelcomeScreen } from '../src/postals/components/WelcomeScreen';
+import { RightInspector } from '../src/postals/components/RightInspector';
+import { DesignBar, SizeDialog } from '../src/postals/components/DesignTools';
+import { LeftToolPanel } from '../src/postals/components/LeftToolPanel';
+import { BottomTimelinePanel } from '../src/postals/components/BottomTimelinePanel';
+import { PageStrip } from '../src/postals/components/PageStrip';
+import { KidsTools } from '../src/postals/components/Personalize';
+import { QuickLook } from '../src/postals/components/QuickLook';
+import { ExportModal } from '../src/postals/components/Modals';
 
 test('resolveCameraPosition blocks rays through exterior fountain and arena pillars', () => {
   const out = new THREE.Vector3();
@@ -355,5 +366,186 @@ test('Gureworld Valley postal stickers, templates, production image paths, and #
   assert.equal(decoded.lang, 'eu');
   assert.equal(decoded.doc.items.length, sampleDoc.items.length);
 });
+
+test('Postal Studio editor panels (RightInspector, TextStyles, LeftToolPanel, DesignBar, modals) render cleanly in ES, EU, and EN', () => {
+  const noop = () => {};
+  const brush = {
+    drawTool: 'pencil' as const,
+    magicBrush: 'garland' as const,
+    shapeKind: 'star' as const,
+    color: '#DFC075',
+    secondaryColor: '#B91C2E',
+    size: 16,
+    opacity: 1,
+    texture: 0.45,
+    smoothing: 0.65,
+    symmetric: false,
+    density: 1,
+    lightsOn: true,
+    blinkSpeed: 1.4,
+  };
+  const tabs = [
+    'templates',
+    'backgrounds',
+    'characters',
+    'elements',
+    'frames',
+    'photos',
+    'text',
+    'draw',
+    'magic',
+    'animate',
+    'effects',
+    'music',
+  ] as const;
+
+  for (const lang of ['es', 'eu', 'en'] as const) {
+    const doc = GUREWORLD_VALLEY_TEMPLATES[0].build(lang);
+    const textItem = doc.items.find((i) => i.type === 'text');
+    assert.ok(textItem, `Expected text item in Valley template (${lang})`);
+
+    const welcomeHtml = renderToStaticMarkup(
+      React.createElement(WelcomeScreen, {
+        lang,
+        theme: 'magic',
+        onChangeLang: noop,
+        onChangeTheme: noop,
+        savedProjects: [],
+        onCreateBlank: noop,
+        onOpenProject: noop,
+        onStartFreeDraw: noop,
+        onStartWorkshop: noop,
+        onStartPhotoCard: noop,
+        onOpenProjects: noop,
+        onSelectTemplate: noop,
+        onExit: noop,
+      })
+    );
+    assert.ok(welcomeHtml.length > 500);
+
+    // Regression guard: RightInspector renders TextStyles when selectedIds is empty
+    for (const ids of [[], [textItem.id]]) {
+      const inspectorHtml = renderToStaticMarkup(
+        React.createElement(RightInspector, {
+          lang,
+          doc,
+          selectedIds: ids,
+          open: true,
+          onClose: noop,
+          onUpdateDocument: noop,
+          onAlign: noop,
+          onDistribute: noop,
+        })
+      );
+      assert.ok(inspectorHtml.includes('<aside'));
+
+      const barHtml = renderToStaticMarkup(
+        React.createElement(DesignBar, {
+          lang,
+          doc,
+          update: noop,
+          mode: 'select',
+          onMode: noop,
+          selectedIds: ids,
+          onText: noop,
+          onInspect: noop,
+        })
+      );
+      assert.ok(barHtml.includes('design-bar'));
+    }
+
+    for (const tab of tabs) {
+      const leftHtml = renderToStaticMarkup(
+        React.createElement(LeftToolPanel, {
+          lang,
+          doc,
+          activeTab: tab,
+          drawerOpen: true,
+          onSelectTab: noop,
+          onToggleDrawer: noop,
+          activeMode: 'select',
+          onChangeMode: noop,
+          brush,
+          onChangeBrush: noop,
+          selectedIds: [],
+          onApplyTemplate: noop,
+          onUpdateDocument: noop,
+          onAddSvgAsset: noop,
+          onAddText: noop,
+          onAddPhoto: noop,
+          onAddCollage: noop,
+          onLaunchWorkshop: noop,
+          onQuickMagic: noop,
+          favorites: [],
+          onToggleFavorite: noop,
+        })
+      );
+      assert.ok(leftHtml.length > 100, `LeftToolPanel(${tab}, ${lang}) rendered empty`);
+    }
+
+    assert.ok(
+      renderToStaticMarkup(
+        React.createElement(BottomTimelinePanel, {
+          lang,
+          doc,
+          selectedIds: [textItem.id],
+          open: true,
+          onToggleOpen: noop,
+          timeSec: 0,
+          isPlaying: false,
+          onTogglePlay: noop,
+          onSeek: noop,
+          onChangeDuration: noop,
+          onSelectId: noop,
+          onToggleVisibility: noop,
+          onToggleLock: noop,
+          onMoveLayer: noop,
+          onDeleteLayer: noop,
+        })
+      ).length > 100
+    );
+    assert.ok(
+      renderToStaticMarkup(
+        React.createElement(PageStrip, { simple: false, doc, lang, onChange: noop })
+      ).length > 20
+    );
+    assert.ok(
+      renderToStaticMarkup(
+        React.createElement(KidsTools, {
+          lang,
+          doc,
+          brush,
+          selectedId: textItem.id,
+          onMode: noop,
+          onBrush: noop,
+          onSticker: noop,
+          onText: noop,
+          onUpdateDocument: noop,
+        })
+      ).length > 100
+    );
+    assert.ok(
+      renderToStaticMarkup(
+        React.createElement(SizeDialog, { lang, onClose: noop, onApply: noop })
+      ).includes('studio-dialog')
+    );
+    assert.ok(
+      renderToStaticMarkup(
+        React.createElement(QuickLook, {
+          template: GUREWORLD_VALLEY_TEMPLATES[0],
+          lang,
+          onClose: noop,
+          onEdit: noop,
+        })
+      ).includes('studio-dialog')
+    );
+    assert.ok(
+      renderToStaticMarkup(
+        React.createElement(ExportModal, { lang, doc, onClose: noop })
+      ).includes('studio-dialog')
+    );
+  }
+});
+
 
 

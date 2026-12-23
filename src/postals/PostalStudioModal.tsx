@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
+import { Component, lazy, Suspense, useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import {
   ArrowLeft,
   Image as ImageIcon,
@@ -128,7 +128,82 @@ async function dataUrlToBlob(dataUrl: string): Promise<Blob> {
   return res.blob();
 }
 
-export function PostalStudioModal({
+class PostalStudioErrorBoundary extends Component<
+  { language: AppLanguage; onClose: () => void; children: ReactNode },
+  { hasError: boolean }
+> {
+  state = { hasError: false };
+  static getDerivedStateFromError() {
+    return { hasError: true };
+  }
+  componentDidCatch(error: unknown) {
+    console.error('[PostalStudioModal] Unexpected studio error:', error);
+  }
+  render() {
+    if (!this.state.hasError) return this.props.children;
+    const { language, onClose } = this.props;
+    const copy =
+      language === 'eu'
+        ? {
+            title: 'Postalen tailerrean arazo bat gertatu da',
+            retry: 'Saiatu berriro',
+            exit: 'Itzuli 3D Galeriara',
+          }
+        : language === 'en'
+          ? {
+              title: 'Something went wrong in the Postcard Studio',
+              retry: 'Try again',
+              exit: 'Return to 3D Gallery',
+            }
+          : {
+              title: 'Ha ocurrido un problema en el Taller de Postales',
+              retry: 'Reintentar',
+              exit: 'Volver a la Galería 3D',
+            };
+    return (
+      <div
+        className="postal-root fixed inset-0 z-50 w-screen h-dvh grid place-items-center p-6"
+        data-capture-keyboard="true"
+        role="alert"
+      >
+        <div
+          className="max-w-md w-full rounded-2xl p-6 text-center space-y-4 shadow-2xl border"
+          style={{ backgroundColor: 'var(--bg-panel)', borderColor: 'var(--border-strong)' }}
+        >
+          <h2 className="font-display text-xl font-bold">{copy.title}</h2>
+          <div className="flex items-center justify-center gap-3">
+            <button
+              type="button"
+              className="px-4 py-2 rounded-xl font-semibold text-white"
+              style={{ backgroundColor: 'var(--accent-fir)' }}
+              onClick={() => this.setState({ hasError: false })}
+            >
+              {copy.retry}
+            </button>
+            <button
+              type="button"
+              className="px-4 py-2 rounded-xl font-semibold border"
+              style={{ borderColor: 'var(--border-strong)' }}
+              onClick={onClose}
+            >
+              {copy.exit}
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+}
+
+export function PostalStudioModal(props: PostalStudioModalProps) {
+  return (
+    <PostalStudioErrorBoundary language={props.language} onClose={props.onClose}>
+      <PostalStudioModalInner {...props} />
+    </PostalStudioErrorBoundary>
+  );
+}
+
+function PostalStudioModalInner({
   language,
   initialPhotoDataUrl,
   initialZoneTitle,

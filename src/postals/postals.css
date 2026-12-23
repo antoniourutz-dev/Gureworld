@@ -68,6 +68,13 @@
   cursor: pointer;
 }
 
+.postal-root input,
+.postal-root textarea,
+.postal-root [contenteditable] {
+  user-select: text;
+  -webkit-user-select: text;
+}
+
 .postal-root :focus-visible {
   outline: 3px solid #d59c36;
   outline-offset: 2px;
