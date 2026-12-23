@@ -13,6 +13,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   AcademyId,
   AppLanguage,
+  ArcadeCabinetId,
   AvatarCustomization,
   CelebrationEvent,
   DialogueSession,
@@ -27,6 +28,8 @@ import {
   WorldId,
   UserPreferences,
 } from './types/world';
+import type { KorrikaRunSummary } from './arcade/korrika/rewards';
+import { applyPostalReward } from './postals/rewards';
 import { ALL_DISTRICTS, SCHOOL_REGISTRY } from './systems/SchoolRegistry';
 import {
   COLLECTIBLE_STARS,
@@ -172,7 +175,12 @@ export default function App({ gameState, setGameState, onMap,initialRun,initialW
   const [activeExplainer, setActiveExplainer] = useState<AcademyId | null>(null);
   const [explainerInitialTab, setExplainerInitialTab] = useState<'machine' | 'lab'>('machine');
   const [activeMiniGame, setActiveMiniGame] = useState<MiniGameId | null>(null);
-  const [activeArcadeGame, setActiveArcadeGame] = useState<AcademyId | null>(null);
+  const [activeArcadeGame, setActiveArcadeGame] = useState<ArcadeCabinetId | null>(null);
+  const [postalStudioOpen, setPostalStudioOpen] = useState(false);
+  const [postalStudioInitialPhoto, setPostalStudioInitialPhoto] = useState<{
+    dataUrl: string;
+    zoneTitle: string;
+  } | null>(null);
   const [storybookOpen, setStorybookOpen] = useState(false);
   const [cache,setCache]=useState(-1);
   const [challenge, setChallenge] = useState<WorldId | 'daily' | 'stations' | 'beacon' | 'studio' | null>(null);
@@ -256,6 +264,7 @@ export default function App({ gameState, setGameState, onMap,initialRun,initialW
         activeExplainer ||
         activeMiniGame ||
         activeArcadeGame ||
+        postalStudioOpen ||
         storybookOpen ||
         challengeOpen ||
         dialogue ||
@@ -277,6 +286,7 @@ export default function App({ gameState, setGameState, onMap,initialRun,initialW
     activeExplainer,
     activeMiniGame,
     activeArcadeGame,
+    postalStudioOpen,
     storybookOpen,
     challengeOpen,
     dialogue,
@@ -332,6 +342,8 @@ export default function App({ gameState, setGameState, onMap,initialRun,initialW
       setActiveExplainer(null);
       setActiveMiniGame(null);
       setActiveArcadeGame(null);
+      setPostalStudioOpen(false);
+      setPostalStudioInitialPhoto(null);
       setStorybookOpen(false);
       setDialogue(null);
       runtimeRef.current.arenaRaceActive = false;
@@ -1387,7 +1399,14 @@ export default function App({ gameState, setGameState, onMap,initialRun,initialW
         case 'arcade_game': {
           runtimeRef.current.interactAnimTimer = 0.65;
           AudioManager.playUiClick();
-          setActiveArcadeGame(target.payload as AcademyId);
+          setActiveArcadeGame(target.payload as ArcadeCabinetId);
+          break;
+        }
+        case 'postal_studio': {
+          runtimeRef.current.interactAnimTimer = 0.65;
+          AudioManager.playUiClick();
+          setPostalStudioInitialPhoto(null);
+          setPostalStudioOpen(true);
           break;
         }
         case 'chest': {
@@ -1498,6 +1517,7 @@ export default function App({ gameState, setGameState, onMap,initialRun,initialW
       activeExplainer ||
       activeMiniGame ||
       activeArcadeGame ||
+      postalStudioOpen ||
       storybookOpen ||
       challengeOpen ||
       isTransitioning
@@ -1537,6 +1557,7 @@ export default function App({ gameState, setGameState, onMap,initialRun,initialW
     songIndex,dedication,
     executeInteractable,
     isTransitioning,
+    postalStudioOpen,
     storybookOpen,
   ]);
 
@@ -1548,6 +1569,7 @@ export default function App({ gameState, setGameState, onMap,initialRun,initialW
         activeExplainer ||
         activeMiniGame ||
         activeArcadeGame ||
+        postalStudioOpen ||
         storybookOpen ||
         challengeOpen ||
         dialogue ||
@@ -1588,6 +1610,7 @@ export default function App({ gameState, setGameState, onMap,initialRun,initialW
       dialogue,
       executeInteractable,
       isTransitioning,
+      postalStudioOpen,
       showToast,
       storybookOpen,
     ]
@@ -1954,6 +1977,210 @@ export default function App({ gameState, setGameState, onMap,initialRun,initialW
     []
   );
 
+  const handleCompleteKorrikaRun = useCallback((summary: KorrikaRunSummary) => {
+    runtimeRef.current.kimuCelebrateTimer = 2.4;
+    const cur = gameStateRef.current;
+    const t = translator(cur.preferences.language ?? 'es');
+    const prevBadges = cur.pedagogical.earnedBadges;
+    const unlockRunner = !prevBadges.includes('korrika_runner');
+    const qualifiesChampion =
+      summary.score >= 1500 || summary.maxStreak >= 6 || summary.bossesDefeated >= 1;
+    const unlockChampion = qualifiesChampion && !prevBadges.includes('korrika_champion');
+    const bonusXp = (unlockRunner ? 60 : 0) + (unlockChampion ? 120 : 0);
+
+    setGameState((prev) => {
+      const nextBadges = [...prev.pedagogical.earnedBadges];
+      if (!nextBadges.includes('korrika_runner')) nextBadges.push('korrika_runner');
+      if (qualifiesChampion && !nextBadges.includes('korrika_champion')) {
+        nextBadges.push('korrika_champion');
+      }
+      return {
+        ...prev,
+        narrative: {
+          ...prev.narrative,
+          korrikaBestScore: Math.max(prev.narrative.korrikaBestScore ?? 0, summary.score),
+          korrikaRuns: (prev.narrative.korrikaRuns ?? 0) + 1,
+          korrikaBestDistance: Math.max(
+            prev.narrative.korrikaBestDistance ?? 0,
+            summary.distance
+          ),
+        },
+        pedagogical: {
+          ...prev.pedagogical,
+          totalPoints: prev.pedagogical.totalPoints + summary.xpEarned + bonusXp,
+          coins: (prev.pedagogical.coins ?? 0) + summary.coinsEarned,
+          earnedBadges: nextBadges,
+        },
+      };
+    });
+
+    if (unlockChampion) {
+      setCelebration({
+        id: `badge_korrika_champ_${Date.now()}`,
+        kind: 'badge_unlocked',
+        subtitle: t(
+          'Insignia Korrika Desbloqueada',
+          'Korrika Domina Desblokeatuta',
+          'Korrika Badge Unlocked'
+        ),
+        title: t('Campeón de Korrika', 'Korrika Txapelduna', 'Korrika Champion'),
+        rewardText: t(
+          `+${summary.coinsEarned} monedas · +${summary.xpEarned + bonusXp} XP`,
+          `+${summary.coinsEarned} txanpon · +${summary.xpEarned + bonusXp} XP`,
+          `+${summary.coinsEarned} coins · +${summary.xpEarned + bonusXp} XP`
+        ),
+        accentColor: '#fbbf24',
+      });
+    } else if (unlockRunner) {
+      setCelebration({
+        id: `badge_korrika_runner_${Date.now()}`,
+        kind: 'badge_unlocked',
+        subtitle: t(
+          'Insignia Korrika Desbloqueada',
+          'Korrika Domina Desblokeatuta',
+          'Korrika Badge Unlocked'
+        ),
+        title: t('Corredor de Korrika', 'Korrika Korrikalaria', 'Korrika Runner'),
+        rewardText: t(
+          `+${summary.coinsEarned} monedas · +${summary.xpEarned + bonusXp} XP`,
+          `+${summary.coinsEarned} txanpon · +${summary.xpEarned + bonusXp} XP`,
+          `+${summary.coinsEarned} coins · +${summary.xpEarned + bonusXp} XP`
+        ),
+        accentColor: '#38bdf8',
+      });
+    }
+  }, []);
+
+  const handleOpenPostalStudio = useCallback(
+    (photo?: { dataUrl: string; zoneTitle: string }) => {
+      AudioManager.playUiClick();
+      setPostalStudioInitialPhoto(photo ?? null);
+      setPostalStudioOpen(true);
+    },
+    []
+  );
+
+  const handleClosePostalStudio = useCallback(() => {
+    setPostalStudioOpen(false);
+    setPostalStudioInitialPhoto(null);
+  }, []);
+
+  const handlePostalSaved = useCallback(
+    ({ name }: { projectId: string; name: string }) => {
+      const cur = gameStateRef.current;
+      const t = translator(cur.preferences.language ?? 'es');
+      const outcome = applyPostalReward(cur, 'save');
+      runtimeRef.current.kimuCelebrateTimer = 2.1;
+      AudioManager.playSuccess();
+      setGameState((prev) => applyPostalReward(prev, 'save').nextState);
+
+      if (outcome.unlockedMaster) {
+        setCelebration({
+          id: `badge_postal_master_${Date.now()}`,
+          kind: 'badge_unlocked',
+          subtitle: t(
+            'Insignia de Arte Desbloqueada',
+            'Arte Domina Desblokeatuta',
+            'Art Badge Unlocked'
+          ),
+          title: t('Maestro del Correo Mágico', 'Posta Magikoaren Maisua', 'Master Postcard Maker'),
+          rewardText: t(
+            `+${outcome.coinsAwarded} monedas · +${outcome.xpAwarded} XP`,
+            `+${outcome.coinsAwarded} txanpon · +${outcome.xpAwarded} XP`,
+            `+${outcome.coinsAwarded} coins · +${outcome.xpAwarded} XP`
+          ),
+          accentColor: '#fbbf24',
+        });
+      } else if (outcome.unlockedArtist) {
+        setCelebration({
+          id: `badge_postal_artist_${Date.now()}`,
+          kind: 'badge_unlocked',
+          subtitle: t(
+            'Insignia de Arte Desbloqueada',
+            'Arte Domina Desblokeatuta',
+            'Art Badge Unlocked'
+          ),
+          title: t('Artista Postal del Valle', 'Haraneko Postal Artista', 'Valley Postcard Artist'),
+          rewardText: t(
+            `+${outcome.coinsAwarded} monedas · +${outcome.xpAwarded} XP`,
+            `+${outcome.coinsAwarded} txanpon · +${outcome.xpAwarded} XP`,
+            `+${outcome.coinsAwarded} coins · +${outcome.xpAwarded} XP`
+          ),
+          accentColor: '#f43f5e',
+        });
+      } else {
+        showToast(
+          t('¡Postal guardada en la Galería!', 'Postala Galerian gordeta!', 'Postcard saved to Gallery!'),
+          t(
+            `«${name}» · +${outcome.xpAwarded} XP · +${outcome.coinsAwarded} monedas`,
+            `«${name}» · +${outcome.xpAwarded} XP · +${outcome.coinsAwarded} txanpon`,
+            `“${name}” · +${outcome.xpAwarded} XP · +${outcome.coinsAwarded} coins`
+          ),
+          4200
+        );
+      }
+    },
+    [showToast]
+  );
+
+  const handlePostalExported = useCallback(
+    ({ format, name }: { format: string; name: string }) => {
+      const cur = gameStateRef.current;
+      const t = translator(cur.preferences.language ?? 'es');
+      const outcome = applyPostalReward(cur, 'export', format);
+      runtimeRef.current.kimuCelebrateTimer = 2.4;
+      AudioManager.playSuccess();
+      setGameState((prev) => applyPostalReward(prev, 'export', format).nextState);
+
+      if (outcome.unlockedMaster) {
+        setCelebration({
+          id: `badge_postal_master_exp_${Date.now()}`,
+          kind: 'badge_unlocked',
+          subtitle: t(
+            'Insignia de Arte Desbloqueada',
+            'Arte Domina Desblokeatuta',
+            'Art Badge Unlocked'
+          ),
+          title: t('Maestro del Correo Mágico', 'Posta Magikoaren Maisua', 'Master Postcard Maker'),
+          rewardText: t(
+            `+${outcome.coinsAwarded} monedas · +${outcome.xpAwarded} XP`,
+            `+${outcome.coinsAwarded} txanpon · +${outcome.xpAwarded} XP`,
+            `+${outcome.coinsAwarded} coins · +${outcome.xpAwarded} XP`
+          ),
+          accentColor: '#fbbf24',
+        });
+      } else if (outcome.unlockedArtist) {
+        setCelebration({
+          id: `badge_postal_artist_exp_${Date.now()}`,
+          kind: 'badge_unlocked',
+          subtitle: t(
+            'Insignia de Arte Desbloqueada',
+            'Arte Domina Desblokeatuta',
+            'Art Badge Unlocked'
+          ),
+          title: t('Artista Postal del Valle', 'Haraneko Postal Artista', 'Valley Postcard Artist'),
+          rewardText: t(
+            `+${outcome.coinsAwarded} monedas · +${outcome.xpAwarded} XP`,
+            `+${outcome.coinsAwarded} txanpon · +${outcome.xpAwarded} XP`,
+            `+${outcome.coinsAwarded} coins · +${outcome.xpAwarded} XP`
+          ),
+          accentColor: '#f43f5e',
+        });
+      } else {
+        showToast(
+          t('¡Postal exportada!', 'Postala esportatuta!', 'Postcard exported!'),
+          t(
+            `«${name}» (${format.toUpperCase()}) · +${outcome.xpAwarded} XP · +${outcome.coinsAwarded} monedas`,
+            `«${name}» (${format.toUpperCase()}) · +${outcome.xpAwarded} XP · +${outcome.coinsAwarded} txanpon`,
+            `“${name}” (${format.toUpperCase()}) · +${outcome.xpAwarded} XP · +${outcome.coinsAwarded} coins`
+          ),
+          4400
+        );
+      }
+    },
+    [showToast]
+  );
+
   const handleResetProgress = useCallback(() => {
     const prevLang = gameStateRef.current.preferences.language ?? 'es';
     const t = translator(prevLang);
@@ -1966,6 +2193,8 @@ export default function App({ gameState, setGameState, onMap,initialRun,initialW
     setActiveExplainer(null);
     setActiveMiniGame(null);
     setActiveArcadeGame(null);
+    setPostalStudioOpen(false);
+    setPostalStudioInitialPhoto(null);
     setStorybookOpen(false);
     setChallenge(null);
     setCache(-1);
@@ -1990,6 +2219,9 @@ export default function App({ gameState, setGameState, onMap,initialRun,initialW
       setActiveExplainer(null);
     } else if (activeArcadeGame) {
       setActiveArcadeGame(null);
+    } else if (postalStudioOpen) {
+      setPostalStudioOpen(false);
+      setPostalStudioInitialPhoto(null);
     } else if (storybookOpen) {
       setStorybookOpen(false);
     } else if (activeMiniGame) {
@@ -2014,6 +2246,7 @@ export default function App({ gameState, setGameState, onMap,initialRun,initialW
     activeMiniGame,
     challengeOpen,
     dialogue,
+    postalStudioOpen,
     storybookOpen,
   ]);
 
@@ -2064,6 +2297,7 @@ export default function App({ gameState, setGameState, onMap,initialRun,initialW
     !activeExplainer &&
     !activeMiniGame &&
     !activeArcadeGame &&
+    !postalStudioOpen &&
     !challengeOpen &&
     !isTransitioning;
   const audioDucked = Boolean(dialogue || activeMenu || storybookOpen || atlasOpen);
@@ -2128,6 +2362,7 @@ export default function App({ gameState, setGameState, onMap,initialRun,initialW
             activeExplainer ||
             activeMiniGame ||
             activeArcadeGame ||
+            postalStudioOpen ||
             storybookOpen ||
             challengeOpen ||
             atlasOpen
@@ -2213,6 +2448,13 @@ export default function App({ gameState, setGameState, onMap,initialRun,initialW
         activeArcadeGame={activeArcadeGame}
         onCloseArcadeGame={() => setActiveArcadeGame(null)}
         onCompleteArcadeGame={handleCompleteArcadeGame}
+        onCompleteKorrikaRun={handleCompleteKorrikaRun}
+        postalStudioOpen={postalStudioOpen}
+        postalStudioInitialPhoto={postalStudioInitialPhoto}
+        onOpenPostalStudio={handleOpenPostalStudio}
+        onClosePostalStudio={handleClosePostalStudio}
+        onPostalSaved={handlePostalSaved}
+        onPostalExported={handlePostalExported}
         storybookOpen={storybookOpen}
         onOpenStorybook={() => {
           AudioManager.playUiClick();

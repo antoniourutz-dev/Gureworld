@@ -24,6 +24,7 @@ import {
   Flag,
   Gamepad2,
   Globe,
+  Mail,
   MapPin,
   Map as MapIcon,
   MessageCircle,
@@ -43,6 +44,7 @@ import {
 } from 'lucide-react';
 import {
   AcademyId,
+  ArcadeCabinetId,
   WorldId,
   AppLanguage,
   AvatarCustomization,
@@ -58,6 +60,7 @@ import {
   SkyPreset,
   UserPreferences,
 } from '../types/world';
+import type { KorrikaRunSummary } from '../arcade/korrika/rewards';
 import { ARENA_RACE_RINGS, COLLECTIBLE_STARS, GALTZAGORRI_HIDEOUTS } from '../systems/CollisionSystem';
 import { AudioManager } from '../systems/AudioManager';
 import { InventorySystem } from '../systems/InventorySystem';
@@ -80,6 +83,12 @@ const WorldMiniGameModal = React.lazy(() => import('./WorldMiniGameModal').then(
 const AstronomyGame = React.lazy(() => import('./games/AstronomyGame').then(m => ({ default: m.AstronomyGame })));
 const EnergyGridGame = React.lazy(() => import('./games/EnergyGridGame').then(m => ({ default: m.EnergyGridGame })));
 const ArcadeGameModal = React.lazy(() => import('./ArcadeGameModal').then(m => ({ default: m.ArcadeGameModal })));
+const KorrikaArcadeModal = React.lazy(() =>
+  import('../arcade/korrika/KorrikaArcadeModal').then(m => ({ default: m.KorrikaArcadeModal }))
+);
+const PostalStudioModal = React.lazy(() =>
+  import('../postals/PostalStudioModal').then(m => ({ default: m.PostalStudioModal }))
+);
 const StorybookModal = React.lazy(() => import('./StorybookModal').then(m => ({ default: m.StorybookModal })));
 
 export interface HudSnapshot {
@@ -121,9 +130,16 @@ interface WorldUIProps {
   activeMiniGame: MiniGameId | null;
   onCloseMiniGame: () => void;
   onCompleteMiniGame: (gameId: MiniGameId, score: number, xpEarned: number) => void;
-  activeArcadeGame: AcademyId | null;
+  activeArcadeGame: ArcadeCabinetId | null;
   onCloseArcadeGame: () => void;
   onCompleteArcadeGame: (academyId: AcademyId, score: number, xpEarned: number, coinsEarned: number) => void;
+  onCompleteKorrikaRun: (summary: KorrikaRunSummary) => void;
+  postalStudioOpen: boolean;
+  postalStudioInitialPhoto: { dataUrl: string; zoneTitle: string } | null;
+  onOpenPostalStudio: (photo?: { dataUrl: string; zoneTitle: string }) => void;
+  onClosePostalStudio: () => void;
+  onPostalSaved: (info: { projectId: string; name: string }) => void;
+  onPostalExported: (info: { format: string; name: string }) => void;
   storybookOpen: boolean;
   onOpenStorybook: () => void;
   onCloseStorybook: () => void;
@@ -173,6 +189,8 @@ function getInteractAccent(type: InteractableTarget['type']) {
       return { color: '#f472b6', Icon: Gamepad2 };
     case 'arcade_game':
       return { color: '#e879f9', Icon: Gamepad2 };
+    case 'postal_studio':
+      return { color: '#f43f5e', Icon: Mail };
     case 'shop':
       return { color: '#fbbf24', Icon: ShoppingBag };
     case 'beacon':
@@ -217,6 +235,13 @@ export const WorldUI: React.FC<WorldUIProps> = ({
   activeArcadeGame,
   onCloseArcadeGame,
   onCompleteArcadeGame,
+  onCompleteKorrikaRun,
+  postalStudioOpen,
+  postalStudioInitialPhoto,
+  onOpenPostalStudio,
+  onClosePostalStudio,
+  onPostalSaved,
+  onPostalExported,
   storybookOpen,
   onOpenStorybook,
   onCloseStorybook,
@@ -259,6 +284,7 @@ export const WorldUI: React.FC<WorldUIProps> = ({
       activeExplainer ||
       activeMiniGame ||
       activeArcadeGame ||
+      postalStudioOpen ||
       storybookOpen ||
       challengeOpen ||
       dialogue ||
@@ -390,9 +416,20 @@ export const WorldUI: React.FC<WorldUIProps> = ({
             <button className="adv-stations-open" onClick={()=>onAdventure('beacon')}>
               <PackageOpen size={17}/>{translator(language)('Cofre','Kutxa','Chest')} {fragments(gameState.pedagogical.beacon,world)}/3
             </button>
-            {world!=='arte' && <button className="adv-stations-open"  onClick={()=>onAdventure('stations')}>
-              <Gamepad2 size={18}/>{translator(language)('Actividades','Jarduerak','Activities')}
-            </button>}</div>
+            {world==='arte' ? (
+              <button
+                className="adv-stations-open"
+                data-testid="hud-open-postal-studio"
+                onClick={() => onOpenPostalStudio()}
+              >
+                <Mail size={17} />
+                {translator(language)('Postales', 'Postalak', 'Postcards')}
+              </button>
+            ) : (
+              <button className="adv-stations-open" onClick={()=>onAdventure('stations')}>
+                <Gamepad2 size={18}/>{translator(language)('Actividades','Jarduerak','Activities')}
+              </button>
+            )}</div>
             </>
           )}
           {gameState.narrative.scene === 'english' && !anyModalOpen && (
@@ -572,7 +609,7 @@ export const WorldUI: React.FC<WorldUIProps> = ({
       })()}
 
       {/* DIALOGUE BAR */}
-      {dialogue && !activeActivity && !activeExplainer && !activeMiniGame && !activeArcadeGame && !storybookOpen && !activeMenu && !challengeOpen && (
+      {dialogue && !activeActivity && !activeExplainer && !activeMiniGame && !activeArcadeGame && !postalStudioOpen && !storybookOpen && !activeMenu && !challengeOpen && (
         <div className="fixed bottom-20 left-1/2 -translate-x-1/2 z-30 w-[min(640px,92vw)] pointer-events-auto">
           <div className="city-dialogue-card p-5 space-y-3">
             <div className="flex items-center justify-between gap-3">
@@ -908,9 +945,25 @@ export const WorldUI: React.FC<WorldUIProps> = ({
           onSelect={onSelectStation} onBook={()=>{onCloseChallenge();onOpenStorybook()}} />
       )}
       {challenge && challenge!=='daily' && challenge!=='stations' && (
-        <WorldPlay id={challenge==='studio'||challenge==='beacon'?world:challenge} startBeacon={challenge==='beacon'} startStory={challenge!=='studio'&&challenge!=='beacon'}
-          preferences={gameState.preferences} onPrefs={onUpdatePreferences} lang={language} progress={gameState.pedagogical}
-          onClose={onCloseChallenge} onUpdate={onUpdateChallenge} />
+        <WorldPlay
+          id={challenge==='studio'||challenge==='beacon'?world:challenge}
+          startBeacon={challenge==='beacon'}
+          startStory={challenge!=='studio'&&challenge!=='beacon'}
+          preferences={gameState.preferences}
+          onPrefs={onUpdatePreferences}
+          lang={language}
+          progress={gameState.pedagogical}
+          onClose={onCloseChallenge}
+          onUpdate={onUpdateChallenge}
+          onOpenPostalStudio={
+            world === 'arte'
+              ? () => {
+                  onCloseChallenge();
+                  onOpenPostalStudio();
+                }
+              : undefined
+          }
+        />
       )}
       {challenge==='daily' && (
         <div className="pointer-events-auto">
@@ -923,8 +976,24 @@ export const WorldUI: React.FC<WorldUIProps> = ({
         </div>
       )}
 
-      {/* NEO-RETRO ARCADE GAME MODAL */}
-      {activeArcadeGame && (
+      {/* NEO-RETRO ARCADE & FLAGSHIP KORRIKA WORLD MODAL */}
+      {activeArcadeGame === 'korrika' && (
+        <div className="pointer-events-auto">
+          <KorrikaArcadeModal
+            language={language}
+            initialMuted={!gameState.preferences.soundEnabled}
+            initialMusicEnabled={Boolean(gameState.preferences.musicEnabled ?? true)}
+            masterVolume={gameState.preferences.masterVolume}
+            gureworldBestScore={gameState.narrative.korrikaBestScore ?? 0}
+            onSyncAudio={(soundEnabled, musicEnabled) =>
+              onUpdatePreferences({ soundEnabled, musicEnabled })
+            }
+            onRunComplete={onCompleteKorrikaRun}
+            onClose={onCloseArcadeGame}
+          />
+        </div>
+      )}
+      {activeArcadeGame && activeArcadeGame !== 'korrika' && (
         <div className="pointer-events-auto">
           <ArcadeGameModal
             academyId={activeArcadeGame}
@@ -932,6 +1001,21 @@ export const WorldUI: React.FC<WorldUIProps> = ({
             bestScore={(gameState.narrative.arcadeHighScores ?? {})[activeArcadeGame] ?? 0}
             onClose={onCloseArcadeGame}
             onComplete={onCompleteArcadeGame}
+          />
+        </div>
+      )}
+
+      {/* TALLER DE POSTALES DEL VALLE MODAL (MUNDO DE ARTE + FOTO 3D BRIDGE) */}
+      {postalStudioOpen && (
+        <div className="pointer-events-auto">
+          <PostalStudioModal
+            language={language}
+            initialPhotoDataUrl={postalStudioInitialPhoto?.dataUrl ?? null}
+            initialZoneTitle={postalStudioInitialPhoto?.zoneTitle}
+            onChangeLanguage={onChangeLanguage}
+            onPostalSaved={onPostalSaved}
+            onPostalExported={onPostalExported}
+            onClose={onClosePostalStudio}
           />
         </div>
       )}
@@ -958,6 +1042,10 @@ export const WorldUI: React.FC<WorldUIProps> = ({
           level={levelInfo.level}
           levelTitle={levelTitle}
           language={language}
+          onOpenInPostalStudio={(capturedUrl, capturedZone) => {
+            setPhotoDataUrl(null);
+            onOpenPostalStudio({ dataUrl: capturedUrl, zoneTitle: capturedZone });
+          }}
           onClose={() => setPhotoDataUrl(null)}
         />
       )}

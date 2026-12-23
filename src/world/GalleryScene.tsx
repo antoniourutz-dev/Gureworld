@@ -6,6 +6,7 @@ import { exampleWindow, palette, size, type Gallery } from '../valley/mosaic';
 import { translator } from '../valley/puzzles';
 import { PortalArch3D } from './PortalArch3D';
 import { createSignTexture } from './ProceduralTextures';
+import { useLatestPostalTexture } from './useLatestPostalTexture';
 
 function WindowPanel({ cells, x, z, width }: { cells: number[]; x: number; z: number; width: number }) {
   // Bake each pane as one texture. The gallery and editor use the same cell coordinates.
@@ -73,6 +74,199 @@ function WindowPanel({ cells, x, z, width }: { cells: number[]; x: number; z: nu
       <mesh position-y={-width / 2 - 0.14}>
         <boxGeometry args={[width + 0.72, 0.1, 0.98]} />
         <meshStandardMaterial color="#f5bd51" roughness={0.32} metalness={0.7} />
+      </mesh>
+    </group>
+  );
+}
+
+/**
+ * Sculpted Basque Atelier Easel in the West Wing of the Bridge Gallery:
+ * Displays the player's latest saved postcard live on a gilded 3D canvas with
+ * animated wax-sealed envelope finial, pigment cups, stationery stack, and plaque.
+ */
+function PostalEaselStation3D({ lang }: { lang: AppLanguage }) {
+  const envelopeRef = useRef<THREE.Group>(null);
+  const sparkRef = useRef<THREE.Mesh>(null);
+  const { texture: postalTexture, hasCustomPostal } = useLatestPostalTexture(lang);
+
+  const plaqueTex = useMemo(
+    () =>
+      createSignTexture(
+        translator(lang)('Taller de Postales', 'Postalen Tailerra', 'Postcard Studio'),
+        translator(lang)('Arte · 3D & Gabon', 'Artea · 3D eta Gabonak', 'Art · 3D & Gabon'),
+        '#f43f5e'
+      ),
+    [lang]
+  );
+  useEffect(() => () => plaqueTex.dispose(), [plaqueTex]);
+
+  useFrame(({ clock }) => {
+    const t = clock.elapsedTime;
+    if (envelopeRef.current) {
+      envelopeRef.current.position.y = 3.24 + Math.sin(t * 2.2) * 0.1;
+      envelopeRef.current.rotation.y = Math.sin(t * 0.9) * 0.32;
+      envelopeRef.current.rotation.z = Math.cos(t * 1.4) * 0.06;
+    }
+    if (sparkRef.current) {
+      sparkRef.current.position.set(Math.cos(t * 1.9) * 0.72, 3.28 + Math.sin(t * 3.1) * 0.12, Math.sin(t * 1.9) * 0.35);
+      sparkRef.current.rotation.y = t * 2.4;
+    }
+  });
+
+  return (
+    <group name="gallery-postal-easel" position={[-7.2, 0, 3.2]} rotation-y={0.62}>
+      {/* Circular woven Basque exhibition rug with brass rim */}
+      <mesh rotation-x={-Math.PI / 2} position={[0, 0.02, 0.1]} receiveShadow>
+        <circleGeometry args={[2.15, 40]} />
+        <meshStandardMaterial color="#8f2d3e" roughness={0.92} />
+      </mesh>
+      <mesh rotation-x={-Math.PI / 2} position={[0, 0.03, 0.1]}>
+        <ringGeometry args={[1.98, 2.18, 40]} />
+        <meshStandardMaterial color="#f5bd51" roughness={0.34} metalness={0.7} />
+      </mesh>
+
+      {/* Low stone & brass exhibition plinth */}
+      <mesh position={[0, 0.12, 0.05]} castShadow receiveShadow>
+        <cylinderGeometry args={[1.48, 1.62, 0.24, 24]} />
+        <meshStandardMaterial color="#1f3b52" roughness={0.64} />
+      </mesh>
+      <mesh position={[0, 0.24, 0.05]}>
+        <torusGeometry args={[1.48, 0.045, 8, 32]} />
+        <meshStandardMaterial color="#f5bd51" roughness={0.3} metalness={0.76} />
+      </mesh>
+
+      {/* Sculpted Basque oak tripod easel legs */}
+      <mesh position={[-0.78, 1.48, 0.26]} rotation={[-0.14, 0, -0.11]} castShadow>
+        <boxGeometry args={[0.14, 2.75, 0.14]} />
+        <meshStandardMaterial color="#6e412a" roughness={0.72} />
+      </mesh>
+      <mesh position={[0.78, 1.48, 0.26]} rotation={[-0.14, 0, 0.11]} castShadow>
+        <boxGeometry args={[0.14, 2.75, 0.14]} />
+        <meshStandardMaterial color="#6e412a" roughness={0.72} />
+      </mesh>
+      <mesh position={[0, 1.38, -0.58]} rotation={[0.42, 0, 0]} castShadow>
+        <boxGeometry args={[0.14, 2.65, 0.14]} />
+        <meshStandardMaterial color="#5c3522" roughness={0.76} />
+      </mesh>
+      {/* Central vertical mast & brass finial cap */}
+      <mesh position={[0, 1.72, 0.16]} rotation={[-0.14, 0, 0]} castShadow>
+        <boxGeometry args={[0.16, 2.55, 0.12]} />
+        <meshStandardMaterial color="#7d4a30" roughness={0.68} />
+      </mesh>
+      <mesh position={[0, 2.96, -0.02]}>
+        <sphereGeometry args={[0.12, 12, 12]} />
+        <meshStandardMaterial color="#f5bd51" roughness={0.26} metalness={0.82} />
+      </mesh>
+
+      {/* Artist tray ledge with pigment cups, wax seal & envelope stack */}
+      <group position={[0, 0.98, 0.36]}>
+        <mesh castShadow receiveShadow>
+          <boxGeometry args={[2.75, 0.12, 0.42]} />
+          <meshStandardMaterial color="#7d4a30" roughness={0.66} />
+        </mesh>
+        {/* Pigment cups (crimson, emerald, gold, cobalt) */}
+        {[
+          { x: -1.06, color: '#e11d48' },
+          { x: -0.82, color: '#10b981' },
+          { x: -0.58, color: '#f59e0b' },
+          { x: -0.34, color: '#2563eb' },
+        ].map((cup) => (
+          <group key={cup.x} position={[cup.x, 0.13, 0.05]}>
+            <mesh castShadow>
+              <cylinderGeometry args={[0.07, 0.06, 0.16, 10]} />
+              <meshStandardMaterial color="#e5d5bc" roughness={0.65} />
+            </mesh>
+            <mesh position={[0, 0.08, 0]}>
+              <cylinderGeometry args={[0.058, 0.058, 0.03, 10]} />
+              <meshStandardMaterial color={cup.color} emissive={cup.color} emissiveIntensity={0.28} roughness={0.35} />
+            </mesh>
+          </group>
+        ))}
+        {/* Crimson wax seal stamp & cream stationery stack */}
+        <group position={[0.88, 0.1, 0.04]}>
+          <mesh position={[0, 0.01, 0]} rotation-y={0.08}>
+            <boxGeometry args={[0.38, 0.04, 0.26]} />
+            <meshStandardMaterial color="#fff8e1" roughness={0.82} />
+          </mesh>
+          <mesh position={[0.01, 0.05, 0]} rotation-y={-0.06}>
+            <boxGeometry args={[0.38, 0.04, 0.26]} />
+            <meshStandardMaterial color="#fef3c7" roughness={0.82} />
+          </mesh>
+          <mesh position={[0.01, 0.08, 0]}>
+            <cylinderGeometry args={[0.055, 0.055, 0.02, 12]} />
+            <meshStandardMaterial color="#be123c" roughness={0.35} metalness={0.18} />
+          </mesh>
+        </group>
+      </group>
+
+      {/* Tilted Gilded Walnut & Brass Display Frame holding live Postcard Canvas */}
+      <group position={[0, 1.96, 0.16]} rotation={[-0.14, 0, 0]}>
+        {/* Outer carved walnut backing */}
+        <mesh castShadow>
+          <boxGeometry args={[2.86, 2.22, 0.14]} />
+          <meshStandardMaterial color="#5e3229" roughness={0.62} />
+        </mesh>
+        {/* Brushed brass inner gallery bezel */}
+        <mesh position={[0, 0, 0.03]}>
+          <boxGeometry args={[2.7, 2.06, 0.12]} />
+          <meshStandardMaterial color="#f5bd51" roughness={0.26} metalness={0.78} />
+        </mesh>
+        {/* Live Postcard Texture Plane */}
+        <mesh position={[0, 0, 0.1]}>
+          <planeGeometry args={[2.52, 1.89]} />
+          <meshStandardMaterial
+            map={postalTexture}
+            emissive="#fff6dd"
+            emissiveMap={postalTexture}
+            emissiveIntensity={hasCustomPostal ? 0.32 : 0.26}
+            roughness={0.34}
+          />
+        </mesh>
+      </group>
+
+      {/* Illuminated Trilingual Nameplate at Base */}
+      <group position={[0, 0.56, 0.94]} rotation={[-0.32, 0, 0]}>
+        <mesh castShadow>
+          <boxGeometry args={[1.88, 0.62, 0.08]} />
+          <meshStandardMaterial color="#1b3044" roughness={0.5} />
+        </mesh>
+        <mesh position={[0, 0, 0.045]}>
+          <planeGeometry args={[1.76, 0.52]} />
+          <meshBasicMaterial map={plaqueTex} toneMapped={false} />
+        </mesh>
+      </group>
+
+      {/* Animated Floating Golden Envelope Finial */}
+      <group ref={envelopeRef} position={[0, 3.24, 0.08]}>
+        <mesh castShadow>
+          <boxGeometry args={[0.74, 0.5, 0.08]} />
+          <meshStandardMaterial
+            color="#fff7db"
+            emissive="#fde68a"
+            emissiveIntensity={0.42}
+            roughness={0.35}
+          />
+        </mesh>
+        {/* Golden envelope trim & crimson wax seal */}
+        <mesh position={[0, 0, 0.045]}>
+          <boxGeometry args={[0.66, 0.42, 0.02]} />
+          <meshStandardMaterial color="#f5bd51" roughness={0.3} metalness={0.75} />
+        </mesh>
+        <mesh position={[0, -0.02, 0.068]} rotation={[Math.PI / 2, 0, 0]}>
+          <cylinderGeometry args={[0.1, 0.1, 0.03, 14]} />
+          <meshStandardMaterial
+            color="#e11d48"
+            emissive="#f43f5e"
+            emissiveIntensity={0.85}
+            roughness={0.28}
+          />
+        </mesh>
+      </group>
+
+      {/* Orbiting Golden Sparkle */}
+      <mesh ref={sparkRef} position={[0.7, 3.28, 0.2]}>
+        <octahedronGeometry args={[0.1, 0]} />
+        <meshStandardMaterial color="#fde047" emissive="#fbbf24" emissiveIntensity={1.6} roughness={0.18} />
       </mesh>
     </group>
   );
@@ -270,6 +464,9 @@ export function GalleryScene({
       <WindowPanel cells={gallery[0] ?? samples[0]} x={-10} z={-3.8} width={5.5} />
       <WindowPanel cells={gallery[1] ?? samples[1]} x={10} z={-3.8} width={5.5} />
       <WindowPanel cells={gallery[current] ?? demo} x={0} z={-8} width={7.8} />
+
+      {/* Flagship Sculpted 3D Postcard Atelier Easel (West Wing) */}
+      <PostalEaselStation3D lang={lang} />
 
       <PortalArch3D
         theme="return"

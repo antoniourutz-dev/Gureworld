@@ -366,6 +366,7 @@ const SceneContents: React.FC<{
         ) : sceneId === 'etxea' ? (
           <InteriorScene
             textures={textures}
+            language={language}
             runtimeRef={runtimeRef}
             earnedBadges={earnedBadges}
             homeTheme={homeTheme}
@@ -487,8 +488,9 @@ export const WorldEngine: React.FC<WorldEngineProps> = ({
     };
 
     const onKeyDown = (e: KeyboardEvent) => {
-      // Native dialogs own Escape, activation and focus while the world is paused.
+      // Native dialogs and embedded fullscreen studios (Korrika / Postals) own keyboard input while open.
       if (e.target instanceof Element && e.target.closest('dialog[open]')) return;
+      if (document.querySelector('[data-capture-keyboard="true"]')) return;
       if (
         e.target instanceof HTMLInputElement ||
         e.target instanceof HTMLTextAreaElement ||

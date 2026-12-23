@@ -75,6 +75,11 @@ export function createInitialGameState(): SavedGameState {
         natura: 0,
         historia: 0,
       },
+      korrikaBestScore: 0,
+      korrikaRuns: 0,
+      korrikaBestDistance: 0,
+      postalsCreated: 0,
+      postalsExported: 0,
       bestArenaTimeSec: null,
       melodyPuzzleSolved: false,
       customizedStyleOnce: false,
@@ -266,6 +271,26 @@ export class ProgressManager {
             ...fallback.narrative.arcadeHighScores,
             ...(parsed.narrative?.arcadeHighScores ?? {}),
           },
+          korrikaBestScore:
+            typeof parsed.narrative?.korrikaBestScore === 'number'
+              ? parsed.narrative.korrikaBestScore
+              : fallback.narrative.korrikaBestScore,
+          korrikaRuns:
+            typeof parsed.narrative?.korrikaRuns === 'number'
+              ? parsed.narrative.korrikaRuns
+              : fallback.narrative.korrikaRuns,
+          korrikaBestDistance:
+            typeof parsed.narrative?.korrikaBestDistance === 'number'
+              ? parsed.narrative.korrikaBestDistance
+              : fallback.narrative.korrikaBestDistance,
+          postalsCreated:
+            typeof parsed.narrative?.postalsCreated === 'number'
+              ? parsed.narrative.postalsCreated
+              : fallback.narrative.postalsCreated,
+          postalsExported:
+            typeof parsed.narrative?.postalsExported === 'number'
+              ? parsed.narrative.postalsExported
+              : fallback.narrative.postalsExported,
           completedQuests: Array.isArray(parsed.narrative?.completedQuests)
             ? parsed.narrative.completedQuests
             : fallback.narrative.completedQuests,

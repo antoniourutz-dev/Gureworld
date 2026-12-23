@@ -16,6 +16,17 @@ import {
 import { getExplorerLevelTitle } from '../src/systems/i18n';
 import { ProgressManager, createInitialGameState } from '../src/systems/ProgressManager';
 import { INTERACTIVE_STORIES } from '../src/ui/StorybookModal';
+import { InteractionSystem, localizeInteractable } from '../src/systems/InteractionSystem';
+import { computeKorrikaGureworldRewards } from '../src/arcade/korrika/rewards';
+import { getKorrikaCopy } from '../src/arcade/korrika/i18n';
+import { buildAdventurePlan, createInitialRunStats } from '../src/arcade/korrika/game/rules';
+import { generateQuestionForGuardian } from '../src/arcade/korrika/game/questionEngine';
+import { applyPostalReward } from '../src/postals/rewards';
+import { GUREWORLD_VALLEY_ASSETS } from '../src/postals/assets/gureworldPack';
+import { SVG_ASSET_MANIFEST } from '../src/postals/assets/svgLibrary';
+import { GUREWORLD_VALLEY_TEMPLATES } from '../src/postals/templates/gureworldTemplates';
+import { TEMPLATE_CATEGORIES, TEMPLATES_CATALOG } from '../src/postals/templates/templatesCatalog';
+import { decodeCard, encodeCard } from '../src/postals/storage/cardLink';
 
 test('resolveCameraPosition blocks rays through exterior fountain and arena pillars', () => {
   const out = new THREE.Vector3();
@@ -167,3 +178,182 @@ test('all 10 interactive chronicles include trilingual pages and valid quiz answ
     }
   }
 });
+
+test('Korrika World Arcade integration: central pod, collider, badges, save restore, and trilingual UI', () => {
+  const arcadeTargets = InteractionSystem.getInteractablesForScene('arcade');
+  const korrikaTarget = arcadeTargets.find((t) => t.id === 'arcade_cabinet_korrika');
+  assert.ok(korrikaTarget, 'Expected central arcade_cabinet_korrika target in arcade scene');
+  assert.equal(korrikaTarget.payload, 'korrika');
+  assert.equal(korrikaTarget.type, 'arcade_game');
+
+  for (const lang of ['es', 'eu', 'en'] as const) {
+    const loc = localizeInteractable(korrikaTarget, lang);
+    assert.ok(loc && loc.label.includes('Korrika'), `Missing Korrika label in ${lang}`);
+    const copy = getKorrikaCopy(lang);
+    assert.ok(copy.exitArcade.length > 3);
+    assert.ok(copy.startRun.length > 3);
+    assert.ok(copy.gureworldRewardTitle.length > 3);
+  }
+
+  const arcadeColliders = CollisionSystem.getBoxes('arcade');
+  assert.ok(
+    arcadeColliders.some((b) => b.id === 'cab_korrika'),
+    'Expected cab_korrika 3D collider in arcade scene'
+  );
+
+  for (const badgeId of ['korrika_runner', 'korrika_champion']) {
+    const badge = BADGE_CATALOG[badgeId];
+    assert.ok(badge, `Missing Korrika badge ${badgeId}`);
+    for (const lang of ['es', 'eu', 'en'] as const) {
+      const loc = getLocalizedBadge(badge, lang);
+      assert.ok(loc.title.length > 3);
+      assert.ok(loc.description.length > 10);
+    }
+  }
+
+  // Backward-compatible ProgressManager restore
+  const legacy = createInitialGameState();
+  const raw = JSON.parse(JSON.stringify(legacy));
+  delete raw.narrative.korrikaBestScore;
+  delete raw.narrative.korrikaRuns;
+  delete raw.narrative.korrikaBestDistance;
+  const restored = ProgressManager.restore(JSON.stringify(raw));
+  assert.equal(restored.narrative.korrikaBestScore, 0);
+  assert.equal(restored.narrative.korrikaRuns, 0);
+  assert.equal(restored.narrative.korrikaBestDistance, 0);
+});
+
+test('Korrika World reward bridge, adventure plans, and portal question generator work for all guardians', () => {
+  const emptyStats = createInitialRunStats('ku', 0, 'normal', 0, 'aventura');
+  const zeroSummary = computeKorrikaGureworldRewards('ku', emptyStats);
+  assert.equal(zeroSummary.xpEarned, 0);
+  assert.equal(zeroSummary.coinsEarned, 0);
+
+  const activeStats = {
+    ...emptyStats,
+    score: 1850,
+    distance: 420,
+    coins: 25,
+    solvedCount: 8,
+    attemptedCount: 9,
+    maxStreak: 6,
+    bossesDefeated: 1,
+    xpEarned: 190,
+  };
+  const summary = computeKorrikaGureworldRewards('ku', activeStats);
+  assert.ok(summary.xpEarned >= 15 && summary.xpEarned <= 350);
+  assert.ok(summary.coinsEarned >= 25 && summary.coinsEarned <= 140);
+  assert.equal(summary.score, 1850);
+
+  for (const guardianId of ['ku', 'doinu', 'bira', 'kimu'] as const) {
+    const plan = buildAdventurePlan(guardianId);
+    assert.ok(plan.length >= 9, `Expected multi-phase plan for ${guardianId}`);
+    const q = generateQuestionForGuardian(guardianId, 'mixed', 'medio', 1);
+    assert.equal(q.choices.length, 3);
+    assert.ok(q.prompt.length > 0);
+  }
+});
+
+test('Taller de Postales Arte integration: easel target, collider, badges, save restore, and rewards', () => {
+  const arteTargets = InteractionSystem.getInteractablesForScene('arte');
+  const postalTarget = arteTargets.find((t) => t.id === 'postal_studio_arte');
+  assert.ok(postalTarget, 'Expected postal_studio_arte target in arte scene');
+  assert.equal(postalTarget.type, 'postal_studio');
+  assert.equal(postalTarget.payload, 'arte');
+
+  for (const lang of ['es', 'eu', 'en'] as const) {
+    const loc = localizeInteractable(postalTarget, lang);
+    assert.ok(loc && loc.label.length > 8, `Missing localized postal_studio_arte label in ${lang}`);
+    assert.ok(loc.sublabel && loc.sublabel.length > 10);
+  }
+
+  const arteColliders = CollisionSystem.getBoxes('arte');
+  assert.ok(
+    arteColliders.some((b) => b.id === 'art_postal_easel'),
+    'Expected art_postal_easel 3D collider in arte scene'
+  );
+
+  for (const badgeId of ['postal_artist', 'postal_master']) {
+    const badge = BADGE_CATALOG[badgeId];
+    assert.ok(badge, `Missing Postal badge ${badgeId}`);
+    for (const lang of ['es', 'eu', 'en'] as const) {
+      const loc = getLocalizedBadge(badge, lang);
+      assert.ok(loc.title.length > 3);
+      assert.ok(loc.description.length > 10);
+    }
+  }
+
+  // Backward-compatible ProgressManager restore
+  const legacy = createInitialGameState();
+  const raw = JSON.parse(JSON.stringify(legacy));
+  delete raw.narrative.postalsCreated;
+  delete raw.narrative.postalsExported;
+  const restored = ProgressManager.restore(JSON.stringify(raw));
+  assert.equal(restored.narrative.postalsCreated, 0);
+  assert.equal(restored.narrative.postalsExported, 0);
+
+  // Reward progression: first save unlocks postal_artist; rich GIF export unlocks postal_master
+  const initial = createInitialGameState();
+  const save1 = applyPostalReward(initial, 'save');
+  assert.equal(save1.unlockedArtist, true);
+  assert.equal(save1.unlockedMaster, false);
+  assert.equal(save1.nextState.narrative.postalsCreated, 1);
+  assert.ok(save1.nextState.pedagogical.earnedBadges.includes('postal_artist'));
+  assert.equal(save1.xpAwarded, 95);
+
+  const exportGif = applyPostalReward(save1.nextState, 'export', 'gif');
+  assert.equal(exportGif.unlockedArtist, false);
+  assert.equal(exportGif.unlockedMaster, true);
+  assert.equal(exportGif.nextState.narrative.postalsExported, 1);
+  assert.ok(exportGif.nextState.pedagogical.earnedBadges.includes('postal_master'));
+  assert.equal(exportGif.xpAwarded, 150);
+
+  // Repeat export does not double-award badges
+  const exportPng = applyPostalReward(exportGif.nextState, 'export', 'png');
+  assert.equal(exportPng.unlockedArtist, false);
+  assert.equal(exportPng.unlockedMaster, false);
+  assert.equal(exportPng.xpAwarded, 40);
+});
+
+test('Gureworld Valley postal stickers, templates, production image paths, and #postal= link codec', () => {
+  assert.equal(GUREWORLD_VALLEY_ASSETS.length, 8);
+  const manifestIds = new Set(SVG_ASSET_MANIFEST.map((a) => a.id));
+  for (const asset of GUREWORLD_VALLEY_ASSETS) {
+    assert.ok(manifestIds.has(asset.id), `Valley asset ${asset.id} missing from SVG_ASSET_MANIFEST`);
+  }
+
+  // Zero dev-only /src/assets/ paths may remain in production sticker manifest
+  for (const entry of SVG_ASSET_MANIFEST) {
+    if (entry.imageUrl) {
+      assert.ok(
+        entry.imageUrl.startsWith('/postals/'),
+        `Sticker ${entry.id} has non-production imageUrl: ${entry.imageUrl}`
+      );
+    }
+  }
+
+  assert.equal(GUREWORLD_VALLEY_TEMPLATES.length, 6);
+  assert.ok(TEMPLATE_CATEGORIES.some((c) => c.id === 'valle'));
+  for (const tpl of GUREWORLD_VALLEY_TEMPLATES) {
+    assert.ok(
+      TEMPLATES_CATALOG.some((entry) => entry.id === tpl.id),
+      `Valley template ${tpl.id} missing from TEMPLATES_CATALOG`
+    );
+    for (const lang of ['es', 'eu', 'en'] as const) {
+      const doc = tpl.build(lang);
+      assert.ok(doc.width > 0 && doc.height > 0);
+      assert.ok(doc.items.length >= 2, `Template ${tpl.id} (${lang}) should have items`);
+    }
+  }
+
+  // Shareable #postal= link encode/decode roundtrip with Valley template & stickers
+  const sampleDoc = GUREWORLD_VALLEY_TEMPLATES[0].build('eu');
+  const encoded = encodeCard(sampleDoc, 'eu');
+  assert.ok(encoded && encoded.length > 20, 'Expected compact encoded postcard link');
+  const decoded = decodeCard(encoded);
+  assert.ok(decoded, 'Expected decodeCard to restore encoded Valley postcard');
+  assert.equal(decoded.lang, 'eu');
+  assert.equal(decoded.doc.items.length, sampleDoc.items.length);
+});
+
+

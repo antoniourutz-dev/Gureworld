@@ -30,6 +30,9 @@ export type DistrictId =
 
 export type AcademyId = 'ku' | 'doinu' | 'bira' | 'zientzia' | 'natura' | 'historia';
 
+// Arcade cabinets include the 6 classic academy games plus the flagship Korrika World 3D runner.
+export type ArcadeCabinetId = AcademyId | 'korrika';
+
 // The six original academies also have arcade cabinets and Atlas expeditions.
 export type WorldId = AcademyId | 'arte';
 
@@ -132,7 +135,8 @@ export interface InteractableTarget {
     | 'beacon'
     | 'lantern'
     | 'story'
-    | 'arcade_game';
+    | 'arcade_game'
+    | 'postal_studio';
   label: string;
   sublabel?: string;
   position: [number, number, number];
@@ -193,6 +197,11 @@ export interface NarrativeProgress {
   foundGaltzagorris: string[];
   readStories: string[];
   arcadeHighScores: Record<AcademyId, number>;
+  korrikaBestScore?: number;
+  korrikaRuns?: number;
+  korrikaBestDistance?: number;
+  postalsCreated?: number;
+  postalsExported?: number;
   bestArenaTimeSec: number | null;
   melodyPuzzleSolved: boolean;
   customizedStyleOnce: boolean;

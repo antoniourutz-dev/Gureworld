@@ -166,6 +166,16 @@ const STATIC_INTERACTABLES: InteractableTarget[] = [
     radius: 3.4,
     payload: 'arte',
   },
+  {
+    id: 'postal_studio_arte',
+    scene: 'arte',
+    type: 'postal_studio',
+    label: 'Taller de Postales Animadas',
+    sublabel: 'Arte · Crea postales del Valle, Gabon, fotos 3D y vídeos',
+    position: [-7.2, 0, 3.2],
+    radius: 4.4,
+    payload: 'arte',
+  },
   // Exterior portals and personal home
   {
     id: 'door_ku',
@@ -651,6 +661,16 @@ const STATIC_INTERACTABLES: InteractableTarget[] = [
     payload: 'arcade',
   },
   {
+    id: 'arcade_cabinet_korrika',
+    scene: 'arcade',
+    type: 'arcade_game',
+    label: 'Jugar: Korrika World 3D',
+    sublabel: 'Atracción Central · Runner 3D con Ku, Doinu, Bira y Kimu',
+    position: [0, 0, 0.35],
+    radius: 3.85,
+    payload: 'korrika',
+  },
+  {
     id: 'arcade_cabinet_ku',
     scene: 'arcade',
     type: 'arcade_game',
@@ -753,6 +773,16 @@ const LOCALIZED_TARGETS: Record<
   },
   door_arte:{eu:{label:'Zubiko galeria',sublabel:'Artea · Margoren tailerra'},en:{label:'Bridge gallery',sublabel:'Art · Margo’s studio'}},
   exit_arte:{eu:{label:'Itzuli haranera'},en:{label:'Return to the valley'}},
+  postal_studio_arte: {
+    eu: {
+      label: 'Postal Animatuen Tailerra',
+      sublabel: 'Artea · Sortu Haraneko eta Gabonetako postalak, 3D argazkiak eta bideoak',
+    },
+    en: {
+      label: 'Animated Postcard Studio',
+      sublabel: 'Art · Create Valley & Gabon postcards, 3D photos, GIFs & videos',
+    },
+  },
   door_etxea: {
     eu: { label: 'Sartu Nire Etxean', sublabel: 'Zure etxe pertsonala eta garaikurrak' },
     en: { label: 'Enter Nire Etxea', sublabel: 'Your personal home & trophy display' },
@@ -916,6 +946,16 @@ const LOCALIZED_TARGETS: Record<
   arcade_cabinet_bira: {
     eu: { label: 'Arcade: Euskarazko Hitzen Sprinta', sublabel: 'Euskara · Harrapatu hitz zuzena erori aurretik' },
     en: { label: 'Arcade: Euskara Word Dash', sublabel: 'Basque · Catch the matching Basque word before it drops' },
+  },
+  arcade_cabinet_korrika: {
+    eu: {
+      label: 'Jokatu: Korrika World 3D',
+      sublabel: 'Pista Nagusia · 3D lasterketa Ku, Doinu, Bira eta Kimurekin',
+    },
+    en: {
+      label: 'Play: Korrika World 3D',
+      sublabel: 'Central Attraction · 3D runner with Ku, Doinu, Bira & Kimu',
+    },
   },
   arcade_cabinet_zientzia: {
     eu: { label: 'Arcade: Atomo eta Kosmos Ehiztaria', sublabel: 'Zientzia · Gidatu drona eta harrapatu energiak' },

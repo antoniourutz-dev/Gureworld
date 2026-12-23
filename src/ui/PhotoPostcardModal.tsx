@@ -1,5 +1,5 @@
 import React from 'react';
-import { Camera, Download, X } from 'lucide-react';
+import { Camera, Download, Sparkles, X } from 'lucide-react';
 import type { AppLanguage } from '../types/world';
 
 interface PhotoPostcardModalProps {
@@ -8,6 +8,7 @@ interface PhotoPostcardModalProps {
   level: number;
   levelTitle: string;
   language: AppLanguage;
+  onOpenInPostalStudio?: (dataUrl: string, zoneTitle: string) => void;
   onClose: () => void;
 }
 
@@ -109,6 +110,7 @@ export const PhotoPostcardModal: React.FC<PhotoPostcardModalProps> = ({
   level,
   levelTitle,
   language,
+  onOpenInPostalStudio,
   onClose,
 }) => {
   const title =
@@ -123,6 +125,12 @@ export const PhotoPostcardModal: React.FC<PhotoPostcardModalProps> = ({
       : language === 'en'
         ? 'Download PNG'
         : 'Descargar postal PNG';
+  const decorateLabel =
+    language === 'eu'
+      ? 'Apaindu eta animatu Postal Tailerrean'
+      : language === 'en'
+        ? 'Decorate & animate in Postcard Studio'
+        : 'Decorar y animar en Taller de Postales';
   const closeLabel = language === 'eu' ? 'Itxi' : language === 'en' ? 'Close' : 'Cerrar';
 
   const handleDownload = () => {
@@ -167,7 +175,7 @@ export const PhotoPostcardModal: React.FC<PhotoPostcardModalProps> = ({
           />
         </div>
 
-        <div className="flex items-center justify-end gap-2.5 px-5 py-3.5 border-t border-white/10">
+        <div className="flex flex-wrap items-center justify-end gap-2.5 px-5 py-3.5 border-t border-white/10">
           <button
             type="button"
             onClick={onClose}
@@ -183,6 +191,17 @@ export const PhotoPostcardModal: React.FC<PhotoPostcardModalProps> = ({
             <Download className="w-3.5 h-3.5" />
             {downloadLabel}
           </button>
+          {onOpenInPostalStudio && (
+            <button
+              type="button"
+              data-testid="photo-open-postal-studio"
+              onClick={() => onOpenInPostalStudio(dataUrl, zoneTitle)}
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gradient-to-r from-rose-500 to-amber-400 hover:from-rose-400 hover:to-amber-300 text-slate-950 text-xs font-extrabold shadow-lg transition-all"
+            >
+              <Sparkles className="w-3.5 h-3.5" />
+              {decorateLabel}
+            </button>
+          )}
         </div>
       </div>
     </div>

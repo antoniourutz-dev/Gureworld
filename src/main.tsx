@@ -11,6 +11,7 @@ import { ValleyMap } from './valley/Map';
 import { translator } from './valley/puzzles';
 import type { Run } from './systems/Atlas';
 import { AtlasBook } from './ui/AtlasBook';
+import { applyPostalReward } from './postals/rewards';
 import './index.css';
 
 const Voyage = lazy(() => import('./voyage/Voyage'));
@@ -20,6 +21,17 @@ const DailyBlitzModal = lazy(() =>
 const WorldPlay = lazy(() => import('./play/Studio').then((m) => ({ default: m.WorldPlay })));
 const Lab = lazy(() => import('./labs/Lab'));
 const City = lazy(() => import('./App'));
+const PostalStudioModal = lazy(() =>
+  import('./postals/PostalStudioModal').then((m) => ({ default: m.PostalStudioModal })),
+);
+const SharedPostalViewer = lazy(() => import('./postals/SharedPostalViewer'));
+
+function hasSharedPostalUrl(): boolean {
+  if (typeof window === 'undefined') return false;
+  const hash = window.location.hash || '';
+  if (hash.startsWith('#postal=') || hash.startsWith('#gabon=')) return true;
+  return new URLSearchParams(window.location.search).has('card');
+}
 
 class CityBoundary extends Component<{ children: ReactNode; fallback: ReactNode }> {
   state = { failed: false };
@@ -47,6 +59,7 @@ function Game({ session }: { session: Session | null }) {
   const [destination, setDestination] = useState<WorldId | 'english' | null>(null);
   const [city, setCity] = useState(false);
   const [atlasOpen, setAtlasOpen] = useState(false);
+  const [postalOpen, setPostalOpen] = useState(false);
   const [entry, setEntry] = useState<Run | null>(null);
   const [saving, setSaving] = useState(true);
   const [mission, setMission] = useState<'mission' | 'log' | null>(null);
@@ -225,6 +238,14 @@ function Game({ session }: { session: Session | null }) {
                 progress={game.pedagogical}
                 onUpdate={(pedagogical) => setGame((g) => ({ ...g, pedagogical }))}
                 onClose={() => setActive(null)}
+                onOpenPostalStudio={
+                  active === 'arte'
+                    ? () => {
+                        setActive(null);
+                        setPostalOpen(true);
+                      }
+                    : undefined
+                }
                 onVisit={(world) => {
                   AudioManager.playDiscovery();
                   setDestination(world);
@@ -239,6 +260,23 @@ function Game({ session }: { session: Session | null }) {
                 language={language}
                 onClose={() => setActive(null)}
                 onUpdate={(pedagogical) => setGame((g) => ({ ...g, pedagogical }))}
+              />
+            )}
+            {postalOpen && (
+              <PostalStudioModal
+                language={language}
+                onChangeLanguage={(lang) =>
+                  setGame((g) => ({ ...g, preferences: { ...g.preferences, language: lang } }))
+                }
+                onPostalSaved={() => {
+                  AudioManager.playSuccess();
+                  setGame((g) => applyPostalReward(g, 'save').nextState);
+                }}
+                onPostalExported={({ format }) => {
+                  AudioManager.playSuccess();
+                  setGame((g) => applyPostalReward(g, 'export', format).nextState);
+                }}
+                onClose={() => setPostalOpen(false)}
               />
             )}
           </Suspense>
@@ -305,8 +343,28 @@ function Game({ session }: { session: Session | null }) {
 }
 
 function Root() {
+  const [sharedPostal, setSharedPostal] = useState(hasSharedPostalUrl);
   const [session, change] = useState<Session | null>(null);
   const [reloadEpoch, bump] = useState(0);
+
+  useEffect(() => {
+    const sync = () => setSharedPostal(hasSharedPostalUrl());
+    window.addEventListener('hashchange', sync);
+    window.addEventListener('popstate', sync);
+    return () => {
+      window.removeEventListener('hashchange', sync);
+      window.removeEventListener('popstate', sync);
+    };
+  }, []);
+
+  if (sharedPostal) {
+    return (
+      <Suspense fallback={<div className="v-loading" role="status">✦</div>}>
+        <SharedPostalViewer />
+      </Suspense>
+    );
+  }
+
   const reload = async () => {
     if (!session) return;
     const next = await session.reload();

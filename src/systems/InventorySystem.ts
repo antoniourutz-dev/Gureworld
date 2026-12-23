@@ -219,6 +219,34 @@ export const BADGE_CATALOG: Record<string, BadgeDefinition> = {
     description: 'Completaste el circuito de los 8 anillos en 22 segundos o menos con tu Eco-Patinete.',
     color: '#facc15',
   },
+  korrika_runner: {
+    id: 'korrika_runner',
+    title: 'Corredor de Korrika',
+    subtitle: 'Mundo Arcade · Korrika World 3D',
+    description: 'Completaste tu primera carrera educativa en la cabina central Korrika World 3D.',
+    color: '#38bdf8',
+  },
+  korrika_champion: {
+    id: 'korrika_champion',
+    title: 'Campeón de Korrika',
+    subtitle: 'Mundo Arcade · Maestría Korrika',
+    description: 'Alcanzaste 1.500 puntos, una racha de 6 portales o derrotaste al Dron-Jefe en Korrika World.',
+    color: '#fbbf24',
+  },
+  postal_artist: {
+    id: 'postal_artist',
+    title: 'Artista Postal del Valle',
+    subtitle: 'Mundo de Arte · Taller de Postales',
+    description: 'Creaste y guardaste tu primera postal artística o foto 3D en la Galería del Puente.',
+    color: '#f43f5e',
+  },
+  postal_master: {
+    id: 'postal_master',
+    title: 'Maestro del Correo Mágico',
+    subtitle: 'Mundo de Arte · Maestría Postal',
+    description: 'Exportaste una postal animada (GIF, vídeo o PDF) o creaste 3 obras en el Taller de Postales.',
+    color: '#fbbf24',
+  },
 };
 
 export const INVENTORY_CATALOG: Record<string, InventoryItem> = {
@@ -1059,6 +1087,22 @@ const BADGE_I18N: Record<string, { eu: { title: string; description: string }; e
   arena_gold: {
     eu: { title: 'Urrezko Tximista', description: 'Arenako 8 eraztunen lasterketa 22 segundo edo gutxiagoan osatu zenuen.' },
     en: { title: 'Golden Lightning', description: 'Finished the 8-ring Arena race in 22 seconds or less on your hoverboard.' },
+  },
+  korrika_runner: {
+    eu: { title: 'Korrika Korrikalaria', description: 'Zure lehen 3D lasterketa hezitzailea osatu zenuen Korrika World kabina nagusian.' },
+    en: { title: 'Korrika Runner', description: 'Completed your first 3D educational run at the central Korrika World pod.' },
+  },
+  korrika_champion: {
+    eu: { title: 'Korrika Txapelduna', description: '1.500 puntu, 6 atariko bolada edo Dron-Buruzagia garaitu zenuen Korrika World-en.' },
+    en: { title: 'Korrika Champion', description: 'Reached 1,500 points, a 6-gate streak, or defeated the Boss Drone in Korrika World.' },
+  },
+  postal_artist: {
+    eu: { title: 'Haraneko Postal Artista', description: 'Zure lehen postal artistikoa edo 3D argazkia sortu eta gorde zenuen Zubiko Galerian.' },
+    en: { title: 'Valley Postcard Artist', description: 'Created and saved your first animated postcard or 3D valley photo in the Bridge Gallery.' },
+  },
+  postal_master: {
+    eu: { title: 'Posta Magikoaren Maisua', description: 'Postal animatu bat esportatu (GIF, bideoa edo PDF) edo 3 obra sortu zenituen Postalen Tailerrean.' },
+    en: { title: 'Master Postcard Maker', description: 'Exported an animated postcard (GIF, video, or PDF) or created 3 artworks in Postcard Studio.' },
   },
 };
 

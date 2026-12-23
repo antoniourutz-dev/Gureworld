@@ -1,0 +1,1274 @@
+/* Scoped Korrika World styles — strictly confined inside .korrika-root so zero rules leak to Gureworld */
+.korrika-root {
+  --font-display: 'Fredoka', ui-rounded, system-ui, sans-serif;
+  --font-body: 'Nunito', ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--font-body);
+  touch-action: manipulation;
+  color: #ffffff;
+}
+
+.korrika-root .font-display {
+  font-family: var(--font-display);
+}
+
+.korrika-root .tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.korrika-root canvas {
+  touch-action: none;
+}
+
+.korrika-root button {
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.korrika-root button:disabled {
+  cursor: default;
+}
+
+.korrika-root button:focus-visible {
+  outline: 3px solid white;
+  outline-offset: 3px;
+}
+
+/* ===== LOBBY ===== */
+.korrika-root .lobby {
+  --ink: #0c1742;
+  --glass: #101f50f5;
+  --gold: #ffda44;
+  --gap: clamp(8px, 1.8dvh, 20px);
+  position: absolute;
+  inset: 0;
+  display: grid;
+  padding: clamp(14px, 3dvh, 32px) 4vw 5dvh;
+  grid-template: auto 1fr auto 1fr / minmax(330px, min(39vw, 55dvh, 515px)) 1fr;
+  column-gap: 3vw;
+  background: linear-gradient(90deg, #081848ed, #0c2b64aa 32%, transparent 65%),
+    linear-gradient(#0d21538c, transparent 26%, transparent 63%, #09183fb8);
+  font-weight: 800;
+}
+
+.korrika-root .lobby-header,
+.korrika-root .profile,
+.korrika-root .record,
+.korrika-root .round,
+.korrika-root .korrika-exit-btn,
+.korrika-root .go,
+.korrika-root .setup,
+.korrika-root .modes button,
+.korrika-root .guardian-tag,
+.korrika-root .options-sheet header,
+.korrika-root .choices,
+.korrika-root .lockers button,
+.korrika-root .lockers small {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+}
+
+.korrika-root .lobby-header {
+  grid-column: 1 / -1;
+  gap: 10px;
+}
+
+.korrika-root .profile,
+.korrika-root .record,
+.korrika-root .round,
+.korrika-root .korrika-exit-btn,
+.korrika-root .guardian-tag,
+.korrika-root .modes,
+.korrika-root .setup {
+  border: 2px solid #90c6ff70;
+  border-radius: 17px;
+  background: var(--glass);
+  box-shadow: 0 4px 0 #081638a3, inset 0 2px #ffffff10;
+}
+
+.korrika-root .korrika-exit-btn {
+  padding: 0 16px;
+  height: 46px;
+  border-color: #f0abfc99;
+  background: linear-gradient(180deg, #3b1969f2, #220e45f5);
+  color: #fdf4ff;
+  font: 700 14px var(--font-display);
+  letter-spacing: 0.01em;
+}
+
+.korrika-root .profile {
+  margin-right: auto;
+  padding: 6px 15px;
+  line-height: 1.1;
+  font-family: var(--font-display);
+}
+
+.korrika-root .profile small {
+  display: inline;
+  margin-left: 12px;
+  color: #bbdcff;
+  font: 800 12px var(--font-body);
+}
+
+.korrika-root .profile i {
+  display: block;
+  height: 6px;
+  margin-top: 4px;
+  background: #051136;
+  border-radius: 5px;
+}
+
+.korrika-root .profile b {
+  display: block;
+  background: var(--gold);
+  height: 100%;
+  border-radius: inherit;
+}
+
+.korrika-root .record {
+  padding: 0 18px;
+  height: 46px;
+}
+
+.korrika-root .round {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+}
+
+.korrika-root .lobby button {
+  transition: transform 0.16s, border-color 0.16s, filter 0.16s;
+}
+
+@media (hover: hover) {
+  .korrika-root .lobby button:enabled:hover {
+    transform: translateY(-2px);
+    filter: brightness(1.13);
+  }
+}
+
+.korrika-root .lobby button:enabled:active {
+  transform: translateY(2px);
+}
+
+.korrika-root .game-logo {
+  grid-area: 2 / 1;
+  text-align: center;
+  font: 700 min(8.7vw, 10.7dvh, 112px) / 0.8 var(--font-display);
+  transform: skew(-9deg) rotate(-5deg);
+  letter-spacing: -0.032em;
+  align-self: end;
+  margin: 2dvh 0 5dvh;
+  isolation: isolate;
+}
+
+.korrika-root .game-logo small {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  font-size: 0.25em;
+  color: #8ef7ff;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  text-shadow: 0 3px #0f2359;
+  margin-bottom: 0.36em;
+}
+
+.korrika-root .game-logo i {
+  width: 1.6em;
+  height: 0.5em;
+  background: repeating-linear-gradient(105deg, #62eaff 0 17%, transparent 17% 27%);
+}
+
+.korrika-root .game-logo span,
+.korrika-root .game-logo strong {
+  display: block;
+  paint-order: stroke fill;
+  -webkit-text-stroke: 0.13em var(--ink);
+  text-shadow: 0 0.06em #7dccff, 0 0.11em var(--ink), 0 0.15em var(--ink);
+  color: white;
+}
+
+.korrika-root .game-logo strong {
+  color: var(--gold);
+  font-size: 1.07em;
+  text-shadow: 0 0.06em #ff8327, 0 0.13em var(--ink), 0 0.16em var(--ink), 0 0.19em #50edff;
+}
+
+.korrika-root .showcase {
+  grid-area: 2 / 2 / -1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding-bottom: 3dvh;
+}
+
+.korrika-root .guardian-stage {
+  position: relative;
+  width: 100%;
+  height: min(62dvh, 48vw);
+  min-height: 0;
+}
+
+.korrika-root .turntable {
+  position: absolute;
+  inset: 0;
+  cursor: grab;
+  touch-action: none;
+}
+
+.korrika-root .turntable:active {
+  cursor: grabbing;
+}
+
+.korrika-root .show-action {
+  position: absolute;
+  bottom: 11%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  width: 64px;
+  padding: 9px 0;
+  color: white;
+  background: #0b214eee;
+  border: 2px solid #99ddffad;
+  border-radius: 20px;
+  box-shadow: 0 4px #0717379e;
+  font: 600 15px / 1 var(--font-display);
+}
+
+.korrika-root .show-action svg {
+  width: 23px;
+  height: 23px;
+  color: #7deeff;
+}
+
+.korrika-root .show-action.rotate {
+  left: 12%;
+}
+
+.korrika-root .show-action.preview {
+  right: 12%;
+}
+
+.korrika-root .show-action[aria-pressed='true'] {
+  border-color: var(--gold);
+}
+
+.korrika-root .show-action[aria-pressed='true'] svg {
+  color: var(--gold);
+}
+
+@media (max-width: 980px), (max-aspect-ratio: 1/1) {
+  .korrika-root .show-action {
+    width: 51px;
+    padding: 7px 0;
+    font-size: 12px;
+    border-radius: 16px;
+  }
+  .korrika-root .show-action svg {
+    width: 19px;
+    height: 19px;
+  }
+  .korrika-root .show-action.rotate {
+    left: 1%;
+  }
+  .korrika-root .show-action.preview {
+    right: 1%;
+  }
+}
+
+.korrika-root .guardian-tag {
+  padding: 7px 21px;
+  gap: 16px;
+  border-color: #93e5ff;
+  border-radius: 50px;
+  margin-top: 1dvh;
+}
+
+.korrika-root .guardian-tag strong {
+  font: 700 26px var(--font-display);
+  color: var(--gold);
+}
+
+.korrika-root .guardian-tag span {
+  border-left: 2px solid #8cc1ed6b;
+  padding-left: 16px;
+}
+
+.korrika-root .lobby-options {
+  grid-area: 3 / 1;
+  display: grid;
+  gap: var(--gap);
+  grid-template-columns: 1fr 1fr;
+}
+
+.korrika-root .pick-title,
+.korrika-root .guardians,
+.korrika-root .modes,
+.korrika-root .go,
+.korrika-root .setup {
+  grid-column: 1 / -1;
+}
+
+.korrika-root .pick-title {
+  font: 600 clamp(17px, 2.7dvh, 24px) var(--font-display);
+  text-align: center;
+  text-shadow: 0 2px 6px var(--ink);
+}
+
+.korrika-root .guardians {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: clamp(6px, 1vw, 12px);
+  margin-bottom: 5px;
+}
+
+.korrika-root .guardians button {
+  position: relative;
+  border: 2px solid #adcfff96;
+  border-radius: 20px;
+  background: linear-gradient(170deg, color-mix(in srgb, var(--color), white 16%), var(--color) 54%, #142351 55%);
+  box-shadow: 0 5px #071438;
+  padding: 3px 0 7px;
+}
+
+.korrika-root .guardians button[aria-pressed='true'] {
+  border-color: #fff6a6;
+  box-shadow: 0 0 0 3px #ffbd23, 0 7px #9f5114;
+  background: linear-gradient(170deg, var(--shine), var(--color) 54%, #ffe151 55%);
+  color: var(--ink);
+}
+
+.korrika-root .guardians button > img {
+  width: min(8dvh, 6vw, 78px);
+  height: auto;
+  margin: 0 auto;
+  filter: drop-shadow(0 3px 2px #0005);
+}
+
+.korrika-root .guardians b,
+.korrika-root .guardians small {
+  display: block;
+  line-height: 1.12;
+}
+
+.korrika-root .guardians b {
+  font: 600 clamp(17px, 2.5dvh, 24px) / 1.1 var(--font-display);
+}
+
+.korrika-root .guardians small {
+  font-size: clamp(11px, 1.6dvh, 14px);
+}
+
+.korrika-root .guardians .lucide-check {
+  position: absolute;
+  right: -6px;
+  top: -7px;
+  color: var(--ink);
+  padding: 2px;
+  background: var(--gold);
+  border-radius: 50%;
+}
+
+.korrika-root .modes {
+  display: flex;
+  padding: 4px;
+}
+
+.korrika-root .modes button {
+  flex: 1;
+  font: 600 clamp(16px, 2.3dvh, 20px) var(--font-display);
+  height: clamp(36px, 5.2dvh, 48px);
+  border-radius: 12px;
+  color: #c1ddfc;
+}
+
+.korrika-root .modes svg {
+  width: 20px;
+}
+
+.korrika-root .modes [aria-pressed='true'],
+.korrika-root .choices [aria-pressed='true'],
+.korrika-root .lockers [aria-pressed='true'] {
+  background: #235dd8;
+  color: white;
+  box-shadow: inset 0 0 0 2px #70c4ff;
+}
+
+.korrika-root .setup {
+  min-height: 40px;
+  padding: 4px 10px;
+  line-height: 1.1;
+  font-size: 15px;
+  color: #dcf4ff;
+  border-radius: 14px;
+}
+
+.korrika-root .setup svg {
+  flex-shrink: 0;
+  color: #72edff;
+}
+
+.korrika-root .go {
+  width: 100%;
+  border-radius: 20px;
+  border: 3px solid #fff3ac;
+  box-shadow: 0 6px #d9770b, 0 10px #09163880, inset 0 3px #fff9;
+  background: linear-gradient(#ffe957, #ffb91e);
+  color: var(--ink);
+  font: 700 clamp(24px, 4.4dvh, 38px) var(--font-display);
+  min-height: clamp(54px, 8.4dvh, 80px);
+  position: relative;
+  overflow: hidden;
+}
+
+.korrika-root .go::before,
+.korrika-root .go::after {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 -12px;
+  width: 17%;
+  transform: skew(-22deg);
+  background: repeating-linear-gradient(90deg, #ff822758 0 20%, transparent 20% 32%);
+}
+
+.korrika-root .go::after {
+  left: auto;
+  right: -12px;
+}
+
+.korrika-root .options-sheet {
+  margin: auto;
+  width: min(440px, 94vw);
+  max-height: 92dvh;
+  color: white;
+  background: #101f48;
+  border-radius: 24px;
+  border: 2px solid #689aee;
+  overscroll-behavior: contain;
+}
+
+.korrika-root .options-sheet::backdrop {
+  background: #051135bb;
+  backdrop-filter: blur(5px);
+}
+
+.korrika-root .options-sheet > div {
+  padding: 20px;
+}
+
+.korrika-root .options-sheet header {
+  justify-content: space-between;
+}
+
+.korrika-root .options-sheet h2,
+.korrika-root .options-sheet h3 {
+  font: 600 25px var(--font-display);
+}
+
+.korrika-root .options-sheet h3 {
+  color: #7beaff;
+  font-size: 18px;
+  margin: 16px 0 5px;
+}
+
+.korrika-root .options-sheet p {
+  font-size: 15px;
+  font-weight: 600;
+  color: #d5e8ff;
+}
+
+.korrika-root .options-sheet li {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 5px 0;
+  border-bottom: 1px solid #ffffff24;
+  font-size: 13px;
+}
+
+.korrika-root .options-sheet li span {
+  text-align: right;
+  color: #b5d5ff;
+}
+
+.korrika-root .choices {
+  gap: 5px;
+  margin: 8px 0;
+  flex-wrap: wrap;
+}
+
+.korrika-root .choices button,
+.korrika-root .lockers button {
+  flex: 1;
+  min-height: 44px;
+  padding: 6px;
+  border: 1px solid #48629c;
+  background-color: #203867;
+  font-size: 14px;
+  border-radius: 12px;
+}
+
+.korrika-root .choices [aria-pressed='true'],
+.korrika-root .lockers [aria-pressed='true'] {
+  background-color: #235dda;
+}
+
+.korrika-root .lockers {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.korrika-root .lockers button {
+  flex-direction: column;
+  gap: 0;
+}
+
+.korrika-root .lockers button:disabled {
+  color: #bacce6;
+  background: #152a50;
+}
+
+.korrika-root .options-sheet .go {
+  font-size: 23px;
+  min-height: 48px;
+  margin: 20px 0 8px;
+}
+
+@media (max-aspect-ratio: 1/1), (max-width: 700px) and (min-height: 580px) {
+  .korrika-root .lobby {
+    grid-template: auto auto 1fr auto / minmax(0, 460px);
+    justify-content: center;
+    padding: 1.5dvh 4vw max(3dvh, env(safe-area-inset-bottom));
+    background: linear-gradient(#0f255f8a, transparent 30%, transparent 42%, #071847d9 74%, #09183f);
+    --gap: clamp(7px, 1.4dvh, 14px);
+  }
+  .korrika-root .lobby-header {
+    gap: 7px;
+  }
+  .korrika-root .round {
+    width: 40px;
+    height: 40px;
+  }
+  .korrika-root .korrika-exit-btn {
+    height: 40px;
+    padding: 0 11px;
+    font-size: 12px;
+  }
+  .korrika-root .round svg {
+    width: 21px;
+  }
+  .korrika-root .record {
+    display: none;
+  }
+  .korrika-root .profile {
+    padding: 4px 9px;
+    font-size: 15px;
+    gap: 4px;
+  }
+  .korrika-root .profile small {
+    margin-left: 6px;
+    font-size: 10px;
+  }
+  .korrika-root .game-logo {
+    font-size: min(14.5vw, 7.6dvh);
+    margin: 1.8dvh 0 1dvh;
+  }
+  .korrika-root .showcase {
+    grid-area: 3 / 1;
+    min-height: 0;
+    padding: 0 0 1.8dvh;
+  }
+  .korrika-root .guardian-stage {
+    height: 100%;
+    flex: 1;
+  }
+  .korrika-root .guardian-tag {
+    border-width: 1px;
+    font-size: 13px;
+    padding: 4px 14px;
+    gap: 9px;
+    margin: 0;
+  }
+  .korrika-root .guardian-tag strong {
+    font-size: 19px;
+  }
+  .korrika-root .guardian-tag span {
+    padding-left: 9px;
+  }
+  .korrika-root .lobby-options {
+    grid-area: 4 / 1;
+  }
+  .korrika-root .pick-title {
+    display: none;
+  }
+  .korrika-root .guardians button {
+    border-radius: 15px;
+    padding: 0 0 6px;
+  }
+  .korrika-root .guardians button > img {
+    width: min(14vw, 6.6dvh);
+  }
+  .korrika-root .guardians b {
+    font-size: 17px;
+  }
+  .korrika-root .guardians small {
+    font-size: 11px;
+  }
+  .korrika-root .modes {
+    padding: 3px;
+  }
+  .korrika-root .setup {
+    font-size: 13px;
+  }
+  .korrika-root .go {
+    min-height: min(7dvh, 68px);
+    font-size: clamp(24px, 3.8dvh, 32px);
+  }
+}
+
+@media (max-height: 650px) and (orientation: landscape) {
+  .korrika-root .lobby {
+    grid-template-columns: min(51vw, 390px) 1fr;
+    padding: 10px 3vw 18px;
+    --gap: 7px;
+    column-gap: 2vw;
+  }
+  .korrika-root .lobby-header {
+    gap: 6px;
+  }
+  .korrika-root .round,
+  .korrika-root .record,
+  .korrika-root .korrika-exit-btn {
+    height: 36px;
+  }
+  .korrika-root .round {
+    width: 36px;
+  }
+  .korrika-root .round svg {
+    width: 19px;
+  }
+  .korrika-root .profile {
+    padding: 3px 10px;
+  }
+  .korrika-root .game-logo {
+    font-size: 9dvh;
+    margin: 1dvh 0 3dvh;
+  }
+  .korrika-root .guardian-tag {
+    padding: 4px 10px;
+    gap: 6px;
+    font-size: 12px;
+  }
+  .korrika-root .guardian-tag strong {
+    font-size: 17px;
+  }
+  .korrika-root .guardian-tag span {
+    padding-left: 6px;
+  }
+  .korrika-root .pick-title {
+    display: none;
+  }
+  .korrika-root .guardians button {
+    padding: 0 0 3px;
+    border-radius: 12px;
+  }
+  .korrika-root .guardians b {
+    font-size: 15px;
+  }
+  .korrika-root .guardians small {
+    font-size: 10px;
+  }
+  .korrika-root .modes {
+    padding: 2px;
+  }
+  .korrika-root .modes button,
+  .korrika-root .setup {
+    height: 32px;
+    min-height: 32px;
+    font-size: 13px;
+  }
+  .korrika-root .go {
+    min-height: 40px;
+    font-size: 22px;
+    border-radius: 14px;
+  }
+  .korrika-root .go svg {
+    width: 22px;
+  }
+}
+
+@media (max-height: 440px) and (orientation: landscape) {
+  .korrika-root .lobby-header {
+    grid-area: 1 / 2;
+    justify-content: center;
+  }
+  .korrika-root .profile,
+  .korrika-root .record {
+    display: none;
+  }
+  .korrika-root .game-logo {
+    grid-area: 1 / 1 / 3;
+    align-self: center;
+    font-size: min(11dvh, 6.5vw);
+    margin: 0 0 5px;
+  }
+  .korrika-root .game-logo small {
+    display: none;
+  }
+  .korrika-root .lobby {
+    grid-template-rows: 40px minmax(0, 1fr) auto;
+  }
+  .korrika-root .showcase {
+    padding: 0;
+    min-height: 0;
+  }
+  .korrika-root .guardians button > img {
+    width: 10dvh;
+  }
+  .korrika-root .lobby-options {
+    grid-row: 3;
+    align-self: end;
+  }
+}
+
+@media (max-width: 350px) {
+  .korrika-root .profile small {
+    display: none;
+  }
+  .korrika-root .profile span {
+    white-space: nowrap;
+  }
+}
+
+@media (min-height: 651px) and (min-width: 701px) and (orientation: landscape) {
+  .korrika-root .lobby {
+    grid-template-rows: auto 1.55fr auto 1fr;
+  }
+  .korrika-root .game-logo {
+    margin-top: 1dvh;
+  }
+}
+
+/* ===== RACE HUD ===== */
+.korrika-root .race {
+  --edge: clamp(10px, 2vw, 24px);
+  --navy: #101f48f5;
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  background: linear-gradient(#0b20505c, transparent 28%);
+}
+
+.korrika-root .race button {
+  pointer-events: auto;
+  touch-action: manipulation;
+  font-weight: 800;
+}
+
+.korrika-root .race button:active {
+  transform: translateY(2px);
+}
+
+.korrika-root .race-stats,
+.korrika-root .race button,
+.korrika-root .task-card,
+.korrika-root .notifications > div,
+.korrika-root .race-meta div,
+.korrika-root .boosts span {
+  border-radius: 16px;
+  border: 2px solid #799fdb;
+  background: var(--navy);
+  box-shadow: 0 4px 0 #0915358c, 0 6px 12px #0e1b3826;
+}
+
+.korrika-root .race-stats,
+.korrika-root .race-menu,
+.korrika-root .powers,
+.korrika-root .steer,
+.korrika-root .race-meta,
+.korrika-root .boosts,
+.korrika-root .challenge {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.korrika-root .race-stats,
+.korrika-root .challenge,
+.korrika-root .race-menu {
+  top: var(--edge);
+}
+
+.korrika-root .race-stats,
+.korrika-root .powers,
+.korrika-root .race-meta {
+  left: var(--edge);
+}
+
+.korrika-root .race-menu,
+.korrika-root .boosts {
+  right: var(--edge);
+}
+
+.korrika-root .race button,
+.korrika-root .health div,
+.korrika-root .race-stats span,
+.korrika-root .race-meta div,
+.korrika-root .boosts span,
+.korrika-root .phase-label,
+.korrika-root .prompt {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+
+.korrika-root .race-stats {
+  line-height: 1.15;
+  padding: 8px 12px;
+  text-align: center;
+}
+
+.korrika-root .health,
+.korrika-root .points {
+  display: grid;
+  gap: 3px;
+}
+
+.korrika-root .life {
+  width: 22px;
+}
+
+.korrika-root .health small {
+  color: #cee4ff;
+  font-size: 12px;
+}
+
+.korrika-root .health b {
+  color: #6deaff;
+}
+
+.korrika-root .points {
+  padding-left: 12px;
+  min-width: 85px;
+  border-left: 1px solid #ffffff50;
+  font-size: 14px;
+}
+
+.korrika-root .points b {
+  color: #ffdf57;
+  font: 600 19px / 1 var(--font-display);
+}
+
+.korrika-root .points span span {
+  color: #7fffc1;
+  margin-left: 6px;
+  gap: 1px;
+}
+
+.korrika-root .coin {
+  width: 17px;
+}
+
+.korrika-root .race-menu button,
+.korrika-root .steer button {
+  height: 46px;
+  width: 46px;
+}
+
+.korrika-root .race-menu [aria-pressed='false'] {
+  color: #aab5cd;
+  background: #314060;
+}
+
+.korrika-root .race-meta {
+  top: calc(var(--edge) + 77px);
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.korrika-root .race-meta div,
+.korrika-root .boosts span {
+  font-size: 13px;
+  padding: 5px 11px;
+  border-width: 1px;
+}
+
+.korrika-root .powers,
+.korrika-root .boosts {
+  bottom: max(24px, env(safe-area-inset-bottom));
+}
+
+.korrika-root .powers button {
+  height: 46px;
+  min-width: 96px;
+  padding: 0 10px;
+  color: #88faff;
+  border-color: currentColor;
+}
+
+.korrika-root .powers button:disabled {
+  color: #d5e0ff;
+  border-color: #879ccb;
+}
+
+.korrika-root .boosts {
+  flex-direction: column;
+  align-items: flex-end;
+  color: #ffdf63;
+}
+
+.korrika-root .potion {
+  width: 26px;
+}
+
+.korrika-root .race kbd {
+  font: 800 12px var(--font-body);
+  border: 1px solid;
+  padding: 0 4px;
+  border-radius: 5px;
+  opacity: 0.82;
+  margin: 0 3px;
+}
+
+.korrika-root .challenge {
+  left: 50%;
+  transform: translateX(-50%);
+  flex-direction: column;
+  width: clamp(340px, 40vw, 494px);
+  text-align: center;
+  gap: 10px;
+}
+
+.korrika-root .task-card {
+  width: 100%;
+  padding: 8px 14px;
+  border-width: 3px;
+}
+
+.korrika-root .phase-label {
+  color: #a4eaff;
+  font-size: 14px;
+  line-height: 1.2;
+}
+
+.korrika-root .phase-label b {
+  color: #ffb5be;
+  margin-left: 5px;
+}
+
+.korrika-root .prompt {
+  margin: 2px 0 6px;
+  gap: 10px;
+}
+
+.korrika-root .prompt strong {
+  font: 600 37px / 1.1 var(--font-display);
+}
+
+.korrika-root .prompt .long {
+  font-size: 25px;
+}
+
+.korrika-root .prompt button {
+  width: 42px;
+  height: 40px;
+  color: #ffe575;
+  border: 1px solid;
+  box-shadow: none;
+  border-radius: 11px;
+  flex-shrink: 0;
+}
+
+.korrika-root .hint {
+  color: #ffe58f;
+  font-size: 13px;
+  margin-bottom: 5px;
+  line-height: 1.15;
+}
+
+.korrika-root .time-left {
+  height: 5px;
+  background: #334775;
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.korrika-root .time-left i {
+  display: block;
+  height: 100%;
+  background: #63eaff;
+  transform-origin: left;
+  transition: transform 0.1s linear;
+}
+
+.korrika-root .answers {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  width: 100%;
+}
+
+.korrika-root .answers button {
+  min-height: 51px;
+  font: 600 26px / 1.05 var(--font-display);
+  color: #fff;
+  border-color: #aeceff;
+  padding: 4px;
+  overflow-wrap: anywhere;
+}
+
+.korrika-root .answers .word {
+  font-size: 17px;
+}
+
+.korrika-root .answers button[aria-pressed='true'] {
+  color: #091736;
+  background: #ffdb46;
+  border-color: #fff8ba;
+  box-shadow: 0 4px #cc7610;
+}
+
+.korrika-root .notifications > div {
+  padding: 6px 14px;
+  line-height: 1.25;
+  font-size: 16px;
+}
+
+.korrika-root .notifications .correct {
+  background: #084639;
+  border-color: #7affcd;
+}
+
+.korrika-root .notifications .miss {
+  background: #532a17;
+  border-color: #ffbe72;
+}
+
+.korrika-root .notifications small {
+  display: block;
+}
+
+.korrika-root .steer {
+  display: none;
+  bottom: max(14px, env(safe-area-inset-bottom));
+  left: var(--edge);
+  right: var(--edge);
+}
+
+.korrika-root .steer button {
+  width: 54px;
+  height: 54px;
+  background: #102147da;
+}
+
+.korrika-root .steer button:nth-child(3) {
+  margin-left: auto;
+}
+
+.korrika-root .steer button:last-child {
+  color: #ffdb46;
+  border-color: currentColor;
+}
+
+@media (max-width: 950px), (pointer: coarse) {
+  .korrika-root .steer {
+    display: flex;
+  }
+  .korrika-root .powers,
+  .korrika-root .boosts {
+    bottom: calc(max(14px, env(safe-area-inset-bottom)) + 66px);
+  }
+  .korrika-root .race kbd {
+    display: none;
+  }
+  .korrika-root .powers button {
+    min-width: 74px;
+    padding: 0 5px;
+    font-size: 14px;
+    height: 42px;
+  }
+}
+
+@media (max-width: 880px) and (min-height: 541px) {
+  .korrika-root .challenge {
+    width: min(440px, 100% - 2 * var(--edge));
+    top: calc(var(--edge) + 62px);
+    gap: 8px;
+  }
+  .korrika-root .race-meta {
+    display: none;
+  }
+  .korrika-root .race-stats {
+    padding: 5px 8px;
+    gap: 6px;
+    height: 52px;
+  }
+  .korrika-root .points {
+    padding-left: 6px;
+    min-width: 60px;
+    font-size: 12px;
+  }
+  .korrika-root .points b {
+    font-size: 16px;
+  }
+  .korrika-root .life {
+    width: 18px;
+  }
+  .korrika-root .race-menu {
+    gap: 5px;
+    margin-top: 4px;
+  }
+  .korrika-root .race-menu button {
+    width: 42px;
+    height: 42px;
+    border-radius: 14px;
+  }
+  .korrika-root .race-menu svg {
+    width: 20px;
+  }
+  .korrika-root .phase-label {
+    font-size: 12px;
+  }
+  .korrika-root .task-card {
+    padding: 5px 8px;
+    border-width: 2px;
+  }
+  .korrika-root .prompt strong {
+    font-size: 28px;
+  }
+  .korrika-root .prompt .long {
+    font-size: 20px;
+  }
+  .korrika-root .answers button {
+    min-height: 45px;
+    font-size: 22px;
+    border-radius: 13px;
+  }
+  .korrika-root .answers .word {
+    font-size: 16px;
+  }
+  .korrika-root .notifications > div {
+    font-size: 14px;
+    padding: 4px 10px;
+  }
+}
+
+@media (max-width: 369px) {
+  .korrika-root .race-menu button {
+    width: 36px;
+  }
+  .korrika-root .race-stats {
+    padding: 4px;
+    gap: 3px;
+  }
+  .korrika-root .life {
+    width: 15px;
+  }
+  .korrika-root .health div,
+  .korrika-root .race-stats span {
+    gap: 1px;
+  }
+  .korrika-root .points span span {
+    margin-left: 2px;
+  }
+  .korrika-root .points {
+    font-size: 11px;
+  }
+  .korrika-root .answers .word {
+    font-size: 14px;
+  }
+}
+
+@media (max-height: 540px) and (orientation: landscape) {
+  .korrika-root .race {
+    --edge: 7px;
+  }
+  .korrika-root .race-meta,
+  .korrika-root .race kbd,
+  .korrika-root .notifications small {
+    display: none;
+  }
+  .korrika-root .challenge {
+    width: 44%;
+    gap: 5px;
+  }
+  .korrika-root .task-card {
+    padding: 3px 6px;
+    border-width: 1px;
+  }
+  .korrika-root .prompt {
+    margin: 0 0 2px;
+  }
+  .korrika-root .prompt strong {
+    font-size: 22px;
+  }
+  .korrika-root .prompt .long {
+    font-size: 16px;
+  }
+  .korrika-root .prompt button {
+    height: 29px;
+    width: 34px;
+  }
+  .korrika-root .phase-label,
+  .korrika-root .hint {
+    font-size: 11px;
+  }
+  .korrika-root .time-left {
+    height: 3px;
+  }
+  .korrika-root .answers button {
+    min-height: 35px;
+    font-size: 18px;
+    border-radius: 10px;
+  }
+  .korrika-root .answers .word {
+    font-size: 14px;
+  }
+  .korrika-root .race-stats {
+    flex-direction: column;
+    padding: 5px;
+    gap: 3px;
+  }
+  .korrika-root .life {
+    width: 16px;
+  }
+  .korrika-root .points {
+    border: 0;
+    padding: 0;
+    font-size: 11px;
+  }
+  .korrika-root .points b {
+    font-size: 15px;
+  }
+  .korrika-root .race-menu button {
+    width: 38px;
+    height: 38px;
+  }
+  .korrika-root .race-menu {
+    gap: 4px;
+  }
+  .korrika-root .steer button {
+    width: 46px;
+    height: 46px;
+  }
+  .korrika-root .powers button {
+    min-width: 61px;
+    height: 36px;
+    font-size: 12px;
+  }
+  .korrika-root .notifications > div {
+    padding: 3px 6px;
+    font-size: 12px;
+  }
+}

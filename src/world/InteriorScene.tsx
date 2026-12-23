@@ -1,16 +1,18 @@
 import React, { useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
-import { HomeThemeId } from '../types/world';
+import { AppLanguage, HomeThemeId } from '../types/world';
 import { HOME_THEME_CATALOG } from '../systems/InventorySystem';
 import { NPCSystem } from '../systems/NPCSystem';
 import { exampleWindow, palette as mosaicPalette, size as mosaicSize, type Gallery } from '../valley/mosaic';
 import { ProceduralTextureSet } from './ProceduralTextures';
 import { NPCMesh } from './NPCMesh';
 import { WorldRuntimeState } from './RuntimeBridge';
+import { useLatestPostalTexture } from './useLatestPostalTexture';
 
 interface InteriorSceneProps {
   textures: ProceduralTextureSet;
+  language?: AppLanguage;
   runtimeRef: React.MutableRefObject<WorldRuntimeState>;
   earnedBadges: string[];
   homeTheme: HomeThemeId;
@@ -20,17 +22,19 @@ interface InteriorSceneProps {
 
 /**
  * InteriorScene: Warm Basque Storybook home for Nire Etxea
- * (Sunlit valley windows, Wardrobe Mirror, 7 unique sculpted 3D trophies,
- * player stained-glass wall mosaic, and 5 purchasable 3D home decorations).
+ * (Sunlit valley windows, Wardrobe Mirror, 8 unique sculpted 3D trophies,
+ * player stained-glass wall mosaic, live framed postcard, and 5 purchasable 3D home decorations).
  */
 export const InteriorScene: React.FC<InteriorSceneProps> = ({
   textures,
+  language = 'es',
   runtimeRef,
   earnedBadges,
   homeTheme,
   ownedShopIds = [],
   gallery,
 }) => {
+  const { texture: latestPostalTex, hasCustomPostal } = useLatestPostalTexture(language);
   const themeStyle = HOME_THEME_CATALOG[homeTheme] ?? HOME_THEME_CATALOG.bosque;
   const halfW = 6.8;
   const halfD = 5.8;
@@ -373,6 +377,40 @@ export const InteriorScene: React.FC<InteriorSceneProps> = ({
           </mesh>
         </group>
 
+        {/* Live Framed Postcard Painting on North-East Wall (updates from Taller de Postales) */}
+        <group position={[4.75, 2.55, -halfD + 0.28]} name="home-postal-frame">
+          <mesh material={mats.darkTimber} castShadow>
+            <boxGeometry args={[2.32, 1.78, 0.1]} />
+          </mesh>
+          <mesh position={[0, 0, 0.025]} material={mats.brass}>
+            <boxGeometry args={[2.18, 1.64, 0.08]} />
+          </mesh>
+          <mesh position={[0, 0, 0.075]}>
+            <planeGeometry args={[2.0, 1.5]} />
+            <meshStandardMaterial
+              map={latestPostalTex}
+              emissive="#fff6dd"
+              emissiveMap={latestPostalTex}
+              emissiveIntensity={
+                hasCustomPostal || earnedBadges.includes('postal_artist') ? 0.34 : 0.22
+              }
+              roughness={0.32}
+            />
+          </mesh>
+          {/* Crimson wax-seal ribbon pin when the player has created a custom postcard */}
+          {(hasCustomPostal || earnedBadges.includes('postal_artist')) && (
+            <mesh position={[0.88, 0.68, 0.1]} rotation={[Math.PI / 2, 0, 0]}>
+              <cylinderGeometry args={[0.11, 0.11, 0.03, 14]} />
+              <meshStandardMaterial
+                color="#e11d48"
+                emissive="#f43f5e"
+                emissiveIntensity={0.75}
+                roughness={0.28}
+              />
+            </mesh>
+          )}
+        </group>
+
         {/* SHOP DECOR #2: Mini Gernika Oak Bonsai (Northwest sunlit corner) */}
         {hasOakBonsai && (
           <group position={[-5.1, 0, -4.1]} name="home-decor-oak-bonsai">
@@ -454,25 +492,29 @@ export const InteriorScene: React.FC<InteriorSceneProps> = ({
           </group>
         )}
 
-        {/* Trophy & Badge Showcase Pedestal (North Wall — 7 Unique Sculpted 3D Trophies) */}
+        {/* Trophy & Badge Showcase Pedestal (North Wall — 8 Unique Sculpted 3D Trophies) */}
         <group position={[0, 0, -3.8]}>
           <mesh position={[0, 0.55, 0]} material={mats.wallStone} castShadow>
-            <boxGeometry args={[6.4, 1.1, 1.3]} />
+            <boxGeometry args={[6.8, 1.1, 1.3]} />
           </mesh>
           {[
-            { id: 'ku_architect', x: -2.55 },
-            { id: 'doinu_musician', x: -1.7 },
-            { id: 'bira_speaker', x: -0.85 },
-            { id: 'zientzia_innovator', x: 0 },
-            { id: 'natura_guardian', x: 0.85 },
-            { id: 'historia_chronicler', x: 1.7 },
-            { id: 'ikasigune_explorer', x: 2.55 },
+            { id: 'ku_architect', x: -2.8 },
+            { id: 'doinu_musician', x: -2.0 },
+            { id: 'bira_speaker', x: -1.2 },
+            { id: 'zientzia_innovator', x: -0.4 },
+            { id: 'natura_guardian', x: 0.4 },
+            { id: 'historia_chronicler', x: 1.2 },
+            { id: 'ikasigune_explorer', x: 2.0 },
+            { id: 'korrika_runner', x: 2.8 },
           ].map((slot) => {
-            const unlocked = earnedBadges.includes(slot.id);
+            const unlocked =
+              slot.id === 'korrika_runner'
+                ? earnedBadges.includes('korrika_runner') || earnedBadges.includes('korrika_champion')
+                : earnedBadges.includes(slot.id);
             return (
               <group key={slot.id} position={[slot.x, 1.15, 0]}>
                 <mesh material={mats.steel}>
-                  <cylinderGeometry args={[0.26, 0.32, 0.14, 14]} />
+                  <cylinderGeometry args={[0.25, 0.31, 0.14, 14]} />
                 </mesh>
                 {unlocked && slot.id === 'ku_architect' && (
                   <group position={[0, 0.25, 0]}>
@@ -562,6 +604,19 @@ export const InteriorScene: React.FC<InteriorSceneProps> = ({
                     </mesh>
                     <mesh rotation={[Math.PI / 2, 0, 0]} material={mats.exitGlow}>
                       <torusGeometry args={[0.27, 0.025, 8, 18]} />
+                    </mesh>
+                  </group>
+                )}
+                {unlocked && slot.id === 'korrika_runner' && (
+                  <group position={[0, 0.32, 0]} name="trophy-korrika-world">
+                    <mesh material={mats.kuBlue} castShadow>
+                      <torusGeometry args={[0.21, 0.032, 8, 20]} />
+                    </mesh>
+                    <mesh material={mats.brass}>
+                      <octahedronGeometry args={[0.13, 0]} />
+                    </mesh>
+                    <mesh position={[0, -0.18, 0]} material={mats.doinuAmber}>
+                      <boxGeometry args={[0.32, 0.05, 0.22]} />
                     </mesh>
                   </group>
                 )}

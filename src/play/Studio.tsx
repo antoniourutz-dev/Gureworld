@@ -5,7 +5,7 @@ import { Beacon, type Mode } from '../beacon/Beacon';
 import { entry, fragments, itinerary, unlocked } from '../beacon/progress';
 import type { WorldId } from '../types/world';
 import { useEffect, useRef, useState, type CSSProperties, type ComponentProps } from 'react';
-import { ArrowRight, BookOpen, Box, Check, Gem, RotateCcw, Trophy } from 'lucide-react';
+import { ArrowRight, BookOpen, Box, Check, Gem, Mail, RotateCcw, Trophy } from 'lucide-react';
 import { Adventure } from '../valley/Adventure';
 import { Sheet, landmarks } from '../valley/Map';
 import { translator, names } from '../valley/puzzles';
@@ -42,6 +42,7 @@ export function WorldPlay({
   startReport = false,
   preferences,
   onPrefs,
+  onOpenPostalStudio,
   ...props
 }: ComponentProps<typeof Adventure> & {
   startStory?: boolean;
@@ -49,6 +50,7 @@ export function WorldPlay({
   startReport?: boolean;
   preferences: UserPreferences;
   onPrefs: (changes: Partial<UserPreferences>) => void;
+  onOpenPostalStudio?: () => void;
 }) {
   const { lang, progress, onUpdate, onClose, onVisit } = props;
   const [id, setId] = useState(props.id);
@@ -131,6 +133,12 @@ export function WorldPlay({
             <h1>{title}</h1>
           </div>
           <div className="st-actions">
+            {id === 'arte' && onOpenPostalStudio && (
+              <button className="st-mission" onClick={onOpenPostalStudio}>
+                <Mail size={17} />
+                {t('Taller de Postales', 'Postalen Tailerra', 'Postcard Studio')}
+              </button>
+            )}
             <button className="st-mission" onClick={quest}>
               <Gem size={17} />
               {t('Misión', 'Misioa', 'Mission')} {fragments(progress.beacon, id)}/3

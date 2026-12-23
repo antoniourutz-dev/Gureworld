@@ -417,6 +417,7 @@ const INTERIOR_COLLIDERS: Record<Exclude<SceneId, 'exterior'>, BoxCollider[]> = 
     ...[-1,1].map(s=>({id:'harbour_'+s,minX:s*9-2.65,maxX:s*9+2.65,minZ:-4.6,maxZ:1.3,minY:0,maxY:6,blocksCamera:true}))],
   arte: [
     benchCollider,
+    { id: 'art_postal_easel', minX: -8.6, maxX: -5.8, minY: 0, maxY: 3.6, minZ: 1.9, maxZ: 4.5 },
     { id: 'art_centre', minX: -4.3, maxX: 4.3, minZ: -8.5, maxZ: -7.7, minY: 0, maxY: 9, blocksCamera: true },
     ...[-10, 10].map((x) => ({
       id: 'art_frame_' + x,
@@ -430,6 +431,8 @@ const INTERIOR_COLLIDERS: Record<Exclude<SceneId, 'exterior'>, BoxCollider[]> = 
     })),
   ],
   arcade: [
+    // Flagship central Korrika World 3D Runner Pod
+    { id: 'cab_korrika', minX: -1.75, maxX: 1.75, minY: 0, maxY: 4.0, minZ: -3.7, maxZ: -0.7 },
     // 6 giant playable 3D Arcade Cabinets arranged symmetrically in a bright semicircle
     { id: 'cab_ku', minX: -12.7, maxX: -10.1, minY: 0, maxY: 3.6, minZ: -3.3, maxZ: -0.7 },
     { id: 'cab_doinu', minX: -9.1, maxX: -6.5, minY: 0, maxY: 3.6, minZ: -8.9, maxZ: -6.3 },

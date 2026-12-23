@@ -988,18 +988,18 @@ export class NPCSystem {
               ? [
                   'Kaixo jokalari! Hedy Lamarr naiz. Mundu osoan aktore ospetsua nintzen, baina filmaketen artean asmakizun zientifikoak diseinatzen nituen nire tailerrean!',
                   '1941ean, George Antheil musikariarekin batera, maiztasun-jauzien sistema asmatu nuen —piano automatiko baten 88 tekletan inspiratuta! Gaur egun teknologi horri esker funtzionatzen dute Wi-Fiak, GPSak eta Bluetoothak.',
-                  'Probatu hemen dauden 6 Arcade Makina hezitzaileak: matematika, musika, euskara, zientzia, natura eta historia lantzen dituzte erritmo bizian!',
+                  'Probatu erdiko KORRIKA WORLD 3D pista nagusia Ku, Doinu, Bira eta Kimurekin, eta inguruko 6 Arcade Makina hezitzaileak puntuak eta txanponak biltzeko!',
                 ]
               : language === 'en'
                 ? [
                     'Hello, player! I am Hedy Lamarr. The world knew me as a famous film star, yet between scenes I invented ingenious machines at my drafting table!',
                     'In 1941, inspired by the 88 keys of a player piano, I co-invented frequency-hopping spread spectrum—the foundation of modern Wi-Fi, Bluetooth, and GPS!',
-                    'Step up to all 6 Neo-Retro Arcade Cabinets around this sky plaza to train Math, Music, Basque, Science, Nature, and History in real time!',
+                    'Try the central KORRIKA WORLD 3D runner pod with Ku, Doinu, Bira, and Kimu, plus all 6 Neo-Retro Arcade Cabinets around this sky plaza!',
                   ]
                 : [
                     '¡Hola, gamer! Soy Hedy Lamarr. Todos me conocían como estrella de cine, pero entre rodaje y rodaje pasaba las noches inventando tecnología en mi mesa de trabajo.',
                     'En 1941, inspirada en las 88 teclas de una pianola, inventé el sistema de salto de frecuencia: ¡la base matemática del Wi-Fi, el Bluetooth y el GPS modernos!',
-                    'Prueba las 6 máquinas arcade de este salón: cada una entrena Matemáticas, Música, Euskera, Ciencia, Naturaleza o Historia mientras sumas puntos y monedas.',
+                    'Prueba la cabina central KORRIKA WORLD 3D con Ku, Doinu, Bira y Kimu, y las 6 máquinas arcade del salón para ganar XP, monedas e insignias.',
                   ],
         };
       case 'npc_pioneer_hypatia':

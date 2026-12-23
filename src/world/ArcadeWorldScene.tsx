@@ -93,6 +93,8 @@ export const ArcadeWorldScene: React.FC<ArcadeWorldSceneProps> = ({
   const { scene } = useThree();
   const centerMonolithRef = useRef<THREE.Group>(null);
   const orbitCubesRef = useRef<THREE.Group>(null);
+  const korrikaEmblemRef = useRef<THREE.Group>(null);
+  const korrikaRingsRef = useRef<THREE.Group>(null);
   const holoRefs = useRef<(THREE.Mesh | null)[]>([]);
 
   const npcs = useMemo(() => NPCSystem.getNPCsForScene('arcade'), []);
@@ -158,14 +160,23 @@ export const ArcadeWorldScene: React.FC<ArcadeWorldSceneProps> = ({
     return geo;
   }, []);
 
-  // Marquee textures for all 6 cabinets + return portal sign
+  // Marquee textures for all 6 cabinets + Korrika flagship pod + return portal sign
   const signTextures = useMemo(() => {
     const map: Record<string, THREE.CanvasTexture> = {};
     ARCADE_CABINETS.forEach((cab) => {
       map[cab.id] = createSignTexture(cab.title[language], cab.subtitle[language], cab.accent);
     });
+    map.korrika = createSignTexture(
+      'KORRIKA WORLD 3D',
+      language === 'eu'
+        ? '3D Lasterketa · Ku · Doinu · Bira · Kimu'
+        : language === 'en'
+          ? '3D Runner · Ku · Doinu · Bira · Kimu'
+          : 'Runner 3D · Ku · Doinu · Bira · Kimu',
+      '#fbbf24'
+    );
     map.return = createSignTexture(
-      language === 'eu' ? 'KIMU PLAZA' : language === 'en' ? 'KIMU PLAZA' : 'KIMU PLAZA',
+      'KIMU PLAZA',
       language === 'eu' ? 'Itzuli Haranera' : language === 'en' ? 'Return to Valley' : 'Regresar al Valle',
       '#34d399'
     );
@@ -190,11 +201,23 @@ export const ArcadeWorldScene: React.FC<ArcadeWorldSceneProps> = ({
     const t = state.clock.elapsedTime;
     if (centerMonolithRef.current) {
       centerMonolithRef.current.rotation.y += dt * 0.65;
-      centerMonolithRef.current.position.y = 6.2 + Math.sin(t * 1.9) * 0.35;
+      centerMonolithRef.current.position.y = 7.6 + Math.sin(t * 1.9) * 0.32;
     }
     if (orbitCubesRef.current) {
       orbitCubesRef.current.rotation.y -= dt * 0.55;
       orbitCubesRef.current.rotation.z = Math.sin(t * 0.7) * 0.12;
+    }
+    if (korrikaEmblemRef.current) {
+      korrikaEmblemRef.current.rotation.y = t * 1.35;
+      korrikaEmblemRef.current.position.y = 2.05 + Math.sin(t * 2.8) * 0.14;
+    }
+    if (korrikaRingsRef.current) {
+      korrikaRingsRef.current.children.forEach((child, idx) => {
+        const phase = (t * 0.9 + idx * 0.33) % 1;
+        child.position.z = -1.05 + phase * 2.1;
+        const s = 0.78 + Math.sin(phase * Math.PI) * 0.24;
+        child.scale.set(s, s, 1);
+      });
     }
     for (let i = 0; i < holoRefs.current.length; i++) {
       const m = holoRefs.current[i];
@@ -282,7 +305,7 @@ export const ArcadeWorldScene: React.FC<ArcadeWorldSceneProps> = ({
       </group>
 
       {/* FLOATING GIANT PIXEL STAR & JOYSTICK SKY MONUMENT */}
-      <group ref={centerMonolithRef} position={[0, 6.2, -1.5]}>
+      <group ref={centerMonolithRef} position={[0, 7.6, -2.2]}>
         <mesh>
           <octahedronGeometry args={[1.45, 0]} />
           <meshStandardMaterial
@@ -329,6 +352,148 @@ export const ArcadeWorldScene: React.FC<ArcadeWorldSceneProps> = ({
               />
             </mesh>
           ))}
+        </group>
+      </group>
+
+      {/* FLAGSHIP CENTRAL 3D ATTRACTION — KORRIKA WORLD RUNNER POD */}
+      <group name="arcade-cabinet-korrika" position={[0, 0, -2.2]}>
+        {/* Luminous golden-cyan floor pad */}
+        <mesh position={[0, 0.035, 0.35]} rotation={[-Math.PI / 2, 0, 0]}>
+          <circleGeometry args={[3.35, 40]} />
+          <meshBasicMaterial color="#38bdf8" transparent opacity={0.16} side={THREE.DoubleSide} />
+        </mesh>
+        <mesh position={[0, 0.04, 0.35]} rotation={[-Math.PI / 2, 0, 0]}>
+          <ringGeometry args={[3.15, 3.35, 40]} />
+          <meshBasicMaterial color="#fbbf24" transparent opacity={0.82} side={THREE.DoubleSide} />
+        </mesh>
+
+        {/* Sculpted 3-lane running stage deck */}
+        <mesh position={[0, 0.18, 0]} castShadow receiveShadow>
+          <boxGeometry args={[3.4, 0.36, 3.0]} />
+          <meshStandardMaterial color="#0d1e42" roughness={0.38} metalness={0.42} />
+        </mesh>
+        {/* 3 Glowing guardian lanes: Ku (cyan), Doinu/Kimu (gold), Bira (emerald) */}
+        {[
+          [-0.95, '#38bdf8'],
+          [0, '#fbbf24'],
+          [0.95, '#34d399'],
+        ].map(([lx, col], lIdx) => (
+          <mesh key={lIdx} position={[lx as number, 0.37, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+            <planeGeometry args={[0.72, 2.65]} />
+            <meshStandardMaterial
+              color={col as string}
+              emissive={col as string}
+              emissiveIntensity={0.75}
+              roughness={0.25}
+            />
+          </mesh>
+        ))}
+
+        {/* Twin monumental arched gate pillars */}
+        {[-1.58, 1.58].map((px, pIdx) => (
+          <group key={pIdx} position={[px, 0, -0.2]}>
+            <mesh position={[0, 2.0, 0]} castShadow receiveShadow>
+              <boxGeometry args={[0.42, 3.9, 1.35]} />
+              <meshStandardMaterial color="#132652" roughness={0.36} metalness={0.45} />
+            </mesh>
+            <mesh position={[px < 0 ? 0.22 : -0.22, 2.0, 0.56]}>
+              <boxGeometry args={[0.08, 3.6, 0.14]} />
+              <meshStandardMaterial
+                color={px < 0 ? '#38bdf8' : '#fbbf24'}
+                emissive={px < 0 ? '#38bdf8' : '#fbbf24'}
+                emissiveIntensity={1.65}
+              />
+            </mesh>
+          </group>
+        ))}
+
+        {/* Overhead illuminated marquee beam */}
+        <mesh position={[0, 3.82, -0.15]} castShadow>
+          <boxGeometry args={[3.78, 0.96, 1.42]} />
+          <meshStandardMaterial color="#0d1f47" roughness={0.34} metalness={0.4} />
+        </mesh>
+        <mesh position={[0, 3.82, 0.58]}>
+          <planeGeometry args={[3.35, 0.78]} />
+          <meshStandardMaterial
+            map={signTextures.korrika}
+            emissive="#ffffff"
+            emissiveMap={signTextures.korrika}
+            emissiveIntensity={0.55}
+            roughness={0.25}
+          />
+        </mesh>
+        {/* Back marquee face so it reads cleanly from all angles */}
+        <mesh position={[0, 3.82, -0.88]} rotation={[0, Math.PI, 0]}>
+          <planeGeometry args={[3.35, 0.78]} />
+          <meshStandardMaterial
+            map={signTextures.korrika}
+            emissive="#ffffff"
+            emissiveMap={signTextures.korrika}
+            emissiveIntensity={0.45}
+            roughness={0.25}
+          />
+        </mesh>
+
+        {/* Animated speed portal hoops rushing along the miniature 3D runway */}
+        <group ref={korrikaRingsRef} position={[0, 1.95, 0]}>
+          {['#38bdf8', '#fbbf24', '#34d399'].map((col, rIdx) => (
+            <mesh key={rIdx} position={[0, 0, -0.8 + rIdx * 0.8]}>
+              <torusGeometry args={[1.05, 0.055, 8, 28]} />
+              <meshStandardMaterial
+                color={col}
+                emissive={col}
+                emissiveIntensity={1.55}
+                roughness={0.2}
+              />
+            </mesh>
+          ))}
+        </group>
+
+        {/* Floating holographic Korrika emblem inside the arch */}
+        <group ref={korrikaEmblemRef} position={[0, 2.05, 0.15]}>
+          <mesh>
+            <octahedronGeometry args={[0.46, 0]} />
+            <meshStandardMaterial
+              color="#fde047"
+              emissive="#f59e0b"
+              emissiveIntensity={1.45}
+              roughness={0.18}
+              metalness={0.55}
+            />
+          </mesh>
+          <mesh rotation={[Math.PI / 2, 0, 0]}>
+            <torusGeometry args={[0.68, 0.045, 8, 24]} />
+            <meshStandardMaterial
+              color="#38bdf8"
+              emissive="#38bdf8"
+              emissiveIntensity={1.5}
+            />
+          </mesh>
+        </group>
+
+        {/* Front launch console pedestal facing player spawn */}
+        <group position={[0, 0.68, 1.38]}>
+          <mesh castShadow receiveShadow>
+            <boxGeometry args={[1.55, 1.0, 0.58]} />
+            <meshStandardMaterial color="#162954" roughness={0.4} metalness={0.38} />
+          </mesh>
+          <mesh position={[0, 0.56, 0.06]} rotation={[0.25, 0, 0]}>
+            <cylinderGeometry args={[0.22, 0.25, 0.12, 16]} />
+            <meshStandardMaterial
+              color="#facc15"
+              emissive="#f59e0b"
+              emissiveIntensity={1.45}
+              roughness={0.22}
+            />
+          </mesh>
+          <mesh position={[-0.48, 0.54, 0.06]} rotation={[0.25, 0, 0]}>
+            <cylinderGeometry args={[0.1, 0.11, 0.09, 12]} />
+            <meshStandardMaterial color="#38bdf8" emissive="#38bdf8" emissiveIntensity={1.2} />
+          </mesh>
+          <mesh position={[0.48, 0.54, 0.06]} rotation={[0.25, 0, 0]}>
+            <cylinderGeometry args={[0.1, 0.11, 0.09, 12]} />
+            <meshStandardMaterial color="#34d399" emissive="#34d399" emissiveIntensity={1.2} />
+          </mesh>
         </group>
       </group>
 
