@@ -3,6 +3,8 @@ import { insideOf, isle, isleBack, type Course, type InsideId, type SkyId } from
 import { crown as crownDragon, decide, finishCourse, scoreBall, solveExhibit, startDragon } from './sky/progress';
 import { SkyPlay } from './sky/SkyPlay';
 import { tellSky } from './sky/store';
+import { quarterDoor, type QuarterId } from './quarter/plan';
+import { QuarterPlay } from './quarter/QuarterPlay';
 import { stage, stageY } from './grand/stage';
 import { onHead } from './systems/wardrobe';
 import { keepBest, payFun, scoreGrand, scorePost, type GrandId } from './grand/progress';
@@ -189,6 +191,8 @@ export default function App({ gameState, setGameState, onMap,onPickHero,initialR
   /** A big game or the valley post. It owns the screen and the keys while it is open. */
   const [grand,setGrand]=useState<GrandId|'post'|InsideId|null>(null);
   const inside=insideOf(grand);
+  const [stand,setStand]=useState<{id:QuarterId;i:number}|null>(null);
+  const leaveQuarterStand=useCallback(()=>setStand(null),[]);
   const [nest,setNest]=useState(false);
   const closeNest=useCallback(()=>setNest(false),[]);
   const leaveGrand=useCallback(()=>setGrand(null),[]);
@@ -389,7 +393,7 @@ export default function App({ gameState, setGameState, onMap,onPickHero,initialR
     runtimeRef.current.talking = dialogue ? (WORLD_NPCS.find((n) => n.name === dialogue.speaker)?.id ?? 'kimu') : null;
     runtimeRef.current.expedition=!!run;
     runtimeRef.current.pose=posing;
-    runtimeRef.current.controlsLocked = Boolean(atlasOpen || atlasLocked || skyLocked ||
+    runtimeRef.current.controlsLocked = Boolean(atlasOpen || atlasLocked || skyLocked || stand ||
       songIndex!==null || dedication!==null ||
       activeMenu ||
         activeActivity ||
@@ -415,7 +419,7 @@ export default function App({ gameState, setGameState, onMap,onPickHero,initialR
       inp.up = inp.down = false;
     }
   }, [
-    songIndex,waterStage,dedication,activeMenu,atlasOpen,atlasLocked,skyLocked,run,posing,
+    stand,songIndex,waterStage,dedication,activeMenu,atlasOpen,atlasLocked,skyLocked,run,posing,
     activeActivity,
     activeExplainer,
     activeMiniGame,
@@ -1607,6 +1611,11 @@ export default function App({ gameState, setGameState, onMap,onPickHero,initialR
           runtimeRef.current.hoverboardActive = false;
           setGrand(`saber_${target.payload as SkyId}`);
           break;
+        case 'quarter': {
+          const [id, i] = target.payload!.split(':');
+          setStand({ id: id as QuarterId, i: +i });
+          break;
+        }
         case 'nest':
           setNest(true);
           break;
@@ -2723,6 +2732,21 @@ export default function App({ gameState, setGameState, onMap,onPickHero,initialR
     )
   );
 
+  /** Works out what is earned from the state as it is, and applies it to the state as it will be. */
+  const commitLearning = <T extends { next: SavedGameState['pedagogical'] }>(f: (p: SavedGameState['pedagogical']) => T): T => {
+    const out = f(gameStateRef.current.pedagogical);
+    setGameState((g) => ({ ...g, pedagogical: f(g.pedagogical).next }));
+    creditDailyGoal('study');
+    return out;
+  };
+  const handleSolve = (key: string, goal: 0 | 1 | 2) => {
+    const out = solveExhibit(gameStateRef.current.pedagogical, key, goal);
+    if (out.fresh) {
+      setGameState((g) => ({ ...g, pedagogical: solveExhibit(g.pedagogical, key, goal).next }));
+      creditDailyGoal('study');
+    }
+    return out;
+  };
   const overlayOpen = Boolean(
           hub.active ||
             activeMenu ||
@@ -2755,6 +2779,7 @@ export default function App({ gameState, setGameState, onMap,onPickHero,initialR
         cameraSensitivity={gameState.preferences.cameraSensitivity}
         runtimeRef={runtimeRef}
         grand={grand}
+        learned={gameState.pedagogical}
         sky={gameState.pedagogical.sky} onCourse={handleCourse} onBall={handleBall}
         waterStage={waterStage} atlas={atlas} run={isTransitioning?null:run}
         questTargetPos={
@@ -2782,11 +2807,11 @@ export default function App({ gameState, setGameState, onMap,onPickHero,initialR
         zientziaCompleted={gameState.pedagogical.activities.zientzia.completed}
         avatar={gameState.narrative.avatar}
         homeTheme={gameState.narrative.homeTheme}
-        onClickInteractable={run||grand?()=>{}:handleClickInteractable}
-        onInteractKey={grand?()=>hand.act?.():run?()=>{}:handleInteract}
-        onPauseKey={grand?()=>hand.pause?.():atlasOpen?()=>setAtlasOpen(false):run?()=>setAtlasOpen(true):handlePauseKey}
+        onClickInteractable={run||grand||stand?()=>{}:handleClickInteractable}
+        onInteractKey={stand?()=>{}:grand?()=>hand.act?.():run?()=>{}:handleInteract}
+        onPauseKey={stand?leaveQuarterStand:grand?()=>hand.pause?.():atlasOpen?()=>setAtlasOpen(false):run?()=>setAtlasOpen(true):handlePauseKey}
         onRespawnKey={grand?()=>{if(stage.on)runtimeRef.current.teleportQueue={x:stage.spawn[0],y:stageY,z:stage.spawn[1],yaw:Math.PI}}:run?()=>setRun({...run}):handleRespawn}
-        onHoverToggleKey={grand&&grand!=='post'?()=>{}:handleToggleHoverboard}
+        onHoverToggleKey={stand||grand&&grand!=='post'?()=>{}:handleToggleHoverboard}
         onEmoteKey={handleEmote}
         onCollectStar={handleCollectStar60Hz}
         onCollectRelic={handleCollectRelic60Hz}
@@ -2810,7 +2835,7 @@ export default function App({ gameState, setGameState, onMap,onPickHero,initialR
         travel={skyTravel} fly={()=>handlePickVehicle(gameState.pedagogical.sky.dragon.crowned?'herensuge':'hegazkina')} riding={hud.hoverboardActive?runtimeRef.current.vehicle:null}/>}
       {inside?<Suspense fallback={null}><SaberPlay id={inside} sky={gameState.pedagogical.sky} lang={language} rt={runtimeRef} touch={gameState.preferences.showTouchControls}
           lock={setAtlasLocked} leave={leaveGrand}
-          solve={(key,goal)=>{const out=solveExhibit(gameStateRef.current.pedagogical,key,goal);if(out.fresh){setGameState(g=>({...g,pedagogical:solveExhibit(g.pedagogical,key,goal).next}));creditDailyGoal('study');}return out;}}
+          solve={handleSolve}
           decide={choice=>setGameState(g=>({...g,pedagogical:decide(g.pedagogical,inside,choice)}))}/></Suspense>
       :grand?<Suspense fallback={null}>{grand==='post'?
         <PostPlay grand={gameState.pedagogical.grand} lang={language} rt={runtimeRef} touch={gameState.preferences.showTouchControls}
@@ -2819,7 +2844,8 @@ export default function App({ gameState, setGameState, onMap,onPickHero,initialR
         :<GrandPlay id={grand as GrandId} grand={gameState.pedagogical.grand} lang={language} rt={runtimeRef} touch={gameState.preferences.showTouchControls}
           lock={setAtlasLocked} leave={leaveGrand}
           score={r=>{const out=scoreGrand(gameStateRef.current.pedagogical,r);setGameState(g=>({...g,pedagogical:scoreGrand(g.pedagogical,r).next}));creditDailyGoal('study');return out;}} wear={handleUpdateAvatar}/>}
-      </Suspense>:run?(!isTransitioning&&gameState.narrative.scene===expeditionScene&&
+      </Suspense>:stand?<QuarterPlay id={stand.id} stand={stand.i} p={gameState.pedagogical} lang={language} rt={runtimeRef} close={leaveQuarterStand} solve={handleSolve} commit={commitLearning}/>
+      :run?(!isTransitioning&&gameState.narrative.scene===expeditionScene&&
       <AtlasPlay key={run.n+'-'+run.day} rt={runtimeRef} run={run} atlas={atlas} lang={language}
         lock={setAtlasLocked} book={()=>setAtlasOpen(true)} leave={()=>{setRun(null);setCelebration(null)}}
         travel={setRun} touch={gameState.preferences.showTouchControls}

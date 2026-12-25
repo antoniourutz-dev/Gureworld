@@ -147,6 +147,7 @@ export interface InteractableTarget {
     | 'arcade_game'
     | 'postal_studio'
     | 'saber'
+    | 'quarter'
     | 'nest';
   label: string;
   sublabel?: string;
@@ -259,6 +260,7 @@ export interface NarrativeProgress {
 export interface PedagogicalProgress {
   grand: import('../grand/progress').Grand;
   sky: import('../sky/progress').Sky;
+  quarters: import('../quarter/progress').Quarters;
   voyage: import('../voyage/progress').Voyage;
   labs: import('../labs/progress').LabBook;
   beacon: import('../beacon/progress').Beacon;

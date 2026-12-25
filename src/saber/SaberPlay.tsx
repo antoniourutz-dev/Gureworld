@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { Check, Hand, LogOut, Volume2, X } from 'lucide-react';
-import { hand, say } from '../grand/store';
+import { Hand, LogOut, X } from 'lucide-react';
+import { hand } from '../grand/store';
 import { stage, stageY } from '../grand/stage';
 import { EggDial } from '../sky/SkyPlay';
 import { isleLook } from '../sky/look';
@@ -14,115 +14,11 @@ import { MobileControls } from '../ui/MobileControls';
 import { translator } from '../valley/puzzles';
 import type { WorldRuntimeState } from '../world/RuntimeBridge';
 import { guardianAt, halls, stands } from './halls';
+import { Panel, type Out } from './Panel';
 import './saber.css';
 import { saber, setDial, tellSaber, useSaber } from './store';
 
-const voices = { es: 'es-ES', eu: 'eu-ES', en: 'en-GB' };
-type Out = { fresh: boolean; xp: number; coins: number };
 
-function Panel({ id, m, sky, lang, solve, close, wide }: { id: SkyId; m: number; sky: Sky; lang: AppLanguage; solve: (key: string, goal: 0 | 1 | 2) => Out; close: () => void; wide: boolean }) {
-  const t = translator(lang),
-    view = useSaber(),
-    e = halls[id][m],
-    key = `${id}.${e.id}`,
-    had = sky.exhibits[key] ?? 0,
-    hue = isleLook[id].hue;
-  const next = [0, 1, 2].find((g) => !(had & (1 << g))) ?? 0;
-  const [goal, setGoal] = useState(next as 0 | 1 | 2);
-  const [card, setCard] = useState(0);
-  const [note, setNote] = useState<{ good: boolean; text: string } | null>(null);
-  const [busy, setBusy] = useState(false);
-  const [silent, setSilent] = useState(false);
-  const fails = useRef(0),
-    timer = useRef(0),
-    v = view.dials[m];
-  useEffect(() => () => (clearTimeout(timer.current), window.speechSynthesis?.cancel()), []);
-  const text = (x: string | Record<AppLanguage, string>) => (typeof x === 'string' ? x : x[lang]);
-  function turn(i: number, value: number) {
-    const d = e.dials[i],
-      x = Math.min(d.max, Math.max(d.min, Math.round((value - d.min) / d.step) * d.step + d.min));
-    if (x === v[i]) return;
-    setNote(null);
-    setDial(m, i, +x.toFixed(3));
-    if (id !== 'doinu') AudioManager.playPianoNote(300 + ((x - d.min) / (d.max - d.min)) * 420, 0.09, 0.09, 'crystal');
-  }
-  function settle() {
-    setBusy(false);
-    const ok = e.goals[goal].ok(v);
-    if (!ok) {
-      AudioManager.playError();
-      fails.current++;
-      if (fails.current === 2) setCard(goal);
-      return setNote({ good: false, text: fails.current >= 2 ? t('Todavía no. La explicación de abajo te da una pista.', 'Oraindik ez. Beheko azalpenak pista bat ematen dizu.', 'Not yet. The explanation below gives you a clue.') : t('Todavía no. Mueve algo y prueba otra vez.', 'Oraindik ez. Mugitu zerbait eta saiatu berriro.', 'Not yet. Move something and try again.') });
-    }
-    fails.current = 0;
-    const out = solve(key, goal);
-    AudioManager.playSuccess();
-    const now = had | (1 << goal);
-    setNote({ good: true, text: out.fresh ? t(`¡Conseguido! +${out.xp} XP y +${out.coins} monedas`, `Lortuta! +${out.xp} XP eta +${out.coins} txanpon`, `Done it! +${out.xp} XP and +${out.coins} coins`) : t('¡Conseguido otra vez!', 'Berriro lortuta!', 'Done it again!') });
-    const after = [0, 1, 2].find((g) => !(now & (1 << g)));
-    if (after !== undefined) timer.current = window.setTimeout(() => (setGoal(after as 0 | 1 | 2), setCard(after)), 1500);
-  }
-  function check() {
-    if (busy) return;
-    tellSaber({ runs: saber().runs.map((r, i) => (i === m ? r + 1 : r)) });
-    setNote(null);
-    if (!e.go) return settle();
-    setBusy(true);
-    timer.current = window.setTimeout(settle, e.go.wait * 1000);
-  }
-  return (
-    <section className="saber-panel" role="dialog" aria-label={e.name[lang]} style={{ '--c': hue } as React.CSSProperties} data-testid="saber-panel" data-wide={wide}>
-      <h2>{e.name[lang]}</h2>
-      <button className="saber-close" aria-label={t('Cerrar', 'Itxi', 'Close')} onClick={close} data-testid="saber-close">
-        <X size={22} />
-      </button>
-      <div className="saber-goal">
-        <div className="saber-tabs">
-          {([0, 1, 2] as const).map((g) => (
-            <button key={g} aria-pressed={goal === g} className={had & (1 << g) ? 'done' : ''} onClick={() => (setGoal(g), setNote(null))} aria-label={t(`Reto ${g + 1}`, `${g + 1}. erronka`, `Challenge ${g + 1}`)}>
-              {had & (1 << g) ? <Check size={19} strokeWidth={3.4} /> : g + 1}
-            </button>
-          ))}
-        </div>
-        <p aria-live="polite" data-testid="saber-goal">{e.goals[goal].ask[lang]}</p>
-      </div>
-      {e.dials.map((d, i) => (
-        <label className="saber-dial" key={i}>
-          <span>
-            {d.label[lang]}
-            <output>{d.swatch ? <i style={{ display: 'block', width: 46, height: 24, borderRadius: 12, background: d.swatch[v[i]], border: '2px solid #17324b' }} /> : d.show ? text(d.show(v[i])) : v[i]}</output>
-          </span>
-          <div>
-            <button type="button" aria-label={t('Menos', 'Gutxiago', 'Less')} disabled={busy || v[i] <= d.min} onClick={(ev) => (ev.preventDefault(), turn(i, v[i] - d.step))}>−</button>
-            <input type="range" min={d.min} max={d.max} step={d.step} value={v[i]} disabled={busy} data-testid={'dial-' + i} aria-valuetext={d.show ? text(d.show(v[i])) : String(v[i])} style={{ '--k': ((v[i] - d.min) / (d.max - d.min)) * 100 + '%' } as React.CSSProperties} onChange={(ev) => turn(i, +ev.target.value)} />
-            <button type="button" aria-label={t('Más', 'Gehiago', 'More')} disabled={busy || v[i] >= d.max} onClick={(ev) => (ev.preventDefault(), turn(i, v[i] + d.step))}>+</button>
-          </div>
-        </label>
-      ))}
-      {note && (
-        <div className={'saber-note' + (note.good ? ' good' : '')} role="status">
-          {note.good && <Check size={22} strokeWidth={3} />}
-          {note.text}
-        </div>
-      )}
-      <button className="saber-go" onClick={check} disabled={busy} data-testid="saber-check">
-        {busy ? t('Mira…', 'Begira…', 'Watch…') : e.go ? e.go.label[lang] : t('Comprobar', 'Egiaztatu', 'Check')}
-      </button>
-      <div className="saber-learn">
-        <div>
-          {[t('Fácil', 'Erraza', 'Easy'), t('Más', 'Gehiago', 'More'), t('Experto', 'Aditua', 'Expert')].map((l, i) => (
-            <button key={i} aria-pressed={card === i} onClick={() => setCard(i)}>{l}</button>
-          ))}
-          <button aria-label={t('Escuchar', 'Entzun', 'Listen')} onClick={() => setSilent(!say(e.cards[card][lang], voices[lang]))}>
-            <Volume2 size={20} />
-          </button>
-        </div>
-        <p>{silent ? t('Este dispositivo no tiene esa voz. Lee tú en voz alta.', 'Gailu honek ez du euskarazko ahotsik. Irakurri zuk ozen.', 'This device does not have that voice. Read it aloud yourself.') : e.cards[card][lang]}</p>
-      </div>
-    </section>
-  );
-}
 function Talk({ id, sky, lang, close, decide }: { id: SkyId; sky: Sky; lang: AppLanguage; close: () => void; decide: (c: 0 | 1) => void }) {
   const t = translator(lang),
     c = chapters[id],
@@ -258,7 +154,22 @@ export function SaberPlay({ id, sky, lang, rt, touch, lock, leave, solve, decide
         </button>
       )}
       {!busy && !act && n === 0 && <div className="saber-tip">{t('Acércate a una máquina y ponla en marcha. ¡Aquí se toca todo!', 'Hurbildu makina batera eta jarri martxan. Hemen dena ukitzen da!', 'Walk up to a machine and start it. Here you can touch everything!')}</div>}
-      {v.open !== null && <Panel key={v.open} id={id} m={v.open} sky={sky} lang={lang} solve={solve} close={close} wide={innerWidth > innerHeight} />}
+      {v.open !== null && 
+        <Panel
+          key={v.open}
+          e={halls[id][v.open]}
+          had={sky.exhibits[`${id}.${halls[id][v.open].id}`] ?? 0}
+          v={v.dials[v.open]}
+          hue={isleLook[id].hue}
+          mute={id === 'doinu'}
+          lang={lang}
+          set={(i, x) => setDial(v.open!, i, x)}
+          start={() => tellSaber({ runs: saber().runs.map((r, i) => (i === v.open ? r + 1 : r)) })}
+          solve={(goal) => solve(`${id}.${halls[id][v.open!].id}`, goal)}
+          close={close}
+          wide={innerWidth > innerHeight}
+        />
+      }
       {talk && <Talk id={id} sky={sky} lang={lang} close={hush} decide={decide} />}
     </div>
   );

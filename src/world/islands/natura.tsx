@@ -215,12 +215,12 @@ export default function Realm({
       </group>
 
       {/* Monumental Mother Tree behind North rim + floating Biosphere Sun-Leaf Emblem */}
-      <group position={[0, 0, -25.5]}>
+      <group position={[-13, 0, -28]}>
         <mesh position={[0, 5.2, 0]} material={mats.darkOak} castShadow>
           <cylinderGeometry args={[1.45, 2.45, 10.6, 10]} />
         </mesh>
       </group>
-      <group ref={heroLandmarkRef} position={[0, 11.2, -25.5]}>
+      <group ref={heroLandmarkRef} position={[-13, 11.2, -28]}>
         <mesh position={[0, 5.6, 0]} material={mats.emeraldGlow}>
           <octahedronGeometry args={[1.65, 0]} />
         </mesh>

@@ -3,6 +3,7 @@ import { useFrame } from '@react-three/fiber';
 import * as T from 'three';
 import { onField } from '../ball/field';
 import type { SceneId } from '../types/world';
+import { inQuarter, isQuarter, square } from '../quarter/plan';
 import { friends } from '../systems/Atlas';
 type Shape = 'block' | 'stone' | 'spire' | 'drum' | 'glint' | 'ring' | 'shadow';
 type Part = { matrix: T.Matrix4; color: string };
@@ -43,6 +44,8 @@ function landscape(id: SceneId, low: boolean, count: number) {
     rx = 0,
     ry = 0,
   ) {
+    // The bridge and the square beyond it are built by the quarter itself.
+    if (z < -18.5 && inQuarter(id, x, z, Math.min(5, Math.max(w, d) * 0.7))) return;
     obj.position.set(x, y, z);
     obj.rotation.set(rx, ry, rz);
     obj.scale.set(w, h, d);
@@ -144,12 +147,15 @@ function landscape(id: SceneId, low: boolean, count: number) {
     return groups;
   }
   if (id === 'exterior') return groups;
-  for (let j = 0; j < 44; j++) {
-    const a = (j * TAU) / 44;
+  // The skyline goes round both squares.
+  for (let j = 0; j < (isQuarter(id) ? 88 : 44); j++) {
+    const far = j > 43,
+      a = (j * TAU) / 44;
     const h = 7 + random() * 15,
-      r = 36 + random() * 14,
-      x = r * Math.cos(a),
-      z = r * Math.sin(a);
+      r = (far ? 40 : 36) + random() * 14,
+      x = r * Math.cos(a) + (far ? square.x : 0),
+      z = r * Math.sin(a) + (far ? square.z : 0);
+    if (isQuarter(id) && (far ? Math.hypot(x, z) < 33 : inQuarter(id, x, z, 9))) continue;
     if (forest || history) {
       add(
         'spire',
@@ -164,7 +170,7 @@ function landscape(id: SceneId, low: boolean, count: number) {
         0,
         a,
       );
-      if (forest) pine(x * 0.73, z * 0.73, 6 + random() * 12);
+      if (forest && !far) pine(x * 0.73, z * 0.73, 6 + random() * 12);
     }
     if (math || keys) {
       const y = 2 + 5 * Math.sin(j * 1.8);

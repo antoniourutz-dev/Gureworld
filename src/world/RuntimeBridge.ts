@@ -46,6 +46,8 @@ export interface WorldRuntimeState {
   portalCooldownUntil: number;
   kimuPos: THREE.Vector3;
   kimuCelebrateTimer: number;
+  /** A fixed shot of something at work in a world. */
+  shot?: { x: number; y: number; z: number; d: number; yaw: number; pitch: number; centre?: boolean } | null;
   closeUp: {x:number; z:number; reveal?:number} | null;
   festivalStart: number | null;
   expedition?: boolean; pose?:boolean;

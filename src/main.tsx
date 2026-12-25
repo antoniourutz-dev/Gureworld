@@ -15,6 +15,7 @@ import { applyPostalReward } from './postals/rewards';
 import { HeroPicker } from './hero/HeroPicker';
 import { chooseHero } from './systems/heroes';
 import './index.css';
+import './ui/phone.css';
 
 const Voyage = lazy(() => import('./voyage/Voyage'));
 const DailyBlitzModal = lazy(() =>

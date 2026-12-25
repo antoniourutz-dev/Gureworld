@@ -1,5 +1,6 @@
 import { IslandGround, SurfaceClock, Turf, skyMaterial, wet, type Paving, type SkyLook } from './Finish';
 import { onField } from '../ball/field';
+import { inQuarter, isQuarter, square } from '../quarter/plan';
 import { Leaves, type Crown } from './Nature';
 import React, { useEffect, useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
@@ -315,6 +316,7 @@ function useLandscape({
 
   const sunLightRef = useRef<THREE.DirectionalLight>(null);
   const particlesRef = useRef<THREE.Points>(null);
+  const domeRef = useRef<THREE.Mesh>(null);
   const heroLandmarkRef = useRef<THREE.Group>(null);
   const planetOrbit1Ref = useRef<THREE.Group>(null);
   const planetOrbit2Ref = useRef<THREE.Group>(null);
@@ -634,6 +636,18 @@ function useLandscape({
 
     auroraMat.uniforms.uTime.value = t;
 
+    // Sky and sun go along to the second square.
+    const p = runtimeRef.current.playerPos;
+    if (domeRef.current) domeRef.current.position.set(p.x * 0.8, 0, p.z * 0.8);
+    if (sunLightRef.current && isQuarter(worldId)) {
+      const there = p.z < -36 ? square.z : 0;
+      if (sunLightRef.current.target.position.z !== there) {
+        sunLightRef.current.target.position.z = there;
+        sunLightRef.current.target.updateMatrixWorld();
+        sunLightRef.current.position.z = palette.sunPos[2] + there;
+      }
+    }
+
     if (particlesRef.current) {
       particlesRef.current.rotation.y += dt * 0.06;
       particlesRef.current.position.y = Math.sin(t * 0.9) * 0.35;
@@ -705,8 +719,8 @@ function useLandscape({
           scale: 0.92 + (i % 4) * 0.18,
           hasLantern: i % 2 === 0,
         };
-      }).filter((tree) => !(tree.z > 13 && Math.abs(tree.x) < 7) && !onField('bira', tree.x, tree.z, 1.6)),
-    [],
+      }).filter((tree) => !(tree.z > 13 && Math.abs(tree.x) < 7) && !onField('bira', tree.x, tree.z, 1.6) && !inQuarter(worldId, tree.x, tree.z, 3)),
+    [worldId],
   );
 
   // Deterministic surrounding islets/clouds/satellites
@@ -721,14 +735,15 @@ function useLandscape({
           yOffset: (i % 2 === 0 ? 1 : -1) * (1.8 + (i % 3) * 1.2),
           scale: 0.85 + (i % 3) * 0.28,
         };
-      }),
-    [],
+      }).filter((n) => !inQuarter(worldId, n.x, n.z, 5)),
+    [worldId],
   );
 
   return {
     language,
     runtimeRef,
     sunLightRef,
+    domeRef,
     onBiomeToySolved,
     onBiomeToyToast,
     npcs,
@@ -766,7 +781,7 @@ const keep = (k: string, f: () => Crown[]) => cache.get(k) ?? (cache.set(k, f())
 const naturaCrowns = (oaks: { x: number; z: number; scale: number }[]) =>
   keep('natura', () => [
     ...oaks.map((t, i) => ({ x: t.x, y: 5.3 * t.scale, z: t.z, r: 3 * t.scale, h: 2.5 * t.scale, leaves: 120, tones: i % 3 ? ['#3f7f35', '#5f9f3c', '#8cc24a', '#bfe065'] : ['#4a8f3a', '#79b544', '#a9d450', '#dcee7c'] })),
-    { x: 0, y: 11.8, z: -25.5, r: 8.6, h: 5.2, leaves: 760, tones: ['#2f6d2c', '#4f9438', '#83bd45', '#c2e468'] },
+    { x: -13, y: 11.8, z: -28, r: 8.6, h: 5.2, leaves: 760, tones: ['#2f6d2c', '#4f9438', '#83bd45', '#c2e468'] },
   ]);
 const biraCrowns = (oaks: { x: number; z: number; scale: number }[]) =>
   keep('bira', () => oaks.map((t, i) => ({ x: t.x, y: 6.3 * t.scale, z: t.z, r: 3.7 * t.scale, h: 2.9 * t.scale, leaves: 150, tones: i % 2 ? ['#0f4a38', '#1f6e4a', '#3b9a5c', '#7fd08a'] : ['#12503f', '#25785a', '#4aa877', '#9fe3b0'] })));
@@ -775,6 +790,7 @@ export function ThemedWorldsScene(props: ThemedWorldsSceneProps) {
   const assets = useLandscape(props);
   const {
     sunLightRef,
+    domeRef,
     npcs,
     shadowsEnabled,
     shadowSize,
@@ -793,7 +809,7 @@ export function ThemedWorldsScene(props: ThemedWorldsSceneProps) {
   return (
     <group name={`themed-world-${worldId}`}>
       {/* BESPOKE WORLD SKY DOME */}
-      <mesh material={skyDomeMat}>
+      <mesh ref={domeRef} material={skyDomeMat}>
         <sphereGeometry args={[175, 24, 16]} />
       </mesh>
 

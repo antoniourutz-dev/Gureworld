@@ -2,7 +2,6 @@ import { vehicleById } from '../systems/vehicles';
 import React, { useEffect, useRef, useState } from 'react';
 import { ChevronDown, ChevronsUp, Compass, Hand, Wind } from 'lucide-react';
 import { usePhone } from './usePhone';
-import './phone.css';
 import { AppLanguage } from '../types/world';
 import { getUiCopy } from '../systems/i18n';
 import { WorldRuntimeState } from '../world/RuntimeBridge';

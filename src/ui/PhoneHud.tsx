@@ -3,7 +3,6 @@ import { ChevronDown, Menu, X } from 'lucide-react';
 import { HeroFace } from '../hero/HeroFace';
 import type { AppLanguage, AvatarCustomization } from '../types/world';
 import { translator } from '../valley/puzzles';
-import './phone.css';
 
 export interface PhoneItem {
   id: string;

@@ -1,5 +1,7 @@
 import { fieldOf } from '../ball/field';
 import { isleDoor, isles, skyIds, type SkyId } from '../sky/plan';
+import { quarterIds, standsOf, type QuarterId } from '../quarter/plan';
+import { standName } from '../quarter/content';
 import { isleNames } from '../sky/names';
 import { translator } from '../valley/puzzles';
 import { titles as grandTitles } from '../grand/titles';
@@ -764,6 +766,17 @@ const STATIC_INTERACTABLES: InteractableTarget[] = [
     radius: 4.4,
     payload: id,
   })),
+  ...quarterIds.flatMap((id) =>
+    standsOf[id].map<InteractableTarget>((s, i) => ({
+      id: `quarter_${id}_${i}`,
+      scene: id,
+      type: 'quarter',
+      label: standName(id, i).es,
+      position: [s.x, 0, s.z],
+      radius: s.r ? s.r + 3 : 2.9,
+      payload: `${id}:${i}`,
+    }))
+  ),
   ...isles.map<InteractableTarget>((i) => ({
     id: 'isle_' + i.id,
     scene: 'exterior',
@@ -1063,6 +1076,10 @@ export function localizeInteractable(
       label: isleNames[target.payload as SkyId | 'habia'][lang],
       sublabel: target.type === 'nest' ? translator(lang)('El nido del dragón', 'Herensugearen habia', 'The dragon’s nest') : translator(lang)('Máquinas para entenderlo todo', 'Dena ulertzeko makinak', 'Machines to understand it all'),
     };
+  if (target.type === 'quarter') {
+    const [id, i] = target.payload!.split(':');
+    return { ...target, label: standName(id as QuarterId, +i)[lang] };
+  }
   if (lang === 'es') return target;
   if (target.type === 'workbench') {
     return {

@@ -19,7 +19,6 @@ interface OnboardingGuideProps {
 }
 
 import { usePhone } from './usePhone';
-import './phone.css';
 
 const COPY: Record<
   AppLanguage,

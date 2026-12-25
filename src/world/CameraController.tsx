@@ -177,8 +177,8 @@ export const CameraController: React.FC<CameraControllerProps> = ({
     const hoverDistBoost = rt.flying ? (rt.vehicle === 'herensuge' ? 5.4 : 3.2) : rt.chute ? 3 : rt.hoverboardActive && isOpenAir ? 0.85 : 0;
     wide.current = THREE.MathUtils.damp(wide.current, hoverDistBoost, 2.4, dt);
     // A narrow screen steps back to keep the sides of a game board in view.
-    const step = stage.on && camera instanceof THREE.PerspectiveCamera ? THREE.MathUtils.clamp(1.1 / camera.aspect, 1, 1.4) : 1;
-    const shot = stage.on ? stage.look : null;
+    const step = (stage.on || rt.shot) && camera instanceof THREE.PerspectiveCamera ? THREE.MathUtils.clamp(1.1 / camera.aspect, 1, 1.4) : 1;
+    const shot = stage.on ? stage.look : (rt.shot ?? null);
     const dist = shot ? shot.d * step : Math.min(rt.cameraDistance + wide.current, maxAllowedDist + 4) * step;
     const yaw = shot ? shot.yaw : rt.cameraYaw,
       pitch = shot ? shot.pitch + (step > 1.2 && !shot.centre ? 0.12 : 0) : rt.cameraPitch;
@@ -263,7 +263,8 @@ export const CameraController: React.FC<CameraControllerProps> = ({
       return;
     }
     // Anti-clipping check against buildings and interior walls
-    CollisionSystem.resolveCameraPosition(_target, _desiredPos, rt.scene, _resolvedPos);
+    if (shot) _resolvedPos.copy(_desiredPos);
+    else CollisionSystem.resolveCameraPosition(_target, _desiredPos, rt.scene, _resolvedPos);
 
     if (!initialized.current || rt.cameraSnapRequested) {
       smoothedTarget.current.copy(_target);

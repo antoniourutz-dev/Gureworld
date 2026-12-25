@@ -1,4 +1,5 @@
 import { restoreGrand } from '../grand/progress';
+import { restoreQuarters } from '../quarter/progress';
 import { restoreSky } from '../sky/progress';
 import {restoreVoyage} from '../voyage/progress';
 import {readLabs} from '../labs/progress';
@@ -109,6 +110,7 @@ export function createInitialGameState(): SavedGameState {
     pedagogical: {
       grand: restoreGrand(),
       sky: restoreSky(),
+      quarters: restoreQuarters(),
       gallery: {},
       lanterns: {},
       activities: {
@@ -348,6 +350,7 @@ export class ProgressManager {
           ...(parsed.pedagogical ?? {}),
           grand: restoreGrand(parsed.pedagogical?.grand),
           sky: restoreSky(parsed.pedagogical?.sky),
+          quarters: restoreQuarters(parsed.pedagogical?.quarters),
           waterSong: restoreSong(parsed.pedagogical?.waterSong),
           atlas: restoreAtlas(parsed.pedagogical?.atlas),
           studio,

@@ -46,6 +46,8 @@ import { WorldTriggers60Hz } from './WorldTriggers60Hz';
 import { InteractableMarkers3D } from './InteractableMarkers3D';
 import type { Atlas, Run } from '../systems/Atlas';
 import { LivingWorld } from './LivingWorld';
+import { isQuarter } from '../quarter/plan';
+import { Quarter } from '../quarter/Quarter';
 import { TrailScene } from './TrailScene';
 import { WorldRuntimeState } from './RuntimeBridge';
 
@@ -68,6 +70,8 @@ const ThemedWorldsScene = React.lazy(() =>
 );
 interface WorldEngineProps {
   grand: GrandId | 'post' | InsideId | null;
+  /** Everything learned so far. */
+  learned: import('../types/world').SavedGameState['pedagogical'];
   sky: Sky;
   onCourse: (c: Course, seconds: number) => void;
   onBall: () => void;
@@ -262,6 +266,7 @@ const SceneContents: React.FC<{
   onPortalReturn: (fromScene: Exclude<SceneId, 'exterior' | 'etxea'>) => void;
   onBiomeToySolved?: (toyId: BiomeToyId) => void;
   onBiomeToyToast?: (title: string, message: string) => void;
+  learned: import('../types/world').SavedGameState['pedagogical'];
 }> = ({
   lush,
   grand,
@@ -307,6 +312,7 @@ const SceneContents: React.FC<{
   onPortalEnter,
   onPortalReturn,
   sky,
+  learned,
   onCourse,
   onBall,
   onBiomeToySolved,
@@ -390,6 +396,9 @@ const SceneContents: React.FC<{
           shadow={textures.contactShadow}
           count={Math.floor(atlas.results.length / 2)}
         />
+      )}
+      {!run && isQuarter(sceneId) && (
+        <Quarter key={'quarter-' + sceneId} id={sceneId} near={nearestTargetId} rt={runtimeRef} lang={language} low={isSoftwareGl || graphicsQuality === 'low'} p={learned} shadow={textures.contactShadow} />
       )}
       <TrailScene atlas={atlas} run={run} rt={runtimeRef} scene={sceneId} />
       {!run && (
@@ -493,6 +502,7 @@ const SceneContents: React.FC<{
 
 export const WorldEngine: React.FC<WorldEngineProps> = ({
   sky,
+  learned,
   onCourse,
   onBall,
   grand,
@@ -795,6 +805,7 @@ export const WorldEngine: React.FC<WorldEngineProps> = ({
           lush={lush}
           grand={grand}
           sky={sky}
+          learned={learned}
           onCourse={onCourse}
           onBall={onBall}
           trailsDone={trailsDone}

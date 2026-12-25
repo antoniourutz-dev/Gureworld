@@ -1,4 +1,5 @@
 import { isleGround, isleWalls } from '../sky/plan';
+import { keepOn } from '../quarter/plan';
 import { stage, stageGround, stageWalls } from '../grand/stage';
 import { footprints, home, landmarkSpots, park, valley, placeIds, propSpots, sonora, square } from '../world/villagePlan';
 import * as THREE from 'three';
@@ -539,14 +540,8 @@ export class CollisionSystem {
         rz *= scale;
       }
     } else if (scene !== 'etxea') {
-      // Spacious open-air circular sanctuary boundary for the 4 themed dimensional worlds
-      const islandRadius = 21.5;
-      const radial = Math.hypot(rx, rz);
-      if (radial > islandRadius) {
-        const scale = islandRadius / radial;
-        rx *= scale;
-        rz *= scale;
-      }
+      // One round square, or two with a bridge between them
+      ({ x: rx, z: rz } = keepOn(scene, rx, rz, radius));
     }
 
     return { x: rx, z: rz };
