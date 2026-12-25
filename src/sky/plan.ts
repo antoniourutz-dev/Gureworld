@@ -25,7 +25,7 @@ export const isles: Isle[] = [
 export const isle = (id: Isle['id']) => isles.find((i) => i.id === id)!;
 /** Where the arch of an island stands, and where a visitor comes back out. */
 export const isleDoor = (i: Isle): [number, number, number] => [i.x, i.y, i.z - 3.4];
-export const isleBack = (i: Isle): [number, number, number] => [i.x, i.y + 0.05, i.z + 2.6];
+export const isleBack = (i: Isle): [number, number, number] => [i.x, i.y + 0.05, i.z];
 /** Rock hangs this far below the grass. */
 export const rootDepth = (i: Isle) => i.r * 1.15;
 export const ceiling = 104;
