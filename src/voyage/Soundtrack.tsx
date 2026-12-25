@@ -5,7 +5,7 @@ import { AudioManager } from '../systems/AudioManager';
 
 const tracks = import.meta.glob<string>('./tracks/*.mp3', { query: '?url', import: 'default', eager: true });
 
-const SCENE_TRACK: Record<SceneId, { track: Island; gain: number }> = {
+const SCENE_TRACK: Record<SceneId, { track: Island | 'french'; gain: number }> = {
   exterior: { track: 'bira', gain: 0.85 },
   etxea: { track: 'arte', gain: 0.72 },
   arcade: { track: 'doinu', gain: 0.92 },
@@ -17,6 +17,7 @@ const SCENE_TRACK: Record<SceneId, { track: Island; gain: number }> = {
   doinu: { track: 'doinu', gain: 1 },
   zientzia: { track: 'zientzia', gain: 1 },
   english: { track: 'english', gain: 1 },
+  french: { track: 'french', gain: 1 },
 };
 
 const decodedCache = new Map<string, AudioBuffer>();

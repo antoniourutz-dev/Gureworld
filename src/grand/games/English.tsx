@@ -2,7 +2,8 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { Pip } from '../../labs/Models';
-import { flags, pipTurns, props, type Act } from '../logic/english';
+import { Colette } from '../../french/Colette';
+import { commands, flags, ordres, pipTurns, props, type Act } from '../logic/english';
 import { tx } from '../logic/util';
 import { burst, cheer, Deck, Goal, Label, Model, near, oops, useLater, type GameProps } from '../Kit';
 import type { ModelId } from '../models';
@@ -30,8 +31,12 @@ function FlagPole({ x, z, hex }: { x: number; z: number; hex: string }) {
   );
 }
 /** Pip says: listen in English, move your body, and ignore what Pip did not say. */
-export function English({ rt, level, misses, round, lang }: GameProps) {
-  const list = useMemo(() => pipTurns(level, misses, Math.random), []);
+export const English = (p: GameProps) => <Says {...p} fr={false} />;
+export const French = (p: GameProps) => <Says {...p} fr />;
+function Says({ rt, level, misses, round, lang, fr }: GameProps & { fr: boolean }) {
+  const list = useMemo(() => pipTurns(level, misses, Math.random, 7, fr ? ordres : commands), []);
+  const who = fr ? 'Colette a dit' : 'Pip says',
+    voice = fr ? 'fr-FR' : 'en-GB';
   const [n, setN] = useState(0);
   const [mood, setMood] = useState<'talk' | 'happy' | ''>('talk');
   const later = useLater();
@@ -39,12 +44,12 @@ export function English({ rt, level, misses, round, lang }: GameProps) {
   const s = useRef({ open: false, at: 0, left: 0, calm: 0, up: false, was: [] as boolean[] });
   useEffect(() => openStage({ rim: 11.6, spawn: [0, 1.8], lift: 2.8, posts: [...Object.values(props).map(({ x, z, r }) => ({ x, z, r })), ...Object.values(flags).map(({ x, z }) => ({ x, z, r: 0.2 }))] }), []);
   useEffect(() => {
-    const line = turn.says ? `Pip says: ${turn.text}` : turn.text[0].toUpperCase() + turn.text.slice(1);
+    const line = turn.says ? `${who}${fr ? ' : ' : ': '}${turn.text}` : turn.text[0].toUpperCase() + turn.text.slice(1);
     setMood('talk');
     rt.current.emoteTimer = 0;
     s.current = { open: false, at: 0, left: turn.seconds, calm: 0, up: true, was: turn.acts.map((a) => a.kind === 'go' && near(rt, a.x, a.z, a.r)) };
-    show({ prompt: line, help: lang === 'en' ? '' : (turn.says ? round.t(tx('Pip dice: ', 'Pipek dio: ', '')) : round.t(tx('(Pip no lo ha dicho) ', '(Pipek ez du esan) ', ''))) + turn[lang], voice: 'en-GB', step: n, total: list.length, clock: null });
-    say(line, 'en-GB');
+    show({ prompt: line, help: fr ? (turn.says ? round.t(tx('Colette dice: ', 'Colettek dio: ', 'Colette says: ')) : round.t(tx('(Colette no lo ha dicho) ', '(Colettek ez du esan) ', '(Colette did not say it) '))) + (turn[lang] ?? '') : lang === 'en' ? '' : (turn.says ? round.t(tx('Pip dice: ', 'Pipek dio: ', '')) : round.t(tx('(Pip no lo ha dicho) ', '(Pipek ez du esan) ', ''))) + turn[lang], voice, step: n, total: list.length, clock: null });
+    say(line, voice);
     later(1.1, () => {
       s.current.open = true;
       show({ clock: { n, seconds: turn.seconds } });
@@ -58,7 +63,7 @@ export function English({ rt, level, misses, round, lang }: GameProps) {
       setMood('happy');
       cheer(rt);
       burst(rt, rt.current.playerPos.x, rt.current.playerPos.z, '#ffd23e', 'star', 1);
-      round.note(true, turn.says ? 'Well done!' : round.t(tx('¡Bien visto! Faltaba “Pip says”.', 'Oso ondo! “Pip says” falta zen.', 'Well spotted! No “Pip says”.')));
+      round.note(true, turn.says ? (fr ? 'Bravo !' : 'Well done!') : round.t(tx(`¡Bien visto! Faltaba «${who}».`, `Oso ondo! «${who}» falta zen.`, `Well spotted! No “${who}”.`)));
     } else {
       setMood('');
       oops();
@@ -74,7 +79,7 @@ export function English({ rt, level, misses, round, lang }: GameProps) {
     q.up = !r.isGrounded;
     if (!q.open) return;
     q.left -= dt;
-    const meaning = lang === 'en' ? turn.text : `“${turn.text}” = ${turn[lang]}`;
+    const meaning = lang === 'en' && !fr ? turn.text : `“${turn.text}” = ${turn[lang]}`;
     /** An act counts when it starts, so standing in the right place beforehand is no trap. */
     const doing = (a: Act, i: number) => {
       if (a.kind === 'jump') return jumped;
@@ -88,7 +93,7 @@ export function English({ rt, level, misses, round, lang }: GameProps) {
       return false;
     };
     if (!turn.says) {
-      if (doing(turn.acts[0], 0)) return close(false, round.t(tx('Pip no ha dicho “Pip says”. Había que quedarse sin hacerlo.', 'Pipek ez du “Pip says” esan. Ez zenuen egin behar.', 'Pip did not say “Pip says”, so you should not do it.')));
+      if (doing(turn.acts[0], 0)) return close(false, round.t(tx(`No ha dicho «${who}». Había que quedarse sin hacerlo.`, `Ez du «${who}» esan. Ez zenuen egin behar.`, `There was no “${who}”, so you should not do it.`)));
       if (q.left <= 0) close(true);
       return;
     }
@@ -113,7 +118,7 @@ export function English({ rt, level, misses, round, lang }: GameProps) {
   });
   return (
     <>
-      <Deck id="english" />
+      <Deck id={fr ? 'french' : 'english'} />
       {Object.entries(flags).map(([id, f]) => (
         <group key={id}>
           <Goal x={f.x} z={f.z} r={1.5} color={f.hex} />
@@ -123,7 +128,7 @@ export function English({ rt, level, misses, round, lang }: GameProps) {
       {Object.entries(props).map(([id, p]) => (
         <group key={id} position={[p.x, 0, p.z]}>
           <Model id={id as ModelId} />
-          {level > 0 && <Label text={id} position-y={id === 'boat' ? 3.9 : 2.9} size={0.55} bg="#1d5a83" />}
+          {level > 0 && <Label text={fr ? { barrel: 'le tonneau', anchor: 'l’ancre', boat: 'le bateau', crate: 'la caisse' }[id as 'boat'] : id} position-y={id === 'boat' ? 3.9 : 2.9} size={0.55} bg="#1d5a83" />}
         </group>
       ))}
       <group position={[0, 0, -11.2]}>
@@ -132,7 +137,7 @@ export function English({ rt, level, misses, round, lang }: GameProps) {
           <meshStandardMaterial color="#d9523a" />
         </mesh>
         <group position-y={1.4} scale={1.7}>
-          <Pip talk={mood === 'talk'} happy={mood === 'happy'} />
+          {fr ? <Colette talk={mood === 'talk'} happy={mood === 'happy'} /> : <Pip talk={mood === 'talk'} happy={mood === 'happy'} />}
         </group>
       </group>
     </>
@@ -142,4 +147,9 @@ export const englishHow = tx(
   'El pingüino Pip da órdenes en inglés. Haz lo que diga solo si empieza por «Pip says». Si no lo dice, ¡no lo hagas!',
   'Pip pinguinoak ingelesez aginduak ematen ditu. Bete «Pip says» esaten duenean bakarrik. Bestela, ez egin!',
   'Pip the penguin gives orders. Obey only when they start with “Pip says”. Otherwise, do not do it!',
+);
+export const frenchHow = tx(
+  'La gallina Colette da órdenes en francés. Haz lo que diga solo si empieza por «Colette a dit». Si no lo dice, ¡no lo hagas!',
+  'Colette oiloak frantsesez aginduak ematen ditu. Bete «Colette a dit» esaten duenean bakarrik. Bestela, ez egin!',
+  'Colette the hen gives orders in French. Obey only when they start with “Colette a dit”. Otherwise, do not do it!',
 );

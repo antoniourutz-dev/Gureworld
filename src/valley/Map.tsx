@@ -57,6 +57,7 @@ import { recallSong, songName } from '../systems/WaterSong';
 import { SongPanel } from '../ui/SongPanel';
 import { worlds } from '../systems/Atlas';
 import { Lantern } from './Lantern';
+import { phrases } from '../french/progress';
 import { festivalName, storyFor } from './stories';
 import { Portrait } from '../ui/AtlasBook';
 import { HeroFace } from '../hero/HeroFace';
@@ -152,7 +153,10 @@ export function ValleyMap({
   onVoyage,
   onAtlas,
   onPickHero,
+  onFrench,
 }: {
+  /** Straight to the French square, in 3D. */
+  onFrench: () => void;
   onPickHero: () => void;
   state: SavedGameState;
   switchSlot: (n: number) => boolean;
@@ -336,6 +340,30 @@ export function ValleyMap({
               <span className="v-games">
                 <Mic />
                 {spoken(p.voyage)}/27
+              </span>
+            </span>
+          </span>
+        </button>
+        <button
+          className="v-pin v-pin-french"
+          style={{ '--accent': '#3f6fe0', '--x': '68%', '--y': '80%', '--mx': '50%', '--my': '63%' } as CSSProperties}
+          aria-label={'Place des Amis · ' + phrases(p.french) + '/27'}
+          data-testid="map-french"
+          onClick={onFrench}
+        >
+          <span className="v-peek">
+            <Mic />
+            Place des Amis
+          </span>
+          <span className="v-medal">
+            <MessagesSquare />
+          </span>
+          <span className="v-sign">
+            {t('Francés', 'Frantsesa', 'French')}
+            <span className="v-stars">
+              <span className="v-games">
+                <Mic />
+                {phrases(p.french)}/27
               </span>
             </span>
           </span>

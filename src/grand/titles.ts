@@ -11,6 +11,7 @@ export const titles: Record<GrandId, Text> = {
   historia: tx('El puente del tiempo', 'Denboraren zubia', 'The Bridge of Time'),
   arte: tx('Pinta con los pies', 'Margotu oinekin', 'Paint with Your Feet'),
   english: tx('Pip says', 'Pip says', 'Pip says'),
+  french: tx('Colette a dit', 'Colette a dit', 'Colette a dit'),
   artistak: tx('¿Quién lo pintó?', 'Nork margotu du?', 'Who Painted It?'),
   egipto: tx('Viaje a Egipto', 'Egiptora bidaia', 'Journey to Egypt'),
   makinak: tx('Ciudad de las máquinas', 'Makinen hiria', 'City of Machines'),
@@ -23,6 +24,7 @@ export const titles: Record<GrandId, Text> = {
   jauzi_historia: tx('Saltos en el tiempo', 'Denboran jauzika', 'Time Leaps'),
   jauzi_arte: tx('Saltos de color', 'Kolore-jauziak', 'Colour Leaps'),
   jauzi_english: tx('Harbour Hop', 'Harbour Hop', 'Harbour Hop'),
+  jauzi_french: tx('Saute, Colette !', 'Saute, Colette !', 'Saute, Colette !'),
 };
 export const postTitle = tx('Correo del valle', 'Haraneko posta', 'Valley Post');
 /** Games that are only for fun. */

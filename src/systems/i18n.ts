@@ -741,6 +741,7 @@ export function getUiCopy(lang: AppLanguage): UiCopy {
 export function getSceneTitle(scene: SceneId, lang: AppLanguage): string {
   const map: Record<SceneId, Record<AppLanguage, string>> = {
     english: {es:'English Harbour',eu:'English Harbour',en:'English Harbour'},
+    french: { es: 'Place des Amis', eu: 'Place des Amis', en: 'Place des Amis' },
     arte: { es: 'Galería del Puente', eu: 'Zubiko galeria', en: 'Bridge gallery' },
     exterior: {
       es: 'Valle de IkasiGune · Kimu Plaza',
@@ -803,6 +804,10 @@ export function getDistrictCopy(
      es:{name:'English Harbour',subtitle:'Inglés',description:'Habla con Pip en el café, por la calle y en la radio.'},
      eu:{name:'English Harbour',subtitle:'Ingelesa',description:'Hitz egin Pipekin kafetegian, kalean eta irratian.'},
      en:{name:'English Harbour',subtitle:'English',description:'Talk to Pip at the café, in town and on the radio.'}},
+   french:{
+     es:{name:'Place des Amis',subtitle:'Francés',description:'Habla con Colette en el café, en el metro y en el mercado.'},
+     eu:{name:'Place des Amis',subtitle:'Frantsesa',description:'Hitz egin Coletterekin kafetegian, metroan eta azokan.'},
+     en:{name:'Place des Amis',subtitle:'French',description:'Talk to Colette at the café, in the métro and at the market.'}},
     arte: {
       es: {
         name: 'Galería del Puente',

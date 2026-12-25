@@ -78,7 +78,7 @@ export function WorldGuide({
         <ChevronRight size={20} />
       </button>
       {trip && (
-        <button className={'world-guide-trip' + (ready ? '' : ' shut')} data-testid="world-trip" onClick={() => onGrand(ready ? trip : id)}>
+        <button className={'world-guide-trip' + (ready ? '' : ' shut') + (open ? ' open' : '')} data-testid="world-trip" onClick={() => onGrand(ready ? trip : id)}>
           {trip === 'artistak' ? <Palette size={22} /> : ready ? <Plane size={22} /> : <Lock size={20} />}
           <span>
             {titles[trip][lang]}

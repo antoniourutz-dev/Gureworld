@@ -29,12 +29,14 @@ const inner: Record<QuarterId, ComponentType<QuarterProps>> = {
   ku: lazy(() => import('./scenes/ku')),
   natura: lazy(() => import('./scenes/natura')),
   doinu: lazy(() => import('./scenes/doinu')),
+  french: lazy(() => import('./scenes/french')),
 };
 const style: Record<QuarterId, { floor: Paving; plank: string; rail: string; post: string; lamp: string; ground: string }> = {
   zientzia: { floor: 'tech', plank: '#3c5878', rail: '#22b8e0', post: '#dfe8f0', lamp: '#7fe6ff', ground: '#0f2036' },
   historia: { floor: 'flags', plank: '#a9743f', rail: '#7a4a24', post: '#e9cf9f', lamp: '#ffcf6b', ground: '#c9a878' },
   ku: { floor: 'marble', plank: '#d9e6f5', rail: '#2f6fb5', post: '#ffffff', lamp: '#ffd23e', ground: '#cfe0f0' },
   natura: { floor: 'meadow', plank: '#a9743f', rail: '#6f4a2c', post: '#8a5f36', lamp: '#ffe08a', ground: '#7fae58' },
+  french: { floor: 'terrazzo', plank: '#c9b48f', rail: '#3f6fe0', post: '#f4efe4', lamp: '#ffd98a', ground: '#d8d0c0' },
   doinu: { floor: 'parquet', plank: '#a8623a', rail: '#e8b93c', post: '#5a2b4a', lamp: '#ffd08a', ground: '#7a4a3a' },
 };
 

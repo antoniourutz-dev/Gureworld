@@ -111,6 +111,13 @@ const COPY: Record<
   },
 };
 
+/** One line for small screens. */
+const SHORT: Record<AppLanguage, string[]> = {
+  es: ['Anda con el mando izquierdo', 'Busca una estrella dorada', 'Toca el viento y elige vehículo', 'Sigue un sendero hasta su portal'],
+  eu: ['Ibili ezkerreko agintearekin', 'Bilatu urrezko izar bat', 'Ukitu haizea eta aukeratu ibilgailua', 'Jarraitu bide bati atariraino'],
+  en: ['Walk with the left stick', 'Find a golden star', 'Tap the wind and pick a ride', 'Follow a trail to its portal'],
+};
+
 export const OnboardingGuide: React.FC<OnboardingGuideProps> = ({
   language,
   progress,
@@ -161,12 +168,9 @@ export const OnboardingGuide: React.FC<OnboardingGuideProps> = ({
   const ActiveIcon = activeStep.Icon;
   if (phone)
     return (
-      <aside className="ph-first" data-testid="onboarding-guide" aria-live="polite">
-        <ActiveIcon size={22} />
-        <div>
-          <strong>{activeStep.title}</strong>
-          {activeStep.hint}
-        </div>
+      <aside key={activeStep.id} className={'ph-first' + (activeStep.id === 'move' ? '' : ' brief')} data-testid="onboarding-guide" aria-live="polite">
+        <ActiveIcon size={20} />
+        <strong>{SHORT[language][stepStates.indexOf(activeStep)]}</strong>
         <button type="button" onClick={onSkip} aria-label={copy.skip}>
           <X size={19} />
         </button>

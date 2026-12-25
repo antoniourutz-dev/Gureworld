@@ -1,4 +1,5 @@
 import { isleGround, isleWalls } from '../sky/plan';
+import { placeBoxes } from '../french/plan';
 import { keepOn } from '../quarter/plan';
 import { stage, stageGround, stageWalls } from '../grand/stage';
 import { footprints, home, landmarkSpots, park, valley, placeIds, propSpots, sonora, square } from '../world/villagePlan';
@@ -416,6 +417,7 @@ const INTERIOR_COLLIDERS: Record<Exclude<SceneId, 'exterior'>, BoxCollider[]> = 
   ],
   natura: THEMED_WORLD_BOXES,
   historia: THEMED_WORLD_BOXES,
+  french: placeBoxes.map((b, i) => ({ id: 'place_' + i, minX: b[0], maxX: b[1], minZ: b[2], maxZ: b[3], minY: 0, maxY: b[4], blocksCamera: b[4] > 2 })),
   english:[{id:'harbour_cafe',minX:-3.35,maxX:3.35,minZ:-10.3,maxZ:-5.5,minY:0,maxY:6,blocksCamera:true},
     ...[-1,1].map(s=>({id:'harbour_'+s,minX:s*9-2.65,maxX:s*9+2.65,minZ:-4.6,maxZ:1.3,minY:0,maxY:6,blocksCamera:true}))],
   arte: [

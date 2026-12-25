@@ -84,3 +84,22 @@ El escenario de los juegos (`grand/stage.ts`) cambia el suelo que miden las coli
 ## Personajes (`src/figure`)
 
 `mesh.ts` crea el cuerpo con huesos, `head.ts` la cara y el pelo, `rig.ts` lo anima todo y `brain.ts` decide qué hace cada vecino. `brain.ts` no dibuja nada y se prueba sin navegador.
+
+## Segundo barrio de los mundos (`src/quarter`)
+
+Al norte de cada mundo hay un puente y otra plaza. `plan.ts` guarda la forma y los puestos; colisiones, decorado y botones salen de ahí.
+
+- **Ciencias**: Avenida de la Energía, de la hoguera a las olas, y una ciudad que hay que iluminar (`logic/zientzia.ts`).
+- **Historia**: Paseo de las Épocas, con ocho épocas contadas por quien las vivió (`logic/historia.ts`).
+- **Matemáticas**: Taller de Problemas, seis puestos con tres niveles y una torre sin fin (`logic/ku.ts`).
+- **Naturaleza**: doce huertas que crecen en tiempo real, compost y cocina (`logic/natura.ts`).
+- **Música**: diez instrumentos grabados y trece piezas para escuchar y mezclar (`music/`).
+
+## Francés y pantalla de móvil
+
+- **Place des Amis** (`src/french/`): plaza francesa con café, metro y mercado. Nueve conversaciones de tres frases (27 en total) en `talks.ts`; se responden montando la frase o hablando, si el navegador reconoce la voz. El progreso está en `progress.ts`.
+- **La cour des mots** (`src/quarter/logic/french.ts` y `scenes/french.tsx`): reloj, colores, números, frases y mapa de Francia.
+- El francés tiene además gran juego («Colette a dit»), juego de saltos, cartas del Correo del valle, puerta en el valle y punto en el mapa. No cuenta para las ocho escamas del dragón.
+- La música de la plaza es un vals propio, hecho con las grabaciones que se citan en `public/instruments/LICENSE.txt`.
+- **Móvil** (`src/ui/PhoneHud.tsx` y `phone.css`): cara, mapa, menú y mandos. Todo lo demás se abre al tocar. Se activa por debajo de 640 px de ancho o 540 px de alto.
+

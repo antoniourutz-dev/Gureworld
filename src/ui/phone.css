@@ -9,6 +9,9 @@
 .ph-face { position: relative; flex: none; width: 44px; height: 44px; border-radius: 50%; border: 2.5px solid #ffd561; background: #ffe9b8; }
 .ph-face svg { width: 100%; height: 100%; border-radius: 50%; }
 .ph-face b { position: absolute; right: -5px; bottom: -3px; min-width: 19px; padding: 0 4px; border-radius: 10px; background: #ffd561; color: #45270d; font: 900 12px/18px Nunito, sans-serif; text-align: center; }
+.ph-me > svg, .ph-zone { transition: opacity .25s; }
+.ph-me.small { padding: 0; background: none; backdrop-filter: none; }
+.ph-me.small > svg, .ph-me.small .ph-zone { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; }
 .ph-zone { min-width: 0; font-size: 15px; font-weight: 600; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ph-zone small { margin-left: 6px; font: 800 13px/1 Nunito, sans-serif; color: #ffe08a; white-space: nowrap; }
 .ph-top { top: calc(8px + env(safe-area-inset-top)); right: calc(8px + env(safe-area-inset-right)); display: flex; align-items: flex-start; gap: 8px; }
@@ -37,12 +40,14 @@
 .ph-sheet h2 { font-size: 21px; font-weight: 600; line-height: 1.15; }
 .ph-sheet header button { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; }
 .ph-sheet :focus-visible, .ph-me:focus-visible, .ph-menu:focus-visible, .ph-act:focus-visible { outline: 3px solid #ffd561; outline-offset: 1px; }
-.ph-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(76px, 1fr)); gap: 8px; overflow-y: auto; overscroll-behavior: contain; padding: 4px 0; }
+.ph-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; overflow-y: auto; overscroll-behavior: contain; padding: 4px 0; }
 .ph-grid button { min-height: 76px; padding: 8px 3px; display: grid; justify-items: center; align-content: center; gap: 5px; border-radius: 16px; background: #ffffff12; font-size: 14px; font-weight: 600; line-height: 1.1; }
 .ph-grid button.alert { background: #ffd561; color: #45270d; }
 .ph-grid svg { width: 26px; height: 26px; }
 .ph-guide { overflow-y: auto; overscroll-behavior: contain; display: grid; gap: 9px; padding: 4px 2px; }
 .ph-guide .world-guide-list { display: grid; }
+/* What is written above, or is still locked, is not repeated. */
+.ph-guide .city-hero > div:nth-child(2) > span, .ph-guide .world-guide-trip.shut:not(.open) { display: none; }
 .ph-guide .city-hero > button { width: 48px; height: 48px; }
 .ph-ride { position: fixed; z-index: 21; pointer-events: auto; right: calc(88px + env(safe-area-inset-right)); bottom: calc(26px + env(safe-area-inset-bottom)); width: 50px; height: 50px; border-radius: 50%; display: grid; place-items: center; background: #0f2f43b8; color: #a5f3fc; }
 .ph-ride.on { background: #67e8f9; color: #0d2236; }
@@ -76,13 +81,64 @@ body:has(.ph-me) :is(.sky-chip:not(.ready)) { display: none; }
 @media (prefers-reduced-motion: reduce) { .ph-sheet, .ph-act { animation: none; } }
 
 .ph-first {
-  position: fixed; z-index: 20; left: 50%; translate: -50% 0; top: calc(84px + env(safe-area-inset-top)); width: min(calc(100vw - 16px), 400px);
-  display: flex; align-items: center; gap: 9px; padding: 6px 4px 6px 10px; border-radius: 18px; pointer-events: auto;
-  background: #0f2f43c9; color: #fff8df; font: 700 14px/1.25 Nunito, sans-serif;
+  position: fixed; z-index: 20; left: 50%; translate: -50% 0; top: calc(84px + env(safe-area-inset-top)); max-width: calc(100vw - 16px);
+  width: max-content; display: flex; align-items: center; gap: 7px; min-height: 40px; padding: 0 2px 0 12px; border-radius: 20px; pointer-events: auto;
+  background: #0f2f43c9; color: #fff8df;
 }
+.ph-first.brief { animation: ph-brief 9s forwards; }
+@keyframes ph-brief { 94% { opacity: 1; visibility: visible; } 100% { opacity: 0; visibility: hidden; } }
 .ph-first > svg { flex: none; color: #ffd561; }
-.ph-first > div { flex: 1; min-width: 0; }
-.ph-first strong { display: block; font: 600 15.5px/1.2 Fredoka, Nunito, sans-serif; }
+.ph-first strong { font: 600 15px/1.2 Fredoka, Nunito, sans-serif; }
 .ph-first button { flex: none; width: 40px; height: 40px; display: grid; place-items: center; border-radius: 50%; }
-@media (orientation: landscape) { .ph-first { top: calc(8px + env(safe-area-inset-top)); width: 42vw; left: 48%; } }
-body:has(.sky-race) .ph-first { display: none; }
+@media (orientation: landscape) { .ph-first { top: calc(10px + env(safe-area-inset-top)); } }
+body:has(.sky-race) .ph-first, body:has(.ph-back) :is(.ph-first, .ph-stick, .ph-jump, .ph-ride, .ph-act, .ph-top, .ph-me) { opacity: 0; pointer-events: none; }
+
+/* Cards that open a game: what can be played now, and the rest in one small row. */
+@media (max-width: 640px), (max-height: 540px) {
+  body .grand-card { gap: 10px; padding: 18px; border-radius: 26px; }
+  body .grand-card h2 { font-size: 24px; }
+  body .grand-card p { font-size: 15.5px; line-height: 1.35; }
+  body .grand-round.close { top: 10px; right: 10px; }
+  body .grand-levels { grid-template-columns: 1fr 1fr; gap: 8px; }
+  body .grand-levels button:not(:disabled) { grid-column: 1 / -1; min-height: 54px; }
+  body .grand-levels button:disabled { min-height: 44px; padding: 4px 9px; gap: 7px; font-size: 14px; border-radius: 15px; }
+  body .grand-levels button:disabled i { width: 20px; height: 20px; background: none; }
+  body .grand-levels button:disabled .grand-stars, body .post-intro { display: none; }
+  body .saber-tip { animation: ph-brief 7s forwards; }
+  /* Listen and translate: the drawing is enough, the word stays for screen readers. */
+  body .grand-tools { margin-top: 5px; }
+  body .grand-tools button { width: 52px; justify-content: center; padding: 0; }
+  body .grand-tools button span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}
+@media (max-height: 540px) and (orientation: landscape) {
+  body .grand-back { padding-block: 8px; }
+  body .grand-card { width: min(520px, 100%); padding: 14px 18px; gap: 8px; }
+  body .grand-card .grand-stars svg { width: 20px; }
+  body .post-map { top: 62px; width: 128px; }
+  body .post-map b { font-size: 13px; }
+}
+
+/* Inner menus: the whole screen for one thing, without tabs or long texts. */
+@media (max-width: 640px), (max-height: 540px) {
+  .menus { padding: 0; align-items: stretch; }
+  .menus > .game-sheet { max-width: none; max-height: none; border: 0; border-radius: 0; padding-top: env(safe-area-inset-top); }
+  .menus > .game-sheet > div:first-child { padding: 8px 8px 8px 18px; }
+  .menus > .game-sheet > div:first-child button { width: 44px; height: 44px; display: grid; place-items: center; }
+  .menus > .game-sheet > div:last-child { flex: 1; padding: 14px 16px calc(18px + env(safe-area-inset-bottom)); }
+  .menus-extra, .menus-head { display: none !important; }
+  /* The mission under way first; the others, one line each. */
+  .menus div:has(> .menus-quests) { display: flex; flex-direction: column; gap: 18px; }
+  .menus div:has(> .menus-quests) > * { margin: 0; }
+  .menus-quests { order: 2; }
+  .menus-quests .grid > button { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 46px; padding: 6px 13px; }
+  .menus-quests .grid > button > div:first-child > span:first-child, .menus-quests .grid > button > div:last-child { display: none; }
+  .menus-quests .grid > button > div:first-child { order: 2; }
+  .menus-quests .grid > button > div:nth-child(2) { margin: 0; font-size: 15px; }
+  .menus-trips { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 9px; }
+  .menus-trips button { min-height: 56px; padding: 8px 12px; border-radius: 16px; text-align: left; font: 600 16px/1.15 Fredoka, Nunito, sans-serif; color: #10283d; background: color-mix(in srgb, var(--c) 20%, #fffaf0); border: 2px solid var(--c); }
+  .daily-sheet { padding: 16px; }
+  .daily-sheet > * + * { margin-top: 12px; }
+  .daily-goal { flex-direction: column; align-items: stretch; padding: 11px; gap: 9px; }
+  .daily-goal p, .daily-sheet > div:first-child p { display: none; }
+  .daily-goal > button { justify-content: center; min-height: 44px; }
+}

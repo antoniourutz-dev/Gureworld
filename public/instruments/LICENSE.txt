@@ -9,5 +9,6 @@ Original recordings, as listed by the project:
 bass: Karoryfer. cello: Freesound, flcellogrl, "Real cello notes". saxophone: Karoryfer.
 flute, harp, piano, trumpet, violin, xylophone: Versilian Studios Chamber Orchestra 2 (Community Edition).
 acoustic guitar: University of Iowa Electronic Music Studios.
+harmonium (in the waltz of the French square): from the same collection; it does not name the recording it comes from on its main page.
 
 Changes: some of the notes were chosen, trimmed to three seconds or less, turned to mono and compressed again.

@@ -9,7 +9,7 @@ import { studioInfo } from '../play/model';
 import { Lantern } from '../valley/Lantern';
 import { storyFor } from '../valley/stories';
 import { lights } from '../valley/learning';
-import { ChevronRight, Egg, Footprints, Hand, Trophy } from 'lucide-react';
+import { ChevronRight, Signpost, Egg, Footprints, Hand, Trophy } from 'lucide-react';
 import { funIds, starSum, type GrandId } from '../grand/progress';
 import type { FunId } from '../types/world';
 import { postTitle, titles as grandTitles } from '../grand/titles';
@@ -88,7 +88,9 @@ import { PhotoPostcardModal, captureStorybookPostcard } from './PhotoPostcardMod
 import { OnboardingGuide, type OnboardingProgress } from './OnboardingGuide';
 import { DailyAdventureModal } from './DailyAdventureModal';
 import { WorldGuide, worldSteps } from './WorldGuide';
-import { isQuarter, quarterDoor, quarterNames } from '../quarter/plan';
+import { isQuarter, quarterDoor, quarterHints, quarterNames } from '../quarter/plan';
+import { quarterDone } from '../quarter/progress';
+import { phrases } from '../french/progress';
 import { PhoneHud, type PhoneItem } from './PhoneHud';
 import { usePhone } from './usePhone';
 import { isleNames } from '../sky/names';
@@ -192,6 +194,7 @@ interface WorldUIProps {
   onDismissCelebration: () => void;
   isTransitioning: boolean;
   onInteract: () => void;
+  onKimu: () => void;
   onToggleHoverboard: () => void;
   onPickVehicle: (id: VehicleId) => void;
   onEmote: () => void;
@@ -302,6 +305,7 @@ export const WorldUI: React.FC<WorldUIProps> = ({
   onDismissCelebration,
   isTransitioning,
   onInteract,
+  onKimu,
   onToggleHoverboard,
   onPickVehicle,
   onEmote,
@@ -457,6 +461,14 @@ export const WorldUI: React.FC<WorldUIProps> = ({
               }}
             />
   );
+  const goQuarter = () => {
+    const r = runtimeRef.current;
+    r.hoverboardActive = false;
+    r.teleportQueue = { x: quarterDoor.x, y: 0, z: quarterDoor.z, yaw: quarterDoor.yaw };
+    r.cameraYaw = 0;
+  };
+  /** The two worlds where a language is spoken. */
+  const tongue = gameState.narrative.scene === 'english' || gameState.narrative.scene === 'french' ? gameState.narrative.scene : null;
   const tracker = (
     <>
           <div className="city-hero">
@@ -490,36 +502,43 @@ export const WorldUI: React.FC<WorldUIProps> = ({
               p={gameState.pedagogical}
               onStep={(step) => step === 'grand' ? onGrand(world) : step === 'jump' ? onGrand(`jauzi_${world}`) : (step === 'lab' ? hub.open(world) : onAdventure(step === 'story' ? world : step === 'chest' ? 'beacon' : 'studio'))}
               onGrand={onGrand}
-              onQuarter={() => {
-                const r = runtimeRef.current;
-                r.hoverboardActive = false;
-                r.teleportQueue = { x: quarterDoor.x, y: 0, z: quarterDoor.z, yaw: quarterDoor.yaw };
-                r.cameraYaw = 0;
-              }}
+              onQuarter={goQuarter}
               onStations={() => onAdventure('stations')}
               onPostals={() => onOpenPostalStudio()}
             />
           )}
-          {(gameState.narrative.scene === 'english' || (gameState.narrative.scene === 'exterior' && (phone || !onboardingActive))) && !anyModalOpen && !isTransitioning && (
-            <button className="world-guide-next" data-testid="grand-open" onClick={() => onGrand(gameState.narrative.scene === 'english' ? 'english' : 'post')}>
-              {gameState.narrative.scene === 'english' ? <Trophy size={24} /> : <Mail size={24} />}
+          {(tongue || (gameState.narrative.scene === 'exterior' && (phone || !onboardingActive))) && !anyModalOpen && !isTransitioning && (
+            <button className="world-guide-next" data-testid="grand-open" onClick={() => onGrand(tongue ?? 'post')}>
+              {tongue ? <Trophy size={24} /> : <Mail size={24} />}
               <span>
                 <small>{translator(language)('Gran juego', 'Joko handia', 'Big game')}</small>
-                {gameState.narrative.scene === 'english' ? grandTitles.english[language] : postTitle[language]}
+                {tongue ? grandTitles[tongue][language] : postTitle[language]}
               </span>
               <ChevronRight size={20} />
             </button>
           )}
-          {gameState.narrative.scene === 'english' && !anyModalOpen && !isTransitioning && (
-            <button className="world-guide-trip" data-testid="jump-open" onClick={() => onGrand('jauzi_english')}>
+          {tongue && !anyModalOpen && !isTransitioning && (
+            <button className="world-guide-trip" data-testid="jump-open" onClick={() => onGrand(`jauzi_${tongue}`)}>
               <Footprints size={22} />
               <span>
-                {grandTitles.jauzi_english[language]}
-                <small>{starSum(gameState.pedagogical.grand, 'jauzi_english')}/9 ★</small>
+                {grandTitles[`jauzi_${tongue}`][language]}
+                <small>{starSum(gameState.pedagogical.grand, `jauzi_${tongue}`)}/9 ★</small>
               </span>
             </button>
           )}
-          {gameState.narrative.scene === 'english' && !anyModalOpen && !isTransitioning && (
+          {tongue === 'french' && !anyModalOpen && !isTransitioning && (
+            <>
+              <button className="world-guide-trip quarter" data-testid="world-quarter" onClick={goQuarter}>
+                <Signpost size={22} />
+                <span>
+                  {quarterNames.french[language]}
+                  <small>{quarterHints.french[language]} · {quarterDone('french', gameState.pedagogical).join('/')}</small>
+                </span>
+              </button>
+              <p className="tongue-talks"><MessageCircle size={18} /> Colette, Hugo, Zoé · {phrases(gameState.pedagogical.french)}/27</p>
+            </>
+          )}
+          {tongue === 'english' && !anyModalOpen && !isTransitioning && (
             <button className="world-guide-trip" data-testid="world-saber" onClick={() => onGrand('saber_english')}>
               <Telescope size={22} />
               <span>
@@ -551,7 +570,7 @@ export const WorldUI: React.FC<WorldUIProps> = ({
             </details>
           )}
           {gameState.narrative.scene === 'arcade' && !anyModalOpen && !isTransitioning && <ArcadeGuide grand={gameState.pedagogical.grand} lang={language} onOpen={onFun} />}
-          {!guide&&(phone||!onboardingActive)&&gameState.narrative.scene!=='arcade'&&gameState.narrative.scene!=='english'&&gameState.narrative.scene!==world&&(<button
+          {!guide&&(phone||!onboardingActive)&&gameState.narrative.scene!=='arcade'&&!tongue&&gameState.narrative.scene!==world&&(<button
             type="button"
             onClick={() => onOpenMenu('missions')}
             className="w-full text-left pt-1.5 border-t border-amber-100/20 group"
@@ -581,6 +600,8 @@ export const WorldUI: React.FC<WorldUIProps> = ({
       ? `${worldSteps(world, gameState.pedagogical, language).reduce((n, s) => n + s.done, 0)}/18`
       : here === 'english'
         ? `${spoken(gameState.pedagogical.voyage)}/27`
+        : here === 'french'
+        ? `${phrases(gameState.pedagogical.french)}/27`
         : here === 'exterior' && questDistanceMeters !== null && !activeQuest.isPaused
           ? `${questDistanceMeters} m`
           : undefined;
@@ -588,10 +609,11 @@ export const WorldUI: React.FC<WorldUIProps> = ({
     { id: 'daily', main: true, icon: dailyChestReady ? <Gift /> : <Sparkles />, label: `${tr('Hoy', 'Gaur', 'Today')} ${dailyDoneCount}/${dailyGoals.length}`, go: onOpenDailyAdventure, alert: dailyChestReady },
     { id: 'missions', main: true, icon: <Backpack />, label: tr('Misiones', 'Misioak', 'Missions'), go: () => onOpenMenu('missions') },
     { id: 'travel', main: true, icon: <MapPin />, label: tr('Viajar', 'Bidaiatu', 'Travel'), go: () => onOpenMenu('travel') },
-    { id: 'valley', main: true, icon: <MapIcon />, label: tr('Mapa del valle', 'Haraneko mapa', 'Valley map'), go: onMap },
+    { id: 'valley', icon: <MapIcon />, label: tr('Mapa del valle', 'Haraneko mapa', 'Valley map'), go: onMap },
     { id: 'style', main: true, icon: <Palette />, label: ui.dockStyle, go: () => onOpenMenu('style') },
     { id: 'settings', main: true, icon: <Pause />, label: tr('Ajustes', 'Ezarpenak', 'Settings'), go: () => onOpenMenu('settings') },
-    { id: 'photo', main: true, icon: <Camera />, label: tr('Foto', 'Argazkia', 'Photo'), go: handleCapturePostcard },
+    { id: 'photo', icon: <Camera />, label: tr('Foto', 'Argazkia', 'Photo'), go: handleCapturePostcard },
+    { id: 'kimu', icon: <MessageCircle />, label: 'Kimu', go: onKimu },
     { id: 'shop', icon: <ShoppingBag />, label: ui.dockShop, go: () => onOpenMenu('shop') },
     { id: 'badges', icon: <Award />, label: tr('Insignias', 'Intsigniak', 'Badges'), go: () => onOpenMenu('inventory') },
     { id: 'stories', icon: <BookOpen />, label: ui.dockStories, go: onOpenStorybook },
@@ -646,7 +668,7 @@ export const WorldUI: React.FC<WorldUIProps> = ({
           items={phoneItems}
           guide={tracker}
           radar={gameState.narrative.scene === 'exterior' ? radar : undefined}
-          act={hud.nearestTarget && !garageOpen ? { label: hud.nearestTarget.label, icon: React.createElement(getInteractAccent(hud.nearestTarget.type).Icon, { size: 21 }), color: getInteractAccent(hud.nearestTarget.type).color, go: onInteract } : undefined}
+          act={hud.nearestTarget && !garageOpen && (hud.nearestTarget.type !== 'kimu' || (here === 'exterior' && !gameState.narrative.talkedToKimuIntro)) ? { label: hud.nearestTarget.label, icon: React.createElement(getInteractAccent(hud.nearestTarget.type).Icon, { size: 21 }), color: getInteractAccent(hud.nearestTarget.type).color, go: onInteract } : undefined}
           blocked={anyModalOpen || isTransitioning}
           ride={
             gameState.narrative.scene !== 'exterior' ? undefined : (

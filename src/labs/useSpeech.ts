@@ -18,7 +18,7 @@ type Browser = Window & {
   SpeechRecognition?: new () => Recognition;
   webkitSpeechRecognition?: new () => Recognition;
 };
-export function useSpeech(lang: AppLanguage, accept: (s: string) => void) {
+export function useSpeech(lang: AppLanguage, accept: (s: string) => void, tongue: 'en-GB' | 'fr-FR' = 'en-GB') {
   const t = translator(lang),
     api = window as Browser;
   const ASR = api.SpeechRecognition || api.webkitSpeechRecognition;
@@ -74,13 +74,13 @@ export function useSpeech(lang: AppLanguage, accept: (s: string) => void) {
     const id = serial.current;
     try {
       const u = new SpeechSynthesisUtterance(line);
-      u.lang = 'en-GB';
+      u.lang = tongue;
       u.rate = slow ? 0.64 : 0.91;
-      const voices = window.speechSynthesis.getVoices().filter((v) => v.lang.startsWith('en'));
+      const voices = window.speechSynthesis.getVoices().filter((v) => v.lang.startsWith(tongue.slice(0, 2)));
       u.voice =
-        voices.find((v) => v.localService && v.lang === 'en-GB') ??
+        voices.find((v) => v.localService && v.lang === tongue) ??
         voices.find((v) => v.localService) ??
-        voices.find((v) => v.lang === 'en-GB') ??
+        voices.find((v) => v.lang === tongue) ??
         null;
       const timer = setTimeout(() => {
         if (id === serial.current) {
@@ -119,7 +119,7 @@ export function useSpeech(lang: AppLanguage, accept: (s: string) => void) {
     let got = false;
     try {
       const a = new ASR();
-      a.lang = 'en-GB';
+      a.lang = tongue;
       a.continuous = false;
       a.interimResults = false;
       a.maxAlternatives = 1;

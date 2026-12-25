@@ -7,6 +7,7 @@ import { quarterDoor, type QuarterId } from './quarter/plan';
 import { NowPlaying } from './quarter/Music';
 import { silence } from './quarter/music/band';
 import { tellQuarter, usePlaying } from './quarter/store';
+import { spots, type SpotId } from './french/talks';
 import { QuarterPlay } from './quarter/QuarterPlay';
 import { stage, stageY } from './grand/stage';
 import { onHead } from './systems/wardrobe';
@@ -178,10 +179,11 @@ function getLocalizedSignDialogue(key: string, lang: AppLanguage): DialogueSessi
 
 const GrandPlay=lazy(()=>import('./grand/GrandPlay').then(m=>({default:m.GrandPlay})));
 const SaberPlay=lazy(()=>import('./saber/SaberPlay').then(m=>({default:m.SaberPlay})));
+const TalkPlay=lazy(()=>import('./french/TalkPlay').then(m=>({default:m.TalkPlay})));
 const PostPlay=lazy(()=>import('./grand/PostPlay').then(m=>({default:m.PostPlay})));
 export default function App({ gameState, setGameState, onMap,onPickHero,initialRun,initialWorld }: {
   onPickHero: () => void;
-  initialWorld: WorldId | 'english' | null;
+  initialWorld: WorldId | 'english' | 'french' | null;
   initialRun:Run|null;
   gameState: SavedGameState;
   setGameState: React.Dispatch<React.SetStateAction<SavedGameState>>;
@@ -194,7 +196,7 @@ export default function App({ gameState, setGameState, onMap,onPickHero,initialR
   /** A big game or the valley post. It owns the screen and the keys while it is open. */
   const [grand,setGrand]=useState<GrandId|'post'|InsideId|null>(null);
   const inside=insideOf(grand);
-  const [stand,setStand]=useState<{id:QuarterId;i:number}|null>(null);
+  const [stand,setStand]=useState<{id:QuarterId|'talk';i:number}|null>(null);
   const leaveQuarterStand=useCallback(()=>setStand(null),[]);
   const [nest,setNest]=useState(false);
   const closeNest=useCallback(()=>setNest(false),[]);
@@ -502,7 +504,7 @@ export default function App({ gameState, setGameState, onMap,onPickHero,initialR
         nextScene === 'zientzia' ||
         nextScene === 'natura' ||
         nextScene === 'historia' ||
-        nextScene === 'english'||nextScene === 'arte';
+        nextScene === 'french' || nextScene === 'english'||nextScene === 'arte';
 
       window.setTimeout(() => {
         runtimeRef.current.scene = nextScene;
@@ -1619,6 +1621,9 @@ export default function App({ gameState, setGameState, onMap,onPickHero,initialR
           setStand({ id: id as QuarterId, i: +i });
           break;
         }
+        case 'talk':
+          setStand({ id: 'talk', i: spots.indexOf(target.payload as SpotId) });
+          break;
         case 'nest':
           setNest(true);
           break;
@@ -2843,7 +2848,7 @@ export default function App({ gameState, setGameState, onMap,onPickHero,initialR
         equip={equipped=>setGameState(g=>({...g,pedagogical:{...g.pedagogical,atlas:{...g.pedagogical.atlas,equipped}}}))}
         launch={r=>{setAtlasOpen(false);setRun(r)}}/>}
       {!grand&&!run&&songIndex===null&&dedication===null&&<SkyPlay sky={gameState.pedagogical.sky} lang={language} rt={runtimeRef}
-        hidden={overlayOpen||isTransitioning} outdoors={gameState.narrative.scene==='exterior'} nest={nest} closeNest={closeNest} lock={setSkyLocked}
+        hidden={overlayOpen||isTransitioning||!!stand} outdoors={gameState.narrative.scene==='exterior'} nest={nest} closeNest={closeNest} lock={setSkyLocked}
         begin={()=>setGameState(g=>({...g,pedagogical:startDragon(g.pedagogical)}))} crown={()=>setGameState(g=>({...g,pedagogical:crownDragon(g.pedagogical)}))}
         travel={skyTravel} fly={()=>handlePickVehicle(gameState.pedagogical.sky.dragon.crowned?'herensuge':'hegazkina')} riding={hud.hoverboardActive?runtimeRef.current.vehicle:null}/>}
       {inside?<Suspense fallback={null}><SaberPlay id={inside} sky={gameState.pedagogical.sky} lang={language} rt={runtimeRef} touch={gameState.preferences.showTouchControls}
@@ -2857,7 +2862,7 @@ export default function App({ gameState, setGameState, onMap,onPickHero,initialR
         :<GrandPlay id={grand as GrandId} grand={gameState.pedagogical.grand} lang={language} rt={runtimeRef} touch={gameState.preferences.showTouchControls}
           lock={setAtlasLocked} leave={leaveGrand}
           score={r=>{const out=scoreGrand(gameStateRef.current.pedagogical,r);setGameState(g=>({...g,pedagogical:scoreGrand(g.pedagogical,r).next}));creditDailyGoal('study');return out;}} wear={handleUpdateAvatar}/>}
-      </Suspense>:stand?<QuarterPlay id={stand.id} stand={stand.i} p={gameState.pedagogical} lang={language} rt={runtimeRef} close={leaveQuarterStand} solve={handleSolve} commit={commitLearning}/>
+      </Suspense>:stand?.id==='talk'?<Suspense fallback={null}><TalkPlay i={stand.i} p={gameState.pedagogical} lang={language} rt={runtimeRef} commit={commitLearning} close={leaveQuarterStand}/></Suspense>:stand?<QuarterPlay id={stand.id} stand={stand.i} p={gameState.pedagogical} lang={language} rt={runtimeRef} close={leaveQuarterStand} solve={handleSolve} commit={commitLearning}/>
       :run?(!isTransitioning&&gameState.narrative.scene===expeditionScene&&
       <AtlasPlay key={run.n+'-'+run.day} rt={runtimeRef} run={run} atlas={atlas} lang={language}
         lock={setAtlasLocked} book={()=>setAtlasOpen(true)} leave={()=>{setRun(null);setCelebration(null)}}
@@ -2954,6 +2959,7 @@ export default function App({ gameState, setGameState, onMap,onPickHero,initialR
         onDismissCelebration={dismissCelebration}
         isTransitioning={isTransitioning}
         onInteract={handleInteract}
+        onKimu={openKimuDialogue}
         onToggleHoverboard={handleToggleHoverboard}
         onEmote={handleEmote}
         onPickVehicle={handlePickVehicle}

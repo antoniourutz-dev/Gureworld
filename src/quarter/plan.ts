@@ -4,7 +4,7 @@ import { tx, type Text } from '../grand/logic/util';
  * Second quarter of the worlds that have one: a big round square beyond a bridge, north of the first.
  * Collisions, scenery and drawing all read the shape from here.
  */
-export const quarterIds = ['zientzia', 'historia', 'ku', 'natura', 'doinu'] as const;
+export const quarterIds = ['zientzia', 'historia', 'ku', 'natura', 'doinu', 'french'] as const;
 export type QuarterId = (typeof quarterIds)[number];
 export const isQuarter = (s: string): s is QuarterId => (quarterIds as readonly string[]).includes(s);
 export const mainRim = 21.5;
@@ -35,6 +35,7 @@ export const standsOf: Record<QuarterId, StandAt[]> = {
     { x: 17.5, z: square.z + 9.5, r: 1.7 },
   ],
   doinu: [...ring(10, 19.5, 2), { x: 0, z: square.z - 3, r: 5.6 }],
+  french: [...ring(4, 17.5, 3.1, 1.05), middle(5)],
 };
 export const quarterNames: Record<QuarterId, Text> = {
   zientzia: tx('Avenida de la Energía', 'Energiaren Etorbidea', 'Energy Avenue'),
@@ -42,12 +43,14 @@ export const quarterNames: Record<QuarterId, Text> = {
   ku: tx('Taller de Problemas', 'Problemen Tailerra', 'Problem Workshop'),
   natura: tx('Las Huertas', 'Baratzeak', 'The Gardens'),
   doinu: tx('El Auditorio', 'Auditorioa', 'The Auditorium'),
+  french: tx('La cour des mots', 'La cour des mots', 'La cour des mots'),
 };
 export const quarterHints: Record<QuarterId, Text> = {
   zientzia: tx('De la hoguera a las olas: haz tu propia electricidad', 'Sutik olatuetara: egin zure elektrizitatea', 'From fire to waves: make your own electricity'),
   historia: tx('Habla con gente de ocho épocas y usa sus inventos', 'Hitz egin zortzi arotako jendearekin eta erabili haien asmakizunak', 'Talk to people from eight ages and use their inventions'),
   ku: tx('Problemas nuevos cada vez, a tu nivel', 'Problema berriak aldiro, zure mailan', 'New problems every time, at your level'),
   natura: tx('Siembra, riega y recoge tu cosecha', 'Erein, ureztatu eta bildu zure uzta', 'Sow, water and gather your harvest'),
+  french: tx('Relojes, colores y números en francés', 'Erlojuak, koloreak eta zenbakiak frantsesez', 'Clocks, colours and numbers in French'),
   doinu: tx('Diez instrumentos y música para escuchar', 'Hamar musika-tresna eta entzuteko musika', 'Ten instruments and music to listen to'),
 };
 /** Where the quick way there leaves the player, looking north. */

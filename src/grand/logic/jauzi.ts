@@ -1,7 +1,7 @@
 import { facts } from './facts';
 import { pick, recallFirst, shuffle, tx, type Rng, type Text } from './util';
 
-export const jauziWorlds = ['ku', 'doinu', 'bira', 'zientzia', 'natura', 'historia', 'arte', 'english'] as const;
+export const jauziWorlds = ['ku', 'doinu', 'bira', 'zientzia', 'natura', 'historia', 'arte', 'english', 'french'] as const;
 export type JauziWorld = (typeof jauziWorlds)[number];
 export interface Hop {
   key: string;
@@ -13,7 +13,7 @@ export interface Hop {
   /** Sounds to play with the question: semitones above middle Do, one after another. */
   sound?: number[];
   /** Language of the labels when it is not the player's own. */
-  voice?: 'eu-ES' | 'en-GB';
+  voice?: 'eu-ES' | 'en-GB' | 'fr-FR';
 }
 const same = (s: string | number) => tx(String(s), String(s), String(s));
 const int = (r: Rng, a: number, b: number) => a + Math.floor(r() * (b - a + 1));
@@ -144,6 +144,33 @@ function english(level: number, r: Rng, misses: string[]): Hop {
   const [now, then] = pick(r, past.filter((x) => misses.includes(x[0]))) ?? pick(r, past);
   return hop(r, now, tx(`Ayer: «Yesterday I … » (${now})`, `Atzo: «Yesterday I … » (${now})`, `“Yesterday I …” (${now})`), same(then), [same(now + (now.endsWith('e') ? 'd' : 'ed')), same(now + (now === 'go' ? 'es' : 's'))], tx(`«${now}» es irregular: ${now} → ${then}.`, `«${now}» irregularra da: ${now} → ${then}.`, `“${now}” is irregular: ${now} → ${then}.`), { voice });
 }
+/** Picture, article, noun, Spanish, Basque, English. Half of them change gender on the way from Spanish. */
+const mots = [['🍎', 'une', 'pomme', 'una manzana', 'sagar bat', 'an apple'], ['🐱', 'un', 'chat', 'un gato', 'katu bat', 'a cat'], ['🏠', 'une', 'maison', 'una casa', 'etxe bat', 'a house'], ['📖', 'un', 'livre', 'un libro', 'liburu bat', 'a book'], ['🚗', 'une', 'voiture', 'un coche', 'auto bat', 'a car'], ['🥖', 'un', 'pain', 'un pan', 'ogi bat', 'a loaf of bread'], ['🌙', 'une', 'lune', 'una luna', 'ilargi bat', 'a moon'], ['🧀', 'un', 'fromage', 'un queso', 'gazta bat', 'a cheese'], ['🌳', 'un', 'arbre', 'un árbol', 'zuhaitz bat', 'a tree'], ['🚲', 'un', 'vélo', 'una bici', 'bizikleta bat', 'a bike'], ['🌸', 'une', 'fleur', 'una flor', 'lore bat', 'a flower'], ['🐟', 'un', 'poisson', 'un pez', 'arrain bat', 'a fish'], ['🔑', 'une', 'clé', 'una llave', 'giltza bat', 'a key'], ['🥛', 'un', 'lait', 'una leche', 'esne bat', 'a milk'], ['👞', 'une', 'chaussure', 'un zapato', 'zapata bat', 'a shoe'], ['🦷', 'une', 'dent', 'un diente', 'hortz bat', 'a tooth']];
+/** être, avoir, aller */
+const verbes: [string, [string, string, string]][] = [['Je', ['suis', 'ai', 'vais']], ['Tu', ['es', 'as', 'vas']], ['Elle', ['est', 'a', 'va']], ['Nous', ['sommes', 'avons', 'allons']], ['Vous', ['êtes', 'avez', 'allez']], ['Ils', ['sont', 'ont', 'vont']]];
+function french(level: number, r: Rng, misses: string[]): Hop {
+  const voice = 'fr-FR' as const;
+  if (level < 2) {
+    const pool = level ? mots.filter((x) => x[2] !== 'lait' && x[2] !== 'pain') : mots,
+      w = pick(r, pool.filter((x) => misses.includes(x[2])).concat(pool.filter((x) => misses.includes(x[2])).length ? [] : pool));
+    if (level === 0) {
+      const bad = shuffle(r, mots.filter((x) => x !== w)).slice(0, 2);
+      return hop(r, w[2], tx(`${w[0]} ¿Cómo se dice en francés?`, `${w[0]} Nola esaten da frantsesez?`, `${w[0]} What is it in French?`), same(w[2]), bad.map((x) => same(x[2])), tx(`${w[1]} ${w[2]} = ${w[3]}`, `${w[1]} ${w[2]} = ${w[4]}`, `${w[1]} ${w[2]} = ${w[5]}`), { voice });
+    }
+    const vowel = /^[aeiouhéâ]/.test(w[2]);
+    // Before a vowel both articles become l’, so those are asked with un and une.
+    const good = vowel ? w[1] : w[1] === 'un' ? 'le' : 'la',
+      bad = vowel ? [w[1] === 'un' ? 'une' : 'un', 'des'] : [w[1] === 'un' ? 'la' : 'le', 'les'];
+    return hop(r, w[2], same(`${w[0]} … ${w[2]}`), same(good), bad.map(same), tx(`${good} ${w[2]}. En francés no siempre coincide con el español: apréndelo con su artículo.`, `${good} ${w[2]}. Frantsesez izenek generoa dute: ikasi artikuluarekin.`, `${good} ${w[2]}. French nouns have a gender: learn them with their article.`), { voice });
+  }
+  const k = int(r, 0, 2),
+    v = pick(r, verbes),
+    name = ['être', 'avoir', 'aller'][k],
+    end = ['à l’école.', 'faim.', 'au parc.'][k],
+    ask = `${v[0] === 'Je' && k === 1 ? 'J’' : v[0] + ' '}… ${end} (${name})`;
+  const wrong = [...new Set([...v[1], ...verbes.map((x) => x[1][k])])].filter((x) => x !== v[1][k]);
+  return hop(r, name + v[0], same(ask), same(v[1][k]), shuffle(r, wrong).slice(0, 2).map(same), tx(`${name}: ${verbes.map((x) => x[1][k]).join(', ')}.`, `${name}: ${verbes.map((x) => x[1][k]).join(', ')}.`, `${name}: ${verbes.map((x) => x[1][k]).join(', ')}.`), { voice });
+}
 export const hops = 7;
 export function jauziHops(world: JauziWorld, level: number, misses: string[], r: Rng): Hop[] {
   if (world === 'zientzia' || world === 'natura' || world === 'historia' || world === 'arte')
@@ -155,7 +182,7 @@ export function jauziHops(world: JauziWorld, level: number, misses: string[], r:
       return { ...make(r), key };
     });
   }
-  const make = world === 'doinu' ? () => music(level, r) : world === 'bira' ? () => euskara(level, r, misses) : () => english(level, r, misses);
+  const make = world === 'doinu' ? () => music(level, r) : world === 'bira' ? () => euskara(level, r, misses) : world === 'french' ? () => french(level, r, misses) : () => english(level, r, misses);
   const out: Hop[] = [];
   for (let guard = 0; out.length < hops; guard++) {
     const h = make();

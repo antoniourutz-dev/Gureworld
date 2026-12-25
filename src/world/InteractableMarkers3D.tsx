@@ -118,7 +118,7 @@ const MarkerItem: React.FC<MarkerItemProps> = ({
     // Match the exit arch. Its invisible hit surface must not intercept taps behind the player.
     const exitBehind = target.type==='door_exit' && state.camera.position.z >= tz-.65 && state.camera.matrixWorld.elements[10]>0;
     if(rootRef.current){
-      rootRef.current.visible = !exitBehind && !runtimeRef.current.closeUp && runtimeRef.current.festivalStart === null;
+      rootRef.current.visible = !exitBehind && !runtimeRef.current.closeUp && !runtimeRef.current.shot && runtimeRef.current.festivalStart === null;
       if(exitBehind) return;
     }
     const dx = p.x - tx;

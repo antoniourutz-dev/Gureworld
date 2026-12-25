@@ -15,6 +15,7 @@ const AMBIENCE_PROFILE: Record<
   SceneId,
   { filterType: BiquadFilterType; freq: number; q: number; lfoHz: number; lfoDepth: number; gain: number }
 > = {
+  french: { filterType: 'lowpass', freq: 420, q: 0.7, lfoHz: 0.1, lfoDepth: 110, gain: 0.04 },
   english: { filterType: 'lowpass', freq: 340, q: 0.9, lfoHz: 0.13, lfoDepth: 145, gain: 0.058 },
   exterior: { filterType: 'bandpass', freq: 470, q: 0.75, lfoHz: 0.08, lfoDepth: 110, gain: 0.04 },
   natura: { filterType: 'bandpass', freq: 520, q: 0.85, lfoHz: 0.09, lfoDepth: 125, gain: 0.044 },

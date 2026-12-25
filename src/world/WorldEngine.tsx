@@ -47,6 +47,7 @@ import { InteractableMarkers3D } from './InteractableMarkers3D';
 import type { Atlas, Run } from '../systems/Atlas';
 import { LivingWorld } from './LivingWorld';
 import { isQuarter } from '../quarter/plan';
+const Place = React.lazy(() => import('../french/Place').then((m) => ({ default: m.Place })));
 import { Quarter } from '../quarter/Quarter';
 import { TrailScene } from './TrailScene';
 import { WorldRuntimeState } from './RuntimeBridge';
@@ -388,7 +389,7 @@ const SceneContents: React.FC<{
         onPortalEnter={onPortalEnter}
         onPortalReturn={onPortalReturn}
       />
-      {sceneId !== 'arte' && sceneId !== 'english' && (
+      {sceneId !== 'arte' && sceneId !== 'english' && sceneId !== 'french' && (
         <LivingWorld
           key={sceneId}
           scene={sceneId}
@@ -464,6 +465,8 @@ const SceneContents: React.FC<{
             ownedShopIds={ownedShopIds}
             gallery={gallery}
           />
+        ) : sceneId === 'french' ? (
+          <Place french={learned.french} lang={language} low={isSoftwareGl || graphicsQuality === 'low'} rt={runtimeRef} shadow={textures.contactShadow} />
         ) : sceneId === 'english' ? (
           <Harbour
             v={voyage}

@@ -543,7 +543,7 @@ export const BasqueCityScene: React.FC<BasqueCitySceneProps> = ({
     );
     const dirEast = createSignTexture(
       language === 'eu' ? 'IBAIERTZA' : language === 'en' ? 'RIVERSIDE' : 'RIBERA',
-      language === 'eu' ? 'Ingelesa · Artea · Zientziak' : language === 'en' ? 'English · Art · Science' : 'Inglés · Arte · Ciencias',
+      language === 'eu' ? 'Hizkuntzak · Artea · Zientziak' : language === 'en' ? 'Languages · Art · Science' : 'Idiomas · Arte · Ciencias',
       '#f59e0b'
     );
     const dirSouth = createSignTexture(
@@ -558,6 +558,11 @@ export const BasqueCityScene: React.FC<BasqueCitySceneProps> = ({
       zientzia,
       natura,
       historia,
+      french: createSignTexture(
+        language === 'eu' ? 'FRANTSESA' : language === 'en' ? 'FRENCH' : 'FRANCÉS',
+        language === 'eu' ? 'Hitz egin Colette-kin' : language === 'en' ? 'Speak with Colette' : 'Habla con Colette',
+        places.french.color
+      ),
       english: createSignTexture(
         language === 'eu' ? 'INGELESA' : language === 'en' ? 'ENGLISH' : 'INGLÉS',
         language === 'eu' ? 'Hitz egin Pip-ekin' : language === 'en' ? 'Speak with Pip' : 'Habla con Pip',

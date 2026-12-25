@@ -155,7 +155,7 @@ export const DailyAdventureModal: React.FC<DailyAdventureModalProps> = ({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="game-sheet bg-[#fffaf0] rounded-[28px] border-4 border-[#10283d] shadow-2xl w-full max-w-xl max-h-[90dvh] overflow-y-auto p-5 sm:p-6 text-[#10283d] space-y-5">
+      <div className="game-sheet daily-sheet bg-[#fffaf0] rounded-[28px] border-4 border-[#10283d] shadow-2xl w-full max-w-xl max-h-[90dvh] overflow-y-auto p-5 sm:p-6 text-[#10283d] space-y-5">
         {/* Header */}
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
@@ -205,7 +205,7 @@ export const DailyAdventureModal: React.FC<DailyAdventureModalProps> = ({
             return (
               <div
                 key={goal.id}
-                className={`rounded-2xl p-3.5 border transition-colors flex items-center justify-between gap-3 ${
+                className={`daily-goal rounded-2xl p-3.5 border transition-colors flex items-center justify-between gap-3 ${
                   done
                     ? 'bg-emerald-100 border-emerald-600/60'
                     : 'bg-[#efe4cc] border-[#10283d]/15 hover:border-amber-600/60'
@@ -287,7 +287,7 @@ export const DailyAdventureModal: React.FC<DailyAdventureModalProps> = ({
         </div>
 
         {/* 3D Biome Wonders Discovery Tracker */}
-        <div className="pt-2 border-t border-[#10283d]/15 space-y-2">
+        <div className="menus-extra pt-2 border-t border-[#10283d]/15 space-y-2">
           <div className="flex items-center justify-between gap-2">
             <div>
               <h3 className="font-display text-[16px] font-bold text-[#10283d] flex items-center gap-1.5">

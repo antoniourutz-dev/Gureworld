@@ -6,7 +6,7 @@ import { Artistak } from './games/Artistak';
 import { Bizia, Egipto, Makinak } from './games/Bidaia';
 import { Bira } from './games/Bira';
 import { Doinu } from './games/Doinu';
-import { English } from './games/English';
+import { English, French } from './games/English';
 import { Historia } from './games/Historia';
 import { jauziGames } from './games/Jauzi';
 import { Ku } from './games/Ku';
@@ -18,7 +18,7 @@ import type { GrandId } from './progress';
 import { closeStage, openStage, stageY } from './stage';
 import { Round, useView, type View } from './store';
 
-const games: Record<GrandId, (p: GameProps) => React.ReactNode> = { ku: Ku, doinu: Doinu, bira: Bira, zientzia: Zientzia, natura: Natura, historia: Historia, arte: Arte, english: English, artistak: Artistak, egipto: Egipto, makinak: Makinak, bizia: Bizia, ...jauziGames };
+const games: Record<GrandId, (p: GameProps) => React.ReactNode> = { ku: Ku, doinu: Doinu, bira: Bira, zientzia: Zientzia, natura: Natura, historia: Historia, arte: Arte, english: English, french: French, artistak: Artistak, egipto: Egipto, makinak: Makinak, bizia: Bizia, ...jauziGames };
 
 /** What each game is about, on show behind the player while the menu is open. */
 const cast: Record<GrandId, (ModelId | string)[]> = {
@@ -30,6 +30,7 @@ const cast: Record<GrandId, (ModelId | string)[]> = {
   historia: ['wheel', 'pyramid', 'train', 'moon'],
   arte: ['bucket', 'bucket', 'bucket', 'bucket'],
   english: ['barrel', 'boat', 'anchor', 'crate'],
+  french: ['crate', 'anchor', 'boat', 'barrel'],
   artistak: ['bucket', 'bucket', 'bucket', 'bucket'],
   egipto: ['mummy', 'sphinx', 'pyramid', 'nileboat'],
   makinak: ['robot', 'gears', 'chip', 'net'],
@@ -42,6 +43,7 @@ const cast: Record<GrandId, (ModelId | string)[]> = {
   jauzi_historia: ['wheel', 'pyramid', 'train', 'moon'],
   jauzi_arte: ['bucket', 'bucket', 'bucket', 'bucket'],
   jauzi_english: ['#big', '#small', '#fast', '#slow'],
+  jauzi_french: ['#le', '#la', '#un', '#une'],
 };
 /** Leaping games share the sky of their world. */
 const lookOf = (id: GrandId) => id.replace('jauzi_', '') as keyof typeof looks;

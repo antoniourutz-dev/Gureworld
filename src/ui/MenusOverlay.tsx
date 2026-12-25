@@ -1,3 +1,4 @@
+import { usePhone } from './usePhone';
 import { howTo, owned, prizes } from '../systems/wardrobe';
 import { HeroFace } from '../hero/HeroFace';
 import React from 'react';
@@ -128,6 +129,7 @@ export const MenusOverlay: React.FC<MenusOverlayProps> = ({
     (narrative.collectedChests?.length ?? 0);
   const completedQuestsCount = narrative.completedQuests.length;
 
+  const phone = usePhone();
   const tabs: { id: ActiveMenuTab; label: string; icon: React.ReactNode }[] = [
     { id: 'missions', label: ui.menuMissions, icon: <Compass className="w-4 h-4" /> },
     { id: 'inventory', label: ui.menuProgress, icon: <Backpack className="w-4 h-4" /> },
@@ -138,6 +140,7 @@ export const MenusOverlay: React.FC<MenusOverlayProps> = ({
   ];
 
   const portalActionText = {
+    travel: language === 'eu' ? 'Nora joan nahi duzu?' : language === 'en' ? 'Where to?' : '¿A dónde vamos?',
     goPortal: language === 'eu' ? 'Joan atarira' : language === 'en' ? 'Go to portal' : 'Ir al portal',
     goExterior: language === 'eu' ? 'Joan kanpora' : language === 'en' ? 'Go outside' : 'Ir al exterior',
     enterHome: language === 'eu' ? 'Sartu etxean' : language === 'en' ? 'Enter home' : 'Entrar en casa',
@@ -153,7 +156,7 @@ export const MenusOverlay: React.FC<MenusOverlayProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-40 flex items-center justify-center p-4"
+      className="menus fixed inset-0 z-40 flex items-center justify-center p-4"
       style={{ backgroundColor: 'rgba(9, 15, 22, 0.74)' }}
     >
       <div
@@ -162,8 +165,9 @@ export const MenusOverlay: React.FC<MenusOverlayProps> = ({
       >
         {/* Top Tab Bar */}
         <div className="flex items-center justify-between gap-2 px-5 py-3.5 border-b border-[#10283d]/15 bg-[#fbf1da]">
-          <div className="flex items-center gap-1 overflow-x-auto">
-            {tabs.map((tab) => (
+          {phone && <h2 className="text-xl font-bold text-[#10283d]">{activeTab === 'travel' ? portalActionText.travel : tabs.find((x) => x.id === activeTab)?.label}</h2>}
+          <div className="flex items-center gap-1 overflow-x-auto" hidden={phone}>
+            {!phone && tabs.map((tab) => (
               <button
                 key={tab.id}
                 type="button"
@@ -196,7 +200,7 @@ export const MenusOverlay: React.FC<MenusOverlayProps> = ({
           {activeTab === 'missions' && (
             <div className="space-y-6">
               {/* Daily Study Blitz Banner */}
-              <div className="p-4 rounded-xl border border-amber-600/60 bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="menus-extra p-4 rounded-xl border border-amber-600/60 bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div className="space-y-0.5">
                   <div className="inline-flex items-center gap-1.5 text-[14px] font-bold text-amber-800">
                     <Zap className="w-4 h-4" />
@@ -219,7 +223,7 @@ export const MenusOverlay: React.FC<MenusOverlayProps> = ({
               </div>
 
               {/* 5-Quest Selector Strip */}
-              <div className="space-y-2">
+              <div className="menus-quests space-y-2">
                 <div className="flex items-center justify-between">
                   <h3 className="text-[16px] font-semibold text-[#10283d]">
                     {ui.menuTitleMissions} ({allQuests.length})
@@ -315,7 +319,7 @@ export const MenusOverlay: React.FC<MenusOverlayProps> = ({
               </div>
 
               {/* Fun World Exploration Challenges */}
-              <div className="p-4 rounded-xl border border-[#10283d]/15 bg-[#fbf1da] space-y-2.5">
+              <div className="menus-extra p-4 rounded-xl border border-[#10283d]/15 bg-[#fbf1da] space-y-2.5">
                 <h3 className="text-[16px] font-semibold text-[#10283d]">
                   {language === 'eu'
                     ? 'Haraneko Erronka Dibertigarriak'
@@ -559,7 +563,7 @@ export const MenusOverlay: React.FC<MenusOverlayProps> = ({
           {activeTab === 'style' && (
             <div className="space-y-6">
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <div>
+                <div className="menus-head">
                   <h2 className="text-xl font-bold text-[#10283d]">{ui.menuTitleStyle}</h2>
                   <p className="text-[16px] text-[#536575] mt-0.5">{ui.menuSubtitleStyle}</p>
                 </div>
@@ -1130,8 +1134,17 @@ export const MenusOverlay: React.FC<MenusOverlayProps> = ({
 
           {/* ==================== FAST TRAVEL TAB ==================== */}
           {activeTab === 'travel' && (
+            phone ? (
+              <div className="menus-trips">
+                {ALL_DISTRICTS.map((d) => (
+                  <button key={d.id} type="button" data-testid={'trip-' + d.id} style={{ '--c': d.accentColor } as React.CSSProperties} onClick={() => onFastTravel(d.id, d.hasInterior)}>
+                    {['english', 'french', 'arte'].includes(d.id) ? getDistrictCopy(d.id, language).subtitle : getDistrictCopy(d.id, language).name.split('—').pop()!.trim()}
+                  </button>
+                ))}
+              </div>
+            ) : (
             <div className="space-y-4">
-              <div>
+              <div className="menus-head">
                 <h2 className="text-xl font-bold text-[#10283d]">{ui.menuTitleMap}</h2>
                 <p className="text-[16px] text-[#536575] mt-0.5">{ui.menuSubtitleMap}</p>
               </div>
@@ -1180,12 +1193,13 @@ export const MenusOverlay: React.FC<MenusOverlayProps> = ({
                 })}
               </div>
             </div>
+            )
           )}
 
           {/* ==================== PAUSE & SETTINGS TAB ==================== */}
           {activeTab === 'settings' && (
             <div className="space-y-5">
-              <div>
+              <div className="menus-head">
                 <h2 className="text-xl font-bold text-[#10283d]">{ui.menuTitleSettings}</h2>
                 <p className="text-[16px] text-[#536575] mt-0.5">{ui.menuSubtitleSettings}</p>
               </div>
@@ -1322,7 +1336,7 @@ export const MenusOverlay: React.FC<MenusOverlayProps> = ({
                 </div>
               </div>
 
-              <div className="p-4 rounded-xl border border-[#10283d]/15 bg-[#fbf1da] space-y-3">
+              <div className="menus-extra p-4 rounded-xl border border-[#10283d]/15 bg-[#fbf1da] space-y-3">
                 <div className="flex items-center justify-between">
                   <div>
                     <div className="text-[16px] font-semibold text-[#10283d]">{ui.controlsTitle}</div>

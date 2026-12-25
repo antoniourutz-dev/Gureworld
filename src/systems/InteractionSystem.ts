@@ -1,6 +1,8 @@
 import { fieldOf } from '../ball/field';
 import { isleDoor, isles, skyIds, type SkyId } from '../sky/plan';
 import { quarterIds, standsOf, type QuarterId } from '../quarter/plan';
+import { spotAt } from '../french/plan';
+import { spotHints, spotNames, spots, type SpotId } from '../french/talks';
 import { standName } from '../quarter/content';
 import { isleNames } from '../sky/names';
 import { translator } from '../valley/puzzles';
@@ -137,6 +139,9 @@ export const portStops=[
  {id:'radio',name:'Radio Pip',p:[7,0,2.4]}
 ] as const;
 const STATIC_INTERACTABLES: InteractableTarget[] = [
+  { id: 'door_french', scene: 'exterior', type: 'door_enter', label: 'Place des Amis', sublabel: 'Habla con Colette', position: SCHOOL_REGISTRY.french.doorPosition!, radius: 3.65, payload: 'french' },
+  { id: 'exit_french', scene: 'french', type: 'door_exit', label: 'Volver al valle', position: [0, 0, 15.8], radius: 3.04, payload: 'french' },
+  ...spots.map((id): InteractableTarget => ({ id: 'talk_' + id, scene: 'french', type: 'talk', label: spotNames[id].es, sublabel: spotHints[id].es, position: [spotAt[id].you[0], 0, spotAt[id].you[1]], radius: 3.6, payload: id })),
  {id:'door_english',scene:'exterior',type:'door_enter',label:'English Harbour',sublabel:'Speak with Pip',position:SCHOOL_REGISTRY.english.doorPosition!,radius:3.65,payload:'english'},
  {id:'exit_english',scene:'english',type:'door_exit',label:'Volver al valle',position:[0,0,15.8],radius:3.04,payload:'english'},
  ...portStops.map(({id,name,p}):InteractableTarget=>({id:'port_'+id,scene:'english',type:'workbench',label:name,sublabel:'Speak with Pip',position:[...p],radius:4.15,payload:id})),
@@ -1046,7 +1051,9 @@ export function localizeInteractable(
       sublabel: lang === 'eu' ? 'Hitz egin Pip-ekin' : lang === 'en' ? 'Speak with Pip' : 'Habla con Pip',
     };
   }
-  if (target.id === 'exit_english') {
+  if (target.id === 'door_french') return { ...target, sublabel: translator(lang)('Habla con Colette', 'Hitz egin Coletterekin', 'Speak with Colette') };
+  if (target.type === 'talk') return { ...target, sublabel: spotHints[target.payload as SpotId][lang] };
+  if (target.id === 'exit_english' || target.id === 'exit_french') {
     return {
       ...target,
       label: lang === 'eu' ? 'Itzuli haranera' : lang === 'en' ? 'Return to the valley' : 'Volver al valle',

@@ -3,7 +3,7 @@ import { bidaiaHow } from './games/Bidaia';
 import { arteHow } from './games/Arte';
 import { biraHow } from './games/Bira';
 import { doinuHow } from './games/Doinu';
-import { englishHow } from './games/English';
+import { englishHow, frenchHow } from './games/English';
 import { historiaHow } from './games/Historia';
 import { jauziHow } from './games/Jauzi';
 import { kuHow } from './games/Ku';
@@ -12,7 +12,7 @@ import { zientziaHow } from './games/Zientzia';
 import { tx, type Text } from './logic/util';
 import type { GrandId } from './progress';
 
-export const how: Record<GrandId, Text> = { ku: kuHow, doinu: doinuHow, bira: biraHow, zientzia: zientziaHow, natura: naturaHow, historia: historiaHow, arte: arteHow, english: englishHow, artistak: artistakHow, egipto: bidaiaHow, makinak: bidaiaHow, bizia: bidaiaHow, jauzi_ku: jauziHow, jauzi_doinu: jauziHow, jauzi_bira: jauziHow, jauzi_zientzia: jauziHow, jauzi_natura: jauziHow, jauzi_historia: jauziHow, jauzi_arte: jauziHow, jauzi_english: jauziHow };
+export const how: Record<GrandId, Text> = { ku: kuHow, doinu: doinuHow, bira: biraHow, zientzia: zientziaHow, natura: naturaHow, historia: historiaHow, arte: arteHow, english: englishHow, french: frenchHow, artistak: artistakHow, egipto: bidaiaHow, makinak: bidaiaHow, bizia: bidaiaHow, jauzi_ku: jauziHow, jauzi_doinu: jauziHow, jauzi_bira: jauziHow, jauzi_zientzia: jauziHow, jauzi_natura: jauziHow, jauzi_historia: jauziHow, jauzi_arte: jauziHow, jauzi_english: jauziHow, jauzi_french: jauziHow };
 const trip: [Text, Text, Text] = [tx('La visita', 'Bisita', 'The visit'), tx('Preguntas difíciles', 'Galdera zailak', 'Hard questions'), tx('¿Qué pasó antes?', 'Zer gertatu zen lehenago?', 'What came first?')];
 export const levels: Record<GrandId, [Text, Text, Text]> = {
   ku: [tx('Tablas', 'Biderketa-taulak', 'Times tables'), tx('Fracciones y porcentajes', 'Zatikiak eta ehunekoak', 'Fractions and percentages'), tx('Divisores, primos y cuadrados', 'Zatitzaileak, lehenak eta karratuak', 'Factors, primes and squares')],
@@ -23,6 +23,7 @@ export const levels: Record<GrandId, [Text, Text, Text]> = {
   historia: [tx('Grandes saltos', 'Jauzi handiak', 'Big leaps'), tx('Paso a paso', 'Urratsez urrats', 'Step by step'), tx('Muy cerca en el tiempo', 'Denboran oso hurbil', 'Close in time')],
   arte: [tx('Reflejo', 'Isla', 'Reflection'), tx('Reflejo con mezclas', 'Isla eta nahasketak', 'Reflection with mixing'), tx('Media vuelta', 'Bira erdia', 'Half turn')],
   english: [tx('Run, jump, freeze', 'Run, jump, freeze', 'Run, jump, freeze'), tx('Behind, in front of, between', 'Behind, in front of, between', 'Behind, in front of, between'), tx('First, before, after', 'First, before, after', 'First, before, after')],
+  french: [tx('Cours, saute, stop', 'Cours, saute, stop', 'Cours, saute, stop'), tx('Derrière, devant, entre', 'Derrière, devant, entre', 'Derrière, devant, entre'), tx('D’abord, avant, après', 'D’abord, avant, après', 'D’abord, avant, après')],
   artistak: [tx('Con pista', 'Pistarekin', 'With a clue'), tx('Solo la técnica', 'Teknika bakarrik', 'Technique only'), tx('Encuentra su cuadro', 'Aurkitu bere koadroa', 'Find the picture')],
   egipto: trip,
   makinak: trip,
@@ -35,6 +36,7 @@ export const levels: Record<GrandId, [Text, Text, Text]> = {
   jauzi_historia: [tx('Explorador', 'Esploratzailea', 'Explorer'), tx('Investigador', 'Ikertzailea', 'Researcher'), tx('Maestría', 'Maisutasuna', 'Mastery')],
   jauzi_arte: [tx('Explorador', 'Esploratzailea', 'Explorer'), tx('Investigador', 'Ikertzailea', 'Researcher'), tx('Maestría', 'Maisutasuna', 'Mastery')],
   jauzi_english: [tx('Words', 'Words', 'Words'), tx('Opposites', 'Opposites', 'Opposites'), tx('Yesterday', 'Yesterday', 'Yesterday')],
+  jauzi_french: [tx('Les mots', 'Les mots', 'Les mots'), tx('Le ou la ?', 'Le ou la ?', 'Le ou la ?'), tx('Les verbes', 'Les verbes', 'Les verbes')],
 };
 /** Camera distance and tilt that show the whole board of each game. */
-export const lens: Record<GrandId, [number, number]> = { ku: [14, 0.82], doinu: [12.5, 0.5], bira: [13.5, 0.62], zientzia: [14, 0.84], natura: [13.5, 0.66], historia: [11, 0.48], arte: [14.5, 0.92], english: [13, 0.52], artistak: [11.5, 0.3], egipto: [11, 0.27], makinak: [11, 0.27], bizia: [11, 0.27], jauzi_ku: [12.5, 0.42], jauzi_doinu: [12.5, 0.42], jauzi_bira: [12.5, 0.42], jauzi_zientzia: [12.5, 0.42], jauzi_natura: [12.5, 0.42], jauzi_historia: [12.5, 0.42], jauzi_arte: [12.5, 0.42], jauzi_english: [12.5, 0.42] };
+export const lens: Record<GrandId, [number, number]> = { ku: [14, 0.82], doinu: [12.5, 0.5], bira: [13.5, 0.62], zientzia: [14, 0.84], natura: [13.5, 0.66], historia: [11, 0.48], arte: [14.5, 0.92], english: [13, 0.52], french: [13, 0.52], artistak: [11.5, 0.3], egipto: [11, 0.27], makinak: [11, 0.27], bizia: [11, 0.27], jauzi_ku: [12.5, 0.42], jauzi_doinu: [12.5, 0.42], jauzi_bira: [12.5, 0.42], jauzi_zientzia: [12.5, 0.42], jauzi_natura: [12.5, 0.42], jauzi_historia: [12.5, 0.42], jauzi_arte: [12.5, 0.42], jauzi_english: [12.5, 0.42], jauzi_french: [12.5, 0.42] };

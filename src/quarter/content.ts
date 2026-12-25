@@ -3,6 +3,7 @@ import { ages } from './logic/historia';
 import { workshopNames } from './logic/ku';
 import { compost } from './logic/natura';
 import { cards, instrumentIds } from './music/pieces';
+import { wordsHall } from './logic/french';
 import { energy } from './logic/zientzia';
 import { tx, type Text } from '../grand/logic/util';
 import { quarterNames, type QuarterId } from './plan';
@@ -11,6 +12,7 @@ import { quarterNames, type QuarterId } from './plan';
 export const machinesOf: Partial<Record<QuarterId, { key: string; list: Exhibit[] }>> = {
   zientzia: { key: 'energia', list: energy },
   historia: { key: 'aroak', list: ages },
+  french: { key: 'mots', list: wordsHall },
 };
 /** The heap of the gardens is a machine too. */
 export const heapAt = 12;

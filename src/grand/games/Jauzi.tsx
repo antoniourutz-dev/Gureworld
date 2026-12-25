@@ -190,7 +190,7 @@ function Jauzi({ world, rt, level, misses, round }: GameProps & { world: JauziWo
   );
 }
 const of = (world: JauziWorld) => (p: GameProps) => <Jauzi {...p} world={world} />;
-export const jauziGames = { jauzi_ku: of('ku'), jauzi_doinu: of('doinu'), jauzi_bira: of('bira'), jauzi_zientzia: of('zientzia'), jauzi_natura: of('natura'), jauzi_historia: of('historia'), jauzi_arte: of('arte'), jauzi_english: of('english') };
+export const jauziGames = { jauzi_ku: of('ku'), jauzi_doinu: of('doinu'), jauzi_bira: of('bira'), jauzi_zientzia: of('zientzia'), jauzi_natura: of('natura'), jauzi_historia: of('historia'), jauzi_arte: of('arte'), jauzi_english: of('english'), jauzi_french: of('french') };
 export const jauziHow = tx(
   'Lee la pregunta y salta a la plataforma con la respuesta correcta. Las otras se rompen. Si caes, vuelves a la última fila que cruzaste.',
   'Irakurri galdera eta egin salto erantzun zuzena duen plataformara. Besteak apurtu egiten dira. Erortzen bazara, zeharkatutako azken ilarara itzuliko zara.',

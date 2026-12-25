@@ -3,7 +3,7 @@ import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 
 export type PortalThemeId =
-  'ku' | 'doinu' | 'bira' | 'zientzia' | 'natura' | 'historia' | 'arte' | 'english' | 'arcade' | 'return';
+  'ku' | 'doinu' | 'bira' | 'zientzia' | 'natura' | 'historia' | 'arte' | 'english' | 'french' | 'arcade' | 'return';
 
 interface PortalArch3DProps {
   theme: PortalThemeId;
@@ -72,6 +72,7 @@ const PORTAL_PALETTES: Record<
     trim: '#f59e0b',
     accent: '#fcd34d',
   },
+  french: { colorA: '#2f5fd0', colorB: '#ff5a6a', core: '#ffffff', frame: '#26304a', trim: '#f2d9a0', accent: '#8fb4ff' },
   english:{colorA:'#fb593a',colorB:'#00d8cc',core:'#fff8ca',frame:'#113a62',trim:'#ffad35',accent:'#46f6ee'},
   arte: {
     colorA: '#c62f6a',
@@ -547,6 +548,43 @@ export const PortalArch3D: React.FC<PortalArch3DProps> = ({
             </mesh>
             <mesh rotation={[Math.PI / 4, 0, 0]} material={mats.trim}>
               <torusGeometry args={[1.05, 0.075, 8, 24]} />
+            </mesh>
+          </group>
+        </group>
+      )}
+
+      {theme === 'french' && (
+        <group>
+          {/* Two street lamps and an iron arch, like the mouth of the métro */}
+          {[-2.9, 2.9].map((px) => (
+            <group key={px} position={[px, 0.45, 0]}>
+              <mesh position={[0, 0.5, 0]} material={mats.frame} castShadow>
+                <cylinderGeometry args={[0.34, 0.6, 1, 14]} />
+              </mesh>
+              <mesh position={[0, 2.7, 0]} material={mats.frame} castShadow>
+                <cylinderGeometry args={[0.15, 0.24, 3.8, 14]} />
+              </mesh>
+              <mesh position={[0, 5, 0]} castShadow>
+                <sphereGeometry args={[0.5, 20, 14]} />
+                <meshStandardMaterial color="#ffb14a" emissive="#ff8a1f" emissiveIntensity={0.9} roughness={0.3} />
+              </mesh>
+              <mesh position={[0, 5.62, 0]} material={mats.trim}>
+                <coneGeometry args={[0.3, 0.45, 12]} />
+              </mesh>
+            </group>
+          ))}
+          {['#2f5fd0', '#ffffff', '#e8414f'].map((c, i) => (
+            <mesh key={c} position={[0, 3.35, 0.02 * i]} castShadow>
+              <torusGeometry args={[2.62 + i * 0.2, 0.12, 10, 36, Math.PI]} />
+              <meshStandardMaterial color={c} roughness={0.45} />
+            </mesh>
+          ))}
+          <group ref={crownRef} position={[0, 6.85, 0]}>
+            <mesh material={mats.trim}>
+              <coneGeometry args={[0.62, 1.7, 4]} />
+            </mesh>
+            <mesh material={mats.accent} position={[0, -0.1, 0]} rotation={[Math.PI / 2, 0, 0]}>
+              <torusGeometry args={[0.85, 0.06, 8, 24]} />
             </mesh>
           </group>
         </group>

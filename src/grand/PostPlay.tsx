@@ -16,7 +16,7 @@ import { postTitle } from './titles';
 const ring = 3.4;
 export const doorstep = (id: PlaceId) => places[id].at(5.2);
 const sentence = (s: string) => s[0] + s.slice(1).toLowerCase();
-const placeName = (id: PlaceId, lang: AppLanguage) => (id === 'english' ? 'English Harbour' : sentence(getPortalSignCopy(id, lang).title));
+const placeName = (id: PlaceId, lang: AppLanguage) => (id === 'english' ? 'English Harbour' : id === 'french' ? 'Français' : sentence(getPortalSignCopy(id, lang).title));
 type Shown = { n: number; good: boolean; text: string } | null;
 
 /** North-up map with squared-paper coordinates. The player finds the way; nothing points at the answer. */
@@ -44,7 +44,7 @@ function Chart({ x, z, yaw, lang }: { x: number; z: number; yaw: number; lang: A
       {placeIds.map((id) => (
         <g key={id}>
           <circle cx={places[id].x} cy={places[id].z} r="8" fill={places[id].color} stroke="#fff" strokeWidth="3" />
-          <text x={Math.max(-104, Math.min(100, places[id].x))} y={places[id].z + (id === 'bira' || id === 'historia' ? -14 : 25)} textAnchor="middle" fontSize="17" fontWeight="900" fill="#17324b" stroke="#ffffffcc" strokeWidth="4" paintOrder="stroke">
+          <text x={Math.max(-104, Math.min(id === 'french' ? 106 : 100, places[id].x + (id === 'french' ? 8 : 0)))} y={places[id].z + (id === 'bira' || id === 'doinu' || id === 'historia' || id === 'french' ? -14 : 25)} textAnchor="middle" fontSize="17" fontWeight="900" fill="#17324b" stroke="#ffffffcc" strokeWidth="4" paintOrder="stroke">
             {placeName(id, lang).split(' ')[0]}
           </text>
         </g>
@@ -250,7 +250,7 @@ export function PostPlay({ grand, lang, rt, touch, lock, leave, score }: {
               <>
                 <h2>{postTitle[lang]}</h2>
                 <p>{t('Reparte cuatro cartas con tu vehículo. Cada dirección es un acertijo, un rumbo o una coordenada. Piensa a qué mundo va y entrégala en su puerta.', 'Banatu lau gutun zure ibilgailuarekin. Helbide bakoitza asmakizun bat, norabide bat edo koordenatu bat da. Pentsatu zein mundutara doan eta eman atean.', 'Deliver four letters with your vehicle. Each address is a riddle, a bearing or a coordinate. Work out which world it belongs to and take it to the door.')}</p>
-                {album}
+                <div className="post-intro">{album}</div>
                 <button className="grand-go" onClick={start} data-testid="post-start">
                   <MailOpen size={24} /> {t('Empezar el reparto', 'Hasi banaketa', 'Start the round')}
                 </button>

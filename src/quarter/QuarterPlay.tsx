@@ -27,7 +27,8 @@ export function sitAt(rt: React.RefObject<WorldRuntimeState>, id: QuarterId, i: 
   const spot = fromStand(id, i, -(r0 + 1.5) * 0.74, (r0 + 1.3) * 0.72);
   r.hoverboardActive = false;
   r.teleportQueue = { x: spot.x, y: 0, z: spot.z, yaw: Math.atan2(s.x - spot.x, s.z - spot.z) };
-  r.shot = { x: s.x, y: id === 'doinu' && big ? 3 : big ? 4.3 : bed ? 1.1 : 2.6, z: s.z, d: id === 'doinu' && big ? 13.4 : big ? 17 : 9.2, yaw: a, pitch: big ? 0.17 : bed ? 0.42 : 0.2 };
+  const map = id === 'french' && big;
+  r.shot = map ? { x: s.x, y: 1.6, z: s.z, d: 14.5, yaw: a, pitch: 0.52 } : { x: s.x, y: id === 'doinu' && big ? 3 : big ? 4.3 : bed ? 1.1 : 2.6, z: s.z, d: id === 'doinu' && big ? 13.4 : big ? 17 : 9.2, yaw: a, pitch: big ? 0.17 : bed ? 0.42 : 0.2 };
 }
 export function leaveStand(rt: React.RefObject<WorldRuntimeState>, id: QuarterId, i: number) {
   const s = standsOf[id][i],

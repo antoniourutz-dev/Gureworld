@@ -1,6 +1,6 @@
 import type { FunId, SavedGameState } from '../types/world';
 
-export const grandIds = ['ku', 'doinu', 'bira', 'zientzia', 'natura', 'historia', 'arte', 'english', 'artistak', 'egipto', 'makinak', 'bizia', 'jauzi_ku', 'jauzi_doinu', 'jauzi_bira', 'jauzi_zientzia', 'jauzi_natura', 'jauzi_historia', 'jauzi_arte', 'jauzi_english'] as const;
+export const grandIds = ['ku', 'doinu', 'bira', 'zientzia', 'natura', 'historia', 'arte', 'english', 'french', 'artistak', 'egipto', 'makinak', 'bizia', 'jauzi_ku', 'jauzi_doinu', 'jauzi_bira', 'jauzi_zientzia', 'jauzi_natura', 'jauzi_historia', 'jauzi_arte', 'jauzi_english', 'jauzi_french'] as const;
 /** Trips open from a world once two of its trainings are passed. */
 export const tripFrom = { egipto: 'historia', makinak: 'zientzia', bizia: 'natura' } as const;
 export const tripNeeds = 2;

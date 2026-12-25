@@ -21,6 +21,8 @@ export interface Command {
   acts: Act[];
   es: string;
   eu: string;
+  /** Only for commands that are not in English. */
+  en?: string;
 }
 const go = (x: number, z: number, r = 1.5): Act => ({ kind: 'go', x, z, r });
 const colourEs = { red: 'roja', blue: 'azul', yellow: 'amarilla', green: 'verde' };
@@ -64,18 +66,33 @@ const moves: Command[] = (Object.keys(flags) as Flag[]).flatMap((f) => {
   ];
 });
 export const commands = [basics, around, moves];
+const colourFr = { red: 'rouge', blue: 'bleu', yellow: 'jaune', green: 'vert' };
+const propFr = { barrel: 'le tonneau', anchor: 'l’ancre', boat: 'le bateau', crate: 'la caisse' };
+/** The same orders in French, on the same board. */
+export const ordres: Command[][] = [
+  basics.map((c) => ({ ...c, en: c.text, text: c.key === 'jump' ? 'saute !' : c.key === 'wave' ? 'fais coucou !' : c.key === 'still' ? 'ne bouge plus !' : `cours vers le drapeau ${colourFr[c.key as Flag]} !` })),
+  around.map((c) => {
+    const [where, p] = c.key.split('-');
+    return { ...c, en: c.text, text: where === 'between' ? 'mets-toi entre le tonneau et l’ancre.' : `mets-toi ${where === 'behind' ? 'derrière' : 'devant'} ${propFr[p as Prop]}.` };
+  }),
+  moves.map((c) => {
+    const [when, f] = c.key.split('-'),
+      flag = `le drapeau ${colourFr[f as Flag]}`;
+    return { ...c, en: c.text, text: when === 'then' ? `d’abord saute, puis touche ${flag}.` : when === 'before' ? `avant de faire coucou, touche ${flag}.` : `saute après avoir touché ${flag}.` };
+  }),
+];
 export interface Turn extends Command {
   /** Without "Pip says" the right answer is to do nothing. */
   says: boolean;
   seconds: number;
 }
-export function pipTurns(level: number, misses: string[], r: Rng, n = 7): Turn[] {
-  const list = recallFirst(r, commands[level], (c) => c.key, misses, n);
+export function pipTurns(level: number, misses: string[], r: Rng, n = 7, book = commands): Turn[] {
+  const list = recallFirst(r, book[level], (c) => c.key, misses, n);
   const traps = new Set<number>();
   while (traps.size < 2) traps.add(1 + Math.floor(r() * (n - 1)));
   return list.map((c, i) => {
     // "Freeze" cannot be a trap: ignoring it and obeying it look the same.
-    const command = traps.has(i) && c.key === 'still' ? pick(r, commands[level].filter((x) => x.key !== 'still' && !list.includes(x)).concat(commands[level][0])) : c;
+    const command = traps.has(i) && c.key === 'still' ? pick(r, book[level].filter((x) => x.key !== 'still' && !list.includes(x)).concat(book[level][0])) : c;
     const says = !traps.has(i);
     return { ...command, says, seconds: says ? [8, 10, 12][level] : 4 };
   });

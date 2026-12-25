@@ -1,0 +1,34 @@
+.talk .q-dots { margin-right: 46px; }
+.talk [lang='fr'] { word-spacing: .1em; }
+.talk-hear { display: grid; grid-template-columns: 1fr auto auto auto; align-items: center; gap: 6px; padding: 10px 10px 10px 15px; border-radius: 20px 20px 20px 5px; background: #e2eafc; }
+.talk-hear p { font: 600 19px/1.22 Fredoka, Nunito, sans-serif; color: #17324b; text-wrap: pretty; }
+.talk-hear small { grid-column: 1 / -1; font: 700 15.5px/1.35 Nunito, sans-serif; color: #33506a; }
+.talk-hear .q-say { width: 40px; background: #fff; }
+.talk-hear .q-say[aria-pressed='true'] { background: #17324b; color: #fff; }
+.talk-want { font: 800 16.5px/1.3 Nunito, sans-serif; color: #33506a; }
+.talk-line { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-height: 54px; padding: 7px 10px; border-radius: 18px; border: 2.5px dashed #b9c9dc; font: 600 19px/1.25 Fredoka, Nunito, sans-serif; color: #17324b; }
+.talk-line.ok { border: 0; background: #d6f8d2; color: #14401f; padding-inline: 15px; }
+.talk-line em { padding-left: 6px; color: #8ea2b5; font-style: normal; }
+.talk-bits { display: flex; flex-wrap: wrap; gap: 6px; }
+.talk-line button, .talk-bits button { min-height: 42px; padding: 3px 13px; border-radius: 14px; background: #3f6fe0; color: #fff; font: 600 18px/1.1 Fredoka, Nunito, sans-serif; }
+.talk-bits button { background: #fff; color: #17324b; border: 2px solid #c9d6e6; }
+.talk-bits button:disabled { opacity: .22; }
+.talk-tip { font: 700 15.5px/1.4 Nunito, sans-serif; color: #4b6072; }
+.talk-go { display: flex; gap: 9px; position: sticky; bottom: -5px; z-index: 1; }
+.talk-go .saber-go { flex: 1; position: static; }
+.talk-mic { flex: none; width: 56px; min-height: 52px; display: grid; place-items: center; border-radius: 26px; background: #17324b; color: #ffe58a; }
+.talk-mic.on { background: #e0432f; color: #fff; }
+.talk audio { width: 100%; height: 40px; }
+@media (max-width: 760px), (max-aspect-ratio: 1.1) {
+  .talk { max-height: 60dvh; }
+  .talk-hear p, .talk-line { font-size: 17.5px; }
+  .talk-line { min-height: 48px; padding-block: 4px; }
+}
+@media (max-height: 540px) and (orientation: landscape) {
+  .talk-hear { padding: 6px 7px 6px 12px; }
+  .talk-hear p, .talk-line { font-size: 16.5px; }
+  .talk-line { min-height: 44px; padding-block: 2px; }
+  .talk-line button, .talk-bits button { min-height: 36px; font-size: 16px; padding-inline: 10px; }
+}
+/* On small screens a word that is used goes up to the line and leaves its place. */
+@media (max-width: 760px), (max-aspect-ratio: 1.1), (max-height: 540px) { .talk-bits button:disabled { display: none; } }

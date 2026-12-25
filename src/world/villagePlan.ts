@@ -4,11 +4,11 @@
  *
  * Four quarters surround the square so each direction means something:
  *   north  hill of challenges   Ku, Doinu, Arena
- *   east   riverside            English Harbour, Arte, Zientzia across the bridge
+ *   east   riverside            English Harbour, Arte; Zientzia and French across the bridge
  *   south  old forest           Bira, Natura, Historia (and home)
  *   west   play quarter         Plaza Sonora, Jolas Parkea, Arcade
  */
-export type PlaceId = 'ku' | 'doinu' | 'bira' | 'natura' | 'historia' | 'english' | 'arte' | 'zientzia' | 'arcade';
+export type PlaceId = 'ku' | 'doinu' | 'bira' | 'natura' | 'historia' | 'english' | 'french' | 'arte' | 'zientzia' | 'arcade';
 type Vec3 = [number, number, number];
 
 /** The valley floor is flat out to `flat` metres. Walkers stop at `edge`, where the hills begin. */
@@ -33,6 +33,7 @@ export const places = {
   natura: place(-26, 92, 26, -42, '#34b45a', '#4c9f3c'),
   historia: place(28, 100, -28, -50, '#e0693a', '#c8b67c'),
   english: place(60, -34, 0, 1, '#ee5b3a', '#d8c78c'),
+  french: place(102, -38, 0, 1, '#3f6fe0', '#c9c4b0'),
   arte: place(60, 34, 0, -1, '#e8488a', '#b9c07c'),
   zientzia: place(116, 0, -1, 0, '#2d8ce0', '#8fb48a'),
   arcade: place(-104, 0, 1, 0, '#c455e6', '#8cb86a'),
@@ -49,6 +50,7 @@ export const landmarkSpots = Object.fromEntries(
       ['natura', -11.8, 0, 2.4],
       ['historia', -13, 0, 5.4],
       ['english', -10.6, 0, 2.3],
+      ['french', -11, 0, 3],
       ['arte', -10.2, 0, 2.9],
       ['zientzia', -11, -5, 4.4],
       ['arcade', -10, 0, 3],
@@ -89,6 +91,7 @@ export const trails = [
   { id: 'east', from: [14.6, 0], to: [71, 0], w: 3.8, color: places.zientzia.color },
   { id: 'bridge-end', from: [85, 0], to: [111.4, 0], w: 3.8, color: places.zientzia.color },
   { id: 'english', from: [60, -1.9], to: [60, -29.4], w: 3.4, color: places.english.color },
+  { id: 'french', from: [102, -1.9], to: [102, -33.4], w: 3.4, color: places.french.color },
   { id: 'arte', from: [60, 1.9], to: [60, 29.4], w: 3.4, color: places.arte.color },
   { id: 'home', from: [8.8, 11.9], to: [49.3, 59.6], w: 3.2, color: '#d79a3c' },
   { id: 'south', from: [0, 14.6], to: [0, 50.4], w: 3.8, color: '#6fae3c' },

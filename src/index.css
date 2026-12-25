@@ -661,3 +661,5 @@ button:not(:disabled) { cursor: pointer; }
     min-height: 42px;
   }
 }
+
+.tongue-talks { display: flex; align-items: center; gap: 8px; padding: 4px 8px; font: 700 15px/1.2 Nunito, sans-serif; color: #ffe9b0; }

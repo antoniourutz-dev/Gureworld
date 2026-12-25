@@ -33,6 +33,14 @@ export function PhoneHud({ lang, avatar, level, zone, progress, items, guide, ra
   const [page, setPage] = useState<'guide' | 'menu' | null>(null);
   const [more, setMore] = useState(false);
   const shut = useRef<HTMLButtonElement>(null);
+  // The name of the place is told on arrival; then only the face stays.
+  const [told, setTold] = useState(false);
+  useEffect(() => {
+    if (blocked) return;
+    setTold(false);
+    const id = setTimeout(() => setTold(true), 5000);
+    return () => clearTimeout(id);
+  }, [zone, blocked]);
   useEffect(() => {
     if (blocked) setPage(null);
   }, [blocked]);
@@ -49,7 +57,7 @@ export function PhoneHud({ lang, avatar, level, zone, progress, items, guide, ra
   const shown = items.filter((i) => i.main || more);
   return (
     <>
-      <button className="ph-me" data-testid="phone-guide" aria-expanded={page === 'guide'} aria-label={t('Qué hacer aquí', 'Zer egin hemen', 'What to do here') + ': ' + zone} onClick={() => setPage('guide')}>
+      <button className={'ph-me' + (told ? ' small' : '')} data-testid="phone-guide" aria-expanded={page === 'guide'} aria-label={t('Qué hacer aquí', 'Zer egin hemen', 'What to do here') + ': ' + zone} onClick={() => setPage('guide')}>
         <span className="ph-face">
           <HeroFace avatar={avatar} />
           <b>{level}</b>

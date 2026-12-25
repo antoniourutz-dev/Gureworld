@@ -59,7 +59,7 @@ function Game({ session }: { session: Session | null }) {
       advance((n) => n + 1);
     },
   };
-  const [destination, setDestination] = useState<WorldId | 'english' | null>(null);
+  const [destination, setDestination] = useState<WorldId | 'english' | 'french' | null>(null);
   const [city, setCity] = useState(false);
   const [atlasOpen, setAtlasOpen] = useState(false);
   const [postalOpen, setPostalOpen] = useState(false);
@@ -226,6 +226,11 @@ function Game({ session }: { session: Session | null }) {
                 }));
               }
               AudioManager.playDiscovery();
+              setCity(true);
+            }}
+            onFrench={() => {
+              AudioManager.playDiscovery();
+              setDestination('french');
               setCity(true);
             }}
             onPrefs={(patch) => setGame((g) => ({ ...g, preferences: { ...g.preferences, ...patch } }))}

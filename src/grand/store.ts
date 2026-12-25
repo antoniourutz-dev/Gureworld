@@ -9,7 +9,7 @@ export interface View {
   /** Translation shown only when asked for. */
   help: string;
   /** Language of the prompt, so it can be read aloud. */
-  voice: 'eu-ES' | 'en-GB' | null;
+  voice: 'eu-ES' | 'en-GB' | 'fr-FR' | null;
   step: number;
   total: number;
   errors: number;

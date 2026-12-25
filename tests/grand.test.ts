@@ -165,7 +165,7 @@ test('stars only pay for improvement, open levels in order and survive a reload'
   assert.deepEqual(b.next.grand.misses.ku, []);
   assert.deepEqual(restoreGrand(JSON.parse(JSON.stringify(a.next.grand))), a.next.grand);
   assert.deepEqual(restoreGrand({ stars: { ku: [9, -1, 'x'] } } as never).stars.ku, [3, 0, 0]);
-  assert.equal(new Set(grandIds).size, 20);
+  assert.equal(new Set(grandIds).size, 22);
 });
 test('every model builds as a single coloured mesh', () => {
   for (const id of Object.keys(library) as ModelId[]) {

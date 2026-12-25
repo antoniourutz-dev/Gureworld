@@ -195,9 +195,9 @@ export class QuestEngine {
       if (!narrative.talkedToKimuIntro) {
         currentStepHint = pick(
           lang,
-          'Acércate a Kimu junto a la fuente y pulsa E para saludarle.',
-          'Hurbildu Kimurengana iturriaren ondoan eta sakatu E agurtzeko.',
-          'Walk up to Kimu by the fountain and press E to say hello.'
+          'Acércate a Kimu junto a la fuente y salúdale.',
+          'Hurbildu Kimurengana iturriaren ondora eta agurtu.',
+          'Walk up to Kimu by the fountain and say hello.'
         );
         targetPosition = [1.8, 0, 5.5];
         targetLabel = 'Kimu · Plaza';

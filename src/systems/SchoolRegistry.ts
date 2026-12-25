@@ -139,6 +139,7 @@ export const SCHOOL_REGISTRY: Record<DistrictId, SchoolDefinition> = {
     activityId: 'historia',
     hasInterior: true,
   },
+  french: { id: 'french', name: 'Place des Amis', subtitle: 'Parle avec Colette', category: 'academy', accentColor: '#3f6fe0', ...arch('french'), interiorSceneId: 'french', discoveryRadius: 7, description: 'Aprende francés en el café, el metro y el mercado.', kimuIntro: 'Colette te espera en la plaza francesa.', hasInterior: true },
   english:{id:'english',name:'English Harbour',subtitle:'Speak with Pip',category:'academy',accentColor:'#ff7049',...arch('english'),interiorSceneId:'english',discoveryRadius:7,description:'Aprende inglés hablando con Pip en el puerto.',kimuIntro:'Pip te espera en el puerto de Inglés.',hasInterior:true},
   arte: {
     id: 'arte',

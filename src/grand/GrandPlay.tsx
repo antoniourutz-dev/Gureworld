@@ -119,15 +119,15 @@ export function GrandPlay({ id, grand, lang, rt, touch, lock, leave, score, wear
                   {v.voice && (
                     <button
                       onClick={() => {
-                        if (!say(v.prompt, v.voice!)) show({ note: { n: performance.now(), good: false, text: t('Este dispositivo no tiene voz en euskera. Lee la frase en alto tú.', 'Gailu honek ez du euskarazko ahotsik. Irakurri zuk ozen.', 'This device has no Basque voice. Read the sentence aloud yourself.') } });
+                        if (!say(v.prompt, v.voice!)) show({ note: { n: performance.now(), good: false, text: t('Este dispositivo no tiene esa voz. Lee la frase en alto tú.', 'Gailu honek ez du ahots hori. Irakurri zuk ozen.', 'This device does not have that voice. Read the sentence aloud yourself.') } });
                       }}
                     >
-                      <Volume2 size={18} /> {t('Escuchar', 'Entzun', 'Listen')}
+                      <Volume2 size={18} /> <span>{t('Escuchar', 'Entzun', 'Listen')}</span>
                     </button>
                   )}
                   {v.help && !helped && !(lang === 'eu' && id === 'bira') && (
                     <button onClick={() => setHelped(true)}>
-                      <Languages size={18} /> {t('Traducir', 'Itzuli', 'Translate')}
+                      <Languages size={18} /> <span>{t('Traducir', 'Itzuli', 'Translate')}</span>
                     </button>
                   )}
                 </div>
@@ -170,7 +170,7 @@ export function GrandPlay({ id, grand, lang, rt, touch, lock, leave, score, wear
           {!touch && v.step === 0 && !v.act && (
             <div className="grand-keys">
               <kbd>W A S D</kbd> {t('moverse', 'mugitu', 'move')} <kbd>{t('Espacio', 'Zuriunea', 'Space')}</kbd> {t('saltar', 'salto egin', 'jump')}
-              {id === 'english' && (
+              {(id === 'english' || id === 'french') && (
                 <>
                   {' '}
                   <kbd>F</kbd> {t('saludar', 'agurtu', 'wave')}

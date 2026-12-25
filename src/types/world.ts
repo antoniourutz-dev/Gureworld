@@ -9,6 +9,7 @@ export type SceneId =
   | 'natura'
   | 'historia'
   | 'english'
+  | 'french'
   | 'arte'
   | 'arcade'
   | 'etxea';
@@ -22,6 +23,7 @@ export type DistrictId =
   | 'natura'
   | 'historia'
   | 'english'
+  | 'french'
   | 'arte'
   | 'arcade'
   | 'ikasigune_arena'
@@ -148,6 +150,7 @@ export interface InteractableTarget {
     | 'postal_studio'
     | 'saber'
     | 'quarter'
+    | 'talk'
     | 'nest';
   label: string;
   sublabel?: string;
@@ -227,7 +230,7 @@ export interface NarrativeProgress {
   discoveredPlaces: DistrictId[];
   collectedStars: string[];
   exploredExplainers: AcademyId[];
-  visitedWorlds: (WorldId|'english')[];
+  visitedWorlds: (WorldId|'english'|'french')[];
   completedMiniGames: AcademyId[];
   metPioneers: string[];
   completedLabs: AcademyId[];
@@ -260,6 +263,7 @@ export interface NarrativeProgress {
 export interface PedagogicalProgress {
   grand: import('../grand/progress').Grand;
   sky: import('../sky/progress').Sky;
+  french: import('../french/progress').French;
   quarters: import('../quarter/progress').Quarters;
   voyage: import('../voyage/progress').Voyage;
   labs: import('../labs/progress').LabBook;

@@ -172,6 +172,7 @@ export const looks = {
   egipto: { deep: '#f0cf95', top: '#2f8fd8', low: '#ffe2b0', floor: '#ecca86', edge: '#c08a45', rock: '#9a6f42' },
   makinak: { deep: '#3a5f9c', top: '#101c4a', low: '#4a78bd', floor: '#24385a', edge: '#2f7fd0', rock: '#22304c' },
   bizia: { deep: '#cfeecb', top: '#3f9be0', low: '#dff6df', floor: '#74bf55', edge: '#4a9a3e', rock: '#7b6549' },
+  french: { deep: '#3458b8', top: '#7fa6f2', low: '#ffe9dc', floor: '#d9d2c4', edge: '#3f6fe0', rock: '#7d7468' },
   english: { deep: '#3fa6d6', top: '#2f93dd', low: '#d8f4ff', floor: '#e2ad68', edge: '#d9523a', rock: '#7d5a3c' },
 };
 /** Sky, light, clouds and drifting islets. The game itself sits on top. */
