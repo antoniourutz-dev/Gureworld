@@ -46,15 +46,6 @@ export default function Realm({
           <mesh position={[0, 2.8, 0]} material={mats.darkOak} castShadow>
             <cylinderGeometry args={[0.42, 0.72, 5.6, 8]} />
           </mesh>
-          <mesh position={[0, 6.2, 0]} material={mats.oakLeaf} castShadow>
-            <dodecahedronGeometry args={[2.8, 1]} />
-          </mesh>
-          <mesh position={[1.4, 5.3, 0.9]} material={mats.oakLeafLight} castShadow>
-            <dodecahedronGeometry args={[1.9, 1]} />
-          </mesh>
-          <mesh position={[-1.3, 5.5, -0.8]} material={mats.oakLeaf} castShadow>
-            <dodecahedronGeometry args={[2.0, 1]} />
-          </mesh>
           {tree.hasLantern && (
             <mesh position={[0, 3.6, 1.15]} material={mats.lanternGlow}>
               <octahedronGeometry args={[0.24, 0]} />
@@ -129,7 +120,7 @@ export default function Realm({
         </mesh>
       </group>
 
-      {/* WEST STATION: Memoria Mágica en Euskera (New Mini-Game) */}
+      {/* WEST STATION: Palabras sobre nubes (New Mini-Game) */}
       <group position={[-12.2, 0, -2.5]} rotation={[0, Math.PI / 2, 0]}>
         <mesh position={[0, 0.62, 0]} material={mats.ancientStone} castShadow receiveShadow>
           <cylinderGeometry args={[1.4, 1.8, 1.24, 8]} />

@@ -10,6 +10,7 @@ import {
   isOnBridge,
 } from '../systems/CollisionSystem';
 import { AudioManager, FootstepSurface } from '../systems/AudioManager';
+import { animate, type Act } from '../figure/rig';
 import { HeroBody, useHeroMats, useHeroRig } from './HeroBody';
 import { vehicleById } from '../systems/vehicles';
 import { onTrail } from './villagePlan';
@@ -61,7 +62,8 @@ export const CharacterController: React.FC<CharacterControllerProps> = ({
 }) => {
   const rootRef = useRef<THREE.Group>(null);
   const rig = useHeroRig();
-  const { bodyRef, headRef, leftLegRef, rightLegRef, leftArmRef, rightArmRef, kneeL, kneeR, elbowL, elbowR, scarfEnd, gaze, shoulders, compass, pack, hairTuft, smile, feet } = rig;
+  const liftRef = useRef<THREE.Group>(null);
+  const idleFor = useRef(0);
   const shadowRef = useRef<THREE.Mesh>(null);
   const dustRef = useRef<THREE.Group>(null);
   const hoverboardRef = useRef<THREE.Group>(null);
@@ -78,7 +80,8 @@ export const CharacterController: React.FC<CharacterControllerProps> = ({
   const landingRingTimer = useRef(0);
   const turnBank = useRef(0);
   const stridePhase = useRef(0);
-  const motion=useRef(0),jog=useRef(0),brake=useRef(0),lastSpeed=useRef(0);
+  const brake = useRef(0),
+    lastSpeed = useRef(0);
   const landingSquash = useRef(0);
   const wasGrounded = useRef(true);
   const lastStoneId = useRef<string | null>(null);
@@ -383,174 +386,41 @@ export const CharacterController: React.FC<CharacterControllerProps> = ({
       rootRef.current.rotation.y = rt.playerYaw;
     }
 
-    // Advance the gait by resolved travel. Pushing against a wall no longer causes running in place.
-    const walking=rt.isGrounded && rt.isMoving && !ridingBoard;
-    const speedRatio = Math.min(1.4, speed / WALK_SPEED);
-    motion.current=THREE.MathUtils.damp(motion.current,walking?Math.min(1,speedRatio*1.65):0,14,dt);
-    jog.current=THREE.MathUtils.damp(jog.current,rt.isRunning?1:0,10,dt);
-    brake.current=THREE.MathUtils.damp(brake.current,rt.isGrounded?THREE.MathUtils.clamp((lastSpeed.current-speed)/Math.max(.001,dt)*.014,-1,1):0,9,dt);
-    lastSpeed.current=speed;
-    if(walking){
-      const before=stridePhase.current;
-      stridePhase.current+=Math.min(.6,distance)*Math.PI/(1.59+.47*jog.current);
-      if(Math.floor((before+1.23)/Math.PI)!==Math.floor((stridePhase.current+1.23)/Math.PI)){
-        AudioManager.playFootstep(rt.isRunning, getFootstepSurface(rt.scene, rt.playerPos.x, rt.playerPos.z));
+    // Body language. What the hands do depends on what is happening.
+    landingSquash.current = THREE.MathUtils.damp(landingSquash.current, 0, 9, dt);
+    brake.current = THREE.MathUtils.damp(brake.current, THREE.MathUtils.clamp(((speed - lastSpeed.current) / Math.max(0.001, dt)) * 0.02, -1, 1), 9, dt);
+    lastSpeed.current = speed;
+    const calmFor = rt.isMoving || !rt.isGrounded || rt.controlsLocked ? (idleFor.current = 0) : (idleFor.current += dt);
+    const act: Act =
+      rt.interactAnimTimer > 0 ? 'reach' : rt.emoteTimer > 0 || rt.pose ? (rt.kimuCelebrateTimer > 0.05 ? 'cheer' : 'wave') : rt.carrying ? 'carry' : calmFor > 7 && calmFor % 14 < 2.6 ? (Math.floor(calmFor / 14) % 2 ? 'think' : 'stretch') : 'none';
+    // Eyes and head go to whoever is close, or wander when nothing happens.
+    let lookY = turnBank.current * 0.35,
+      lookX = 0;
+    const eyeOn = rt.lookAt;
+    if (eyeOn && !rt.isRunning) {
+      const dx = eyeOn.x - rt.playerPos.x,
+        dz = eyeOn.z - rt.playerPos.z;
+      let a = (Math.atan2(dx, dz) - rt.playerYaw) % (Math.PI * 2);
+      if (a > Math.PI) a -= Math.PI * 2;
+      if (a < -Math.PI) a += Math.PI * 2;
+      if (Math.abs(a) < 1.9) {
+        lookY = a;
+        lookX = -Math.atan2(eyeOn.y - rt.playerPos.y - 1.6, Math.hypot(dx, dz) + 0.4) * 0.8;
       }
-    }
-
+    } else if (calmFor > 2.5) lookY = Math.sin(t * 0.5) * 0.55 * Math.max(0, Math.sin(t * 0.23));
+    rt.lookAt = null;
+    const steps = animate(
+      rig,
+      { speed, grounded: rt.isGrounded, vy: rt.playerVel.y, turn: turnBank.current, land: landingSquash.current, push: brake.current, act, lookY, lookX, vx: rt.playerVel.x, vz: rt.playerVel.z, yaw: rt.playerYaw, ride: ridingBoard ? ride.id : null },
+      dt,
+      t,
+    );
+    if (steps) AudioManager.playFootstep(rt.isRunning, getFootstepSurface(rt.scene, rt.playerPos.x, rt.playerPos.z));
     if (seated) stridePhase.current += speed * dt * 0.8;
-    landingSquash.current = THREE.MathUtils.damp(landingSquash.current, 0, 12, dt);
-    for (const [leg, s] of [[leftLegRef.current, -1], [rightLegRef.current, 1]] as const)
-      if (leg) leg.rotation.z = THREE.MathUtils.damp(leg.rotation.z, seated && ride.id === 'pottoka' ? s * 0.62 : 0, 12, dt);
-
-    const swingAmp = ridingBoard
-      ? 0
-      : rt.isGrounded
-        ? (.57+.305*jog.current)*motion.current
-        : 0.35;
-    const legSwing = Math.sin(stridePhase.current) * swingAmp;
-    const armSwing = -legSwing * .82;
-    const step = Math.cos(stridePhase.current);
-    const pace = motion.current;
-    const air = !rt.isGrounded;
-    const moving = rt.isMoving && !ridingBoard && !air;
-    const kneeFold = (side: number) => seated ? (ride.id === 'pottoka' ? 0.95 : ride.id === 'kotxe' ? 0.5 : 1.05 + side * Math.sin(stridePhase.current) * 0.4) : ridingBoard ? .45 : air ? (side > 0 ? 1.13 : .55) :
-      .07 + landingSquash.current * .64 + (moving ? Math.max(0, -side * step) * pace * (rt.isRunning ? 1.06 : .72) : 0);
-    if(kneeL.current&&kneeR.current){
-      kneeL.current.rotation.x=THREE.MathUtils.damp(kneeL.current.rotation.x,kneeFold(1),25,dt);
-      kneeR.current.rotation.x=THREE.MathUtils.damp(kneeR.current.rotation.x,kneeFold(-1),25,dt);
-    }
-    for(let i=0;i<2;i++){
-      const shoe=feet.current[i];
-      if(!shoe)continue;
-      const side=i?-1:1;
-      const lift=Math.max(0,-side*step);
-      const flex=air?.36:ridingBoard?-.11:pace*(-side*legSwing*.62+lift*(.22+.16*jog.current))-.15*landingSquash.current;
-      shoe.rotation.x=THREE.MathUtils.damp(shoe.rotation.x,flex,23,dt);
-    }
-    if(pack.current){
-      pack.current.rotation.z=.049*legSwing-.11*turnBank.current;
-      pack.current.position.y=1.012+Math.abs(step)*pace*.026-landingSquash.current*.04;
-    }
-    if(compass.current)compass.current.rotation.z=.38-rt.playerYaw;
-    if(hairTuft.current)hairTuft.current.rotation.x=.066*Math.sin(2*t)+.145*pace*step+.19*landingSquash.current;
-    if(smile.current)smile.current.scale.y=THREE.MathUtils.damp(smile.current.scale.y,rt.emoteTimer>0||rt.pose?1.42:air?.72:1,12,dt);
-    const elbow = rt.isRunning ? -1.05 : moving ? -.54 : -.24;
-    if(elbowL.current&&elbowR.current){
-      elbowL.current.rotation.x=THREE.MathUtils.damp(elbowL.current.rotation.x,elbow,16,dt);
-      elbowR.current.rotation.x=THREE.MathUtils.damp(elbowR.current.rotation.x,rt.emoteTimer>0||rt.pose?-.45:elbow,16,dt);
-    }
-    if(shoulders.current){
-      shoulders.current.rotation.y=THREE.MathUtils.damp(shoulders.current.rotation.y,-legSwing*.23,18,dt);
-      shoulders.current.position.y=.008*Math.sin(t*2.7);
-    }
-    if(gaze.current){
-      gaze.current.scale.y=.08+.92*THREE.MathUtils.smoothstep(Math.abs(Math.sin(t*.93+.36+.14*Math.sin(t))),.014,.102);
-      gaze.current.position.x=THREE.MathUtils.damp(gaze.current.position.x,turnBank.current*.011+(rt.isMoving?0:.006*Math.sin(t*1.78)),13,dt)
-    }
-    if(scarfEnd.current){
-       scarfEnd.current.rotation.x=THREE.MathUtils.damp(scarfEnd.current.rotation.x,.52+pace*.82+.13*Math.sin(t*(rt.isMoving?12:3)),12,dt);
-       scarfEnd.current.rotation.z=-.61+Math.sin(t*4)*.13-turnBank.current*.39;
-    }
-
-    if (leftLegRef.current && rightLegRef.current) {
-      if (seated) {
-        const push = ride.id === 'bici' ? Math.sin(stridePhase.current) * 0.42 : 0;
-        const lift = ride.id === 'kotxe' ? -1.45 : ride.id === 'pottoka' ? -0.7 : -0.85;
-        leftLegRef.current.rotation.x = THREE.MathUtils.damp(leftLegRef.current.rotation.x, lift + push, 14, dt);
-        rightLegRef.current.rotation.x = THREE.MathUtils.damp(rightLegRef.current.rotation.x, lift - push, 14, dt);
-      } else if (ridingBoard) {
-        // Athletic board-riding stance
-        leftLegRef.current.rotation.x = THREE.MathUtils.damp(leftLegRef.current.rotation.x, -0.22, 12, dt);
-        rightLegRef.current.rotation.x = THREE.MathUtils.damp(rightLegRef.current.rotation.x, 0.24, 12, dt);
-      } else if (!rt.isGrounded) {
-        leftLegRef.current.rotation.x = THREE.MathUtils.damp(leftLegRef.current.rotation.x, -.92, 10, dt);
-        rightLegRef.current.rotation.x = THREE.MathUtils.damp(rightLegRef.current.rotation.x, .06, 10, dt);
-      } else {
-        leftLegRef.current.rotation.x = THREE.MathUtils.damp(leftLegRef.current.rotation.x, legSwing - kneeFold(1)*.52, 23, dt);
-        rightLegRef.current.rotation.x = THREE.MathUtils.damp(rightLegRef.current.rotation.x, -legSwing - kneeFold(-1)*.52, 23, dt);
-      }
-    }
-
-    if (leftArmRef.current && rightArmRef.current) {
-      if (rt.interactAnimTimer > 0) {
-        // Tactile physical reach-forward animation when opening chests or activating objects
-        const reachWave = Math.sin((rt.interactAnimTimer / 0.65) * Math.PI);
-        rightArmRef.current.rotation.x = THREE.MathUtils.damp(
-          rightArmRef.current.rotation.x,
-          -1.45 * reachWave - 0.25,
-          18,
-          dt
-        );
-        rightArmRef.current.rotation.z = THREE.MathUtils.damp(rightArmRef.current.rotation.z, -0.18, 14, dt);
-        leftArmRef.current.rotation.x = THREE.MathUtils.damp(leftArmRef.current.rotation.x, -0.35 * reachWave, 14, dt);
-        leftArmRef.current.rotation.z = THREE.MathUtils.damp(leftArmRef.current.rotation.z, 0.14, 14, dt);
-      } else if (rt.emoteTimer > 0 || rt.pose) {
-        // Joyful wave salute emote!
-        rightArmRef.current.rotation.x = THREE.MathUtils.damp(rightArmRef.current.rotation.x, -.4, 14, dt);
-        rightArmRef.current.rotation.z = THREE.MathUtils.damp(rightArmRef.current.rotation.z, 2.52 + Math.sin(t*8)*.25, 16, dt);
-        leftArmRef.current.rotation.x = THREE.MathUtils.damp(leftArmRef.current.rotation.x, -0.2, 12, dt);
-        leftArmRef.current.rotation.z = THREE.MathUtils.damp(leftArmRef.current.rotation.z, 0.12, 12, dt);
-      } else if (seated) {
-        // Hands on the bars, the reins or the wheel
-        for (const [arm, s] of [[leftArmRef.current, -1], [rightArmRef.current, 1]] as const) {
-          arm.rotation.x = THREE.MathUtils.damp(arm.rotation.x, -0.92 + turnBank.current * s * 0.2, 12, dt);
-          arm.rotation.z = THREE.MathUtils.damp(arm.rotation.z, 0, 12, dt);
-        }
-      } else if (ridingBoard) {
-        // Balance surfer arms out slightly
-        leftArmRef.current.rotation.x = THREE.MathUtils.damp(leftArmRef.current.rotation.x, -0.25, 10, dt);
-        rightArmRef.current.rotation.x = THREE.MathUtils.damp(rightArmRef.current.rotation.x, 0.22, 10, dt);
-        leftArmRef.current.rotation.z = THREE.MathUtils.damp(leftArmRef.current.rotation.z, -.78, 10, dt);
-        rightArmRef.current.rotation.z = THREE.MathUtils.damp(rightArmRef.current.rotation.z, .78, 10, dt);
-      } else if (!rt.isGrounded) {
-        const lift = rt.playerVel.y > 4 ? -1.45 : -0.6;
-        leftArmRef.current.rotation.x = THREE.MathUtils.damp(leftArmRef.current.rotation.x, lift, 10, dt);
-        rightArmRef.current.rotation.x = THREE.MathUtils.damp(rightArmRef.current.rotation.x, lift, 10, dt);
-        leftArmRef.current.rotation.z = THREE.MathUtils.damp(leftArmRef.current.rotation.z, air ? -1.14 : -.11, 12, dt);
-        rightArmRef.current.rotation.z = THREE.MathUtils.damp(rightArmRef.current.rotation.z, air ? 1.14 : .11, 12, dt);
-      } else {
-        leftArmRef.current.rotation.x = THREE.MathUtils.damp(leftArmRef.current.rotation.x, armSwing, 16, dt);
-        rightArmRef.current.rotation.x = THREE.MathUtils.damp(rightArmRef.current.rotation.x, -armSwing, 16, dt);
-        leftArmRef.current.rotation.z = THREE.MathUtils.damp(leftArmRef.current.rotation.z, air ? -1.14 : -.11, 12, dt);
-        rightArmRef.current.rotation.z = THREE.MathUtils.damp(rightArmRef.current.rotation.z, air ? 1.14 : .11, 12, dt);
-      }
-    }
-
-    if (bodyRef.current) {
+    if (liftRef.current) {
       const canter = ride.id === 'pottoka' ? Math.abs(Math.sin(stridePhase.current * 1.19)) * 0.13 * Math.min(1, speed / 6) : 0;
-      const hoverLift = seated ? (ride.seat + canter) / (avatar.height ?? 1) + ((1 / (avatar.height ?? 1)) - 1) * 0.72 : ridingBoard ? 0.34 + Math.sin(t * 5.2) * 0.05 : 0;
-      const bob = ridingBoard
-        ? 0
-        : rt.isGrounded && rt.isMoving
-          ? Math.abs(step) * (rt.isRunning ? .065 : .032) - .036
-          : Math.sin(t*2.35) * 0.009;
-      bodyRef.current.position.y = hoverLift + bob - landingSquash.current * 0.09;
-      bodyRef.current.position.x=THREE.MathUtils.damp(bodyRef.current.position.x,step*pace*.042-turnBank.current*.039,13,dt);
-
-      const lean = ridingBoard
-        ? rt.isMoving
-          ? 0.24
-          : 0.05
-        : rt.isGrounded && rt.isMoving
-          ? rt.isRunning
-            ? 0.19
-            : 0.07
-          : 0;
-      const spinForward = airSpinTimer.current > 0 ? Math.sin((airSpinTimer.current / 0.38) * Math.PI) * 0.42 : 0;
-      bodyRef.current.rotation.x = THREE.MathUtils.damp(bodyRef.current.rotation.x, lean + spinForward - brake.current*.092, 11, dt);
-      bodyRef.current.rotation.z = THREE.MathUtils.damp(
-        bodyRef.current.rotation.z,
-        -turnBank.current * (ridingBoard ? 0.34 : 0.18),
-        10,
-        dt
-      );
-      bodyRef.current.rotation.y =
-        airSpinTimer.current > 0 ? (1 - airSpinTimer.current / 0.38) * Math.PI * 2 : 0;
-
-      const squashY = 1 - landingSquash.current * 0.12;
-      const squashXZ = 1 + landingSquash.current * 0.08;
-      bodyRef.current.scale.set(squashXZ, squashY, squashXZ);
+      liftRef.current.position.y = seated ? (ride.seat + canter) / (avatar.height ?? 1) + (1 / (avatar.height ?? 1) - 1) * 0.72 : ridingBoard ? 0.34 + Math.sin(t * 5.2) * 0.05 : 0;
+      liftRef.current.rotation.y = airSpinTimer.current > 0 ? (1 - airSpinTimer.current / 0.38) * Math.PI * 2 : 0;
     }
 
     if (hoverboardRef.current) {
@@ -647,17 +517,6 @@ export const CharacterController: React.FC<CharacterControllerProps> = ({
       }
     }
 
-    if (headRef.current) {
-      headRef.current.rotation.z = THREE.MathUtils.damp(headRef.current.rotation.z,rt.pose ? -.09 : .028*Math.sin(t*1.35)-turnBank.current*.12,9,dt);
-      headRef.current.rotation.x = THREE.MathUtils.damp(headRef.current.rotation.x,rt.isMoving?-.085+.03*Math.abs(step):.027*Math.sin(t*2.3),9,dt);
-      headRef.current.rotation.y = THREE.MathUtils.damp(
-        headRef.current.rotation.y,
-        Math.sin(stridePhase.current * 0.5) * 0.04 + turnBank.current * 0.42,
-        10,
-        dt
-      );
-    }
-
     if (dustRef.current) {
       const showDust = rt.isGrounded && rt.isRunning && !ridingBoard;
       dustRef.current.visible = showDust;
@@ -741,7 +600,9 @@ export const CharacterController: React.FC<CharacterControllerProps> = ({
       </group>
 
       <group scale={avatar.height ?? 1}>
-        <HeroBody avatar={avatar} mats={mats} rig={rig} />
+        <group ref={liftRef}>
+          <HeroBody avatar={avatar} mats={mats} rig={rig} />
+        </group>
       </group>
     </group>
 

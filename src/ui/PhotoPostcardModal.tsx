@@ -143,17 +143,17 @@ export const PhotoPostcardModal: React.FC<PhotoPostcardModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/75 backdrop-blur-sm p-4 pointer-events-auto"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#041936]/70 backdrop-blur-sm p-4 pointer-events-auto"
       role="dialog"
       aria-modal="true"
       aria-label={title}
     >
-      <div className="w-full max-w-2xl rounded-3xl border-2 border-[#d4a64a]/70 bg-[#132230] text-[#fff8df] shadow-2xl overflow-hidden">
-        <div className="flex items-center justify-between px-5 py-3.5 border-b border-white/10">
-          <div className="flex items-center gap-2 font-display font-bold text-base text-[#fff8df]">
-            <Camera className="w-4 h-4 text-amber-300" />
+      <div className="w-full max-w-2xl rounded-[28px] border-4 border-[#10283d] bg-[#fffaf0] game-sheet text-[#10283d] shadow-2xl overflow-hidden">
+        <div className="flex items-center justify-between px-5 py-3.5 border-b border-[#10283d]/15">
+          <div className="flex items-center gap-2 font-display font-bold text-[17px] text-[#10283d]">
+            <Camera className="w-4 h-4 text-amber-800" />
             <span>{title}</span>
-            <span className="text-xs font-normal text-slate-300">
+            <span className="text-[14px] font-normal text-[#35495c]">
               · {zoneTitle} (Nv.{level} {levelTitle})
             </span>
           </div>
@@ -161,32 +161,32 @@ export const PhotoPostcardModal: React.FC<PhotoPostcardModalProps> = ({
             type="button"
             onClick={onClose}
             aria-label={closeLabel}
-            className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center transition-colors"
+            className="w-8 h-8 rounded-full bg-[#10283d]/10 hover:bg-[#10283d]/10 flex items-center justify-center transition-colors"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
-        <div className="p-4 bg-[#0d1822]">
+        <div className="p-4 bg-[#fbf1da]">
           <img
             src={dataUrl}
             alt={`${title} - ${zoneTitle}`}
-            className="w-full h-auto rounded-2xl shadow-lg border border-amber-200/30"
+            className="w-full h-auto rounded-2xl shadow-lg border border-amber-600/60"
           />
         </div>
 
-        <div className="flex flex-wrap items-center justify-end gap-2.5 px-5 py-3.5 border-t border-white/10">
+        <div className="flex flex-wrap items-center justify-end gap-2.5 px-5 py-3.5 border-t border-[#10283d]/15">
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-semibold text-slate-200 transition-colors"
+            className="px-4 py-2 rounded-xl bg-[#10283d]/10 hover:bg-[#10283d]/10 text-[14px] font-semibold text-[#35495c] transition-colors"
           >
             {closeLabel}
           </button>
           <button
             type="button"
             onClick={handleDownload}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-bold transition-colors"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-[14px] font-bold transition-colors"
           >
             <Download className="w-3.5 h-3.5" />
             {downloadLabel}
@@ -196,7 +196,7 @@ export const PhotoPostcardModal: React.FC<PhotoPostcardModalProps> = ({
               type="button"
               data-testid="photo-open-postal-studio"
               onClick={() => onOpenInPostalStudio(dataUrl, zoneTitle)}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gradient-to-r from-rose-500 to-amber-400 hover:from-rose-400 hover:to-amber-300 text-slate-950 text-xs font-extrabold shadow-lg transition-all"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gradient-to-r from-rose-500 to-amber-400 hover:from-rose-400 hover:to-amber-300 text-slate-950 text-[14px] font-extrabold shadow-lg transition-all"
             >
               <Sparkles className="w-3.5 h-3.5" />
               {decorateLabel}

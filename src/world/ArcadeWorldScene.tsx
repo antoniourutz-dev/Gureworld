@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
-import { AcademyId, AppLanguage, GraphicsQuality } from '../types/world';
+import { AcademyId, FunId, AppLanguage, GraphicsQuality } from '../types/world';
 import { NPCSystem } from '../systems/NPCSystem';
 import { ProceduralTextureSet, createSignTexture } from './ProceduralTextures';
 import { PortalArch3D } from './PortalArch3D';
@@ -17,7 +17,7 @@ interface ArcadeWorldSceneProps {
 }
 
 interface CabinetConfig {
-  id: AcademyId;
+  id: AcademyId | FunId;
   pos: [number, number, number];
   rotY: number;
   accent: string;
@@ -82,6 +82,14 @@ const ARCADE_CABINETS: CabinetConfig[] = [
     subtitle: { es: 'Historia Arcade', eu: 'Historia Arcade', en: 'History Arcade' },
   },
 ];
+
+/** Machines that are only for fun. They open by passing trainings. */
+ARCADE_CABINETS.push(
+  { id: 'blokeak', pos: [-10.4, 0, 3.6], rotY: 0.84, accent: '#b98cff', bodyColor: '#2a1a4a', title: { es: 'BLOQUES', eu: 'BLOKEAK', en: 'BLOCKS' }, subtitle: { es: 'Solo por diversión', eu: 'Dibertitzeko', en: 'Just for fun' } },
+  { id: 'zerura', pos: [-6.4, 0, 1.4], rotY: 0.50, accent: '#5db4ff', bodyColor: '#12305a', title: { es: 'KIMU AL CIELO', eu: 'KIMU ZERURA', en: 'KIMU TO THE SKY' }, subtitle: { es: 'Solo por diversión', eu: 'Dibertitzeko', en: 'Just for fun' } },
+  { id: 'pilota', pos: [6.4, 0, 1.4], rotY: -0.50, accent: '#5fd9a2', bodyColor: '#0f3d30', title: { es: 'FRONTÓN', eu: 'PILOTALEKUA', en: 'FRONTON' }, subtitle: { es: 'Solo por diversión', eu: 'Dibertitzeko', en: 'Just for fun' } },
+  { id: 'rallya', pos: [10.4, 0, 3.6], rotY: -0.84, accent: '#ff8f5a', bodyColor: '#4a1c10', title: { es: 'RALLY', eu: 'RALLYA', en: 'RALLY' }, subtitle: { es: 'Solo por diversión', eu: 'Dibertitzeko', en: 'Just for fun' } },
+);
 
 export const ArcadeWorldScene: React.FC<ArcadeWorldSceneProps> = ({
   textures,

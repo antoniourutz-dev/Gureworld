@@ -145,10 +145,10 @@ export const NaturaMachine: React.FC<NaturaMachineProps> = ({ language }) => {
                 AudioManager.playUiClick();
                 setTab(id);
               }}
-              className={`px-3 py-2.5 rounded-xl border text-xs font-bold flex items-center justify-center gap-1.5 transition-colors ${
+              className={`px-3 py-2.5 rounded-xl border text-[14px] font-bold flex items-center justify-center gap-1.5 transition-colors ${
                 active
-                  ? 'bg-emerald-500/20 border-emerald-400 text-emerald-200'
-                  : 'bg-[#0d1720] border-white/10 text-slate-300 hover:border-emerald-400/50'
+                  ? 'bg-emerald-100 border-emerald-400 text-emerald-800'
+                  : 'bg-[#fbf1da] border-[#10283d]/15 text-[#35495c] hover:border-emerald-600/60'
               }`}
             >
               <Icon className="w-4 h-4 shrink-0" />
@@ -160,9 +160,9 @@ export const NaturaMachine: React.FC<NaturaMachineProps> = ({ language }) => {
 
       {/* ================= TAB 1: PHOTOSYNTHESIS ================= */}
       {tab === 'photosynthesis' && (
-        <div className="rounded-2xl border border-emerald-400/25 bg-[#0c1820] p-4 space-y-4">
+        <div className="rounded-2xl border border-emerald-600/60 bg-[#fbf1da] p-4 space-y-4">
           <div className="grid grid-cols-1 md:grid-cols-[1.25fr_1fr] gap-4 items-center">
-            <svg viewBox="0 0 360 220" className="w-full h-52 rounded-xl bg-[#071219] border border-white/10">
+            <svg viewBox="0 0 360 220" className="w-full h-52 rounded-xl bg-[#fbf1da] border border-[#10283d]/15">
               {/* Sky glow based on sunlight */}
               <rect x="0" y="0" width="360" height="162" fill={sunLevel > 40 ? '#0c2d3e' : '#091522'} />
               {/* Sun */}
@@ -235,11 +235,11 @@ export const NaturaMachine: React.FC<NaturaMachineProps> = ({ language }) => {
             </svg>
 
             <div className="space-y-3">
-              <h3 className="text-base font-bold text-white flex items-center gap-2">
-                <Sun className="w-4 h-4 text-amber-300" />
+              <h3 className="text-[17px] font-bold text-[#10283d] flex items-center gap-2">
+                <Sun className="w-4 h-4 text-amber-800" />
                 {pick(language, 'Fábrica Solar de Oxígeno', 'Oxigenoaren Eguzki-Fabrika', 'Solar Oxygen Factory')}
               </h3>
-              <p className="text-xs text-slate-300 leading-relaxed">
+              <p className="text-[14px] text-[#35495c] leading-relaxed">
                 {pick(
                   language,
                   'Mueve el Sol y la Lluvia: si falta luz o agua, el árbol frena su fotosíntesis. Con ambos altos, ¡las hojas liberan oxígeno puro!',
@@ -248,9 +248,9 @@ export const NaturaMachine: React.FC<NaturaMachineProps> = ({ language }) => {
                 )}
               </p>
 
-              <div className="space-y-2.5 bg-[#0a131b] p-3 rounded-xl border border-white/10">
-                <label className="block text-xs">
-                  <div className="flex justify-between font-semibold text-amber-300 mb-1">
+              <div className="space-y-2.5 bg-[#fbf1da] p-3 rounded-xl border border-[#10283d]/15">
+                <label className="block text-[14px]">
+                  <div className="flex justify-between font-semibold text-amber-800 mb-1">
                     <span>{pick(language, 'Luz solar', 'Eguzki-argia', 'Sunlight')}</span>
                     <span className="font-mono-num">{sunLevel}%</span>
                   </div>
@@ -264,8 +264,8 @@ export const NaturaMachine: React.FC<NaturaMachineProps> = ({ language }) => {
                   />
                 </label>
 
-                <label className="block text-xs">
-                  <div className="flex justify-between font-semibold text-sky-300 mb-1">
+                <label className="block text-[14px]">
+                  <div className="flex justify-between font-semibold text-sky-800 mb-1">
                     <span>{pick(language, 'Agua en las raíces', 'Ura sustraietan', 'Water at roots')}</span>
                     <span className="font-mono-num">{waterLevel}%</span>
                   </div>
@@ -280,7 +280,7 @@ export const NaturaMachine: React.FC<NaturaMachineProps> = ({ language }) => {
                 </label>
               </div>
 
-              <div className="px-3 py-2 rounded-lg bg-emerald-500/15 border border-emerald-400/30 text-xs text-emerald-200 font-semibold">
+              <div className="px-3 py-2 rounded-lg bg-emerald-100 border border-emerald-600/60 text-[14px] text-emerald-800 font-semibold">
                 {photoRate >= 70
                   ? pick(language, '¡Fotosíntesis óptima! El bosque respira y crece con fuerza.', 'Fotosintesi bikaina! Basoa indarrez hazten ari da.', 'Peak photosynthesis! The forest is thriving and producing abundant O₂.')
                   : photoRate >= 35
@@ -294,9 +294,9 @@ export const NaturaMachine: React.FC<NaturaMachineProps> = ({ language }) => {
 
       {/* ================= TAB 2: WATER CYCLE ================= */}
       {tab === 'water' && (
-        <div className="rounded-2xl border border-sky-400/25 bg-[#0c1820] p-4 space-y-4">
+        <div className="rounded-2xl border border-sky-600/60 bg-[#fbf1da] p-4 space-y-4">
           <div className="grid grid-cols-1 md:grid-cols-[1.25fr_1fr] gap-4 items-center">
-            <svg viewBox="0 0 360 220" className="w-full h-52 rounded-xl bg-[#071522] border border-white/10">
+            <svg viewBox="0 0 360 220" className="w-full h-52 rounded-xl bg-[#fbf1da] border border-[#10283d]/15">
               {/* Sun */}
               <circle cx="304" cy="40" r={16 + solarHeat * 0.12} fill="#facc15" opacity="0.9" />
               {/* Basque Green Mountains */}
@@ -350,11 +350,11 @@ export const NaturaMachine: React.FC<NaturaMachineProps> = ({ language }) => {
             </svg>
 
             <div className="space-y-3">
-              <h3 className="text-base font-bold text-white flex items-center gap-2">
-                <CloudRain className="w-4 h-4 text-sky-300" />
+              <h3 className="text-[17px] font-bold text-[#10283d] flex items-center gap-2">
+                <CloudRain className="w-4 h-4 text-sky-800" />
                 {pick(language, 'El Viaje Infinito del Agua', 'Uraren Bidaia Amaigabea', 'Water’s Endless Journey')}
               </h3>
-              <p className="text-xs text-slate-300 leading-relaxed">
+              <p className="text-[14px] text-[#35495c] leading-relaxed">
                 {pick(
                   language,
                   'El agua del planeta nunca se acaba: el Sol la evapora del mar, el frío la convierte en nubes y la lluvia alimenta ríos y bosques.',
@@ -363,8 +363,8 @@ export const NaturaMachine: React.FC<NaturaMachineProps> = ({ language }) => {
                 )}
               </p>
 
-              <div className="bg-[#0a131b] p-3 rounded-xl border border-white/10">
-                <div className="flex justify-between text-xs font-semibold text-amber-300 mb-1">
+              <div className="bg-[#fbf1da] p-3 rounded-xl border border-[#10283d]/15">
+                <div className="flex justify-between text-[14px] font-semibold text-amber-800 mb-1">
                   <span>{pick(language, 'Calor solar del motor del ciclo', 'Zikloaren eguzki-beroa', 'Solar Heat Power')}</span>
                   <span className="font-mono-num">{solarHeat}°</span>
                 </div>
@@ -378,7 +378,7 @@ export const NaturaMachine: React.FC<NaturaMachineProps> = ({ language }) => {
                 />
               </div>
 
-              <div className="px-3 py-2 rounded-lg bg-sky-500/15 border border-sky-400/30 text-xs text-sky-100 font-semibold">
+              <div className="px-3 py-2 rounded-lg bg-sky-100 border border-sky-600/60 text-[14px] text-sky-800 font-semibold">
                 {cycleStage === 'collection' &&
                   pick(language, 'Calma fría: el agua reposa en ríos y océanos.', 'Lasaitasun hotza: ura ibai eta ozeanoetan dago.', 'Cool & calm: water rests in rivers and oceans.')}
                 {cycleStage === 'evaporation' &&
@@ -395,7 +395,7 @@ export const NaturaMachine: React.FC<NaturaMachineProps> = ({ language }) => {
 
       {/* ================= TAB 3: FOOD WEB ================= */}
       {tab === 'foodweb' && (
-        <div className="rounded-2xl border border-amber-400/25 bg-[#0c1820] p-4 space-y-4">
+        <div className="rounded-2xl border border-amber-600/60 bg-[#fbf1da] p-4 space-y-4">
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
             {(
               [
@@ -412,8 +412,8 @@ export const NaturaMachine: React.FC<NaturaMachineProps> = ({ language }) => {
                   AudioManager.playUiClick();
                   setActiveTier(id);
                 }}
-                className={`p-3 rounded-xl border text-xs font-bold text-left transition-all ${
-                  activeTier === id ? 'bg-white/10 text-white' : 'bg-[#09121a] border-white/10 text-slate-300'
+                className={`p-3 rounded-xl border text-[14px] font-bold text-left transition-all ${
+                  activeTier === id ? 'bg-[#10283d]/10 text-[#10283d]' : 'bg-[#fbf1da] border-[#10283d]/15 text-[#35495c]'
                 }`}
                 style={{ borderColor: activeTier === id ? color : undefined }}
               >
@@ -424,15 +424,15 @@ export const NaturaMachine: React.FC<NaturaMachineProps> = ({ language }) => {
           </div>
 
           <div
-            className="p-4 rounded-xl bg-[#09131b] border space-y-2"
+            className="p-4 rounded-xl bg-[#fbf1da] border space-y-2"
             style={{ borderColor: `${tierInfo.color}66` }}
           >
-            <div className="text-base font-bold" style={{ color: tierInfo.color }}>
+            <div className="text-[17px] font-bold" style={{ color: tierInfo.color }}>
               {tierInfo.title}
             </div>
-            <div className="text-xs font-semibold text-slate-200">{tierInfo.species}</div>
-            <p className="text-sm text-slate-300 leading-relaxed">{tierInfo.role}</p>
-            <div className="pt-1 text-xs text-emerald-300 font-semibold">
+            <div className="text-[14px] font-semibold text-[#35495c]">{tierInfo.species}</div>
+            <p className="text-[16px] text-[#35495c] leading-relaxed">{tierInfo.role}</p>
+            <div className="pt-1 text-[14px] text-emerald-800 font-semibold">
               {pick(
                 language,
                 'Ciclo circular: Sol → Plantas → Herbívoros → Carnívoros → Hongos/Lombrices → Suelo fértil → ¡Nuevas plantas!',
@@ -446,11 +446,11 @@ export const NaturaMachine: React.FC<NaturaMachineProps> = ({ language }) => {
 
       {/* ================= TAB 4: POLLINATION & BIOMES ================= */}
       {tab === 'biomes' && (
-        <div className="rounded-2xl border border-pink-400/25 bg-[#0c1820] p-4 space-y-4">
+        <div className="rounded-2xl border border-pink-600/60 bg-[#fbf1da] p-4 space-y-4">
           {/* Interactive Pollination Mini-Widget */}
-          <div className="p-3.5 rounded-xl bg-[#09131b] border border-white/10 space-y-2.5">
+          <div className="p-3.5 rounded-xl bg-[#fbf1da] border border-[#10283d]/15 space-y-2.5">
             <div className="flex items-center justify-between gap-2">
-              <div className="text-xs font-bold text-amber-300 flex items-center gap-1.5">
+              <div className="text-[14px] font-bold text-amber-800 flex items-center gap-1.5">
                 <Sparkles className="w-4 h-4" />
                 {pick(
                   language,
@@ -459,7 +459,7 @@ export const NaturaMachine: React.FC<NaturaMachineProps> = ({ language }) => {
                   'Interactive Pollination: tap all 5 flowers to carry pollen with the honeybee'
                 )}
               </div>
-              <span className="text-xs font-mono-num text-emerald-300 font-bold">
+              <span className="text-[14px] font-mono-num text-emerald-800 font-bold">
                 {pollinatedFlowers.length}/5
               </span>
             </div>
@@ -471,13 +471,13 @@ export const NaturaMachine: React.FC<NaturaMachineProps> = ({ language }) => {
                     key={idx}
                     type="button"
                     onClick={() => handlePollinate(idx)}
-                    className={`py-2.5 rounded-xl border text-xs font-bold flex flex-col items-center gap-1 transition-all ${
+                    className={`py-2.5 rounded-xl border text-[14px] font-bold flex flex-col items-center gap-1 transition-all ${
                       done
-                        ? 'bg-emerald-500/20 border-emerald-400 text-emerald-200'
-                        : 'bg-[#11202c] border-white/10 text-slate-300 hover:border-amber-300/60'
+                        ? 'bg-emerald-100 border-emerald-400 text-emerald-800'
+                        : 'bg-white border-[#10283d]/15 text-[#35495c] hover:border-amber-600/60'
                     }`}
                   >
-                    <Flower2 className={`w-5 h-5 ${done ? 'text-amber-300' : 'text-pink-300'}`} />
+                    <Flower2 className={`w-5 h-5 ${done ? 'text-amber-800' : 'text-pink-800'}`} />
                     <span>
                       {done
                         ? pick(language, '¡Fruto!', 'Fruitua!', 'Seed!')
@@ -506,10 +506,10 @@ export const NaturaMachine: React.FC<NaturaMachineProps> = ({ language }) => {
                     AudioManager.playUiClick();
                     setBiome(bId);
                   }}
-                  className={`flex-1 py-2 px-3 rounded-lg text-xs font-bold border transition-colors ${
+                  className={`flex-1 py-2 px-3 rounded-lg text-[14px] font-bold border transition-colors ${
                     biome === bId
                       ? 'bg-emerald-500 text-slate-950 border-emerald-300'
-                      : 'bg-[#09131b] text-slate-300 border-white/10 hover:text-white'
+                      : 'bg-[#fbf1da] text-[#35495c] border-[#10283d]/15 hover:text-[#10283d]'
                   }`}
                 >
                   {label}
@@ -518,23 +518,23 @@ export const NaturaMachine: React.FC<NaturaMachineProps> = ({ language }) => {
             </div>
 
             <div
-              className="p-4 rounded-xl border text-xs space-y-1.5"
+              className="p-4 rounded-xl border text-[14px] space-y-1.5"
               style={{ backgroundColor: `${biomeData.bg}44`, borderColor: `${biomeData.accent}55` }}
             >
-              <div className="text-sm font-bold text-white">{biomeData.name}</div>
-              <div className="text-slate-200">
+              <div className="text-[16px] font-bold text-[#10283d]">{biomeData.name}</div>
+              <div className="text-[#35495c]">
                 <strong style={{ color: biomeData.accent }}>
                   {pick(language, 'Clima:', 'Klima:', 'Climate:')}
                 </strong>{' '}
                 {biomeData.climate}
               </div>
-              <div className="text-slate-200">
+              <div className="text-[#35495c]">
                 <strong style={{ color: biomeData.accent }}>
                   {pick(language, 'Flora:', 'Flora:', 'Flora:')}
                 </strong>{' '}
                 {biomeData.flora}
               </div>
-              <div className="text-slate-200">
+              <div className="text-[#35495c]">
                 <strong style={{ color: biomeData.accent }}>
                   {pick(language, 'Fauna:', 'Fauna:', 'Wildlife:')}
                 </strong>{' '}

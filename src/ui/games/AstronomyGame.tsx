@@ -396,20 +396,20 @@ export const AstronomyGame: React.FC<AstronomyGameProps> = ({ onClose, onComplet
       style={{ backgroundColor: 'rgba(6, 11, 20, 0.84)' }}
     >
       <div
-        className="w-full max-w-3xl max-h-[90vh] flex flex-col rounded-2xl border border-cyan-400/25 shadow-2xl overflow-hidden text-slate-100"
-        style={{ backgroundColor: '#0f1b28' }}
+        className="w-full max-w-3xl max-h-[90vh] flex flex-col rounded-[28px] border-4 border-[#10283d] shadow-2xl game-sheet overflow-hidden text-[#35495c]"
+        style={{ backgroundColor: '#fffaf0' }}
       >
         {/* Header */}
-        <div className="px-5 py-4 border-b border-white/10 bg-[#0a131f] flex items-center justify-between gap-3">
+        <div className="px-5 py-4 border-b border-[#10283d]/15 bg-[#fbf1da] flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
-            <div className="w-10 h-10 rounded-xl bg-indigo-500/25 border border-indigo-400/50 flex items-center justify-center text-indigo-300 shrink-0">
+            <div className="w-10 h-10 rounded-xl bg-indigo-100 border border-indigo-600/60 flex items-center justify-center text-indigo-800 shrink-0">
               <Orbit className="w-5 h-5" />
             </div>
             <div className="min-w-0">
-              <div className="text-xs font-medium text-indigo-300">
+              <div className="text-[14px] font-medium text-indigo-800">
                 Observatorio Cósmico · Astronomía Interactiva
               </div>
-              <h2 className="text-lg font-bold text-white truncate">
+              <h2 className="text-lg font-bold text-[#10283d] truncate">
                 Planetario del Sistema Solar y Fases Lunares
               </h2>
             </div>
@@ -417,7 +417,7 @@ export const AstronomyGame: React.FC<AstronomyGameProps> = ({ onClose, onComplet
           <button
             type="button"
             onClick={onClose}
-            className="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 transition-colors shrink-0"
+            className="p-2 rounded-lg text-[#536575] hover:text-[#10283d] hover:bg-[#10283d]/10 transition-colors shrink-0"
             aria-label="Cerrar juego de astronomía"
           >
             <X className="w-5 h-5" />
@@ -425,7 +425,7 @@ export const AstronomyGame: React.FC<AstronomyGameProps> = ({ onClose, onComplet
         </div>
 
         {/* Phase Navigation Stepper */}
-        <div className="px-5 py-2.5 bg-[#0c1623] border-b border-white/10 flex flex-wrap items-center justify-between gap-2">
+        <div className="px-5 py-2.5 bg-[#fbf1da] border-b border-[#10283d]/15 flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-1.5">
             {[
               { id: 'orbits' as const, label: '1. Órbitas Solares', Icon: Sun },
@@ -443,8 +443,8 @@ export const AstronomyGame: React.FC<AstronomyGameProps> = ({ onClose, onComplet
                       setPhase(id);
                     }
                   }}
-                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap ${
-                    active ? 'bg-indigo-400 text-slate-950' : 'text-slate-300 hover:bg-white/10'
+                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[14px] font-semibold transition-colors whitespace-nowrap ${
+                    active ? 'bg-indigo-400 text-slate-950' : 'text-[#35495c] hover:bg-[#10283d]/10'
                   }`}
                 >
                   <Icon className="w-3.5 h-3.5" />
@@ -453,7 +453,7 @@ export const AstronomyGame: React.FC<AstronomyGameProps> = ({ onClose, onComplet
               );
             })}
           </div>
-          <span className="text-xs font-mono-num text-cyan-300">
+          <span className="text-[14px] font-mono-num text-cyan-800">
             Aciertos: {correctActions} · Errores: {mistakes}
           </span>
         </div>
@@ -464,7 +464,7 @@ export const AstronomyGame: React.FC<AstronomyGameProps> = ({ onClose, onComplet
             <>
               <div className="grid grid-cols-1 md:grid-cols-[1.35fr_1fr] gap-4 items-start">
                 {/* Animated Live 2D Solar System Orrery */}
-                <div className="rounded-xl border border-white/10 bg-[#060c16] overflow-hidden relative">
+                <div className="rounded-xl border border-[#10283d]/15 bg-[#0c1a2c] overflow-hidden relative">
                   <svg viewBox="0 0 420 420" className="w-full h-auto block select-none">
                     {/* Starfield backdrop */}
                     {Array.from({ length: 42 }, (_, i) => (
@@ -566,13 +566,13 @@ export const AstronomyGame: React.FC<AstronomyGameProps> = ({ onClose, onComplet
 
                 {/* Right Hangar: Planet Selector & Discovery Readout */}
                 <div className="space-y-3">
-                  <div className="p-3.5 rounded-xl bg-[#0a131f] border border-cyan-400/25">
-                    <div className="text-xs font-semibold text-cyan-300">
+                  <div className="p-3.5 rounded-xl bg-[#fbf1da] border border-cyan-600/60">
+                    <div className="text-[14px] font-semibold text-cyan-800">
                       {nextExpectedPlanet
                         ? `Selecciona el planeta de la Órbita ${nextExpectedPlanet.order}/8`
                         : '¡Sistema Solar completo en órbita!'}
                     </div>
-                    <p className="text-xs text-slate-300 mt-1 leading-relaxed">
+                    <p className="text-[14px] text-[#35495c] mt-1 leading-relaxed">
                       {nextExpectedPlanet
                         ? nextExpectedPlanet.clue
                         : 'Todos los planetas giran en armonía alrededor del Sol. Continúa con las Fases Lunares.'}
@@ -592,17 +592,17 @@ export const AstronomyGame: React.FC<AstronomyGameProps> = ({ onClose, onComplet
                           onClick={() => handlePickPlanet(p.id)}
                           className={`p-2.5 rounded-xl border text-left flex items-center gap-2.5 transition-colors ${
                             alreadyPlaced
-                              ? 'bg-emerald-950/35 border-emerald-500/35 text-emerald-300 opacity-75 cursor-default'
-                              : 'bg-[#132233] border-white/12 hover:border-indigo-400 text-white'
+                              ? 'bg-emerald-100 border-emerald-600/60 text-emerald-800 opacity-75 cursor-default'
+                              : 'bg-white border-[#10283d]/15 hover:border-indigo-400 text-[#10283d]'
                           }`}
                         >
                           <span
-                            className="w-6 h-6 rounded-full shrink-0 border border-white/25"
+                            className="w-6 h-6 rounded-full shrink-0 border border-[#10283d]/30"
                             style={{ backgroundColor: p.color }}
                           />
                           <div className="min-w-0">
-                            <div className="text-xs font-bold truncate">{p.name}</div>
-                            <div className="text-[10px] text-slate-400 truncate">
+                            <div className="text-[14px] font-bold truncate">{p.name}</div>
+                            <div className="text-[13px] text-[#536575] truncate">
                               {alreadyPlaced ? `Órbita ${p.order}` : p.category}
                             </div>
                           </div>
@@ -613,10 +613,10 @@ export const AstronomyGame: React.FC<AstronomyGameProps> = ({ onClose, onComplet
 
                   {/* Live Fact Box */}
                   <div
-                    className={`p-3 rounded-xl border text-xs leading-relaxed ${
+                    className={`p-3 rounded-xl border text-[14px] leading-relaxed ${
                       orbitFeedbackOk === false
-                        ? 'bg-amber-950/45 border-amber-400/40 text-amber-200'
-                        : 'bg-indigo-950/40 border-indigo-400/30 text-indigo-100'
+                        ? 'bg-amber-100 border-amber-600/60 text-amber-800'
+                        : 'bg-indigo-100 border-indigo-600/60 text-indigo-800'
                     }`}
                   >
                     {lastPlanetFact}
@@ -629,7 +629,7 @@ export const AstronomyGame: React.FC<AstronomyGameProps> = ({ onClose, onComplet
                         AudioManager.playUiClick();
                         setPhase('moon');
                       }}
-                      className="w-full py-2.5 rounded-xl bg-indigo-400 hover:bg-indigo-300 text-slate-950 font-bold text-sm transition-colors"
+                      className="w-full py-2.5 rounded-xl bg-indigo-400 hover:bg-indigo-300 text-slate-950 font-bold text-[16px] transition-colors"
                     >
                       Pasar a Fases de la Luna →
                     </button>
@@ -641,22 +641,22 @@ export const AstronomyGame: React.FC<AstronomyGameProps> = ({ onClose, onComplet
 
           {phase === 'moon' && (
             <div className="space-y-4">
-              <div className="p-4 rounded-xl bg-[#0a131f] border border-indigo-400/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="p-4 rounded-xl bg-[#fbf1da] border border-indigo-600/60 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
-                  <div className="text-xs font-semibold text-indigo-300">
+                  <div className="text-[14px] font-semibold text-indigo-800">
                     Reto Lunar {moonIdx + 1}/{MOON_CHALLENGES.length} · Objetivo:{' '}
                     {currentMoonChallenge.phaseName}
                   </div>
-                  <p className="text-sm text-slate-200 mt-0.5">{currentMoonChallenge.description}</p>
+                  <p className="text-[16px] text-[#35495c] mt-0.5">{currentMoonChallenge.description}</p>
                 </div>
-                <span className="text-xs font-mono-num text-amber-300 shrink-0">
+                <span className="text-[14px] font-mono-num text-amber-800 shrink-0">
                   Ángulo: {moonAngle}° · Luz: {illuminationPct}%
                 </span>
               </div>
 
               {/* Interactive Earth-Moon-Sun Orbital Stage + Earth View Preview */}
               <div className="grid grid-cols-1 sm:grid-cols-[1.5fr_1fr] gap-4 items-stretch">
-                <div className="rounded-xl border border-white/10 bg-[#060c16] overflow-hidden">
+                <div className="rounded-xl border border-[#10283d]/15 bg-[#0c1a2c] overflow-hidden">
                   <svg viewBox="0 0 460 256" className="w-full h-auto block select-none">
                     {/* Sun rays coming from the left */}
                     <rect x="0" y="0" width="52" height="256" fill="#facc15" opacity="0.16" />
@@ -711,8 +711,8 @@ export const AstronomyGame: React.FC<AstronomyGameProps> = ({ onClose, onComplet
                 </div>
 
                 {/* Earth Observer View of the Moon */}
-                <div className="rounded-xl border border-white/10 bg-[#0a131f] p-4 flex flex-col items-center justify-between text-center">
-                  <div className="text-xs font-semibold text-slate-300">Así se ve desde la Tierra</div>
+                <div className="rounded-xl border border-[#10283d]/15 bg-[#fbf1da] p-4 flex flex-col items-center justify-between text-center">
+                  <div className="text-[14px] font-semibold text-[#35495c]">Así se ve desde la Tierra</div>
                   <svg viewBox="0 0 120 120" className="w-28 h-28 my-1">
                     <circle cx="60" cy="60" r="46" fill="#1e293b" stroke="#475569" strokeWidth="2" />
                     {/* Approximate sunlit phase disc */}
@@ -736,19 +736,19 @@ export const AstronomyGame: React.FC<AstronomyGameProps> = ({ onClose, onComplet
                       </g>
                     )}
                   </svg>
-                  <div className="text-xs text-slate-400">
+                  <div className="text-[14px] text-[#536575]">
                     Superficie iluminada:{' '}
-                    <span className="text-white font-mono-num font-bold">{illuminationPct}%</span>
+                    <span className="text-[#10283d] font-mono-num font-bold">{illuminationPct}%</span>
                   </div>
                 </div>
               </div>
 
               {/* Interactive Orbit Slider & Quick Quarter Buttons */}
-              <div className="p-4 rounded-xl bg-[#0a131f] border border-white/10 space-y-3">
+              <div className="p-4 rounded-xl bg-[#fbf1da] border border-[#10283d]/15 space-y-3">
                 <label className="block space-y-1.5">
-                  <div className="flex items-center justify-between text-xs font-semibold text-white">
+                  <div className="flex items-center justify-between text-[14px] font-semibold text-[#10283d]">
                     <span>Gira la órbita lunar</span>
-                    <span className="font-mono-num text-indigo-300">{moonAngle}° / 360°</span>
+                    <span className="font-mono-num text-indigo-800">{moonAngle}° / 360°</span>
                   </div>
                   <input
                     type="range"
@@ -777,7 +777,7 @@ export const AstronomyGame: React.FC<AstronomyGameProps> = ({ onClose, onComplet
                           setMoonAngle(deg);
                           setMoonFeedback(null);
                         }}
-                        className="px-2.5 py-1 rounded-lg bg-[#142334] hover:bg-white/10 border border-white/10 text-xs font-mono-num text-slate-200 transition-colors"
+                        className="px-2.5 py-1 rounded-lg bg-white hover:bg-[#10283d]/10 border border-[#10283d]/15 text-[14px] font-mono-num text-[#35495c] transition-colors"
                       >
                         {deg}°
                       </button>
@@ -788,7 +788,7 @@ export const AstronomyGame: React.FC<AstronomyGameProps> = ({ onClose, onComplet
                     <button
                       type="button"
                       onClick={handleNextMoon}
-                      className="px-4 py-2 rounded-lg bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-bold text-xs transition-colors"
+                      className="px-4 py-2 rounded-lg bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-bold text-[14px] transition-colors"
                     >
                       {moonIdx + 1 < MOON_CHALLENGES.length ? 'Siguiente fase →' : 'Ir al Telescopio →'}
                     </button>
@@ -796,7 +796,7 @@ export const AstronomyGame: React.FC<AstronomyGameProps> = ({ onClose, onComplet
                     <button
                       type="button"
                       onClick={handleCheckMoon}
-                      className="px-4 py-2 rounded-lg bg-indigo-400 hover:bg-indigo-300 text-slate-950 font-bold text-xs transition-colors"
+                      className="px-4 py-2 rounded-lg bg-indigo-400 hover:bg-indigo-300 text-slate-950 font-bold text-[14px] transition-colors"
                     >
                       Comprobar fase lunar
                     </button>
@@ -806,10 +806,10 @@ export const AstronomyGame: React.FC<AstronomyGameProps> = ({ onClose, onComplet
 
               {moonFeedback && (
                 <div
-                  className={`p-3 rounded-xl border text-xs font-medium ${
+                  className={`p-3 rounded-xl border text-[14px] font-medium ${
                     moonFeedback.ok
-                      ? 'bg-emerald-500/15 border-emerald-400/40 text-emerald-200'
-                      : 'bg-amber-500/15 border-amber-400/40 text-amber-200'
+                      ? 'bg-emerald-100 border-emerald-600/60 text-emerald-800'
+                      : 'bg-amber-100 border-amber-600/60 text-amber-800'
                   }`}
                 >
                   {moonFeedback.text}
@@ -820,18 +820,18 @@ export const AstronomyGame: React.FC<AstronomyGameProps> = ({ onClose, onComplet
 
           {phase === 'telescope' && currentTeleTarget && (
             <div className="space-y-4">
-              <div className="p-4 rounded-xl bg-[#0a131f] border border-cyan-400/30 flex items-center gap-4">
-                <div className="w-16 h-16 rounded-full bg-[#060c16] border-2 border-cyan-400/50 flex items-center justify-center shrink-0 relative">
-                  <Compass className="w-7 h-7 text-cyan-300" />
+              <div className="p-4 rounded-xl bg-[#fbf1da] border border-cyan-600/60 flex items-center gap-4">
+                <div className="w-16 h-16 rounded-full bg-[#0c1a2c] border-2 border-cyan-600/60 flex items-center justify-center shrink-0 relative">
+                  <Compass className="w-7 h-7 text-cyan-800" />
                 </div>
                 <div>
-                  <div className="text-xs font-semibold text-cyan-300">
+                  <div className="text-[14px] font-semibold text-cyan-800">
                     Señal del Telescopio {teleIdx + 1}/{telescopeTargets.length}
                   </div>
-                  <h3 className="text-base sm:text-lg font-bold text-white mt-0.5">
+                  <h3 className="text-[17px] sm:text-lg font-bold text-[#10283d] mt-0.5">
                     «{currentTeleTarget.clue}»
                   </h3>
-                  <p className="text-xs text-slate-400 mt-0.5">
+                  <p className="text-[14px] text-[#536575] mt-0.5">
                     ¿A qué planeta está apuntando el observatorio?
                   </p>
                 </div>
@@ -841,12 +841,12 @@ export const AstronomyGame: React.FC<AstronomyGameProps> = ({ onClose, onComplet
                 {teleOptions.map((opt) => {
                   const isPicked = telePicked === opt.id;
                   const isAnswer = opt.id === currentTeleTarget.id;
-                  let cls = 'bg-[#122131] border-white/12 hover:border-cyan-400 text-white';
+                  let cls = 'bg-white border-[#10283d]/15 hover:border-cyan-400 text-[#10283d]';
                   if (telePicked) {
                     if (isAnswer && teleFeedback?.ok)
-                      cls = 'bg-emerald-500/25 border-emerald-400 text-emerald-200';
-                    else if (isPicked) cls = 'bg-rose-500/25 border-rose-400 text-rose-200';
-                    else cls = 'bg-[#122131] border-white/5 text-slate-500';
+                      cls = 'bg-emerald-100 border-emerald-400 text-emerald-800';
+                    else if (isPicked) cls = 'bg-rose-100 border-rose-400 text-rose-800';
+                    else cls = 'bg-white border-[#10283d]/15 text-[#536575]';
                   }
                   return (
                     <button
@@ -857,12 +857,12 @@ export const AstronomyGame: React.FC<AstronomyGameProps> = ({ onClose, onComplet
                       className={`p-3.5 rounded-xl border text-left flex items-center gap-3 transition-colors ${cls}`}
                     >
                       <span
-                        className="w-7 h-7 rounded-full shrink-0 border border-white/25"
+                        className="w-7 h-7 rounded-full shrink-0 border border-[#10283d]/30"
                         style={{ backgroundColor: opt.color }}
                       />
                       <div>
-                        <div className="text-sm font-bold">{opt.name}</div>
-                        <div className="text-[11px] opacity-75">
+                        <div className="text-[16px] font-bold">{opt.name}</div>
+                        <div className="text-[13px] opacity-75">
                           Órbita {opt.order} · {opt.category}
                         </div>
                       </div>
@@ -873,10 +873,10 @@ export const AstronomyGame: React.FC<AstronomyGameProps> = ({ onClose, onComplet
 
               {teleFeedback && (
                 <div
-                  className={`p-3 rounded-xl border text-xs font-medium ${
+                  className={`p-3 rounded-xl border text-[14px] font-medium ${
                     teleFeedback.ok
-                      ? 'bg-emerald-500/15 border-emerald-400/40 text-emerald-200'
-                      : 'bg-amber-500/15 border-amber-400/40 text-amber-200'
+                      ? 'bg-emerald-100 border-emerald-600/60 text-emerald-800'
+                      : 'bg-amber-100 border-amber-600/60 text-amber-800'
                   }`}
                 >
                   {teleFeedback.text}
@@ -897,21 +897,21 @@ export const AstronomyGame: React.FC<AstronomyGameProps> = ({ onClose, onComplet
                 <CheckCircle2 className="w-9 h-9" />
               </div>
               <div>
-                <h3 className="text-2xl font-bold text-white">¡Misión de Astronomía completada!</h3>
-                <p className="text-sm text-slate-300 mt-1">
+                <h3 className="text-2xl font-bold text-[#10283d]">¡Misión de Astronomía completada!</h3>
+                <p className="text-[16px] text-[#35495c] mt-1">
                   Has ordenado los 8 planetas, dominado las Fases Lunares y calibrado el telescopio ·
-                  Precisión: <span className="font-mono-num text-cyan-300 font-bold">{finalScore}%</span>
+                  Precisión: <span className="font-mono-num text-cyan-800 font-bold">{finalScore}%</span>
                 </p>
               </div>
-              <div className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-indigo-500/20 border border-indigo-400/40 text-xs font-semibold text-indigo-200">
-                <Sparkles className="w-4 h-4 text-indigo-300" />
+              <div className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-indigo-100 border border-indigo-600/60 text-[14px] font-semibold text-indigo-800">
+                <Sparkles className="w-4 h-4 text-indigo-800" />
                 Insignia «Astrónomo del Cosmos» desbloqueada
               </div>
               <div className="flex items-center justify-center gap-3 pt-2">
                 <button
                   type="button"
                   onClick={handleRestart}
-                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-sm font-semibold text-white transition-colors"
+                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#10283d]/10 hover:bg-[#10283d]/10 text-[16px] font-semibold text-[#10283d] transition-colors"
                 >
                   <RotateCcw className="w-4 h-4" />
                   Jugar otra vez
@@ -919,7 +919,7 @@ export const AstronomyGame: React.FC<AstronomyGameProps> = ({ onClose, onComplet
                 <button
                   type="button"
                   onClick={onClose}
-                  className="px-5 py-2.5 rounded-xl bg-indigo-400 hover:bg-indigo-300 text-sm font-bold text-slate-950 transition-colors"
+                  className="px-5 py-2.5 rounded-xl bg-indigo-400 hover:bg-indigo-300 text-[16px] font-bold text-slate-950 transition-colors"
                 >
                   Volver al Observatorio 3D
                 </button>

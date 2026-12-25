@@ -342,7 +342,7 @@ export default function Realm({
         </mesh>
       </group>
 
-      {/* WEST STATION: Torre de Cálculo Relámpago (New Mini-Game) */}
+      {/* WEST STATION: Cálculo a saltos (New Mini-Game) */}
       <group position={[-12.2, 0, -2.5]} rotation={[0, Math.PI / 2, 0]}>
         <mesh position={[0, 0.45, 0]} material={mats.cobalt} castShadow receiveShadow>
           <boxGeometry args={[2.9, 0.9, 2.4]} />

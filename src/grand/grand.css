@@ -492,3 +492,38 @@
     animation: none;
   }
 }
+
+.grand-news {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 11px 15px;
+  border-radius: 18px;
+  background: #dff1ff;
+  color: #14507e;
+  text-align: left;
+  font: 800 16px/1.25 Nunito, sans-serif;
+}
+.grand-news svg {
+  flex: none;
+}
+.grand-news small {
+  display: block;
+  font: 800 13.5px/1.3 Nunito, sans-serif;
+  color: #6a4308;
+}
+.grand-news.gift {
+  min-height: 56px;
+  border: 2px solid #e8a81c;
+  background: linear-gradient(#fff2c4, #ffdf83);
+  color: #4d3000;
+}
+.grand-news.gift:disabled {
+  border-color: #37a36a;
+  background: #d8f5e2;
+  color: #14522f;
+}
+.grand-news.gift:disabled small {
+  color: #14522f;
+}

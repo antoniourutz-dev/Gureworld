@@ -1,3 +1,4 @@
+import '../workshop/workshop.css';
 import { Apply } from '../workshop/Apply';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Coins, Gamepad2, Heart, RotateCcw, Sparkles, Trophy, X, Zap } from 'lucide-react';
@@ -1460,13 +1461,13 @@ export const ArcadeGameModal: React.FC<ArcadeGameModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/75">
-      <div className="w-full max-w-2xl max-h-[94dvh] rounded-2xl border-2 border-fuchsia-400/40 bg-[#120d24] text-slate-100 shadow-2xl overflow-y-auto">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#041936]/70">
+      <div className="w-full max-w-2xl max-h-[94dvh] rounded-[28px] border-4 border-[#10283d] bg-[#fffaf0] game-sheet text-[#35495c] shadow-2xl overflow-y-auto">
         {/* Neon Arcade Marquee Header */}
         <div
-          className="px-5 py-4 border-b border-white/10 flex items-center justify-between"
+          className="px-5 py-4 border-b border-[#10283d]/15 flex items-center justify-between"
           style={{
-            background: `linear-gradient(90deg, ${meta.accent}24 0%, rgba(18,13,36,0.95) 75%)`,
+            background: `linear-gradient(90deg, ${meta.accent}66 0%, #fffaf0 75%)`,
           }}
         >
           <div className="flex items-center gap-3">
@@ -1477,19 +1478,18 @@ export const ArcadeGameModal: React.FC<ArcadeGameModalProps> = ({
               <Gamepad2 className="w-5 h-5" />
             </div>
             <div>
-              <h2 className="text-lg font-bold tracking-tight text-white">{meta.title[language]}</h2>
-              <p className="text-xs text-slate-300">{meta.subtitle[language]}</p>
+              <h2 className="text-lg font-bold tracking-tight text-[#10283d]">{meta.title[language]}</h2>
             </div>
           </div>
           <div className="flex items-center gap-2">
-            <div className="px-2.5 py-1 rounded-lg bg-white/5 border border-white/10 text-xs font-semibold text-amber-300 flex items-center gap-1">
+            <div className="px-2.5 py-1 rounded-lg bg-[#10283d]/5 border border-[#10283d]/15 text-[14px] font-semibold text-amber-800 flex items-center gap-1">
               <Trophy className="w-3.5 h-3.5" />
               {Math.max(bestScore, finalScore)}
             </div>
             <button
               type="button"
               onClick={onClose}
-              className="p-2 rounded-lg text-slate-300 hover:bg-white/10 hover:text-white transition-colors"
+              className="p-2 rounded-lg text-[#35495c] hover:bg-[#10283d]/10 hover:text-[#10283d] transition-colors"
             >
               <X className="w-5 h-5" />
             </button>
@@ -1506,27 +1506,27 @@ export const ArcadeGameModal: React.FC<ArcadeGameModalProps> = ({
                 <Zap className="w-8 h-8" />
               </div>
               <div className="space-y-1.5 max-w-md mx-auto">
-                <p className="text-sm text-slate-200">{meta.subtitle[language]}</p>
-                <p className="text-xs text-fuchsia-300 font-medium">{meta.controls[language]}</p>
+                <p className="text-[16px] text-[#35495c]">{meta.subtitle[language]}</p>
+                <p className="text-[14px] text-fuchsia-800 font-medium">{meta.controls[language]}</p>
               </div>
               <button
                 type="button"
                 onClick={startRun}
-                className="px-7 py-3 rounded-xl font-bold text-slate-950 text-sm tracking-wide shadow-lg hover:brightness-110 transition-all"
+                className="px-12 py-3.5 rounded-2xl font-bold text-slate-950 text-[21px] tracking-wide shadow-lg hover:brightness-110 transition-all"
                 style={{ backgroundColor: meta.accent }}
               >
                 {language === 'eu'
-                  ? 'HASI PARTIDA'
+                  ? 'Jolastu'
                   : language === 'en'
-                    ? 'START ARCADE RUN'
-                    : 'EMPEZAR PARTIDA'}
+                    ? 'Play'
+                    : 'Jugar'}
               </button>
             </div>
           )}
 
           {phase !== 'playing' && <Apply id={academyId} lang={language} />}
           {phase === 'playing' && (
-            <div key={runKey}>
+            <div key={runKey} className="rounded-2xl bg-[#101a2c] p-4 text-slate-100">
               {academyId === 'ku' && <MathMeteorGame language={language} onFinish={handleFinish} />}
               {academyId === 'doinu' && <RhythmStarGame language={language} onFinish={handleFinish} />}
               {academyId === 'bira' && <EuskaraWordDashGame language={language} onFinish={handleFinish} />}
@@ -1538,7 +1538,7 @@ export const ArcadeGameModal: React.FC<ArcadeGameModalProps> = ({
 
           {phase === 'done' && (
             <div className="py-5 text-center space-y-5">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/35 text-emerald-300 text-xs font-semibold">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-100 border border-emerald-600/60 text-emerald-800 text-[14px] font-semibold">
                 <Sparkles className="w-3.5 h-3.5" />
                 {language === 'eu'
                   ? 'Partida Amaituta!'
@@ -1546,12 +1546,12 @@ export const ArcadeGameModal: React.FC<ArcadeGameModalProps> = ({
                     ? 'Arcade Run Complete!'
                     : '¡Partida Completada!'}
               </div>
-              <div className="text-4xl font-black font-mono text-white">{finalScore} PTS</div>
-              <div className="flex items-center justify-center gap-4 text-sm font-semibold">
-                <div className="px-4 py-2 rounded-xl bg-sky-500/15 border border-sky-400/30 text-sky-200">
+              <div className="text-4xl font-black font-mono text-[#10283d]">{finalScore} PTS</div>
+              <div className="flex items-center justify-center gap-4 text-[16px] font-semibold">
+                <div className="px-4 py-2 rounded-xl bg-sky-100 border border-sky-600/60 text-sky-800">
                   +{earnedXp} XP
                 </div>
-                <div className="px-4 py-2 rounded-xl bg-amber-500/15 border border-amber-400/30 text-amber-300 flex items-center gap-1.5">
+                <div className="px-4 py-2 rounded-xl bg-amber-100 border border-amber-600/60 text-amber-800 flex items-center gap-1.5">
                   <Coins className="w-4 h-4" />+{earnedCoins}
                 </div>
               </div>
@@ -1559,7 +1559,7 @@ export const ArcadeGameModal: React.FC<ArcadeGameModalProps> = ({
                 <button
                   type="button"
                   onClick={startRun}
-                  className="px-5 py-2.5 rounded-xl font-bold text-slate-950 text-sm flex items-center gap-2 hover:brightness-110 transition-all"
+                  className="px-5 py-2.5 rounded-xl font-bold text-slate-950 text-[16px] flex items-center gap-2 hover:brightness-110 transition-all"
                   style={{ backgroundColor: meta.accent }}
                 >
                   <RotateCcw className="w-4 h-4" />
@@ -1568,7 +1568,7 @@ export const ArcadeGameModal: React.FC<ArcadeGameModalProps> = ({
                 <button
                   type="button"
                   onClick={onClose}
-                  className="px-5 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-white text-sm font-semibold transition-colors"
+                  className="px-5 py-2.5 rounded-xl bg-[#10283d]/10 hover:bg-[#10283d]/10 text-[#10283d] text-[16px] font-semibold transition-colors"
                 >
                   {language === 'eu'
                     ? 'Itzuli Aretora'

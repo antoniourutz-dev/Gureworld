@@ -1,3 +1,4 @@
+import '../workshop/workshop.css';
 import { Apply } from '../workshop/Apply';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
@@ -52,8 +53,8 @@ export const ActivityModal: React.FC<ActivityModalProps> = ({
       style={{ backgroundColor: 'rgba(9, 15, 22, 0.8)' }}
     >
       <div
-        className="w-full max-w-3xl max-h-[90vh] overflow-y-auto ikasi-scroll rounded-2xl border border-white/15 shadow-2xl text-slate-100"
-        style={{ backgroundColor: '#131f2a' }}
+        className="w-full max-w-3xl max-h-[90vh] overflow-y-auto ikasi-scroll rounded-[28px] border-4 border-[#10283d] shadow-2xl game-sheet text-[#35495c]"
+        style={{ backgroundColor: '#fffaf0' }}
       >
         {activityId === 'ku' && (
           <KuBridgeActivity
@@ -129,13 +130,13 @@ const ActivityProgressStrip: React.FC<{
           );
         })}
       </div>
-      <div className="flex items-center gap-2 text-xs font-mono-num shrink-0">
-        <span className="text-slate-300">
+      <div className="flex items-center gap-2 text-[14px] font-mono-num shrink-0">
+        <span className="text-[#35495c]">
           Fase {Math.min(total, currentIndex + 1)}/{total}
         </span>
         {streak >= 1 && (
-          <span className="inline-flex items-center gap-1 font-bold text-amber-300">
-            <Flame className="w-3.5 h-3.5 text-amber-400" />
+          <span className="inline-flex items-center gap-1 font-bold text-amber-800">
+            <Flame className="w-3.5 h-3.5 text-amber-800" />
             Racha ×{streak}
           </span>
         )}
@@ -228,12 +229,12 @@ const KuBridgeActivity: React.FC<{
 
   return (
     <div className="p-6 space-y-5">
-      <div className="flex items-start justify-between gap-4 border-b border-white/10 pb-4">
+      <div className="flex items-start justify-between gap-4 border-b border-[#10283d]/15 pb-4">
         <div>
-          <p className="text-xs font-medium text-sky-400">
+          <p className="text-[14px] font-medium text-sky-800">
             Ku · Matematikaren Akademia · {stage.conceptTag}
           </p>
-          <h2 className="text-2xl font-bold text-white mt-0.5">
+          <h2 className="text-2xl font-bold text-[#10283d] mt-0.5">
             Constructor del Puente Matemático
           </h2>
         </div>
@@ -244,7 +245,7 @@ const KuBridgeActivity: React.FC<{
               AudioManager.playUiClick();
               onOpenExplainer();
             }}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-sky-400/45 bg-sky-500/15 hover:bg-sky-500/25 text-xs font-semibold text-sky-200 transition-colors whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-sky-600/60 bg-sky-100 hover:bg-sky-100 text-[14px] font-semibold text-sky-800 transition-colors whitespace-nowrap"
           >
             <BookOpen className="w-3.5 h-3.5" />
             Mates en la vida real
@@ -252,7 +253,7 @@ const KuBridgeActivity: React.FC<{
           <button
             type="button"
             onClick={onClose}
-            className="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 transition-colors"
+            className="p-2 rounded-lg text-[#536575] hover:text-[#10283d] hover:bg-[#10283d]/10 transition-colors"
             aria-label="Cerrar actividad"
           >
             <X className="w-5 h-5" />
@@ -262,14 +263,14 @@ const KuBridgeActivity: React.FC<{
 
       {/* Difficulty Selector */}
       <div className="flex items-center justify-between flex-wrap gap-3">
-        <div className="flex items-center gap-1 p-1 rounded-lg bg-[#0d1720] border border-white/10">
+        <div className="flex items-center gap-1 p-1 rounded-lg bg-[#fbf1da] border border-[#10283d]/15">
           <button
             type="button"
             onClick={() => switchDifficulty('basico')}
-            className={`px-3.5 py-1.5 text-xs font-semibold rounded-md transition-colors ${
+            className={`px-3.5 py-1.5 text-[14px] font-semibold rounded-md transition-colors ${
               difficulty === 'basico'
                 ? 'bg-sky-500 text-slate-950'
-                : 'text-slate-300 hover:text-white'
+                : 'text-[#35495c] hover:text-[#10283d]'
             }`}
           >
             Nivel Básico (Sumas y multiplicación)
@@ -277,17 +278,17 @@ const KuBridgeActivity: React.FC<{
           <button
             type="button"
             onClick={() => switchDifficulty('avanzado')}
-            className={`px-3.5 py-1.5 text-xs font-semibold rounded-md transition-colors ${
+            className={`px-3.5 py-1.5 text-[14px] font-semibold rounded-md transition-colors ${
               difficulty === 'avanzado'
                 ? 'bg-sky-500 text-slate-950'
-                : 'text-slate-300 hover:text-white'
+                : 'text-[#35495c] hover:text-[#10283d]'
             }`}
           >
             Nivel Avanzado (Decimales y perímetro)
           </button>
         </div>
 
-        <span className="text-xs font-mono-num text-slate-400">
+        <span className="text-[14px] font-mono-num text-[#536575]">
           Reto {stageIdx + 1}/{stages.length}
         </span>
       </div>
@@ -317,13 +318,13 @@ const KuBridgeActivity: React.FC<{
         <>
           <div className="flex items-start justify-between gap-4">
             <div className="space-y-1">
-              <h3 className="text-base font-semibold text-white">{stage.title}</h3>
-              <p className="text-sm text-slate-300 leading-relaxed">{stage.prompt}</p>
+              <h3 className="text-[17px] font-semibold text-[#10283d]">{stage.title}</h3>
+              <p className="text-[16px] text-[#35495c] leading-relaxed">{stage.prompt}</p>
             </div>
             <button
               type="button"
               onClick={() => setShowHint((v) => !v)}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-white/15 text-xs font-medium text-amber-300 hover:bg-white/10 shrink-0 transition-colors"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#10283d]/15 text-[14px] font-medium text-amber-800 hover:bg-[#10283d]/10 shrink-0 transition-colors"
             >
               <Lightbulb className="w-3.5 h-3.5" />
               Pista de Kimu
@@ -331,27 +332,27 @@ const KuBridgeActivity: React.FC<{
           </div>
 
           {showHint && (
-            <div className="px-4 py-2.5 rounded-xl bg-amber-950/40 border border-amber-500/30 text-xs text-amber-200">
+            <div className="px-4 py-2.5 rounded-xl bg-amber-100 border border-amber-600/60 text-[14px] text-amber-800">
               {stage.operationHint}
             </div>
           )}
 
           {/* Interactive Bridge Blueprint */}
-          <div className="rounded-xl border border-white/10 bg-[#0d1720] p-4 space-y-3">
-            <div className="flex items-center justify-between text-xs text-slate-300 font-mono-num">
+          <div className="rounded-xl border border-[#10283d]/15 bg-[#fbf1da] p-4 space-y-3">
+            <div className="flex items-center justify-between text-[14px] text-[#35495c] font-mono-num">
               <span>Objetivo: {stage.targetSpanMeters} m</span>
               <span>
                 Suma actual: {currentSum} m · Piezas: {selectedPieces.length}/{stage.requiredPieces}
               </span>
             </div>
 
-            <div className="relative h-28 rounded-lg bg-[#0a1219] border border-white/5 overflow-hidden flex items-center px-6">
-              <div className="w-12 h-20 bg-[#4c5b66] rounded-r-md shrink-0 self-end border-t-2 border-slate-300/40" />
+            <div className="relative h-28 rounded-lg bg-[#fbf1da] border border-[#10283d]/15 overflow-hidden flex items-center px-6">
+              <div className="w-12 h-20 bg-[#4c5b66] rounded-r-md shrink-0 self-end border-t-2 border-[#10283d]/25" />
               <div className="flex-1 h-full relative flex flex-col justify-end pb-5 px-1">
-                <div className="absolute top-2.5 inset-x-1 border-b border-dashed border-sky-400/50 text-center text-[11px] font-mono-num text-sky-300 pb-1">
+                <div className="absolute top-2.5 inset-x-1 border-b border-dashed border-sky-600/60 text-center text-[13px] font-mono-num text-sky-800 pb-1">
                   {stage.targetSpanMeters} metros exactos
                 </div>
-                <div className="w-full h-9 bg-slate-900/80 rounded border border-white/10 flex items-center overflow-hidden">
+                <div className="w-full h-9 bg-[#efe4cc] rounded border border-[#10283d]/15 flex items-center overflow-hidden">
                   {selectedPieces.map((piece) => {
                     const widthPct = (piece.length / stage.targetSpanMeters) * 100;
                     return (
@@ -360,7 +361,7 @@ const KuBridgeActivity: React.FC<{
                         type="button"
                         onClick={() => togglePiece(piece.id)}
                         style={{ width: `${Math.min(100, widthPct)}%` }}
-                        className="h-full bg-sky-600/85 hover:bg-sky-500 border-r border-slate-950 flex items-center justify-center text-xs font-semibold text-white transition-colors shrink-0"
+                        className="h-full bg-sky-100 hover:bg-sky-500 border-r border-[#10283d]/25 flex items-center justify-center text-[14px] font-semibold text-[#10283d] transition-colors shrink-0"
                         title="Pulsa para retirar esta viga"
                       >
                         {piece.label}
@@ -368,12 +369,12 @@ const KuBridgeActivity: React.FC<{
                     );
                   })}
                 </div>
-                <div className="absolute bottom-0 inset-x-0 h-3 bg-cyan-800/60" />
+                <div className="absolute bottom-0 inset-x-0 h-3 bg-cyan-100" />
               </div>
-              <div className="w-12 h-20 bg-[#4c5b66] rounded-l-md shrink-0 self-end border-t-2 border-slate-300/40" />
+              <div className="w-12 h-20 bg-[#4c5b66] rounded-l-md shrink-0 self-end border-t-2 border-[#10283d]/25" />
             </div>
 
-            <div className="h-1.5 w-full rounded-full bg-slate-800 overflow-hidden">
+            <div className="h-1.5 w-full rounded-full bg-[#efe4cc] overflow-hidden">
               <div
                 className="h-full transition-all duration-200"
                 style={{
@@ -389,7 +390,7 @@ const KuBridgeActivity: React.FC<{
             </div>
           </div>
 
-          <p role="status" className="text-sm font-bold text-sky-200">
+          <p role="status" className="text-[16px] font-bold text-sky-800">
             {remaining===0 ? 'Longitud exacta' : remaining>0 ? `Faltan ${remaining} m` : `Sobran ${-remaining} m`}
             {' · '}{selectedIds.length===stage.requiredPieces
               ? remaining===0 ? 'Comprueba el puente' : 'Retira una viga para sustituirla'
@@ -408,12 +409,12 @@ const KuBridgeActivity: React.FC<{
                   disabled={feedback?.ok || (!chosen && selectedIds.length===stage.requiredPieces)}
                   className={`px-3.5 py-3 rounded-xl border text-left transition-colors disabled:opacity-60 ${
                     chosen
-                      ? 'bg-sky-600/25 border-sky-400 text-white'
-                      : 'bg-[#1a2936] border-white/10 text-slate-200 hover:border-white/25'
+                      ? 'bg-sky-100 border-sky-400 text-[#10283d]'
+                      : 'bg-white border-[#10283d]/15 text-[#35495c] hover:border-[#10283d]/30'
                   }`}
                 >
                   <div className="text-lg font-bold font-mono-num">{piece.label}</div>
-                  <div className="text-xs text-slate-400">{piece.material}</div>
+                  <div className="text-[14px] text-[#536575]">{piece.material}</div>
                 </button>
               );
             })}
@@ -421,15 +422,15 @@ const KuBridgeActivity: React.FC<{
 
           {feedback && (
             <div
-              className={`p-3.5 rounded-xl border text-sm space-y-1 ${
+              className={`p-3.5 rounded-xl border text-[16px] space-y-1 ${
                 feedback.ok
-                  ? 'bg-emerald-950/60 border-emerald-500/40 text-emerald-200'
-                  : 'bg-amber-950/60 border-amber-500/40 text-amber-200'
+                  ? 'bg-emerald-100 border-emerald-600/60 text-emerald-800'
+                  : 'bg-amber-100 border-amber-600/60 text-amber-800'
               }`}
             >
               <div>{feedback.text}</div>
               {feedback.ok && (
-                <div className="text-xs text-emerald-300/90 pt-0.5">
+                <div className="text-[14px] text-emerald-800 pt-0.5">
                   Idea clave: {stage.studyTakeaway}
                 </div>
               )}
@@ -444,7 +445,7 @@ const KuBridgeActivity: React.FC<{
                 setSelectedIds([]);
                 setFeedback(null);
               }}
-              className="px-4 py-2 rounded-lg text-sm font-medium text-slate-300 hover:text-white hover:bg-white/10 transition-colors"
+              className="px-4 py-2 rounded-lg text-[16px] font-medium text-[#35495c] hover:text-[#10283d] hover:bg-[#10283d]/10 transition-colors"
             >
               Limpiar piezas
             </button>
@@ -453,7 +454,7 @@ const KuBridgeActivity: React.FC<{
               <button
                 type="button"
                 onClick={handleNext}
-                className="px-5 py-2.5 rounded-lg bg-[#2ea873] hover:bg-[#38bd83] text-slate-950 font-semibold text-sm transition-colors"
+                className="px-5 py-2.5 rounded-lg bg-[#2ea873] hover:bg-[#38bd83] text-slate-950 font-semibold text-[16px] transition-colors"
               >
                 {stageIdx + 1 < stages.length ? 'Siguiente tramo' : 'Finalizar puente'}
               </button>
@@ -461,7 +462,7 @@ const KuBridgeActivity: React.FC<{
               <button
                 type="button"
                 onClick={handleValidate}
-                className="px-5 py-2.5 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 font-semibold text-sm transition-colors"
+                className="px-5 py-2.5 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 font-semibold text-[16px] transition-colors"
               >
                 Comprobar puente
               </button>
@@ -631,12 +632,12 @@ const DoinuPianoActivity: React.FC<{
 
   return (
     <div className="p-6 space-y-5">
-      <div className="flex items-start justify-between gap-4 border-b border-white/10 pb-4">
+      <div className="flex items-start justify-between gap-4 border-b border-[#10283d]/15 pb-4">
         <div>
-          <p className="text-xs font-medium text-amber-400">
+          <p className="text-[14px] font-medium text-amber-800">
             Doinu · Musika Akademia · {stage.conceptTag}
           </p>
-          <h2 className="text-2xl font-bold text-white mt-0.5">
+          <h2 className="text-2xl font-bold text-[#10283d] mt-0.5">
             Estudio Musical de Doinu
           </h2>
         </div>
@@ -647,7 +648,7 @@ const DoinuPianoActivity: React.FC<{
               AudioManager.playUiClick();
               onOpenExplainer();
             }}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-amber-400/45 bg-amber-500/15 hover:bg-amber-500/25 text-xs font-semibold text-amber-200 transition-colors whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-amber-600/60 bg-amber-100 hover:bg-amber-100 text-[14px] font-semibold text-amber-800 transition-colors whitespace-nowrap"
           >
             <Music className="w-3.5 h-3.5" />
             Partitura e instrumentos
@@ -655,7 +656,7 @@ const DoinuPianoActivity: React.FC<{
           <button
             type="button"
             onClick={onClose}
-            className="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 transition-colors"
+            className="p-2 rounded-lg text-[#536575] hover:text-[#10283d] hover:bg-[#10283d]/10 transition-colors"
             aria-label="Cerrar actividad"
           >
             <X className="w-5 h-5" />
@@ -665,14 +666,14 @@ const DoinuPianoActivity: React.FC<{
 
       {/* Mode, Difficulty & Instrument Voice Toolbar */}
       <div className="flex items-center justify-between flex-wrap gap-2.5">
-        <div className="flex items-center gap-1 p-1 rounded-lg bg-[#0d1720] border border-white/10">
+        <div className="flex items-center gap-1 p-1 rounded-lg bg-[#fbf1da] border border-[#10283d]/15">
           <button
             type="button"
             onClick={() => switchDifficulty('basico')}
-            className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-colors ${
+            className={`px-3 py-1.5 text-[14px] font-semibold rounded-md transition-colors ${
               mode === 'challenge' && difficulty === 'basico'
                 ? 'bg-amber-500 text-slate-950'
-                : 'text-slate-300 hover:text-white'
+                : 'text-[#35495c] hover:text-[#10283d]'
             }`}
           >
             Básico
@@ -680,10 +681,10 @@ const DoinuPianoActivity: React.FC<{
           <button
             type="button"
             onClick={() => switchDifficulty('avanzado')}
-            className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-colors ${
+            className={`px-3 py-1.5 text-[14px] font-semibold rounded-md transition-colors ${
               mode === 'challenge' && difficulty === 'avanzado'
                 ? 'bg-amber-500 text-slate-950'
-                : 'text-slate-300 hover:text-white'
+                : 'text-[#35495c] hover:text-[#10283d]'
             }`}
           >
             Avanzado
@@ -697,10 +698,10 @@ const DoinuPianoActivity: React.FC<{
               setFinished(false);
               setMode('free');
             }}
-            className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-colors ${
+            className={`px-3 py-1.5 text-[14px] font-semibold rounded-md transition-colors ${
               mode === 'free'
                 ? 'bg-amber-500 text-slate-950'
-                : 'text-slate-300 hover:text-white'
+                : 'text-[#35495c] hover:text-[#10283d]'
             }`}
           >
             Modo Libre
@@ -708,7 +709,7 @@ const DoinuPianoActivity: React.FC<{
         </div>
 
         {/* Instrument Voice Selector */}
-        <div className="flex items-center gap-1 p-1 rounded-lg bg-[#0d1720] border border-white/10">
+        <div className="flex items-center gap-1 p-1 rounded-lg bg-[#fbf1da] border border-[#10283d]/15">
           {(
             [
               ['piano', 'Piano'],
@@ -723,8 +724,8 @@ const DoinuPianoActivity: React.FC<{
                 setVoice(vId);
                 AudioManager.playPianoNote(392, 0.45, 0.3, vId);
               }}
-              className={`px-2.5 py-1 text-xs font-medium rounded-md transition-colors ${
-                voice === vId ? 'bg-white/15 text-white' : 'text-slate-400 hover:text-white'
+              className={`px-2.5 py-1 text-[14px] font-medium rounded-md transition-colors ${
+                voice === vId ? 'bg-[#10283d]/10 text-[#10283d]' : 'text-[#536575] hover:text-[#10283d]'
               }`}
             >
               {vLabel}
@@ -734,7 +735,7 @@ const DoinuPianoActivity: React.FC<{
 
         {mode === 'challenge' && !finished && (
           <button type="button" disabled={isPlayingDemo} aria-pressed={slowDemo}
-            className="px-3 py-2 text-xs rounded-lg bg-white/10 text-amber-100 aria-pressed:bg-amber-800"
+            className="px-3 py-2 text-[14px] rounded-lg bg-[#10283d]/10 text-amber-800 aria-pressed:bg-amber-800"
             onClick={()=>setSlowDemo(v=>!v)}>{slowDemo?'Ritmo lento':'Ritmo normal'}</button>
         )}
         {mode === 'challenge' && !finished && (
@@ -742,7 +743,7 @@ const DoinuPianoActivity: React.FC<{
             type="button"
             onClick={playDemoSequence}
             disabled={isPlayingDemo}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 disabled:opacity-60 text-slate-950 font-semibold text-xs transition-colors"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 disabled:opacity-60 text-slate-950 font-semibold text-[14px] transition-colors"
           >
             <Volume2 className="w-4 h-4" />
             {isPlayingDemo ? 'Escuchando...' : 'Escuchar melodía'}
@@ -774,14 +775,14 @@ const DoinuPianoActivity: React.FC<{
       ) : (
         <>
           {mode === 'challenge' ? (
-            <div className="rounded-xl border border-white/10 bg-[#0d1720] p-4 space-y-2">
+            <div className="rounded-xl border border-[#10283d]/15 bg-[#fbf1da] p-4 space-y-2">
               <div className="flex items-center justify-between gap-2">
-                <h3 className="text-base font-semibold text-white">{stage.title}</h3>
-                <span className="text-xs font-mono-num text-slate-400">
+                <h3 className="text-[17px] font-semibold text-[#10283d]">{stage.title}</h3>
+                <span className="text-[14px] font-mono-num text-[#536575]">
                   Melodía {stageIdx + 1}/{stages.length} · Notas {enteredNotes.length}/{stage.sequence.length}
                 </span>
               </div>
-              <p className="text-sm text-slate-300">{stage.hint}</p>
+              <p className="text-[16px] text-[#35495c]">{stage.hint}</p>
               <div className="flex items-center flex-wrap gap-2 pt-1">
                 {stage.sequence.map((noteId, idx) => {
                   const done = idx < enteredNotes.length;
@@ -789,10 +790,10 @@ const DoinuPianoActivity: React.FC<{
                   return (
                     <div
                       key={idx}
-                      className={`px-3 py-1 rounded-md text-xs font-semibold font-mono-num border ${
+                      className={`px-3 py-1 rounded-md text-[14px] font-semibold font-mono-num border ${
                         done
-                          ? 'bg-emerald-500/20 border-emerald-400 text-emerald-200'
-                          : 'bg-slate-800/80 border-white/10 text-slate-400'
+                          ? 'bg-emerald-100 border-emerald-400 text-emerald-800'
+                          : 'bg-[#efe4cc] border-[#10283d]/15 text-[#536575]'
                       }`}
                     >
                       {done ? note?.label : `Nota ${idx + 1}`}
@@ -802,8 +803,8 @@ const DoinuPianoActivity: React.FC<{
               </div>
             </div>
           ) : (
-            <div className="rounded-xl border border-white/10 bg-[#0d1720] p-4 text-sm text-slate-300 flex items-center gap-3">
-              <Music className="w-5 h-5 text-amber-400 shrink-0" />
+            <div className="rounded-xl border border-[#10283d]/15 bg-[#fbf1da] p-4 text-[16px] text-[#35495c] flex items-center gap-3">
+              <Music className="w-5 h-5 text-amber-800 shrink-0" />
               <span>
                 Cambia entre Piano, Txalaparta vasca y Cristal, y toca libremente con clic, tacto o teclas A–K.
               </span>
@@ -811,7 +812,7 @@ const DoinuPianoActivity: React.FC<{
           )}
 
           {/* Interactive 13-key Synthesized Piano */}
-          <div className="relative select-none rounded-xl bg-[#0b1117] border border-white/10 p-4 pt-5">
+          <div className="relative select-none rounded-xl bg-[#fbf1da] border border-[#10283d]/15 p-4 pt-5">
             <div className="relative h-44 flex">
               {whiteKeys.map((note) => {
                 const isActive = activeNoteId === note.id;
@@ -821,14 +822,14 @@ const DoinuPianoActivity: React.FC<{
                     type="button"
                     onClick={(e)=>{if(e.detail===0)triggerNote(note.id)}}
                     onPointerDown={() => triggerNote(note.id)}
-                    className={`flex-1 h-full border border-slate-300/80 rounded-b-lg flex flex-col justify-end items-center pb-3 transition-colors ${
+                    className={`flex-1 h-full border border-[#10283d]/25 rounded-b-lg flex flex-col justify-end items-center pb-3 transition-colors ${
                       isActive
                         ? 'bg-amber-300 text-slate-950'
                         : 'bg-[#f6f5f0] hover:bg-amber-50 text-slate-800'
                     }`}
                   >
-                    <span className="text-xs font-bold">{note.label}</span>
-                    <span className="text-[10px] text-slate-500 font-mono-num mt-0.5">
+                    <span className="text-[14px] font-bold">{note.label}</span>
+                    <span className="text-[13px] text-[#536575] font-mono-num mt-0.5">
                       {note.keyHint}
                     </span>
                   </button>
@@ -849,13 +850,13 @@ const DoinuPianoActivity: React.FC<{
                       triggerNote(note.id);
                     }}
                     style={{ left: `${leftPct}%`, width: `${(0.64 / whiteKeys.length) * 100}%` }}
-                    className={`absolute top-0 h-28 rounded-b-md z-10 border border-slate-950 flex flex-col justify-end items-center pb-2 transition-colors ${
+                    className={`absolute top-0 h-28 rounded-b-md z-10 border border-[#10283d]/25 flex flex-col justify-end items-center pb-2 transition-colors ${
                       isActive
                         ? 'bg-amber-500 text-slate-950'
-                        : 'bg-[#1c242d] hover:bg-[#2a3642] text-slate-200'
+                        : 'bg-[#1c2733] hover:bg-[#2d3b4a] text-white'
                     }`}
                   >
-                    <span className="text-[10px] font-semibold">{note.label}</span>
+                    <span className="text-[13px] font-semibold">{note.label}</span>
                   </button>
                 );
               })}
@@ -864,15 +865,15 @@ const DoinuPianoActivity: React.FC<{
 
           {feedback && mode === 'challenge' && (
             <div
-              className={`p-3.5 rounded-xl border text-sm space-y-1 ${
+              className={`p-3.5 rounded-xl border text-[16px] space-y-1 ${
                 feedback.ok
-                  ? 'bg-emerald-950/60 border-emerald-500/40 text-emerald-200'
-                  : 'bg-amber-950/60 border-amber-500/40 text-amber-200'
+                  ? 'bg-emerald-100 border-emerald-600/60 text-emerald-800'
+                  : 'bg-amber-100 border-amber-600/60 text-amber-800'
               }`}
             >
               <div>{feedback.text}</div>
               {feedback.ok && (
-                <div className="text-xs text-emerald-300/90 pt-0.5">
+                <div className="text-[14px] text-emerald-800 pt-0.5">
                   Idea clave: {stage.studyTakeaway}
                 </div>
               )}
@@ -884,7 +885,7 @@ const DoinuPianoActivity: React.FC<{
               <button
                 type="button"
                 onClick={handleNext}
-                className="px-5 py-2.5 rounded-lg bg-[#2ea873] hover:bg-[#38bd83] text-slate-950 font-semibold text-sm transition-colors"
+                className="px-5 py-2.5 rounded-lg bg-[#2ea873] hover:bg-[#38bd83] text-slate-950 font-semibold text-[16px] transition-colors"
               >
                 {stageIdx + 1 < stages.length ? 'Siguiente melodía' : 'Completar desafío'}
               </button>
@@ -973,12 +974,12 @@ const BiraLanguageActivity: React.FC<{
 
   return (
     <div className="p-6 space-y-5">
-      <div className="flex items-start justify-between gap-4 border-b border-white/10 pb-4">
+      <div className="flex items-start justify-between gap-4 border-b border-[#10283d]/15 pb-4">
         <div>
-          <p className="text-xs font-medium text-emerald-400">
+          <p className="text-[14px] font-medium text-emerald-800">
             Bira · Euskararen Akademia · {stage.conceptTag}
           </p>
-          <h2 className="text-2xl font-bold text-white mt-0.5">
+          <h2 className="text-2xl font-bold text-[#10283d] mt-0.5">
             Taller de Euskera y Glosario Vivo
           </h2>
         </div>
@@ -989,7 +990,7 @@ const BiraLanguageActivity: React.FC<{
               AudioManager.playUiClick();
               onOpenExplainer();
             }}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-emerald-400/45 bg-emerald-500/15 hover:bg-emerald-500/25 text-xs font-semibold text-emerald-200 transition-colors whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-emerald-600/60 bg-emerald-100 hover:bg-emerald-100 text-[14px] font-semibold text-emerald-800 transition-colors whitespace-nowrap"
           >
             <BookOpen className="w-3.5 h-3.5" />
             Mitología vasca
@@ -997,7 +998,7 @@ const BiraLanguageActivity: React.FC<{
           <button
             type="button"
             onClick={onClose}
-            className="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 transition-colors"
+            className="p-2 rounded-lg text-[#536575] hover:text-[#10283d] hover:bg-[#10283d]/10 transition-colors"
             aria-label="Cerrar actividad"
           >
             <X className="w-5 h-5" />
@@ -1007,14 +1008,14 @@ const BiraLanguageActivity: React.FC<{
 
       {/* Difficulty + Glossary Toggle */}
       <div className="flex items-center justify-between flex-wrap gap-3">
-        <div className="flex items-center gap-1 p-1 rounded-lg bg-[#0d1720] border border-white/10">
+        <div className="flex items-center gap-1 p-1 rounded-lg bg-[#fbf1da] border border-[#10283d]/15">
           <button
             type="button"
             onClick={() => switchDifficulty('basico')}
-            className={`px-3.5 py-1.5 text-xs font-semibold rounded-md transition-colors ${
+            className={`px-3.5 py-1.5 text-[14px] font-semibold rounded-md transition-colors ${
               difficulty === 'basico'
                 ? 'bg-emerald-500 text-slate-950'
-                : 'text-slate-300 hover:text-white'
+                : 'text-[#35495c] hover:text-[#10283d]'
             }`}
           >
             Nivel Básico
@@ -1022,10 +1023,10 @@ const BiraLanguageActivity: React.FC<{
           <button
             type="button"
             onClick={() => switchDifficulty('avanzado')}
-            className={`px-3.5 py-1.5 text-xs font-semibold rounded-md transition-colors ${
+            className={`px-3.5 py-1.5 text-[14px] font-semibold rounded-md transition-colors ${
               difficulty === 'avanzado'
                 ? 'bg-emerald-500 text-slate-950'
-                : 'text-slate-300 hover:text-white'
+                : 'text-[#35495c] hover:text-[#10283d]'
             }`}
           >
             Nivel Avanzado
@@ -1035,7 +1036,7 @@ const BiraLanguageActivity: React.FC<{
         <button
           type="button"
           onClick={() => setShowGlossary((v) => !v)}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-white/15 text-xs font-medium text-emerald-300 hover:bg-white/10 transition-colors"
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#10283d]/15 text-[14px] font-medium text-emerald-800 hover:bg-[#10283d]/10 transition-colors"
         >
           <BookOpen className="w-3.5 h-3.5" />
           {showGlossary ? 'Ocultar glosario' : 'Ver glosario de palabras'}
@@ -1065,23 +1066,23 @@ const BiraLanguageActivity: React.FC<{
         />
       ) : (
         <>
-          <div className="rounded-xl border border-white/10 bg-[#0d1720] p-4 space-y-1.5">
-            <div className="flex items-center justify-between text-xs text-slate-400">
+          <div className="rounded-xl border border-[#10283d]/15 bg-[#fbf1da] p-4 space-y-1.5">
+            <div className="flex items-center justify-between text-[14px] text-[#536575]">
               <span>Construye en euskera:</span>
               <span className="font-mono-num">
                 Frase {stageIdx + 1}/{stages.length}
               </span>
             </div>
-            <p className="text-lg font-semibold text-white">«{stage.spanishMeaning}»</p>
-            <p className="text-xs text-emerald-300/90 pt-1">Clave gramatical: {stage.grammarTip}</p>
+            <p className="text-lg font-semibold text-[#10283d]">«{stage.spanishMeaning}»</p>
+            <p className="text-[14px] text-emerald-800 pt-1">Clave gramatical: {stage.grammarTip}</p>
           </div>
 
           {showGlossary && (
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 p-3 rounded-xl bg-[#0c1a1c] border border-emerald-500/25">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 p-3 rounded-xl bg-[#fbf1da] border border-emerald-600/60">
               {Object.entries(stage.glossary).map(([eu, es]) => (
-                <div key={eu} className="text-xs">
-                  <div className="font-bold text-emerald-300">{eu}</div>
-                  <div className="text-slate-300">{es}</div>
+                <div key={eu} className="text-[14px]">
+                  <div className="font-bold text-emerald-800">{eu}</div>
+                  <div className="text-[#35495c]">{es}</div>
                 </div>
               ))}
             </div>
@@ -1089,10 +1090,10 @@ const BiraLanguageActivity: React.FC<{
 
           {/* Sentence Slot */}
           <div className="space-y-2">
-            <p className="text-xs text-slate-400">Tu frase (pulsa una palabra para devolverla):</p>
-            <div className="min-h-[64px] rounded-xl border border-white/15 bg-[#0a131b] p-3 flex flex-wrap items-center gap-2">
+            <p className="text-[14px] text-[#536575]">Tu frase (pulsa una palabra para devolverla):</p>
+            <div className="min-h-[64px] rounded-xl border border-[#10283d]/15 bg-[#fbf1da] p-3 flex flex-wrap items-center gap-2">
               {builtWords.length === 0 ? (
-                <span className="text-sm text-slate-500">
+                <span className="text-[16px] text-[#536575]">
                   Pulsa las palabras de abajo en el orden correcto...
                 </span>
               ) : (
@@ -1103,7 +1104,7 @@ const BiraLanguageActivity: React.FC<{
                     onClick={() => removeWordAt(slot)}
                     disabled={feedback?.ok}
                     style={feedback && slot===firstMismatch ? {outline:'2px solid #ffc254'} : undefined}
-                    className="px-3.5 py-2 rounded-lg bg-emerald-600/30 border border-emerald-400/60 text-white font-semibold text-sm hover:bg-emerald-600/45 transition-colors"
+                    className="px-3.5 py-2 rounded-lg bg-emerald-100 border border-emerald-600/60 text-[#10283d] font-semibold text-[16px] hover:bg-emerald-100 transition-colors"
                   >
                     {word}
                   </button>
@@ -1122,10 +1123,10 @@ const BiraLanguageActivity: React.FC<{
                   type="button"
                   disabled={used}
                   onClick={() => addWord(idx)}
-                  className={`px-4 py-2.5 rounded-xl border text-sm font-semibold transition-colors ${
+                  className={`px-4 py-2.5 rounded-xl border text-[16px] font-semibold transition-colors ${
                     used
-                      ? 'bg-slate-900/40 border-white/5 text-slate-600 cursor-default'
-                      : 'bg-[#1a2936] border-white/15 text-slate-100 hover:border-emerald-400/60 hover:bg-[#203443]'
+                      ? 'bg-[#efe4cc] border-[#10283d]/15 text-[#536575] cursor-default'
+                      : 'bg-white border-[#10283d]/15 text-[#35495c] hover:border-emerald-600/60 hover:bg-white'
                   }`}
                 >
                   {word}
@@ -1136,10 +1137,10 @@ const BiraLanguageActivity: React.FC<{
 
           {feedback && (
             <div
-              className={`p-3.5 rounded-xl border text-sm ${
+              className={`p-3.5 rounded-xl border text-[16px] ${
                 feedback.ok
-                  ? 'bg-emerald-950/60 border-emerald-500/40 text-emerald-200'
-                  : 'bg-amber-950/60 border-amber-500/40 text-amber-200'
+                  ? 'bg-emerald-100 border-emerald-600/60 text-emerald-800'
+                  : 'bg-amber-100 border-amber-600/60 text-amber-800'
               }`}
             >
               {feedback.text}
@@ -1154,7 +1155,7 @@ const BiraLanguageActivity: React.FC<{
                 setPlacedIndices(feedback && firstMismatch>0 ? placedIndices.slice(0,firstMismatch) : []);
                 setFeedback(null);
               }}
-              className="px-4 py-2 rounded-lg text-sm font-medium text-slate-300 hover:text-white hover:bg-white/10 transition-colors"
+              className="px-4 py-2 rounded-lg text-[16px] font-medium text-[#35495c] hover:text-[#10283d] hover:bg-[#10283d]/10 transition-colors"
             >
               {feedback && firstMismatch>0 ? `Corregir desde la palabra ${firstMismatch+1}` : 'Vaciar frase'}
             </button>
@@ -1163,7 +1164,7 @@ const BiraLanguageActivity: React.FC<{
               <button
                 type="button"
                 onClick={handleNext}
-                className="px-5 py-2.5 rounded-lg bg-[#2ea873] hover:bg-[#38bd83] text-slate-950 font-semibold text-sm transition-colors"
+                className="px-5 py-2.5 rounded-lg bg-[#2ea873] hover:bg-[#38bd83] text-slate-950 font-semibold text-[16px] transition-colors"
               >
                 {stageIdx + 1 < stages.length ? 'Siguiente frase' : 'Finalizar taller'}
               </button>
@@ -1172,7 +1173,7 @@ const BiraLanguageActivity: React.FC<{
                 type="button"
                 onClick={handleCheck}
                 disabled={builtWords.length!==stage.correctOrder.length}
-                className="px-5 py-2.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-sm transition-colors disabled:opacity-50"
+                className="px-5 py-2.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-[16px] transition-colors disabled:opacity-50"
               >
                 Comprobar frase
               </button>
@@ -1263,20 +1264,20 @@ const ZientziaEnergyActivity: React.FC<{
 
   return (
     <div className="p-6 space-y-5">
-      <div className="flex items-start justify-between gap-4 border-b border-white/10 pb-4">
+      <div className="flex items-start justify-between gap-4 border-b border-[#10283d]/15 pb-4">
         <div>
-          <p className="text-xs font-medium text-cyan-400">
+          <p className="text-[14px] font-medium text-cyan-800">
             Zientzia Gunea · Ciencias y Energía Renovable · Misión {stageIdx + 1}/
             {ZIENTZIA_ENERGY_STAGES.length}
           </p>
-          <h2 className="text-2xl font-bold text-white mt-0.5">
+          <h2 className="text-2xl font-bold text-[#10283d] mt-0.5">
             Laboratorio de Energía Limpia
           </h2>
         </div>
         <button
           type="button"
           onClick={onClose}
-          className="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 transition-colors"
+          className="p-2 rounded-lg text-[#536575] hover:text-[#10283d] hover:bg-[#10283d]/10 transition-colors"
           aria-label="Cerrar actividad"
         >
           <X className="w-5 h-5" />
@@ -1306,10 +1307,10 @@ const ZientziaEnergyActivity: React.FC<{
         />
       ) : (
         <>
-          <div className="rounded-xl border border-white/10 bg-[#0d1720] p-4 space-y-2">
+          <div className="rounded-xl border border-[#10283d]/15 bg-[#fbf1da] p-4 space-y-2">
             <div className="flex flex-wrap items-center justify-between gap-2.5">
-              <h3 className="text-base font-semibold text-white">
-                {stage.title} · <span className="text-cyan-300">{stage.weatherLabel}</span>
+              <h3 className="text-[17px] font-semibold text-[#10283d]">
+                {stage.title} · <span className="text-cyan-800">{stage.weatherLabel}</span>
               </h3>
               <div className="flex items-center gap-2">
                 <button
@@ -1318,10 +1319,10 @@ const ZientziaEnergyActivity: React.FC<{
                     AudioManager.playUiClick();
                     setShowMachine((v) => !v);
                   }}
-                  className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-lg border text-xs font-semibold transition-colors ${
+                  className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-lg border text-[14px] font-semibold transition-colors ${
                     showMachine
                       ? 'bg-cyan-400 text-slate-950 border-cyan-300'
-                      : 'border-cyan-400/40 bg-cyan-500/15 text-cyan-200 hover:bg-cyan-500/25'
+                      : 'border-cyan-600/60 bg-cyan-100 text-cyan-800 hover:bg-cyan-100'
                   }`}
                 >
                   <Wind className="w-3.5 h-3.5" />
@@ -1333,40 +1334,40 @@ const ZientziaEnergyActivity: React.FC<{
                     AudioManager.playUiClick();
                     setShowHint((v) => !v);
                   }}
-                  className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg border border-white/15 text-xs text-amber-300 hover:bg-white/10"
+                  className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg border border-[#10283d]/15 text-[14px] text-amber-800 hover:bg-[#10283d]/10"
                 >
                   <Lightbulb className="w-3.5 h-3.5" />
                   Pista
                 </button>
               </div>
             </div>
-            <p className="text-sm text-slate-300">{stage.weatherDescription}</p>
-            {showHint && <p className="text-xs text-amber-200 pt-1">{stage.hint}</p>}
+            <p className="text-[16px] text-[#35495c]">{stage.weatherDescription}</p>
+            {showHint && <p className="text-[14px] text-amber-800 pt-1">{stage.hint}</p>}
           </div>
 
           {/* Interactive Live Energy Simulation Machine (Zero Wall-of-Text!) */}
           {showMachine && (
-            <div className="rounded-xl border border-cyan-400/35 bg-[#0b1721] p-4">
+            <div className="rounded-xl border border-cyan-600/60 bg-[#fbf1da] p-4">
               <ZientziaMachine />
             </div>
           )}
 
           {/* Live Grid Output Meter */}
-          <div className="rounded-xl border border-white/10 bg-[#0b141d] p-4 space-y-2">
-            <div className="flex items-center justify-between text-xs font-mono-num">
-              <span className="text-slate-300">
-                Producción limpia: <strong className="text-white text-sm">{totalKw} kW</strong> /{' '}
+          <div className="rounded-xl border border-[#10283d]/15 bg-[#fbf1da] p-4 space-y-2">
+            <div className="flex items-center justify-between text-[14px] font-mono-num">
+              <span className="text-[#35495c]">
+                Producción limpia: <strong className="text-[#10283d] text-[16px]">{totalKw} kW</strong> /{' '}
                 {stage.targetKw} kW objetivo
               </span>
-              <span className="text-cyan-300">
+              <span className="text-cyan-800">
                 Módulos usados: {usedUnits}/{stage.maxBudgetUnits}
               </span>
             </div>
-            <p role="status" className="text-sm font-bold text-cyan-100">
+            <p role="status" className="text-[16px] font-bold text-cyan-800">
               {totalKw===stage.targetKw ? 'Producción exacta' : totalKw>stage.targetKw ? `Sobran ${totalKw-stage.targetKw} kW` : `Faltan ${stage.targetKw-totalKw} kW`}
               {usedUnits===stage.maxBudgetUnits && totalKw!==stage.targetKw && ' · Quita un módulo antes de añadir otro'}
             </p>
-            <div className="h-3 w-full rounded-full bg-slate-800 overflow-hidden">
+            <div className="h-3 w-full rounded-full bg-[#efe4cc] overflow-hidden">
               <div
                 className="h-full transition-all duration-200"
                 style={{
@@ -1387,21 +1388,21 @@ const ZientziaEnergyActivity: React.FC<{
             {[
               {
                 label: 'Eólica',
-                icon: <Wind className="w-5 h-5 text-sky-300" />,
+                icon: <Wind className="w-5 h-5 text-sky-800" />,
                 rate: stage.windOutputPerUnit,
                 count: windUnits,
                 setter: setWindUnits,
               },
               {
                 label: 'Solar',
-                icon: <Sun className="w-5 h-5 text-amber-300" />,
+                icon: <Sun className="w-5 h-5 text-amber-800" />,
                 rate: stage.solarOutputPerUnit,
                 count: solarUnits,
                 setter: setSolarUnits,
               },
               {
                 label: 'Hidráulica',
-                icon: <Waves className="w-5 h-5 text-cyan-300" />,
+                icon: <Waves className="w-5 h-5 text-cyan-800" />,
                 rate: stage.hydroOutputPerUnit,
                 count: hydroUnits,
                 setter: setHydroUnits,
@@ -1409,17 +1410,17 @@ const ZientziaEnergyActivity: React.FC<{
             ].map((src) => (
               <div
                 key={src.label}
-                className="p-4 rounded-xl border border-white/10 bg-[#182633] flex flex-col justify-between gap-3"
+                className="p-4 rounded-xl border border-[#10283d]/15 bg-white flex flex-col justify-between gap-3"
               >
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
                     {src.icon}
-                    <span className="font-semibold text-sm text-white">{src.label}</span>
+                    <span className="font-semibold text-[16px] text-[#10283d]">{src.label}</span>
                   </div>
-                  <span className="text-xs font-mono-num text-slate-300">{src.rate} kW/u</span>
+                  <span className="text-[14px] font-mono-num text-[#35495c]">{src.rate} kW/u</span>
                 </div>
-                <div className="text-xs text-slate-400 font-mono-num">
-                  Aporta: <strong className="text-white">{src.count * src.rate} kW</strong>
+                <div className="text-[14px] text-[#536575] font-mono-num">
+                  Aporta: <strong className="text-[#10283d]">{src.count * src.rate} kW</strong>
                 </div>
                 <div className="flex items-center justify-between gap-2 pt-1">
                   <button
@@ -1427,17 +1428,17 @@ const ZientziaEnergyActivity: React.FC<{
                     aria-label={'Quitar · '+src.label}
                     disabled={feedback?.ok || !src.count}
                     onClick={() => adjust(src.setter, -1)}
-                    className="w-11 h-11 disabled:opacity-40 rounded-lg bg-white/10 hover:bg-white/20 text-white font-bold text-base"
+                    className="w-11 h-11 disabled:opacity-40 rounded-lg bg-[#10283d]/10 hover:bg-[#10283d]/10 text-[#10283d] font-bold text-[17px]"
                   >
                     −
                   </button>
-                  <span className="text-lg font-bold font-mono-num text-white">{src.count}</span>
+                  <span className="text-lg font-bold font-mono-num text-[#10283d]">{src.count}</span>
                   <button
                     type="button"
                     aria-label={'Añadir · '+src.label}
                     disabled={feedback?.ok || usedUnits>=stage.maxBudgetUnits}
                     onClick={() => adjust(src.setter, 1)}
-                    className="w-11 h-11 disabled:opacity-40 rounded-lg bg-cyan-500/30 hover:bg-cyan-500/45 border border-cyan-400/40 text-white font-bold text-base"
+                    className="w-11 h-11 disabled:opacity-40 rounded-lg bg-cyan-100 hover:bg-cyan-100 border border-cyan-600/60 text-[#10283d] font-bold text-[17px]"
                   >
                     +
                   </button>
@@ -1448,15 +1449,15 @@ const ZientziaEnergyActivity: React.FC<{
 
           {feedback && (
             <div
-              className={`p-3.5 rounded-xl border text-sm space-y-1 ${
+              className={`p-3.5 rounded-xl border text-[16px] space-y-1 ${
                 feedback.ok
-                  ? 'bg-emerald-950/60 border-emerald-500/40 text-emerald-200'
-                  : 'bg-amber-950/60 border-amber-500/40 text-amber-200'
+                  ? 'bg-emerald-100 border-emerald-600/60 text-emerald-800'
+                  : 'bg-amber-100 border-amber-600/60 text-amber-800'
               }`}
             >
               <div>{feedback.text}</div>
               {feedback.ok && (
-                <div className="text-xs text-emerald-300/90 pt-0.5">
+                <div className="text-[14px] text-emerald-800 pt-0.5">
                   Idea clave: {stage.studyTakeaway}
                 </div>
               )}
@@ -1468,7 +1469,7 @@ const ZientziaEnergyActivity: React.FC<{
               <button
                 type="button"
                 onClick={handleNext}
-                className="px-5 py-2.5 rounded-lg bg-[#2ea873] hover:bg-[#38bd83] text-slate-950 font-semibold text-sm transition-colors"
+                className="px-5 py-2.5 rounded-lg bg-[#2ea873] hover:bg-[#38bd83] text-slate-950 font-semibold text-[16px] transition-colors"
               >
                 {stageIdx + 1 < ZIENTZIA_ENERGY_STAGES.length
                   ? 'Siguiente escenario'
@@ -1478,7 +1479,7 @@ const ZientziaEnergyActivity: React.FC<{
               <button
                 type="button"
                 onClick={handleCheck}
-                className="px-5 py-2.5 rounded-lg bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-semibold text-sm transition-colors"
+                className="px-5 py-2.5 rounded-lg bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-semibold text-[16px] transition-colors"
               >
                 Activar red eléctrica
               </button>
@@ -1594,16 +1595,16 @@ const HistoriaTimelineActivity: React.FC<{
 
   return (
     <div className="p-6 space-y-5">
-      <div className="flex items-start justify-between gap-4 border-b border-white/10 pb-4">
+      <div className="flex items-start justify-between gap-4 border-b border-[#10283d]/15 pb-4">
         <div>
-          <p className="text-xs font-medium text-amber-400">
+          <p className="text-[14px] font-medium text-amber-800">
             {language === 'eu'
               ? `Historia · Denboraren Ehundegia · ${stageIdx + 1}/${stages.length} Erronka`
               : language === 'en'
                 ? `History · Timeline Loom · Stage ${stageIdx + 1}/${stages.length}`
                 : `Ciudadela del Tiempo · El Telar del Tiempo · Reto ${stageIdx + 1}/${stages.length}`}
           </p>
-          <h2 className="text-2xl font-bold text-white mt-0.5">
+          <h2 className="text-2xl font-bold text-[#10283d] mt-0.5">
             {language === 'eu'
               ? 'Ordenatu Historiaren Hariak'
               : language === 'en'
@@ -1614,7 +1615,7 @@ const HistoriaTimelineActivity: React.FC<{
         <button
           type="button"
           onClick={onClose}
-          className="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 transition-colors"
+          className="p-2 rounded-lg text-[#536575] hover:text-[#10283d] hover:bg-[#10283d]/10 transition-colors"
           aria-label="Cerrar actividad"
         >
           <X className="w-5 h-5" />
@@ -1623,14 +1624,14 @@ const HistoriaTimelineActivity: React.FC<{
 
       {/* Mode & Visual Explainer Switch */}
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="inline-flex rounded-lg bg-[#0c141c] p-1 border border-white/10">
+        <div className="inline-flex rounded-lg bg-[#fbf1da] p-1 border border-[#10283d]/15">
           {(['basico', 'avanzado'] as DifficultyLevel[]).map((level) => (
             <button
               key={level}
               type="button"
               onClick={() => switchDifficulty(level)}
-              className={`px-3 py-1.5 rounded-md text-xs font-semibold transition-colors ${
-                difficulty === level ? 'bg-amber-400 text-slate-950' : 'text-slate-300 hover:text-white'
+              className={`px-3 py-1.5 rounded-md text-[14px] font-semibold transition-colors ${
+                difficulty === level ? 'bg-amber-400 text-slate-950' : 'text-[#35495c] hover:text-[#10283d]'
               }`}
             >
               {level === 'basico'
@@ -1651,7 +1652,7 @@ const HistoriaTimelineActivity: React.FC<{
         <button
           type="button"
           onClick={onOpenExplainer}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-amber-400/35 text-xs font-medium text-amber-300 hover:bg-amber-400/10 transition-colors"
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-amber-600/60 text-[14px] font-medium text-amber-800 hover:bg-amber-100 transition-colors"
         >
           <BookOpen className="w-3.5 h-3.5" />
           {language === 'eu'
@@ -1697,24 +1698,24 @@ const HistoriaTimelineActivity: React.FC<{
         />
       ) : (
         <>
-          <div className="rounded-xl border border-white/10 bg-[#0d1720] p-4 space-y-2">
+          <div className="rounded-xl border border-[#10283d]/15 bg-[#fbf1da] p-4 space-y-2">
             <div className="flex items-center justify-between gap-3">
-              <h3 className="text-base font-semibold text-white">{stage.title[language]}</h3>
+              <h3 className="text-[17px] font-semibold text-[#10283d]">{stage.title[language]}</h3>
               <button
                 type="button"
                 onClick={() => {
                   AudioManager.playUiClick();
                   setShowHint((v) => !v);
                 }}
-                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-white/15 text-xs text-amber-300 hover:bg-white/10"
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-[#10283d]/15 text-[14px] text-amber-800 hover:bg-[#10283d]/10"
               >
                 <Lightbulb className="w-3.5 h-3.5" />
                 {language === 'eu' ? 'Pista' : language === 'en' ? 'Hint' : 'Pista'}
               </button>
             </div>
-            <p className="text-sm text-slate-300">{stage.prompt[language]}</p>
+            <p className="text-[16px] text-[#35495c]">{stage.prompt[language]}</p>
             {showHint && (
-              <p className="text-xs text-amber-200 pt-1">
+              <p className="text-[14px] text-amber-800 pt-1">
                 {language === 'eu'
                   ? 'Ordena orokorra: Historiaurrea → Antzinaroa → Erdi Aroa → Aro Modernoa → Aro Garaikidea.'
                   : language === 'en'
@@ -1725,8 +1726,8 @@ const HistoriaTimelineActivity: React.FC<{
           </div>
 
           {/* Chronological Loom Slots (Oldest #1 -> Newest #4) */}
-          <div className="rounded-xl border border-amber-400/25 bg-[#0b131b] p-4 space-y-3">
-            <div className="flex items-center justify-between text-xs font-semibold text-amber-300">
+          <div className="rounded-xl border border-amber-600/60 bg-[#fbf1da] p-4 space-y-3">
+            <div className="flex items-center justify-between text-[14px] font-semibold text-amber-800">
               <span className="inline-flex items-center gap-1.5">
                 <Landmark className="w-4 h-4" />
                 {language === 'eu'
@@ -1743,7 +1744,7 @@ const HistoriaTimelineActivity: React.FC<{
                     setOrderedIds([]);
                     setFeedback(null);
                   }}
-                  className="text-slate-400 hover:text-white underline text-[11px]"
+                  className="text-[#536575] hover:text-[#10283d] underline text-[13px]"
                 >
                   {language === 'eu' ? 'Garbitu' : language === 'en' ? 'Clear' : 'Limpiar'}
                 </button>
@@ -1764,15 +1765,15 @@ const HistoriaTimelineActivity: React.FC<{
                     className={`min-h-[86px] rounded-xl border p-2.5 text-left transition-colors flex flex-col justify-between ${
                       ev
                         ? feedback?.ok
-                          ? 'bg-emerald-500/20 border-emerald-400 text-white'
-                          : 'bg-amber-400/15 border-amber-300 text-white hover:bg-amber-400/25'
-                        : 'bg-[#0f1a24] border-dashed border-white/20 text-slate-500 cursor-default'
+                          ? 'bg-emerald-100 border-emerald-400 text-[#10283d]'
+                          : 'bg-amber-100 border-amber-300 text-[#10283d] hover:bg-amber-100'
+                        : 'bg-white border-dashed border-[#10283d]/30 text-[#536575] cursor-default'
                     }`}
                   >
-                    <div className="text-[10px] font-mono font-bold text-amber-300">
+                    <div className="text-[13px] font-mono font-bold text-amber-800">
                       #{slotIdx + 1} {ev ? `· ${ev.era[language]}` : ''}
                     </div>
-                    <div className="text-xs font-bold leading-snug">
+                    <div className="text-[14px] font-bold leading-snug">
                       {ev
                         ? ev.title[language]
                         : language === 'eu'
@@ -1788,7 +1789,7 @@ const HistoriaTimelineActivity: React.FC<{
           </div>
 
           {feedback && !feedback.ok && firstSwap>=0 &&
-            <button type="button" className="rounded-lg bg-amber-300/15 font-bold text-amber-200 py-3 px-4" onClick={()=>{
+            <button type="button" className="rounded-lg bg-amber-100 font-bold text-amber-800 py-3 px-4" onClick={()=>{
               setOrderedIds(orderedIds.slice(0,firstSwap));
               setFeedback(null);
               AudioManager.playUiClick();
@@ -1808,17 +1809,17 @@ const HistoriaTimelineActivity: React.FC<{
                   onClick={() => toggleEvent(ev.id)}
                   className={`p-3.5 rounded-xl border text-left transition-all flex items-center justify-between gap-3 ${
                     isPlaced
-                      ? 'bg-[#1a2430] border-amber-400/50 text-slate-300 opacity-70'
-                      : 'bg-[#0e1821] border-white/15 hover:border-amber-400 text-white'
+                      ? 'bg-white border-amber-600/60 text-[#35495c] opacity-70'
+                      : 'bg-[#fbf1da] border-[#10283d]/15 hover:border-amber-400 text-[#10283d]'
                   }`}
                 >
                   <div>
-                    <div className="text-[11px] font-semibold text-amber-300">
+                    <div className="text-[13px] font-semibold text-amber-800">
                       {ev.era[language]}
                     </div>
-                    <div className="text-sm font-bold mt-0.5">{ev.title[language]}</div>
+                    <div className="text-[16px] font-bold mt-0.5">{ev.title[language]}</div>
                   </div>
-                  <span className="text-xs font-mono font-bold px-2 py-1 rounded bg-white/5 text-amber-200 shrink-0">
+                  <span className="text-[14px] font-mono font-bold px-2 py-1 rounded bg-[#10283d]/5 text-amber-800 shrink-0">
                     {isPlaced ? `#${placedPos + 1}` : '+'}
                   </span>
                 </button>
@@ -1828,10 +1829,10 @@ const HistoriaTimelineActivity: React.FC<{
 
           {feedback && (
             <div
-              className={`rounded-xl p-3.5 text-sm font-medium border ${
+              className={`rounded-xl p-3.5 text-[16px] font-medium border ${
                 feedback.ok
-                  ? 'bg-emerald-500/15 border-emerald-400/40 text-emerald-200'
-                  : 'bg-rose-500/15 border-rose-400/40 text-rose-200'
+                  ? 'bg-emerald-100 border-emerald-600/60 text-emerald-800'
+                  : 'bg-rose-100 border-rose-600/60 text-rose-800'
               }`}
             >
               {feedback.text}
@@ -1843,7 +1844,7 @@ const HistoriaTimelineActivity: React.FC<{
               <button
                 type="button"
                 onClick={handleNext}
-                className="px-5 py-2.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 font-semibold text-sm transition-colors"
+                className="px-5 py-2.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 font-semibold text-[16px] transition-colors"
               >
                 {stageIdx + 1 < stages.length
                   ? language === 'eu'
@@ -1861,7 +1862,7 @@ const HistoriaTimelineActivity: React.FC<{
               <button
                 type="button"
                 onClick={handleCheck}
-                className="px-5 py-2.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 font-semibold text-sm transition-colors"
+                className="px-5 py-2.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 font-semibold text-[16px] transition-colors"
               >
                 {language === 'eu'
                   ? 'Egiaztatu Kronologia'
@@ -1896,36 +1897,36 @@ const CompletionCard: React.FC<{
     <div className="py-4 space-y-5">
       <div className="text-center space-y-2.5">
         <div
-          className="w-14 h-14 rounded-2xl mx-auto flex items-center justify-center border border-white/20"
+          className="w-14 h-14 rounded-2xl mx-auto flex items-center justify-center border border-[#10283d]/30"
           style={{ backgroundColor: accentColor }}
         >
           <Check className="w-7 h-7 text-slate-950 stroke-[2.5]" />
         </div>
-        <h3 className="text-2xl font-bold text-white">{title}</h3>
+        <h3 className="text-2xl font-bold text-[#10283d]">{title}</h3>
         <div className="flex items-center justify-center gap-1.5">
           {[1, 2, 3].map((n) => (
             <Star
               key={n}
               className={`w-5 h-5 ${
-                n <= stars ? 'text-amber-400 fill-amber-400' : 'text-slate-600'
+                n <= stars ? 'text-amber-800 fill-amber-400' : 'text-[#536575]'
               }`}
             />
           ))}
         </div>
-        <p className="text-xs font-medium text-emerald-300 font-mono-num">
+        <p className="text-[14px] font-medium text-emerald-800 font-mono-num">
           {badgeName} · Puntuación {score}/100 · +{points} XP
         </p>
       </div>
 
       {/* Study Takeaways Box */}
-      <div className="rounded-xl border border-white/10 bg-[#0d1720] p-4 space-y-2">
-        <div className="text-xs font-semibold text-slate-300">
+      <div className="rounded-xl border border-[#10283d]/15 bg-[#fbf1da] p-4 space-y-2">
+        <div className="text-[14px] font-semibold text-[#35495c]">
           Ficha de estudio · Lo que has practicado hoy
         </div>
-        <ul className="space-y-1.5 text-xs text-slate-300 leading-relaxed">
+        <ul className="space-y-1.5 text-[14px] text-[#35495c] leading-relaxed">
           {takeaways.map((line, i) => (
             <li key={i} className="flex items-start gap-2">
-              <span className="text-emerald-400 font-bold">·</span>
+              <span className="text-emerald-800 font-bold">·</span>
               <span>{line}</span>
             </li>
           ))}
@@ -1936,7 +1937,7 @@ const CompletionCard: React.FC<{
         <button
           type="button"
           onClick={onReplay}
-          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg border border-white/15 text-sm font-medium text-slate-200 hover:bg-white/10 transition-colors"
+          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg border border-[#10283d]/15 text-[16px] font-medium text-[#35495c] hover:bg-[#10283d]/10 transition-colors"
         >
           <RotateCcw className="w-4 h-4" />
           Practicar de nuevo
@@ -1944,7 +1945,7 @@ const CompletionCard: React.FC<{
         <button
           type="button"
           onClick={onClose}
-          className="px-5 py-2.5 rounded-lg bg-[#2ea873] hover:bg-[#38bd83] text-slate-950 font-semibold text-sm transition-colors"
+          className="px-5 py-2.5 rounded-lg bg-[#2ea873] hover:bg-[#38bd83] text-slate-950 font-semibold text-[16px] transition-colors"
         >
           Volver al mundo 3D
         </button>

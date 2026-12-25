@@ -70,10 +70,11 @@ export class Round {
   note(good: boolean, text: string) {
     show({ note: { n: ++this.n, good, text } });
   }
-  bad(key: string, why: string) {
+  /** `keep` is what the results show under 'to remember', when it should say more than the hint. */
+  bad(key: string, why: string, keep = why) {
     this.errors++;
     this.missed.add(key);
-    if (!this.reasons.includes(why)) this.reasons.push(why);
+    if (!this.reasons.includes(keep)) this.reasons.push(keep);
     show({ errors: this.errors });
     this.note(false, why);
   }

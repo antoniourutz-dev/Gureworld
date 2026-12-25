@@ -27,6 +27,11 @@ export interface WorldRuntimeState {
   vehicle: VehicleId;
   /** Smoothed turn, -1 to 1, so wheels and frames can lean. */
   steer: number;
+  /** Something worth turning the head for. */
+  lookAt?: { x: number; y: number; z: number } | null;
+  /** Name of the person speaking, while a dialogue is open. */
+  talking?: string | null;
+  carrying?: boolean;
   emoteTimer: number;
   interactAnimTimer: number;
   cameraYaw: number;

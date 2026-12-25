@@ -31,6 +31,9 @@ export function Model({ id, color, ...rest }: { id: ModelId; color?: string } & 
   return <mesh {...rest} geometry={modelGeometry(id)} material={tint(color)} castShadow receiveShadow dispose={null} />;
 }
 
+/** Same look, for a geometry that is only a part of a model. */
+export const Piece = ({ geometry }: { geometry: THREE.BufferGeometry }) => <mesh geometry={geometry} material={tint()} castShadow receiveShadow dispose={null} />;
+
 function textTexture(text: string, bg: string, fg: string) {
   const canvas = document.createElement('canvas');
   const probe = canvas.getContext('2d')!;
@@ -150,8 +153,8 @@ export function useLanding(rt: GameProps['rt']) {
 }
 
 const vertexShader = 'varying vec3 v; void main(){ v = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }';
-const fragmentShader = `uniform vec3 top; uniform vec3 low; uniform vec3 deep; varying vec3 v;
-void main(){ float h = smoothstep(-0.18, 0.72, v.y); vec3 c = mix(low, top, h); c = mix(c, deep, smoothstep(-0.06, -0.62, v.y));
+const fragmentShader = `uniform vec3 top; uniform vec3 low; uniform vec3 deep; uniform float reach; varying vec3 v;
+void main(){ float h = smoothstep(-0.18 + 0.2 * step(reach, 0.5), reach, v.y); vec3 c = mix(low, top, h); c = mix(c, deep, smoothstep(-0.06, -0.62, v.y));
 float sun = max(0.0, dot(v, normalize(vec3(0.45, 0.42, -0.8)))); c += vec3(1.0, 0.9, 0.65) * (pow(sun, 220.0) + pow(sun, 9.0) * 0.16);
 gl_FragColor = vec4(c, 1.0);
 #include <tonemapping_fragment>
@@ -165,16 +168,22 @@ export const looks = {
   natura: { deep: '#6cc3dc', top: '#3d9fe8', low: '#e6f8c9', floor: '#75c458', edge: '#4a9a3e', rock: '#7b6549' },
   historia: { deep: '#8079c0', top: '#4a63b8', low: '#ffc58a', floor: '#e3c48e', edge: '#b9854b', rock: '#8a6244' },
   arte: { deep: '#f29bbd', top: '#e06aa8', low: '#ffeccb', floor: '#fdf1df', edge: '#e0568f', rock: '#9b6a7d' },
+  artistak: { deep: '#5a3a5c', top: '#3f6fb0', low: '#ffd9c0', floor: '#c98f5c', edge: '#7a2f45', rock: '#4a3040' },
+  egipto: { deep: '#f0cf95', top: '#2f8fd8', low: '#ffe2b0', floor: '#ecca86', edge: '#c08a45', rock: '#9a6f42' },
+  makinak: { deep: '#3a5f9c', top: '#101c4a', low: '#4a78bd', floor: '#24385a', edge: '#2f7fd0', rock: '#22304c' },
+  bizia: { deep: '#cfeecb', top: '#3f9be0', low: '#dff6df', floor: '#74bf55', edge: '#4a9a3e', rock: '#7b6549' },
   english: { deep: '#3fa6d6', top: '#2f93dd', low: '#d8f4ff', floor: '#e2ad68', edge: '#d9523a', rock: '#7d5a3c' },
 };
 /** Sky, light, clouds and drifting islets. The game itself sits on top. */
 export function Sky({ id, shadows }: { id: keyof typeof looks; shadows: boolean }) {
   const look = looks[id];
   const mat = useMemo(
-    () => new THREE.ShaderMaterial({ vertexShader, fragmentShader, side: THREE.BackSide, depthWrite: false, uniforms: { top: { value: new THREE.Color(look.top) }, low: { value: new THREE.Color(look.low) }, deep: { value: new THREE.Color(look.deep) } } }),
+    () => new THREE.ShaderMaterial({ vertexShader, fragmentShader, side: THREE.BackSide, depthWrite: false, uniforms: { top: { value: new THREE.Color(look.top) }, low: { value: new THREE.Color(look.low) }, deep: { value: new THREE.Color(look.deep) }, reach: { value: id === 'egipto' || id === 'makinak' || id === 'bizia' ? 0.34 : 0.72 } } }),
     [look],
   );
   useEffect(() => () => mat.dispose(), [mat]);
+  /** Trips have land to the horizon, so no islets below and clouds only above. */
+  const land = id === 'egipto' || id === 'makinak' || id === 'bizia';
   const puffs = useRef<THREE.InstancedMesh>(null);
   const isles = useRef<THREE.Group>(null);
   useEffect(() => {
@@ -183,7 +192,7 @@ export function Sky({ id, shadows }: { id: keyof typeof looks; shadows: boolean 
       const c = Math.floor(i / 5),
         a = c * 0.92,
         r = 44 + ((c * 17) % 46);
-      o.position.set(Math.sin(a) * r + ((i * 7) % 5) * 2.5 - 5, -15 + ((c * 11) % 30) + (i % 2), Math.cos(a) * r + ((i * 3) % 4) * 1.4);
+      o.position.set(Math.sin(a) * r + ((i * 7) % 5) * 2.5 - 5, (land ? 24 : -15) + ((c * 11) % 30) + (i % 2), Math.cos(a) * r + ((i * 3) % 4) * 1.4);
       o.scale.set(3.4 + (i % 3) * 1.4, 1.9 + (i % 4) * 0.5, 2.7 + (i % 3) * 0.7);
       o.updateMatrix();
       puffs.current!.setMatrixAt(i, o.matrix);
@@ -196,7 +205,7 @@ export function Sky({ id, shadows }: { id: keyof typeof looks; shadows: boolean 
   });
   return (
     <>
-      <fog attach="fog" args={[look.low, 60, 190]} />
+      <fog attach="fog" args={[look.low, land ? 46 : 60, land ? 170 : 190]} />
       <mesh material={mat} renderOrder={-10}>
         <sphereGeometry args={[210, 32, 20]} />
       </mesh>
@@ -206,19 +215,20 @@ export function Sky({ id, shadows }: { id: keyof typeof looks; shadows: boolean 
         intensity={2.1}
         color="#fff2d8"
         castShadow={shadows}
-        shadow-mapSize={[1024, 1024]}
+        shadow-mapSize={land ? [2048, 2048] : [1024, 1024]}
         shadow-bias={-0.0005}
         shadow-normalBias={0.03}
-        shadow-camera-left={-17}
-        shadow-camera-right={17}
-        shadow-camera-top={17}
-        shadow-camera-bottom={-17}
+        shadow-camera-left={land ? -30 : -17}
+        shadow-camera-right={land ? 30 : 17}
+        shadow-camera-top={land ? 30 : 17}
+        shadow-camera-bottom={land ? -30 : -17}
+        shadow-camera-far={120}
       />
       <instancedMesh ref={puffs} args={[undefined, undefined, 90]} frustumCulled={false}>
         <sphereGeometry args={[1, 10, 8]} />
         <meshStandardMaterial color="#ffffff" emissive={look.low} emissiveIntensity={0.28} roughness={1} fog={false} />
       </instancedMesh>
-      <group ref={isles}>
+      <group ref={isles} visible={!land}>
         {[0, 1, 2, 3, 4, 5].map((i) => {
           const a = i * 1.05 + 0.5,
             r = 31 + (i % 3) * 7,

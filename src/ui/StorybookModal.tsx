@@ -423,7 +423,7 @@ const StoryIllustration: React.FC<{ kind: InteractiveStory['illustration']; acce
   accent,
 }) => {
   return (
-    <div className="w-full h-40 rounded-xl overflow-hidden border border-white/10 bg-[#0b1322] flex items-center justify-center relative">
+    <div className="w-full h-40 rounded-xl overflow-hidden border border-[#10283d]/15 bg-[#fbf1da] flex items-center justify-center relative">
       <svg viewBox="0 0 360 150" className="w-full h-full">
         <defs>
           <radialGradient id={`g-${kind}`} cx="50%" cy="50%" r="60%">
@@ -688,23 +688,23 @@ export const StorybookModal: React.FC<StorybookModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/75">
-      <div className="w-full max-w-3xl rounded-2xl border border-rose-400/35 bg-[#121927] text-slate-100 shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#041936]/70">
+      <div className="w-full max-w-3xl rounded-[28px] border-4 border-[#10283d] bg-[#fffaf0] game-sheet text-[#35495c] shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
         {/* Header */}
-        <div className="px-5 py-4 border-b border-white/10 flex items-center justify-between bg-[#162032]">
+        <div className="px-5 py-4 border-b border-[#10283d]/15 flex items-center justify-between bg-white">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-rose-500/20 border border-rose-400/40 flex items-center justify-center text-rose-300">
+            <div className="w-10 h-10 rounded-xl bg-rose-100 border border-rose-600/60 flex items-center justify-center text-rose-800">
               <BookOpen className="w-5 h-5" />
             </div>
             <div>
-              <h2 className="text-lg font-bold text-white">
+              <h2 className="text-lg font-bold text-[#10283d]">
                 {language === 'eu'
                   ? 'Haraneko Kronikak · Istorio Interaktiboak'
                   : language === 'en'
                     ? 'Valley Chronicles · Interactive Storybook'
                     : 'Crónicas del Valle · Historias Interactivas'}
               </h2>
-              <p className="text-xs text-slate-300">
+              <p className="text-[14px] text-[#35495c]">
                 {readStories.length}/{INTERACTIVE_STORIES.length}{' '}
                 {language === 'eu' ? 'istorio osatuta' : language === 'en' ? 'stories completed' : 'historias completadas'}
               </p>
@@ -714,14 +714,14 @@ export const StorybookModal: React.FC<StorybookModalProps> = ({
             type="button"
             onClick={onClose}
             aria-label={t('Cerrar','Itxi','Close')}
-            className="p-2 rounded-lg text-slate-300 hover:bg-white/10 hover:text-white transition-colors"
+            className="p-2 rounded-lg text-[#35495c] hover:bg-[#10283d]/10 hover:text-[#10283d] transition-colors"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
         {/* Story Selector Tabs */}
-        <div className="px-5 pt-3 pb-2 flex gap-2 overflow-x-auto border-b border-white/10">
+        <div className="px-5 pt-3 pb-2 flex gap-2 overflow-x-auto border-b border-[#10283d]/15">
           {INTERACTIVE_STORIES.map((s, idx) => {
             const done = readStories.includes(s.id);
             const active = idx === selectedIdx;
@@ -732,13 +732,13 @@ export const StorybookModal: React.FC<StorybookModalProps> = ({
                 ref={active?currentTab:undefined}
                 aria-pressed={active}
                 onClick={() => switchStory(idx)}
-                className={`px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap border transition-colors flex items-center gap-1.5 ${
+                className={`px-3 py-1.5 rounded-lg text-[14px] font-semibold whitespace-nowrap border transition-colors flex items-center gap-1.5 ${
                   active
-                    ? 'bg-white/15 border-white/30 text-white'
-                    : 'bg-white/5 border-white/10 text-slate-300 hover:bg-white/10'
+                    ? 'bg-[#10283d]/10 border-[#10283d]/30 text-[#10283d]'
+                    : 'bg-[#10283d]/5 border-[#10283d]/15 text-[#35495c] hover:bg-[#10283d]/10'
                 }`}
               >
-                {done && <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />}
+                {done && <CheckCircle2 className="w-3.5 h-3.5 text-emerald-800" />}
                 <span>{s.title[language]}</span>
               </button>
             );
@@ -749,12 +749,12 @@ export const StorybookModal: React.FC<StorybookModalProps> = ({
         <div ref={body} className="p-4 sm:p-5 space-y-4 overflow-y-auto">
           <div className="flex items-center justify-between">
             <span
-              className="text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-md text-slate-950"
+              className="text-[13px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-md text-slate-950"
               style={{ backgroundColor: story.accent }}
             >
               {story.subject[language]}
             </span>
-            <span className="text-xs text-slate-400">
+            <span className="text-[14px] text-[#536575]">
               {isQuizPage
                 ? language === 'eu'
                   ? 'Azken Galdera'
@@ -765,20 +765,20 @@ export const StorybookModal: React.FC<StorybookModalProps> = ({
             </span>
           </div>
 
-          <h3 className="text-xl font-bold text-white">{story.title[language]}</h3>
+          <h3 className="text-xl font-bold text-[#10283d]">{story.title[language]}</h3>
 
           <StoryIllustration kind={story.illustration} accent={story.accent} />
 
           {!isQuizPage ? (
             <>
-            <p className="text-sm sm:text-base leading-relaxed text-slate-200 bg-white/5 border border-white/10 rounded-xl p-4 min-h-[104px]">
+            <p className="text-[16px] sm:text-[17px] leading-relaxed text-[#35495c] bg-[#10283d]/5 border border-[#10283d]/15 rounded-xl p-4 min-h-[104px]">
               {pages[pageIdx]}
             </p>
             {pageIdx===1 && <ReadingLab key={story.id} kind={story.illustration} lang={language}/>}
             </>
           ) : (
-            <div className="space-y-3 bg-white/5 border border-white/10 rounded-xl p-4">
-              <div className="text-sm font-semibold text-white">{story.question[language]}</div>
+            <div className="space-y-3 bg-[#10283d]/5 border border-[#10283d]/15 rounded-xl p-4">
+              <div className="text-[16px] font-semibold text-[#10283d]">{story.question[language]}</div>
               <div className="grid gap-2">
                 {story.options[language].map((opt, idx) => {
                   const isCorrect = idx === story.correctIdx;
@@ -789,12 +789,12 @@ export const StorybookModal: React.FC<StorybookModalProps> = ({
                       type="button"
                       disabled={pickedOpt===story.correctIdx}
                       onClick={() => handleAnswer(idx)}
-                      className={`text-left px-3.5 py-2.5 rounded-lg border text-sm font-medium transition-colors ${
+                      className={`text-left px-3.5 py-2.5 rounded-lg border text-[16px] font-medium transition-colors ${
                         chosen && isCorrect
-                          ? 'bg-emerald-500/25 border-emerald-400 text-emerald-100'
+                          ? 'bg-emerald-100 border-emerald-400 text-emerald-800'
                           : chosen && !isCorrect
-                            ? 'bg-rose-500/20 border-rose-400 text-rose-200'
-                            : 'bg-[#172235] hover:bg-[#1e2d45] border-white/10 text-slate-100'
+                            ? 'bg-rose-100 border-rose-400 text-rose-800'
+                            : 'bg-white hover:bg-white border-[#10283d]/15 text-[#35495c]'
                       }`}
                     >
                       {opt}
@@ -802,12 +802,12 @@ export const StorybookModal: React.FC<StorybookModalProps> = ({
                   );
                 })}
               </div>
-              {wrongMsg && <div role="status" className="text-sm text-rose-200">
+              {wrongMsg && <div role="status" className="text-[16px] text-rose-800">
                 <button className="underline min-h-11" onClick={()=>{setPageIdx(({hedy:1,rosalind:2,katherine:2,oak:language==='eu'?1:0,txalaparta:1,astrolabe:0,bertsolaritza:1,galtzagorri:0,flysch:2,txalupa:2} as Record<Illustration, number>)[story.illustration]);setWrongMsg(false);setPickedOpt(null)}}>
                   {t('Busca la pista en el cuento','Bilatu pista ipuinean','Find the clue in the story')}
                 </button>
               </div>}
-              {pickedOpt===story.correctIdx && <div role="status" className="flex items-center gap-2 text-sm text-emerald-300 pt-1">
+              {pickedOpt===story.correctIdx && <div role="status" className="flex items-center gap-2 text-[16px] text-emerald-800 pt-1">
                 <Sparkles size={18}/>
                 {t('¡Historia completada!','Istorioa osatuta!','Story complete!')}
                 {rewarded && <span className="inline-flex items-center gap-1">+40 XP · +35 <Coins size={16}/></span>}
@@ -824,7 +824,7 @@ export const StorybookModal: React.FC<StorybookModalProps> = ({
                 AudioManager.playUiClick();
                 setPageIdx((p) => Math.max(0, p - 1));
               }}
-              className="px-4 py-2 rounded-lg bg-white/10 hover:bg-white/15 disabled:opacity-40 text-sm font-semibold text-white flex items-center gap-1.5"
+              className="px-4 py-2 rounded-lg bg-[#10283d]/10 hover:bg-[#10283d]/10 disabled:opacity-40 text-[16px] font-semibold text-[#10283d] flex items-center gap-1.5"
             >
               <ChevronLeft className="w-4 h-4" />
               {language === 'eu' ? 'Aurrekoa' : language === 'en' ? 'Previous' : 'Anterior'}
@@ -837,7 +837,7 @@ export const StorybookModal: React.FC<StorybookModalProps> = ({
                   AudioManager.playUiClick();
                   setPageIdx((p) => p + 1);
                 }}
-                className="px-5 py-2 rounded-lg text-sm font-bold text-slate-950 flex items-center gap-1.5 hover:brightness-110"
+                className="px-5 py-2 rounded-lg text-[16px] font-bold text-slate-950 flex items-center gap-1.5 hover:brightness-110"
                 style={{ backgroundColor: story.accent }}
               >
                 {pageIdx === pages.length - 1
@@ -857,7 +857,7 @@ export const StorybookModal: React.FC<StorybookModalProps> = ({
               <button
                 type="button"
                 onClick={() => switchStory((selectedIdx + 1) % INTERACTIVE_STORIES.length)}
-                className="px-4 py-2 rounded-lg bg-white/10 hover:bg-white/15 text-sm font-semibold text-white flex items-center gap-1.5"
+                className="px-4 py-2 rounded-lg bg-[#10283d]/10 hover:bg-[#10283d]/10 text-[16px] font-semibold text-[#10283d] flex items-center gap-1.5"
               >
                 {language === 'eu' ? 'Hurrengo Istorioa' : language === 'en' ? 'Next Story' : 'Siguiente Historia'}
                 <ChevronRight className="w-4 h-4" />

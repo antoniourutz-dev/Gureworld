@@ -214,9 +214,6 @@ export default function Realm({
       <mesh position={[0, 0.03, 0]} rotation={[-Math.PI / 2, 0, 0]} material={mats.cyanGlow}>
         <ringGeometry args={[21.6, 22.3, 40]} />
       </mesh>
-      <mesh position={[0, 0.025, 0]} rotation={[-Math.PI / 2, 0, 0]} material={mats.solarGlass}>
-        <ringGeometry args={[7.0, 14.5, 32]} />
-      </mesh>
       <mesh position={[0, 0.035, 0]} rotation={[-Math.PI / 2, 0, 0]} material={mats.violetGlow}>
         <ringGeometry args={[6.6, 7.0, 32]} />
       </mesh>
@@ -360,7 +357,7 @@ export default function Realm({
         </mesh>
       </group>
 
-      {/* WEST STATION: Explorador del Cosmos y la Materia (New Mini-Game) */}
+      {/* WEST STATION: Salto espacial (New Mini-Game) */}
       <group position={[-12.2, 0, -2.5]} rotation={[0, Math.PI / 2, 0]}>
         <mesh position={[0, 0.65, 0]} material={mats.titanium} castShadow receiveShadow>
           <cylinderGeometry args={[1.7, 2.1, 1.3, 12]} />

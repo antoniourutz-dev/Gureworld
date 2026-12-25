@@ -1,3 +1,4 @@
+import { titles as grandTitles } from '../grand/titles';
 import { festivalName, storyFor } from '../valley/stories';
 import { subjects } from '../valley/learning';
 import { WorldId, AcademyId, AppLanguage, InteractableTarget, SceneId } from '../types/world';
@@ -367,8 +368,8 @@ const STATIC_INTERACTABLES: InteractableTarget[] = [
     id: 'minigame_ku_tower',
     scene: 'ku',
     type: 'minigame',
-    label: 'Jugar: Torre de Cálculo Relámpago',
-    sublabel: 'Minijuego arcade · Apila 6 pisos con cálculo mental',
+    label: grandTitles.jauzi_ku.es,
+    sublabel: 'Calcula y salta a la plataforma correcta',
     position: [-10.4, 0, -2.5],
     radius: 3.8,
     payload: 'ku',
@@ -411,8 +412,8 @@ const STATIC_INTERACTABLES: InteractableTarget[] = [
     id: 'minigame_doinu_ear',
     scene: 'doinu',
     type: 'minigame',
-    label: 'Jugar: Oído Sinfónico',
-    sublabel: 'Minijuego musical · Adivina timbres, alturas y melodías',
+    label: grandTitles.jauzi_doinu.es,
+    sublabel: 'Escucha y salta a la respuesta',
     position: [-10.4, 0, -2.5],
     radius: 3.8,
     payload: 'doinu',
@@ -455,8 +456,8 @@ const STATIC_INTERACTABLES: InteractableTarget[] = [
     id: 'minigame_bira_memory',
     scene: 'bira',
     type: 'minigame',
-    label: 'Jugar: Memoria Mágica en Euskera',
-    sublabel: 'Minijuego de cartas · Empareja palabras del bosque',
+    label: grandTitles.jauzi_bira.es,
+    sublabel: 'Vocabulario, lugares y verbos en euskera',
     position: [-10.4, 0, -2.5],
     radius: 3.8,
     payload: 'bira',
@@ -499,8 +500,8 @@ const STATIC_INTERACTABLES: InteractableTarget[] = [
     id: 'minigame_zientzia_lab',
     scene: 'zientzia',
     type: 'minigame',
-    label: 'Jugar: Explorador del Cosmos y la Materia',
-    sublabel: 'Reto rápido · Planetas, estados y fuerzas',
+    label: grandTitles.jauzi_zientzia.es,
+    sublabel: 'Espacio, materia, cuerpo y energía',
     position: [-10.4, 0, -2.5],
     radius: 3.8,
     payload: 'zientzia',
@@ -563,8 +564,8 @@ const STATIC_INTERACTABLES: InteractableTarget[] = [
     id: 'minigame_natura_wildlife',
     scene: 'natura',
     type: 'minigame',
-    label: 'Jugar: Explorador de Flora y Fauna',
-    sublabel: 'Minijuego natural · Biomas, animales y bosques vivos',
+    label: grandTitles.jauzi_natura.es,
+    sublabel: 'Animales, plantas y ecosistemas',
     position: [-10.4, 0, -2.5],
     radius: 3.8,
     payload: 'natura',
@@ -607,8 +608,8 @@ const STATIC_INTERACTABLES: InteractableTarget[] = [
     id: 'minigame_historia_relics',
     scene: 'historia',
     type: 'minigame',
-    label: 'Jugar: Detective de Reliquias e Inventos',
-    sublabel: 'Minijuego histórico · Identifica épocas, monumentos y inventos',
+    label: grandTitles.jauzi_historia.es,
+    sublabel: 'De las cuevas a la llegada a la Luna',
     position: [-10.4, 0, -2.5],
     radius: 3.8,
     payload: 'historia',
@@ -732,6 +733,23 @@ const STATIC_INTERACTABLES: InteractableTarget[] = [
     payload: 'historia',
   },
 
+  ...(
+    [
+      ['blokeak', -8.9, 4.9, 'Bloques del caserío'],
+      ['zerura', -5.4, 3.2, 'Kimu al cielo'],
+      ['pilota', 5.4, 3.2, 'Frontón rompemuros'],
+      ['rallya', 8.9, 4.9, 'Rally del valle'],
+    ] as const
+  ).map<InteractableTarget>(([id, x, z, label]) => ({
+    id: 'arcade_cabinet_' + id,
+    scene: 'arcade',
+    type: 'arcade_game',
+    label,
+    sublabel: 'Solo por diversión · Se abre superando formaciones',
+    position: [x, 0, z],
+    radius: 2.7,
+    payload: id,
+  })),
   ...WORLD_NPCS.map<InteractableTarget>((npc) => ({
     id: `talk_${npc.id}`,
     scene: npc.scene,
@@ -837,8 +855,8 @@ const LOCALIZED_TARGETS: Record<
     en: { label: 'Real-World Math Machine', sublabel: 'Bridges, pizzas & interactive GPS' },
   },
   minigame_ku_tower: {
-    eu: { label: 'Jokatu: Kalkulu Dorrea', sublabel: 'Minijoko azkarra · Eraiki 6 solairu' },
-    en: { label: 'Play: Lightning Math Tower', sublabel: 'Arcade mini-game · Stack 6 floors' },
+    eu: { label: grandTitles.jauzi_ku.eu, sublabel: 'Kalkulatu eta egin salto plataforma zuzenera' },
+    en: { label: grandTitles.jauzi_ku.en, sublabel: 'Work it out and leap to the right platform' },
   },
   activity_doinu_piano: {
     eu: { label: 'Piano Erraldoia eta Musika Estudioa', sublabel: 'Pianoa, Txalaparta eta Melodiak' },
@@ -849,8 +867,8 @@ const LOCALIZED_TARGETS: Record<
     en: { label: 'Sheet Music & Instruments Machine', sublabel: 'Live staff, sound waves & playable voices' },
   },
   minigame_doinu_ear: {
-    eu: { label: 'Jokatu: Belarri Sinfonikoa', sublabel: 'Musika minijokoa · Asmatu tinbreak eta notak' },
-    en: { label: 'Play: Symphonic Ear', sublabel: 'Music mini-game · Identify timbres & melodies' },
+    eu: { label: grandTitles.jauzi_doinu.eu, sublabel: 'Entzun eta egin salto erantzunera' },
+    en: { label: grandTitles.jauzi_doinu.en, sublabel: 'Listen and leap to the answer' },
   },
   activity_bira_terminal: {
     eu: { label: 'Euskarazko Esaldien Monolitoa', sublabel: 'Euskara Tailerra eta Glosario Bizia' },
@@ -861,8 +879,8 @@ const LOCALIZED_TARGETS: Record<
     en: { label: 'Basque Mythology Theater', sublabel: 'Mari of Anboto, Basajaun & the Lamiak' },
   },
   minigame_bira_memory: {
-    eu: { label: 'Jokatu: Euskarazko Memoria Magikoa', sublabel: 'Karta minijokoa · Lotu basoko hitzak' },
-    en: { label: 'Play: Magic Basque Memory', sublabel: 'Card mini-game · Match enchanted forest words' },
+    eu: { label: grandTitles.jauzi_bira.eu, sublabel: 'Hitzak, lekuak eta aditzak' },
+    en: { label: grandTitles.jauzi_bira.en, sublabel: 'Basque words, places and verbs' },
   },
   activity_zientzia_console: {
     eu: { label: 'Energia Garbiaren Laborategia', sublabel: 'Haize, eguzki eta ur simulatzailea' },
@@ -873,8 +891,8 @@ const LOCALIZED_TARGETS: Record<
     en: { label: 'Energy & Astronomy Machine', sublabel: 'Experiment with wind, sun, water & seasons' },
   },
   minigame_zientzia_lab: {
-    eu: { label: 'Jokatu: Kosmos eta Materia Esploratzailea', sublabel: 'Erronka azkarra · Planetak, egoerak eta indarrak' },
-    en: { label: 'Play: Cosmos & Matter Explorer', sublabel: 'Fast quiz · Planets, matter & forces' },
+    eu: { label: grandTitles.jauzi_zientzia.eu, sublabel: 'Espazioa, materia, gorputza eta energia' },
+    en: { label: grandTitles.jauzi_zientzia.en, sublabel: 'Space, matter, the body and energy' },
   },
   minigame_zientzia_astronomy: {
     eu: { label: 'Jokatu: Eguzki Planetarioa eta Ilargia', sublabel: 'Astronomia · Ordenatu planetak eta erabili teleskopioa' },
@@ -893,8 +911,8 @@ const LOCALIZED_TARGETS: Record<
     en: { label: 'Living Nature Machine', sublabel: 'Photosynthesis, water cycle, food web & pollination' },
   },
   minigame_natura_wildlife: {
-    eu: { label: 'Jokatu: Flora eta Fauna Esploratzailea', sublabel: 'Natura minijokoa · Biomak, animaliak eta basoak' },
-    en: { label: 'Play: Flora & Fauna Explorer', sublabel: 'Nature mini-game · Biomes, wildlife & forests' },
+    eu: { label: grandTitles.jauzi_natura.eu, sublabel: 'Animaliak, landareak eta ekosistemak' },
+    en: { label: grandTitles.jauzi_natura.en, sublabel: 'Animals, plants and ecosystems' },
   },
   exit_historia: {
     eu: { label: 'Itzuli Kimu Plazara', sublabel: 'Euskal Haranera itzultzeko ataria' },
@@ -909,8 +927,8 @@ const LOCALIZED_TARGETS: Record<
     en: { label: '5-Era History Time Machine', sublabel: 'Explore from Prehistory & Rome to the 21st Century' },
   },
   minigame_historia_relics: {
-    eu: { label: 'Jokatu: Errelikien Detektibea', sublabel: 'Historia minijokoa · Ezagutu monumentuak eta aroak' },
-    en: { label: 'Play: Artifact & Invention Detective', sublabel: 'History mini-game · Match monuments & eras' },
+    eu: { label: grandTitles.jauzi_historia.eu, sublabel: 'Kobazuloetatik Ilargira iritsi arte' },
+    en: { label: grandTitles.jauzi_historia.en, sublabel: 'From the caves to the Moon landing' },
   },
   etxea_trophy_shelf: {
     eu: { label: 'Ikusi Garaikur eta Dominen Bitrina', sublabel: 'Zure IkasiGune bilduma pertsonala' },
@@ -936,6 +954,10 @@ const LOCALIZED_TARGETS: Record<
     eu: { label: 'Itzuli Kimu Plazara', sublabel: 'Euskal Haranera itzultzeko ataria' },
     en: { label: 'Return to Kimu Plaza', sublabel: 'Portal back to the Basque Valley' },
   },
+  arcade_cabinet_blokeak: { eu: { label: 'Baserriko blokeak', sublabel: 'Dibertitzeko · Prestakuntzak gaindituz irekitzen da' }, en: { label: 'Farmhouse Blocks', sublabel: 'Just for fun · Opens by passing trainings' } },
+  arcade_cabinet_zerura: { eu: { label: 'Kimu zerura', sublabel: 'Dibertitzeko · Prestakuntzak gaindituz irekitzen da' }, en: { label: 'Kimu to the Sky', sublabel: 'Just for fun · Opens by passing trainings' } },
+  arcade_cabinet_pilota: { eu: { label: 'Pilotaleku apurtzailea', sublabel: 'Dibertitzeko · Prestakuntzak gaindituz irekitzen da' }, en: { label: 'Fronton Breaker', sublabel: 'Just for fun · Opens by passing trainings' } },
+  arcade_cabinet_rallya: { eu: { label: 'Haraneko rallya', sublabel: 'Dibertitzeko · Prestakuntzak gaindituz irekitzen da' }, en: { label: 'Valley Rally', sublabel: 'Just for fun · Opens by passing trainings' } },
   arcade_cabinet_ku: {
     eu: { label: 'Arcade: Meteoro Matematikoen Defentsa', sublabel: 'Matematika · Suntsitu meteoroak kalkulatuz' },
     en: { label: 'Arcade: Math Meteor Defense', sublabel: 'Math · Blast incoming meteors with quick mental math' },

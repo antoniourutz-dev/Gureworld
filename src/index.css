@@ -396,7 +396,7 @@ button:not(:disabled) { cursor: pointer; }
   }
   .world-guide-bar {
     display: grid;
-    grid-template-columns: repeat(5, 1fr) auto;
+    grid-template-columns: repeat(6, 1fr) auto;
     align-items: center;
     gap: 5px;
     font: 900 13px/1 Nunito, sans-serif;
@@ -406,6 +406,10 @@ button:not(:disabled) { cursor: pointer; }
     height: 8px;
     border-radius: 6px;
     background: linear-gradient(90deg, #ffd561 var(--fill), #071c2b var(--fill));
+  }
+  .world-guide-next,
+  .world-guide-trip {
+    width: 100%;
   }
   .world-guide-next {
     display: flex;
@@ -432,6 +436,39 @@ button:not(:disabled) { cursor: pointer; }
   .world-guide-next:active {
     transform: translateY(3px);
     box-shadow: 0 1px #8a4d12;
+  }
+  .arcade-tokens {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 4px 2px;
+    color: #ffe08a;
+    font: 800 15.5px/1.2 Nunito, sans-serif;
+  }
+  .arcade-tokens b {
+    font: 700 21px/1 Fredoka, Nunito, sans-serif;
+  }
+  .world-guide-trip {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    min-height: 50px;
+    padding: 6px 13px;
+    text-align: left;
+    border-radius: 17px;
+    border: 2px solid #b9ecff;
+    background: linear-gradient(#2f9fd8, #1f6fb8);
+    color: #ffffff;
+    font: 600 15.5px/1.15 Fredoka, Nunito, sans-serif;
+  }
+  .world-guide-trip small {
+    display: block;
+    font: 800 12.5px/1.25 Nunito, sans-serif;
+    color: #d8f1ff;
+  }
+  .world-guide-trip.shut {
+    border-color: #ffffff3d;
+    background: #ffffff14;
   }
   .world-guide-more {
     display: flex;
@@ -540,5 +577,36 @@ button:not(:disabled) { cursor: pointer; }
   }
   .city-prompt.dock-closed {
     bottom: 262px;
+  }
+}
+
+/* Older activities share the paper look of the rest of the game. */
+.game-sheet {
+  color: #10283d;
+  scrollbar-width: thin;
+}
+.game-sheet h2,
+.game-sheet h3 {
+  font-family: Fredoka, Nunito, sans-serif;
+  letter-spacing: 0;
+  word-spacing: 0.1em;
+}
+.game-sheet button {
+  min-height: 40px;
+}
+
+/* Phones held sideways: keep the panel clear of the bottom bar. */
+@media (max-height: 460px) {
+  /* The machines are in sight there. */
+  .world-guide-list.arcade-list {
+    display: none;
+  }
+  .world-guide-list button {
+    min-height: 34px;
+    padding-block: 3px;
+  }
+  .world-guide-next,
+  .world-guide-trip {
+    min-height: 42px;
   }
 }

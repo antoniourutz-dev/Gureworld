@@ -255,13 +255,13 @@ export const NaturaGame: React.FC<NaturaGameProps> = ({
 
   return (
     <div className="p-6 space-y-5">
-      <div className="flex flex-wrap items-start justify-between gap-4 border-b border-white/10 pb-4">
+      <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[#10283d]/15 pb-4">
         <div>
-          <p className="text-xs font-medium text-emerald-400">
+          <p className="text-[14px] font-medium text-emerald-800">
             {pick(language, 'Natura · Valle de la Biosfera', 'Natura · Biosferaren Harana', 'Natura · Biosphere Valley')} ·{' '}
             {stage.topic[language]}
           </p>
-          <h2 className="text-2xl font-bold text-white mt-0.5">
+          <h2 className="text-2xl font-bold text-[#10283d] mt-0.5">
             {pick(language, 'Guardián de la Biosfera', 'Biosferaren Zaindaria', 'Biosphere Guardian')}
           </h2>
         </div>
@@ -273,7 +273,7 @@ export const NaturaGame: React.FC<NaturaGameProps> = ({
               AudioManager.playUiClick();
               onOpenExplainer();
             }}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-emerald-400/45 bg-emerald-500/15 hover:bg-emerald-500/25 text-xs font-semibold text-emerald-200 transition-colors"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-emerald-600/60 bg-emerald-100 hover:bg-emerald-100 text-[14px] font-semibold text-emerald-800 transition-colors"
           >
             <Leaf className="w-3.5 h-3.5" />
             {pick(language, 'Máquina Viva', 'Makina Bizia', 'Living Machine')}
@@ -281,7 +281,7 @@ export const NaturaGame: React.FC<NaturaGameProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 transition-colors"
+            className="p-2 rounded-lg text-[#536575] hover:text-[#10283d] hover:bg-[#10283d]/10 transition-colors"
             aria-label={pick(language, 'Cerrar', 'Itxi', 'Close')}
           >
             <X className="w-5 h-5" />
@@ -291,18 +291,18 @@ export const NaturaGame: React.FC<NaturaGameProps> = ({
 
       {/* Live Biosphere Health Bar */}
       <div className="flex items-center justify-between gap-3">
-        <div className="flex-1 h-2.5 rounded-full bg-slate-800 overflow-hidden">
+        <div className="flex-1 h-2.5 rounded-full bg-[#efe4cc] overflow-hidden">
           <div
             className="h-full bg-emerald-400 transition-all duration-300"
             style={{ width: `${Math.max(8, biosphereHealth)}%` }}
           />
         </div>
-        <div className="flex items-center gap-3 text-xs font-mono-num shrink-0">
-          <span className="text-emerald-300 font-semibold">
+        <div className="flex items-center gap-3 text-[14px] font-mono-num shrink-0">
+          <span className="text-emerald-800 font-semibold">
             {pick(language, 'Reto', 'Erronka', 'Stage')} {idx + 1}/{BIOSPHERE_CHALLENGES.length}
           </span>
           {streak > 0 && (
-            <span className="inline-flex items-center gap-1 text-amber-300 font-bold">
+            <span className="inline-flex items-center gap-1 text-amber-800 font-bold">
               <Flame className="w-3.5 h-3.5" /> ×{streak}
             </span>
           )}
@@ -310,15 +310,15 @@ export const NaturaGame: React.FC<NaturaGameProps> = ({
       </div>
 
       {finished ? (
-        <div className="rounded-2xl border border-emerald-400/35 bg-[#0c1a1c] p-6 text-center space-y-4">
+        <div className="rounded-2xl border border-emerald-600/60 bg-[#fbf1da] p-6 text-center space-y-4">
           <div className="w-16 h-16 rounded-2xl mx-auto bg-emerald-500 text-slate-950 flex items-center justify-center">
             <Award className="w-9 h-9" />
           </div>
           <div>
-            <h3 className="text-2xl font-bold text-white">
+            <h3 className="text-2xl font-bold text-[#10283d]">
               {pick(language, '¡Biosfera en equilibrio!', 'Biosfera orekan!', 'Biosphere Restored!')}
             </h3>
-            <p className="text-sm text-emerald-200 mt-1">
+            <p className="text-[16px] text-emerald-800 mt-1">
               {pick(
                 language,
                 `Has resuelto todos los retos. A la primera, ${correctCount} de ${BIOSPHERE_CHALLENGES.length}.`,
@@ -331,7 +331,7 @@ export const NaturaGame: React.FC<NaturaGameProps> = ({
             <button
               type="button"
               onClick={handleRestart}
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-sm font-semibold text-white transition-colors"
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#10283d]/10 hover:bg-[#10283d]/10 text-[16px] font-semibold text-[#10283d] transition-colors"
             >
               <RotateCcw className="w-4 h-4" />
               {pick(language, 'Jugar otra vez', 'Jokatu berriro', 'Play again')}
@@ -339,7 +339,7 @@ export const NaturaGame: React.FC<NaturaGameProps> = ({
             <button
               type="button"
               onClick={onClose}
-              className="px-5 py-2.5 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-bold text-sm transition-colors"
+              className="px-5 py-2.5 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-bold text-[16px] transition-colors"
             >
               {pick(language, 'Volver al Valle de la Biosfera', 'Itzuli Biosferaren Haranera', 'Back to Biosphere Valley')}
             </button>
@@ -347,22 +347,22 @@ export const NaturaGame: React.FC<NaturaGameProps> = ({
         </div>
       ) : (
         <div className="space-y-4">
-          <div className="p-4 rounded-xl bg-[#0d1720] border border-emerald-400/25 flex items-start gap-3">
-            <div className="w-10 h-10 rounded-xl bg-emerald-500/20 text-emerald-300 flex items-center justify-center shrink-0">
+          <div className="p-4 rounded-xl bg-[#fbf1da] border border-emerald-600/60 flex items-start gap-3">
+            <div className="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-800 flex items-center justify-center shrink-0">
               {idx === 1 ? <Droplets className="w-5 h-5" /> : idx === 2 ? <Trees className="w-5 h-5" /> : <Sparkles className="w-5 h-5" />}
             </div>
-            <h3 className="text-lg font-bold text-white leading-snug">{stage.prompt[language]}</h3>
+            <h3 className="text-lg font-bold text-[#10283d] leading-snug">{stage.prompt[language]}</h3>
           </div>
 
           <div className="grid grid-cols-1 gap-2.5">
             {options.map((opt) => {
               const chosen = selected === opt.id;
               const isAns = opt.id === stage.correctId;
-              let cls = 'bg-[#0e1821] border-white/12 text-slate-100 hover:border-emerald-400/60';
+              let cls = 'bg-[#fbf1da] border-[#10283d]/15 text-[#35495c] hover:border-emerald-600/60';
               if (selected) {
-                if (isAns && (isCorrect || misses.length>1)) cls = 'bg-emerald-500/20 border-emerald-400 text-emerald-100';
-                else if (chosen) cls = 'bg-rose-500/20 border-rose-400 text-rose-100';
-                else cls = 'bg-[#0e1821] border-white/5 text-slate-500';
+                if (isAns && (isCorrect || misses.length>1)) cls = 'bg-emerald-100 border-emerald-400 text-emerald-800';
+                else if (chosen) cls = 'bg-rose-100 border-rose-400 text-rose-800';
+                else cls = 'bg-[#fbf1da] border-[#10283d]/15 text-[#536575]';
               }
               return (
                 <button
@@ -372,10 +372,10 @@ export const NaturaGame: React.FC<NaturaGameProps> = ({
                   style={misses.includes(opt.id) ? {textDecoration:'line-through',opacity:.65} : undefined}
                   disabled={Boolean(selected) || misses.includes(opt.id)}
                   onClick={() => handleChoose(opt.id)}
-                  className={`w-full text-left px-4 py-3.5 rounded-xl border text-sm font-semibold transition-colors flex items-center justify-between gap-3 ${cls}`}
+                  className={`w-full text-left px-4 py-3.5 rounded-xl border text-[16px] font-semibold transition-colors flex items-center justify-between gap-3 ${cls}`}
                 >
                   <span>{opt[language]}</span>
-                  {chosen && isAns && <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />}
+                  {chosen && isAns && <CheckCircle2 className="w-4 h-4 text-emerald-800 shrink-0" />}
                 </button>
               );
             })}
@@ -385,11 +385,11 @@ export const NaturaGame: React.FC<NaturaGameProps> = ({
             <div
               className={`p-4 rounded-xl border flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
                 isCorrect
-                  ? 'bg-emerald-950/60 border-emerald-500/40 text-emerald-200'
-                  : 'bg-amber-950/60 border-amber-500/40 text-amber-200'
+                  ? 'bg-emerald-100 border-emerald-600/60 text-emerald-800'
+                  : 'bg-amber-100 border-amber-600/60 text-amber-800'
               }`}
             >
-              <div className="text-xs leading-relaxed">
+              <div className="text-[14px] leading-relaxed">
                 <strong className="mr-1.5">
                   {isCorrect
                     ? pick(language, '¡Excelente!', 'Bikain!', 'Spot on!')
@@ -400,7 +400,7 @@ export const NaturaGame: React.FC<NaturaGameProps> = ({
               <button
                 type="button"
                 onClick={handleNext}
-                className="px-4 py-2 rounded-lg bg-emerald-400 hover:bg-emerald-300 text-slate-950 text-xs font-bold whitespace-nowrap shrink-0 transition-colors"
+                className="px-4 py-2 rounded-lg bg-emerald-400 hover:bg-emerald-300 text-slate-950 text-[14px] font-bold whitespace-nowrap shrink-0 transition-colors"
               >
                 {!isCorrect ? pick(language,'Intentarlo de nuevo','Saiatu berriro','Try again') : idx + 1 < BIOSPHERE_CHALLENGES.length
                   ? pick(language, 'Siguiente reto', 'Hurrengo erronka', 'Next challenge')

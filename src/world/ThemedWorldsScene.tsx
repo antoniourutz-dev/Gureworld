@@ -1,3 +1,5 @@
+import { IslandGround, SurfaceClock, Turf, skyMaterial, wet, type Paving, type SkyLook } from './Finish';
+import { Leaves, type Crown } from './Nature';
 import React, { useEffect, useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
@@ -167,102 +169,102 @@ function getLocalizedStationSigns(
       es: {
         north: ['PUENTE MATEMÁTICO', 'Reto Principal de Ku', '#38bdf8'],
         east: ['MATES REALES', 'Máquina Explicativa 3D', '#facc15'],
-        west: ['TORRE RELÁMPAGO', 'Minijuego de Cálculo', '#f472b6'],
+        west: ['CÁLCULO A SALTOS', 'Salta a la respuesta', '#f472b6'],
       },
       eu: {
         north: ['ZUBI MATEMATIKOA', 'Ku Erronka Nagusia', '#38bdf8'],
         east: ['MATEMATIKA BIZIA', '3D Azalpen Makina', '#facc15'],
-        west: ['TXIMISTA DORREA', 'Kalkulu Minijokoa', '#f472b6'],
+        west: ['KALKULUA JAUZIKA', 'Egin salto erantzunera', '#f472b6'],
       },
       en: {
         north: ['MATH BRIDGE', 'Ku Main Challenge', '#38bdf8'],
         east: ['REAL-WORLD MATH', '3D Interactive Machine', '#facc15'],
-        west: ['LIGHTNING TOWER', 'Speed Math Mini-Game', '#f472b6'],
+        west: ['LEAP AND COUNT', 'Leap to the answer', '#f472b6'],
       },
     },
     doinu: {
       es: {
         north: ['PIANO GIGANTE', 'Reto Musical Principal', '#f59e0b'],
         east: ['PARTITURAS VIVAS', 'Máquina de Instrumentos', '#38bdf8'],
-        west: ['OÍDO SINFÓNICO', 'Minijuego Auditivo', '#f472b6'],
+        west: ['OÍDO SALTARÍN', 'Salta a la respuesta', '#f472b6'],
       },
       eu: {
         north: ['PIANO ERRALDOIA', 'Musika Erronka Nagusia', '#f59e0b'],
         east: ['PARTITURA BIZIAK', 'Instrumentuen Makina', '#38bdf8'],
-        west: ['BELARRI SINFONIKOA', 'Entzumen Minijokoa', '#f472b6'],
+        west: ['BELARRI JAUZILARIA', 'Egin salto erantzunera', '#f472b6'],
       },
       en: {
         north: ['GIANT PIANO', 'Main Music Challenge', '#f59e0b'],
         east: ['LIVING SCORES', 'Instrument Machine', '#38bdf8'],
-        west: ['SYMPHONIC EAR', 'Listening Mini-Game', '#f472b6'],
+        west: ['LEAPING EARS', 'Leap to the answer', '#f472b6'],
       },
     },
     bira: {
       es: {
         north: ['MONOLITO EUSKERA', 'Taller de Frases', '#34d399'],
         east: ['MITOLOGÍA VASCA', 'Teatro de Mari y Basajaun', '#facc15'],
-        west: ['MEMORIA MÁGICA', 'Minijuego de Parejas', '#f472b6'],
+        west: ['PALABRAS SOBRE NUBES', 'Salta a la respuesta', '#f472b6'],
       },
       eu: {
         north: ['EUSKARA MONOLITOA', 'Esaldien Tailerra', '#34d399'],
         east: ['EUSKAL MITOLOGIA', 'Mari eta Basajaun', '#facc15'],
-        west: ['OROIMEN MAGIKOA', 'Bikoteen Minijokoa', '#f472b6'],
+        west: ['HITZAK HODEI GAINEAN', 'Egin salto erantzunera', '#f472b6'],
       },
       en: {
         north: ['BASQUE MONOLITH', 'Sentence Workshop', '#34d399'],
         east: ['BASQUE MYTHOLOGY', 'Mari & Basajaun Theater', '#facc15'],
-        west: ['MAGIC MEMORY', 'Pairs Mini-Game', '#f472b6'],
+        west: ['WORDS ON CLOUDS', 'Leap to the answer', '#f472b6'],
       },
     },
     zientzia: {
       es: {
         north: ['ENERGÍA LIMPIA', 'Simulador Principal', '#22d3ee'],
         east: ['MÁQUINA CIENCIA', 'Energía y Estaciones', '#facc15'],
-        west: ['EXPLORADOR COSMOS', 'Reto Científico Rápido', '#f472b6'],
+        west: ['SALTO ESPACIAL', 'Salta a la respuesta', '#f472b6'],
       },
       eu: {
         north: ['ENERGIA GARBIA', 'Simulatzaile Nagusia', '#22d3ee'],
         east: ['ZIENTZIA MAKINA', 'Energia eta Urtaroak', '#facc15'],
-        west: ['KOSMOS ESPLORATZAILEA', 'Zientzia Erronka Azkarra', '#f472b6'],
+        west: ['ESPAZIOKO JAUZIA', 'Egin salto erantzunera', '#f472b6'],
       },
       en: {
         north: ['CLEAN ENERGY', 'Main Simulator', '#22d3ee'],
         east: ['SCIENCE MACHINE', 'Energy & Seasons', '#facc15'],
-        west: ['COSMOS EXPLORER', 'Quick Science Arcade', '#f472b6'],
+        west: ['SPACE LEAP', 'Leap to the answer', '#f472b6'],
       },
     },
     natura: {
       es: {
         north: ['BIOSFERA VIVA', 'Guardián de la Biosfera', '#10b981'],
         east: ['MÁQUINA NATURA', 'Fotosíntesis y Agua', '#38bdf8'],
-        west: ['FLORA Y FAUNA', 'Minijuego del Bosque', '#f472b6'],
+        west: ['SALTOS EN EL BOSQUE', 'Salta a la respuesta', '#f472b6'],
       },
       eu: {
         north: ['BIOSFERA BIZIA', 'Biosferaren Zaindaria', '#10b981'],
         east: ['NATURA MAKINA', 'Fotosintesia eta Ura', '#38bdf8'],
-        west: ['FLORA ETA FAUNA', 'Basoko Minijokoa', '#f472b6'],
+        west: ['BASOKO JAUZIAK', 'Egin salto erantzunera', '#f472b6'],
       },
       en: {
         north: ['LIVING BIOSPHERE', 'Biosphere Guardian', '#10b981'],
         east: ['NATURE MACHINE', 'Photosynthesis & Water', '#38bdf8'],
-        west: ['FLORA & FAUNA', 'Wildlife Mini-Game', '#f472b6'],
+        west: ['FOREST LEAPS', 'Leap to the answer', '#f472b6'],
       },
     },
     historia: {
       es: {
         north: ['TELAR DEL TIEMPO', 'Ordena las Grandes Eras', '#f59e0b'],
         east: ['MÁQUINA HISTORIA', 'Viaje por las 5 Edades', '#38bdf8'],
-        west: ['RELIQUIAS E INVENTOS', 'Detective Histórico', '#fb7185'],
+        west: ['SALTOS EN EL TIEMPO', 'Salta a la respuesta', '#fb7185'],
       },
       eu: {
         north: ['DENBORAREN EHUNGAILUA', 'Ordenatu Aro Handiak', '#f59e0b'],
         east: ['HISTORIA MAKINA', '5 Aroetako Bidaia', '#38bdf8'],
-        west: ['ERLIKIAK ETA ASMAKIZUNAK', 'Detektibe Historikoa', '#fb7185'],
+        west: ['DENBORAN JAUZIKA', 'Egin salto erantzunera', '#fb7185'],
       },
       en: {
         north: ['TIMELINE LOOM', 'Order the Great Eras', '#f59e0b'],
         east: ['HISTORY MACHINE', 'Journey Through 5 Ages', '#38bdf8'],
-        west: ['RELIC DETECTIVE', 'History Mini-Game', '#fb7185'],
+        west: ['TIME LEAPS', 'Leap to the answer', '#fb7185'],
       },
     },
   };
@@ -275,6 +277,18 @@ function getLocalizedStationSigns(
   };
 }
 
+/** Weather of each world. The three sky colours come from its palette. */
+const skies: Record<AcademyId, Pick<SkyLook, 'sun' | 'glow' | 'cloud' | 'shade' | 'cover' | 'stars'>> = {
+  ku: { sun: [-0.5, 0.42, -0.8], glow: '#fff2cf', cloud: '#ffffff', shade: '#a9c9ee', cover: 0.5 },
+  doinu: { sun: [0.55, 0.22, -0.85], glow: '#ffd08a', cloud: '#ffe3cf', shade: '#c77a92', cover: 0.55 },
+  bira: { sun: [-0.42, 0.5, -0.76], glow: '#d9fff0', cloud: '#4fae9b', shade: '#0d3b3a', cover: 0.4, stars: 0.75 },
+  zientzia: { sun: [0.4, 0.55, -0.6], glow: '#8fd4ff', cloud: '#2a4f8f', shade: '#0b1a3a', cover: 0.3, stars: 1.3 },
+  natura: { sun: [0.6, 0.5, -0.65], glow: '#fff4d0', cloud: '#ffffff', shade: '#b5d3dd', cover: 0.5 },
+  historia: { sun: [-0.62, 0.2, -0.78], glow: '#ffdf9a', cloud: '#ffe9c4', shade: '#c98254', cover: 0.56 },
+};
+const paving: Record<AcademyId, Paving> = { ku: 'marble', doinu: 'parquet', bira: 'forest', zientzia: 'tech', natura: 'meadow', historia: 'flags' };
+/** Toys, lantern, chest and stations stay clear of tall grass. */
+const mown = [[-3.4, 10.4, 1.6], [4.4, 10.2, 1.9], [0, -12.2, 3.1], [12.2, -2.5, 2.9], [-12.2, -2.5, 2.9], [0, 15.8, 3]] as const;
 const scenes = {
   ku: React.lazy(() => import('./islands/ku')),
   doinu: React.lazy(() => import('./islands/doinu')),
@@ -324,39 +338,7 @@ function useLandscape({
   }, [scene, palette.fogColor, palette.fogDensity]);
 
   // Custom gradient sky dome shader for vivid atmosphere in each world
-  const skyDomeMat = useMemo(() => {
-    return new THREE.ShaderMaterial({
-      side: THREE.BackSide,
-      depthWrite: false,
-      uniforms: {
-        uTop: { value: new THREE.Color(palette.skyTop) },
-        uMid: { value: new THREE.Color(palette.skyMid) },
-        uHorizon: { value: new THREE.Color(palette.skyHorizon) },
-      },
-      vertexShader: `
-        varying vec3 vWorldDir;
-        void main() {
-          vec4 wp = modelMatrix * vec4(position, 1.0);
-          vWorldDir = normalize(wp.xyz);
-          gl_Position = projectionMatrix * viewMatrix * wp;
-        }
-      `,
-      fragmentShader: `
-        uniform vec3 uTop;
-        uniform vec3 uMid;
-        uniform vec3 uHorizon;
-        varying vec3 vWorldDir;
-        void main() {
-          float h = clamp(vWorldDir.y, 0.0, 1.0);
-          vec3 col = mix(uHorizon, uMid, smoothstep(0.0, 0.34, h));
-          col = mix(col, uTop, smoothstep(0.28, 0.88, h));
-          gl_FragColor = vec4(col, 1.0);
-          #include <tonemapping_fragment>
-          #include <colorspace_fragment>
-        }
-      `,
-    });
-  }, [palette.skyHorizon, palette.skyMid, palette.skyTop]);
+  const skyDomeMat = useMemo(() => skyMaterial({ top: palette.skyTop, mid: palette.skyMid, horizon: palette.skyHorizon, ...skies[worldId] }), [palette, worldId]);
 
   // Undulating Northern Aurora Borealis ribbon shader for Zientzia Cosmic Observatory
   const auroraMat = useMemo(() => {
@@ -580,13 +562,13 @@ function useLandscape({
         color: '#4ea854',
         roughness: 0.88,
       }),
-      waterTurquoise: new THREE.MeshStandardMaterial({
+      waterTurquoise: wet(new THREE.MeshStandardMaterial({
         color: '#22d3ee',
         emissive: '#0891b2',
         emissiveIntensity: 0.45,
         roughness: 0.14,
         metalness: 0.18,
-      }),
+      })),
       glassGreenhouse: new THREE.MeshStandardMaterial({
         color: '#bbf7d0',
         emissive: '#10b981',
@@ -778,6 +760,15 @@ function useLandscape({
     cosmicStarsGeo,
   };
 }
+const cache = new Map<string, Crown[]>();
+const keep = (k: string, f: () => Crown[]) => cache.get(k) ?? (cache.set(k, f()), cache.get(k)!);
+const naturaCrowns = (oaks: { x: number; z: number; scale: number }[]) =>
+  keep('natura', () => [
+    ...oaks.map((t, i) => ({ x: t.x, y: 5.3 * t.scale, z: t.z, r: 3 * t.scale, h: 2.5 * t.scale, leaves: 120, tones: i % 3 ? ['#3f7f35', '#5f9f3c', '#8cc24a', '#bfe065'] : ['#4a8f3a', '#79b544', '#a9d450', '#dcee7c'] })),
+    { x: 0, y: 11.8, z: -25.5, r: 8.6, h: 5.2, leaves: 760, tones: ['#2f6d2c', '#4f9438', '#83bd45', '#c2e468'] },
+  ]);
+const biraCrowns = (oaks: { x: number; z: number; scale: number }[]) =>
+  keep('bira', () => oaks.map((t, i) => ({ x: t.x, y: 6.3 * t.scale, z: t.z, r: 3.7 * t.scale, h: 2.9 * t.scale, leaves: 150, tones: i % 2 ? ['#0f4a38', '#1f6e4a', '#3b9a5c', '#7fd08a'] : ['#12503f', '#25785a', '#4aa877', '#9fe3b0'] })));
 export type Landscape = ReturnType<typeof useLandscape>;
 export function ThemedWorldsScene(props: ThemedWorldsSceneProps) {
   const assets = useLandscape(props);
@@ -804,6 +795,13 @@ export function ThemedWorldsScene(props: ThemedWorldsSceneProps) {
       <mesh material={skyDomeMat}>
         <sphereGeometry args={[175, 24, 16]} />
       </mesh>
+
+      <SurfaceClock />
+      <IslandGround kind={paving[worldId]} r={worldId === 'bira' ? 24 : 22} />
+      {(worldId === 'natura' || worldId === 'bira') && props.graphicsQuality !== 'low' && (
+        <Turf rt={runtimeRef} count={props.isSoftwareGl ? 2500 : props.graphicsQuality === 'high' ? 15000 : 7000} low={worldId === 'natura' ? '#2f7a22' : '#12512f'} high={worldId === 'natura' ? '#a4d64a' : '#5fae52'} clear={mown} />
+      )}
+      {(worldId === 'natura' || worldId === 'bira') && <Leaves list={worldId === 'natura' ? naturaCrowns(assets.biraOaks) : biraCrowns(assets.biraOaks)} density={props.graphicsQuality === 'low' ? 0.5 : 1} />}
 
       {/* BESPOKE WORLD LIGHTING */}
       <hemisphereLight args={[palette.hemiSky, palette.hemiGround, palette.hemiIntensity]} />

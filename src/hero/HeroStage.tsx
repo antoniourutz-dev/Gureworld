@@ -3,6 +3,7 @@ import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import type { HeroId } from '../types/world';
 import { heroes, type Hero } from '../systems/heroes';
+import { animate } from '../figure/rig';
 import { HeroBody, useHeroMats, useHeroRig } from '../world/HeroBody';
 
 const gap = 1.24;
@@ -51,19 +52,7 @@ function Actor({ hero, x, chosen }: { hero: Hero; x: number; chosen: boolean }) 
     const s = damp(g.scale.x, chosen ? 1 : 0.92, 9, dt);
     g.scale.setScalar(s);
     ring.current!.visible = chosen;
-    const wave = chosen;
-    const r = rig.rightArmRef.current!,
-      l = rig.leftArmRef.current!;
-    r.rotation.z = damp(r.rotation.z, wave ? 2.5 + Math.sin(t * 7) * 0.24 : 0.12, 10, dt);
-    r.rotation.x = damp(r.rotation.x, wave ? -0.35 : 0, 10, dt);
-    l.rotation.z = -0.12;
-    rig.elbowL.current!.rotation.x = -0.22;
-    rig.elbowR.current!.rotation.x = damp(rig.elbowR.current!.rotation.x, wave ? -0.45 : -0.22, 10, dt);
-    rig.shoulders.current!.position.y = 0.009 * Math.sin(t * 2.4);
-    rig.headRef.current!.rotation.z = (chosen ? 0.07 : 0.025) * Math.sin(t * 1.6);
-    rig.gaze.current!.scale.y = calm ? 1 : 0.08 + 0.92 * THREE.MathUtils.smoothstep(Math.abs(Math.sin(t * 0.9 + x * 2)), 0.014, 0.1);
-    rig.scarfEnd.current!.rotation.z = -0.61 + Math.sin(t * 3) * 0.08;
-    if (rig.smile.current) rig.smile.current.scale.y = chosen ? 1.4 : 1;
+    animate(rig, { speed: 0, grounded: hop < 0.02, vy: age.current < 0.3 ? 5 : -3, turn: 0, land: chosen && age.current > 0.6 && age.current < 0.8 ? 0.8 : 0, push: 0, act: chosen ? (age.current < 1.5 ? 'cheer' : t % 9 < 2.4 ? 'wave' : 'none') : 'none', lookY: chosen ? 0 : x * 0.12, lookX: 0, vx: 0, vz: 0, yaw: g.rotation.y, seed: x }, dt, t);
   });
   return (
     <group position={[x, 0, 0]}>

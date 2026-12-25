@@ -140,15 +140,15 @@ export const DoinuMachine: React.FC = () => {
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center gap-1.5 p-1 rounded-xl bg-[#0b151e] border border-white/10">
+      <div className="flex flex-wrap items-center gap-1.5 p-1 rounded-xl bg-[#fbf1da] border border-[#10283d]/15">
         <button
           type="button"
           onClick={() => {
             AudioManager.playUiClick();
             setTab('staff');
           }}
-          className={`flex-1 inline-flex items-center justify-center gap-2 px-3 py-2 rounded-lg text-xs font-semibold transition-colors ${
-            tab === 'staff' ? 'bg-amber-400 text-slate-950' : 'text-slate-300 hover:bg-white/10'
+          className={`flex-1 inline-flex items-center justify-center gap-2 px-3 py-2 rounded-lg text-[14px] font-semibold transition-colors ${
+            tab === 'staff' ? 'bg-amber-400 text-slate-950' : 'text-[#35495c] hover:bg-[#10283d]/10'
           }`}
         >
           <Music className="w-4 h-4" />
@@ -160,8 +160,8 @@ export const DoinuMachine: React.FC = () => {
             AudioManager.playUiClick();
             setTab('instruments');
           }}
-          className={`flex-1 inline-flex items-center justify-center gap-2 px-3 py-2 rounded-lg text-xs font-semibold transition-colors ${
-            tab === 'instruments' ? 'bg-amber-400 text-slate-950' : 'text-slate-300 hover:bg-white/10'
+          className={`flex-1 inline-flex items-center justify-center gap-2 px-3 py-2 rounded-lg text-[14px] font-semibold transition-colors ${
+            tab === 'instruments' ? 'bg-amber-400 text-slate-950' : 'text-[#35495c] hover:bg-[#10283d]/10'
           }`}
         >
           <Volume2 className="w-4 h-4" />
@@ -172,7 +172,7 @@ export const DoinuMachine: React.FC = () => {
       {tab === 'staff' ? (
         <>
           {/* Interactive 5-line SVG Musical Staff */}
-          <div className="rounded-xl border border-white/10 bg-[#0c1620] p-3">
+          <div className="rounded-xl border border-[#10283d]/15 bg-[#fbf1da] p-3">
             <svg viewBox="0 0 640 220" className="w-full h-auto block select-none">
               {/* Soft warm parchment stage strip */}
               <rect x="12" y="18" width="616" height="184" rx="12" fill="#132230" />
@@ -273,14 +273,14 @@ export const DoinuMachine: React.FC = () => {
           </div>
 
           {/* Controls: Play melodies + switch timbre + live pitch readout */}
-          <div className="rounded-xl border border-white/10 bg-[#0e1924] p-4 flex flex-wrap items-center justify-between gap-3">
+          <div className="rounded-xl border border-[#10283d]/15 bg-white p-4 flex flex-wrap items-center justify-between gap-3">
             <div className="flex flex-wrap items-center gap-2">
               {DEMO_MELODIES.map((m) => (
                 <button
                   key={m.id}
                   type="button"
                   onClick={() => handlePlayMelody(m)}
-                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
+                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[14px] font-semibold transition-colors ${
                     playingMelody === m.id
                       ? 'bg-rose-500 text-white'
                       : 'bg-amber-400 text-slate-950 hover:bg-amber-300'
@@ -296,12 +296,12 @@ export const DoinuMachine: React.FC = () => {
               ))}
             </div>
 
-            <div className="flex items-center gap-3 text-xs">
-              <span className="text-slate-400">Nota pulsada:</span>
-              <strong className="text-white font-mono-num">
+            <div className="flex items-center gap-3 text-[14px]">
+              <span className="text-[#536575]">Nota pulsada:</span>
+              <strong className="text-[#10283d] font-mono-num">
                 {activeNote.label} · {Math.round(activeNote.freq)} Hz
               </strong>
-              <span className="text-amber-300 hidden sm:inline">
+              <span className="text-amber-800 hidden sm:inline">
                 (Toca cualquier nota del pentagrama)
               </span>
             </div>
@@ -319,12 +319,12 @@ export const DoinuMachine: React.FC = () => {
                 onClick={() => handleDemoInstrument(card)}
                 className={`p-4 rounded-xl border text-left transition-all flex flex-col justify-between gap-3 ${
                   isActive
-                    ? 'bg-[#172838] border-amber-400/75'
-                    : 'bg-[#0e1924] border-white/10 hover:border-white/25'
+                    ? 'bg-white border-amber-600/60'
+                    : 'bg-white border-[#10283d]/15 hover:border-[#10283d]/30'
                 }`}
               >
                 {/* Illustrated SVG Instrument */}
-                <div className="w-full h-28 rounded-lg bg-[#09121a] flex items-center justify-center overflow-hidden">
+                <div className="w-full h-28 rounded-lg bg-[#fbf1da] flex items-center justify-center overflow-hidden">
                   {card.voice === 'piano' && (
                     <svg viewBox="0 0 180 96" className="w-40 h-24">
                       {[0, 1, 2, 3, 4, 5, 6].map((k) => (
@@ -405,11 +405,11 @@ export const DoinuMachine: React.FC = () => {
 
                 <div className="space-y-1">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="font-bold text-sm text-white">{card.title}</span>
-                    <span className="text-[11px] font-semibold text-amber-300">Tocar</span>
+                    <span className="font-bold text-[16px] text-[#10283d]">{card.title}</span>
+                    <span className="text-[13px] font-semibold text-amber-800">Tocar</span>
                   </div>
-                  <div className="text-[11px] text-cyan-300 font-medium">{card.tag}</div>
-                  <p className="text-xs text-slate-300 leading-snug">{card.noteLine}</p>
+                  <div className="text-[13px] text-cyan-800 font-medium">{card.tag}</div>
+                  <p className="text-[14px] text-[#35495c] leading-snug">{card.noteLine}</p>
                 </div>
               </button>
             );

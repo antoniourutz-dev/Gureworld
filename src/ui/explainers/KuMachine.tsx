@@ -48,7 +48,7 @@ export const KuMachine: React.FC = () => {
   return (
     <div className="space-y-4">
       {/* Mode selector */}
-      <div className="flex flex-wrap items-center gap-1.5 p-1 rounded-xl bg-[#0b151e] border border-white/10">
+      <div className="flex flex-wrap items-center gap-1.5 p-1 rounded-xl bg-[#fbf1da] border border-[#10283d]/15">
         {[
           { id: 'bridges' as const, label: 'Puentes y Triángulos', icon: <Layers className="w-4 h-4" /> },
           { id: 'fractions' as const, label: 'Fracciones en Cocina', icon: <PieChart className="w-4 h-4" /> },
@@ -61,8 +61,8 @@ export const KuMachine: React.FC = () => {
               AudioManager.playUiClick();
               setTab(item.id);
             }}
-            className={`flex-1 min-w-[140px] inline-flex items-center justify-center gap-2 px-3 py-2 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap ${
-              tab === item.id ? 'bg-sky-400 text-slate-950' : 'text-slate-300 hover:bg-white/10'
+            className={`flex-1 min-w-[140px] inline-flex items-center justify-center gap-2 px-3 py-2 rounded-lg text-[14px] font-semibold transition-colors whitespace-nowrap ${
+              tab === item.id ? 'bg-sky-400 text-slate-950' : 'text-[#35495c] hover:bg-[#10283d]/10'
             }`}
           >
             {item.icon}
@@ -74,7 +74,7 @@ export const KuMachine: React.FC = () => {
       {/* ================= DEMO 1: BRIDGE TRIANGLES VS SQUARES ================= */}
       {tab === 'bridges' && (
         <>
-          <div className="rounded-xl border border-white/10 bg-[#0a141d] overflow-hidden">
+          <div className="rounded-xl border border-[#10283d]/15 bg-[#fbf1da] overflow-hidden">
             <svg viewBox="0 0 640 250" className="w-full h-auto block select-none">
               <rect x="0" y="0" width="640" height="250" fill="#102233" />
               {/* River below bridge */}
@@ -167,7 +167,7 @@ export const KuMachine: React.FC = () => {
             </svg>
           </div>
 
-          <div className="rounded-xl border border-white/10 bg-[#0e1924] p-4 flex flex-wrap items-center justify-between gap-3">
+          <div className="rounded-xl border border-[#10283d]/15 bg-white p-4 flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2">
               <button
                 type="button"
@@ -176,10 +176,10 @@ export const KuMachine: React.FC = () => {
                   setTrussMode('squares');
                   setTruckTested(false);
                 }}
-                className={`px-3 py-2 rounded-lg text-xs font-semibold border transition-colors ${
+                className={`px-3 py-2 rounded-lg text-[14px] font-semibold border transition-colors ${
                   trussMode === 'squares'
                     ? 'bg-amber-400 text-slate-950 border-amber-300'
-                    : 'bg-[#132230] text-slate-200 border-white/10 hover:bg-white/10'
+                    : 'bg-white text-[#35495c] border-[#10283d]/15 hover:bg-[#10283d]/10'
                 }`}
               >
                 Solo cuadrados
@@ -191,10 +191,10 @@ export const KuMachine: React.FC = () => {
                   setTrussMode('triangles');
                   setTruckTested(false);
                 }}
-                className={`px-3 py-2 rounded-lg text-xs font-semibold border transition-colors ${
+                className={`px-3 py-2 rounded-lg text-[14px] font-semibold border transition-colors ${
                   trussMode === 'triangles'
                     ? 'bg-emerald-400 text-slate-950 border-emerald-300'
-                    : 'bg-[#132230] text-slate-200 border-white/10 hover:bg-white/10'
+                    : 'bg-white text-[#35495c] border-[#10283d]/15 hover:bg-[#10283d]/10'
                 }`}
               >
                 Con triángulos (cercha)
@@ -204,7 +204,7 @@ export const KuMachine: React.FC = () => {
             <button
               type="button"
               onClick={handleRunTruck}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-sky-400 hover:bg-sky-300 text-slate-950 font-semibold text-xs transition-colors"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-sky-400 hover:bg-sky-300 text-slate-950 font-semibold text-[14px] transition-colors"
             >
               <Play className="w-3.5 h-3.5" />
               Probar con camión de 12 toneladas
@@ -215,7 +215,7 @@ export const KuMachine: React.FC = () => {
 
       {/* ================= DEMO 2: INTERACTIVE PIZZA FRACTIONS ================= */}
       {tab === 'fractions' && (
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-center rounded-xl border border-white/10 bg-[#0c1620] p-5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-center rounded-xl border border-[#10283d]/15 bg-[#fbf1da] p-5">
           <div className="flex justify-center">
             <svg viewBox="0 0 240 240" className="w-56 h-56 select-none">
               <circle cx="120" cy="120" r="102" fill="#b45309" />
@@ -261,20 +261,20 @@ export const KuMachine: React.FC = () => {
 
           <div className="space-y-4">
             <div className="space-y-1">
-              <div className="text-xs text-sky-300 font-semibold">Toca las porciones de la pizza</div>
-              <div className="text-3xl font-bold font-mono-num text-white">
+              <div className="text-[14px] text-sky-800 font-semibold">Toca las porciones de la pizza</div>
+              <div className="text-3xl font-bold font-mono-num text-[#10283d]">
                 {validSelected.length} / {totalSlices}{' '}
-                <span className="text-lg text-amber-300">({pct}%)</span>
+                <span className="text-lg text-amber-800">({pct}%)</span>
               </div>
-              <p className="text-xs text-slate-300">
+              <p className="text-[14px] text-[#35495c]">
                 Arriba (numerador): porciones elegidas · Abajo (denominador): partes iguales totales.
               </p>
             </div>
 
             <label className="block space-y-1.5">
-              <div className="flex justify-between text-xs font-semibold text-white">
+              <div className="flex justify-between text-[14px] font-semibold text-[#10283d]">
                 <span>Dividir pizza en partes iguales</span>
-                <span className="font-mono-num text-sky-300">{totalSlices} partes</span>
+                <span className="font-mono-num text-sky-800">{totalSlices} partes</span>
               </div>
               <input
                 type="range"
@@ -296,7 +296,7 @@ export const KuMachine: React.FC = () => {
 
       {/* ================= DEMO 3: VIDEO GAME (X, Y) COORDINATES ================= */}
       {tab === 'coords' && (
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-center rounded-xl border border-white/10 bg-[#0c1620] p-5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-center rounded-xl border border-[#10283d]/15 bg-[#fbf1da] p-5">
           <div className="flex justify-center">
             <svg viewBox="0 0 260 260" className="w-60 h-60 select-none">
               <rect x="28" y="16" width="210" height="210" rx="8" fill="#0f1f2d" stroke="#334155" />
@@ -352,14 +352,14 @@ export const KuMachine: React.FC = () => {
           </div>
 
           <div className="space-y-3">
-            <div className="text-xs font-semibold text-sky-300">
+            <div className="text-[14px] font-semibold text-sky-800">
               Pulsa cualquier casilla para teletransportar a Kimu
             </div>
-            <div className="text-3xl font-bold font-mono-num text-white">
-              (<span className="text-sky-400">X = {kimuCoord.x}</span>,{' '}
-              <span className="text-emerald-400">Y = {kimuCoord.y}</span>)
+            <div className="text-3xl font-bold font-mono-num text-[#10283d]">
+              (<span className="text-sky-800">X = {kimuCoord.x}</span>,{' '}
+              <span className="text-emerald-800">Y = {kimuCoord.y}</span>)
             </div>
-            <p className="text-xs text-slate-300 leading-relaxed">
+            <p className="text-[14px] text-[#35495c] leading-relaxed">
               Así saben los videojuegos 3D y el GPS dónde está cada personaje en el mapa: primero avanzas por la línea horizontal (X) y luego subes por la vertical (Y).
             </p>
           </div>

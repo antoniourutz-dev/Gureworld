@@ -86,9 +86,9 @@ const KuGeoboardLab: React.FC<{
 
   return (
     <div className="space-y-4">
-      <div className="p-3.5 rounded-xl bg-[#0e1821] border border-sky-400/30 flex flex-wrap items-center justify-between gap-3">
+      <div className="p-3.5 rounded-xl bg-[#fbf1da] border border-sky-600/60 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <div className="text-xs font-bold text-sky-300">
+          <div className="text-[14px] font-bold text-sky-800">
             {t(
               lang,
               'Taller de Ada Lovelace · Constructor de Simetrías y Áreas',
@@ -96,7 +96,7 @@ const KuGeoboardLab: React.FC<{
               'Ada Lovelace Workshop · Symmetry & Area Geoboard'
             )}
           </div>
-          <p className="text-xs text-slate-300 mt-0.5">
+          <p className="text-[14px] text-[#35495c] mt-0.5">
             {t(
               lang,
               'Esculpe en el plano una figura SIMÉTRICA con Área = 8 u² y Perímetro = 12 u exactos.',
@@ -111,7 +111,7 @@ const KuGeoboardLab: React.FC<{
             AudioManager.playUiClick();
             setCells(Array(36).fill(false));
           }}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/15 text-xs font-semibold text-slate-200"
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#10283d]/10 hover:bg-[#10283d]/10 text-[14px] font-semibold text-[#35495c]"
         >
           <RotateCcw className="w-3.5 h-3.5" />
           {t(lang, 'Limpiar', 'Garbitu', 'Clear')}
@@ -120,10 +120,10 @@ const KuGeoboardLab: React.FC<{
 
       <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-start">
         {/* Left Interactive Geoboard Stage */}
-        <div className="md:col-span-7 p-4 rounded-xl bg-[#0b131b] border border-white/10 flex flex-col items-center">
-          <div className="relative grid grid-cols-6 gap-1.5 p-2 rounded-lg bg-[#101c28] border border-sky-500/20">
+        <div className="md:col-span-7 p-4 rounded-xl bg-[#fbf1da] border border-[#10283d]/15 flex flex-col items-center">
+          <div className="relative grid grid-cols-6 gap-1.5 p-2 rounded-lg bg-white border border-sky-600/60">
             {/* Vertical symmetry axis guide */}
-            <div className="pointer-events-none absolute top-1 bottom-1 left-1/2 -translate-x-1/2 w-0.5 bg-amber-400/75" />
+            <div className="pointer-events-none absolute top-1 bottom-1 left-1/2 -translate-x-1/2 w-0.5 bg-amber-100" />
             {Array.from({ length: 36 }, (_, idx) => {
               const r = Math.floor(idx / 6);
               const c = idx % 6;
@@ -136,24 +136,24 @@ const KuGeoboardLab: React.FC<{
                   aria-label={`Tile ${r + 1},${c + 1}`}
                   className={`w-10 h-10 sm:w-11 sm:h-11 rounded-md border transition-all ${
                     on
-                      ? 'bg-sky-500/85 border-sky-200 shadow-inner'
-                      : 'bg-[#152433] border-white/10 hover:border-sky-400/60'
+                      ? 'bg-sky-100 border-sky-200 shadow-inner'
+                      : 'bg-white border-[#10283d]/15 hover:border-sky-600/60'
                   }`}
                 />
               );
             })}
           </div>
-          <div className="mt-2.5 flex items-center gap-3 text-[11px] text-slate-400">
-            <span className="text-amber-300 font-semibold">
+          <div className="mt-2.5 flex items-center gap-3 text-[13px] text-[#536575]">
+            <span className="text-amber-800 font-semibold">
               | {t(lang, 'Eje de simetría vertical', 'Simetria-ardatz bertikala', 'Vertical symmetry axis')}
             </span>
             <button
               type="button"
               onClick={() => setMirrorMode((v) => !v)}
-              className={`px-2.5 py-1 rounded-md text-[11px] font-semibold border transition-colors ${
+              className={`px-2.5 py-1 rounded-md text-[13px] font-semibold border transition-colors ${
                 mirrorMode
-                  ? 'bg-amber-400/20 border-amber-400/60 text-amber-200'
-                  : 'bg-white/5 border-white/15 text-slate-300'
+                  ? 'bg-amber-100 border-amber-600/60 text-amber-800'
+                  : 'bg-[#10283d]/5 border-[#10283d]/15 text-[#35495c]'
               }`}
             >
               {t(lang, 'Espejo', 'Ispilua', 'Mirror')}: {mirrorMode ? 'ON' : 'OFF'}
@@ -163,36 +163,36 @@ const KuGeoboardLab: React.FC<{
 
         {/* Right Concept & Metrics Deck */}
         <div className="md:col-span-5 space-y-3">
-          <div className="p-3.5 rounded-xl bg-[#0e1821] border border-white/10 space-y-2.5">
-            <div className="flex items-center justify-between text-xs">
-              <span className="text-slate-300">{t(lang, 'Área actual', 'Azalera', 'Current Area')}</span>
-              <span className="font-mono-num font-bold text-white">
+          <div className="p-3.5 rounded-xl bg-[#fbf1da] border border-[#10283d]/15 space-y-2.5">
+            <div className="flex items-center justify-between text-[14px]">
+              <span className="text-[#35495c]">{t(lang, 'Área actual', 'Azalera', 'Current Area')}</span>
+              <span className="font-mono-num font-bold text-[#10283d]">
                 {metrics.area} / 8 u²{' '}
-                <span className={metrics.area === 8 ? 'text-emerald-400' : 'text-amber-300'}>
+                <span className={metrics.area === 8 ? 'text-emerald-800' : 'text-amber-800'}>
                   {metrics.area === 8 ? '● OK' : '▲'}
                 </span>
               </span>
             </div>
-            <div className="flex items-center justify-between text-xs">
-              <span className="text-slate-300">
+            <div className="flex items-center justify-between text-[14px]">
+              <span className="text-[#35495c]">
                 {t(lang, 'Perímetro actual', 'Perimetroa', 'Current Perimeter')}
               </span>
-              <span className="font-mono-num font-bold text-white">
+              <span className="font-mono-num font-bold text-[#10283d]">
                 {metrics.perimeter} / 12 u{' '}
-                <span className={metrics.perimeter === 12 ? 'text-emerald-400' : 'text-amber-300'}>
+                <span className={metrics.perimeter === 12 ? 'text-emerald-800' : 'text-amber-800'}>
                   {metrics.perimeter === 12 ? '● OK' : '▲'}
                 </span>
               </span>
             </div>
-            <div className="flex items-center justify-between text-xs">
-              <span className="text-slate-300">{t(lang, 'Simetría bilateral', 'Simetria', 'Symmetry')}</span>
+            <div className="flex items-center justify-between text-[14px]">
+              <span className="text-[#35495c]">{t(lang, 'Simetría bilateral', 'Simetria', 'Symmetry')}</span>
               <span className="font-mono-num font-bold">
                 {metrics.symmetric && metrics.area > 0 ? (
-                  <span className="text-emerald-400">
+                  <span className="text-emerald-800">
                     ● {t(lang, 'SIMÉTRICA', 'SIMETRIKOA', 'SYMMETRIC')}
                   </span>
                 ) : (
-                  <span className="text-amber-300">
+                  <span className="text-amber-800">
                     ▲ {t(lang, 'ASIMÉTRICA', 'ASIMETRIKOA', 'ASYMMETRIC')}
                   </span>
                 )}
@@ -200,8 +200,8 @@ const KuGeoboardLab: React.FC<{
             </div>
           </div>
 
-          <div className="p-3 rounded-xl bg-[#0e1821] border border-white/10 text-xs text-slate-300 leading-relaxed">
-            <div className="font-bold text-sky-300 mb-1">
+          <div className="p-3 rounded-xl bg-[#fbf1da] border border-[#10283d]/15 text-[14px] text-[#35495c] leading-relaxed">
+            <div className="font-bold text-sky-800 mb-1">
               {t(lang, 'Idea de Ada Lovelace', 'Ada Lovelaceren ideia', 'Ada Lovelace’s Insight')}
             </div>
             {t(
@@ -219,10 +219,10 @@ const KuGeoboardLab: React.FC<{
               AudioManager.playSuccess();
               onComplete();
             }}
-            className={`w-full py-2.5 px-4 rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition-colors ${
+            className={`w-full py-2.5 px-4 rounded-xl text-[14px] font-bold flex items-center justify-center gap-2 transition-colors ${
               metrics.goalMet
                 ? 'bg-emerald-400 hover:bg-emerald-300 text-slate-950'
-                : 'bg-slate-800 text-slate-500 cursor-not-allowed'
+                : 'bg-[#efe4cc] text-[#536575] cursor-not-allowed'
             }`}
           >
             <CheckCircle2 className="w-4 h-4" />
@@ -328,9 +328,9 @@ const DoinuSequencerLab: React.FC<{
 
   return (
     <div className="space-y-4">
-      <div className="p-3.5 rounded-xl bg-[#0e1821] border border-amber-400/30 flex flex-wrap items-center justify-between gap-3">
+      <div className="p-3.5 rounded-xl bg-[#fbf1da] border border-amber-600/60 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <div className="text-xs font-bold text-amber-300">
+          <div className="text-[14px] font-bold text-amber-800">
             {t(
               lang,
               'Estudio de Clara Schumann · Secuenciador de 8 Tiempos',
@@ -338,7 +338,7 @@ const DoinuSequencerLab: React.FC<{
               'Clara Schumann Studio · 8-Beat Melody & Rhythm Sequencer'
             )}
           </div>
-          <p className="text-xs text-slate-300 mt-0.5">
+          <p className="text-[14px] text-[#35495c] mt-0.5">
             {t(
               lang,
               'Activa al menos 6 notas en 2 o más pistas y reproduce los ocho pasos de tu obra.',
@@ -354,7 +354,7 @@ const DoinuSequencerLab: React.FC<{
             onClick={() => {
               setIsPlaying((prev) => !prev);
             }}
-            className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-bold transition-colors ${
+            className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-[14px] font-bold transition-colors ${
               isPlaying
                 ? 'bg-rose-400 text-slate-950 hover:bg-rose-300'
                 : 'bg-amber-400 text-slate-950 hover:bg-amber-300'
@@ -372,7 +372,7 @@ const DoinuSequencerLab: React.FC<{
               setHasListened(false);
               setGrid(Array.from({ length: 4 }, () => Array(8).fill(false)));
             }}
-            className="px-2.5 py-2 rounded-lg bg-white/10 hover:bg-white/15 text-xs font-semibold text-slate-200"
+            className="px-2.5 py-2 rounded-lg bg-[#10283d]/10 hover:bg-[#10283d]/10 text-[14px] font-semibold text-[#35495c]"
           >
             <RotateCcw className="w-3.5 h-3.5" />
           </button>
@@ -380,12 +380,12 @@ const DoinuSequencerLab: React.FC<{
       </div>
 
       {/* Interactive 4x8 Sequencer Matrix */}
-      <div className="p-4 rounded-xl bg-[#0b131b] border border-white/10 overflow-x-auto">
+      <div className="p-4 rounded-xl bg-[#fbf1da] border border-[#10283d]/15 overflow-x-auto">
         <div className="min-w-[460px] space-y-2">
           <div className="grid grid-cols-[110px_repeat(8,1fr)] gap-1.5 text-[10px] font-mono-num text-slate-400 text-center">
             <div className="text-left pl-1">{t(lang, 'Pista', 'Pista', 'Track')}</div>
             {[1, 2, 3, 4, 5, 6, 7, 8].map((b) => (
-              <div key={b} className={playStep === b - 1 ? 'text-amber-300 font-bold' : 'text-slate-500'}>
+              <div key={b} className={playStep === b - 1 ? 'text-amber-800 font-bold' : 'text-[#536575]'}>
                 {b}
               </div>
             ))}
@@ -393,7 +393,7 @@ const DoinuSequencerLab: React.FC<{
 
           {SEQUENCER_TRACKS.map((track, rIdx) => (
             <div key={track.id} className="grid grid-cols-[110px_repeat(8,1fr)] gap-1.5 items-center">
-              <div className="text-xs font-semibold text-slate-200 flex items-center gap-1.5 truncate">
+              <div className="text-[14px] font-semibold text-[#35495c] flex items-center gap-1.5 truncate">
                 <span
                   className="w-2.5 h-2.5 rounded-full shrink-0"
                   style={{ backgroundColor: track.color }}
@@ -426,17 +426,17 @@ const DoinuSequencerLab: React.FC<{
       </div>
 
       {/* Status + Complete */}
-      <div className="flex flex-wrap items-center justify-between gap-3 p-3.5 rounded-xl bg-[#0e1821] border border-white/10">
-        <div className="text-xs text-slate-300 font-mono-num flex flex-wrap gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-3 p-3.5 rounded-xl bg-[#fbf1da] border border-[#10283d]/15">
+        <div className="text-[14px] text-[#35495c] font-mono-num flex flex-wrap gap-3">
           <span>
             {t(lang, 'Notas', 'Notak', 'Notes')}:{' '}
-            <strong className="text-white">{stats.activeNotes}/6</strong>
+            <strong className="text-[#10283d]">{stats.activeNotes}/6</strong>
           </span>
           <span>
             {t(lang, 'Pistas', 'Pistak', 'Tracks')}:{' '}
-            <strong className="text-white">{stats.activeTracks}/2</strong>
+            <strong className="text-[#10283d]">{stats.activeTracks}/2</strong>
           </span>
-          <span className={hasListened ? 'text-emerald-400' : 'text-amber-300'}>
+          <span className={hasListened ? 'text-emerald-800' : 'text-amber-800'}>
             <Volume2 className="w-3.5 h-3.5 inline mr-1" />
             {hasListened
               ? t(lang, 'Escuchada', 'Entzunda', 'Listened')
@@ -452,10 +452,10 @@ const DoinuSequencerLab: React.FC<{
             AudioManager.playSuccess();
             onComplete();
           }}
-          className={`px-4 py-2 rounded-xl text-xs font-bold inline-flex items-center gap-1.5 transition-colors ${
+          className={`px-4 py-2 rounded-xl text-[14px] font-bold inline-flex items-center gap-1.5 transition-colors ${
             stats.ready
               ? 'bg-emerald-400 hover:bg-emerald-300 text-slate-950'
-              : 'bg-slate-800 text-slate-500 cursor-not-allowed'
+              : 'bg-[#efe4cc] text-[#536575] cursor-not-allowed'
           }`}
         >
           <CheckCircle2 className="w-4 h-4" />
@@ -565,8 +565,8 @@ const BiraFableLab: React.FC<{
 
   return (
     <div className="space-y-4">
-      <div className="p-3.5 rounded-xl bg-[#0e1821] border border-emerald-400/30">
-        <div className="text-xs font-bold text-emerald-300">
+      <div className="p-3.5 rounded-xl bg-[#fbf1da] border border-emerald-600/60">
+        <div className="text-[14px] font-bold text-emerald-800">
           {t(
             lang,
             'Taller de Bizenta Mogel · Crea tu Fábula Ilustrada en Euskera',
@@ -574,7 +574,7 @@ const BiraFableLab: React.FC<{
             'Bizenta Mogel Workshop · Craft an Illustrated Basque Fable'
           )}
         </div>
-        <p className="text-xs text-slate-300 mt-0.5">
+        <p className="text-[14px] text-[#35495c] mt-0.5">
           {t(
             lang,
             'Personaliza tu fábula en euskera y demuestra qué enseña el proverbio (atsotitza) elegido antes de publicarla.',
@@ -586,8 +586,8 @@ const BiraFableLab: React.FC<{
 
       <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-start">
         {/* Live Illustrated SVG Basque Storybook Stage */}
-        <div className="md:col-span-6 p-4 rounded-xl bg-[#0b131b] border border-white/10 space-y-3">
-          <svg viewBox="0 0 320 175" className="w-full h-44 rounded-lg bg-[#0d2229] border border-white/10">
+        <div className="md:col-span-6 p-4 rounded-xl bg-[#fbf1da] border border-[#10283d]/15 space-y-3">
+          <svg viewBox="0 0 320 175" className="w-full h-44 rounded-lg bg-white border border-[#10283d]/15">
             {/* Sky & Basque mountains */}
             <rect width="320" height="175" fill="#0d2229" />
             <circle cx="268" cy="36" r="18" fill="#fde68a" opacity="0.9" />
@@ -643,11 +643,11 @@ const BiraFableLab: React.FC<{
             </g>
           </svg>
 
-          <div className="p-3 rounded-lg bg-[#101d29] border border-emerald-400/25 space-y-1.5">
-            <div className="text-xs font-bold text-emerald-300">Ipui Onak · Euskara</div>
-            <p className="text-sm font-semibold text-white leading-snug">{basqueStory}</p>
+          <div className="p-3 rounded-lg bg-white border border-emerald-600/60 space-y-1.5">
+            <div className="text-[14px] font-bold text-emerald-800">Ipui Onak · Euskara</div>
+            <p className="text-[16px] font-semibold text-[#10283d] leading-snug">{basqueStory}</p>
             {lang !== 'eu' && (
-              <p className="text-xs text-slate-400 italic leading-snug">{translatedStory}</p>
+              <p className="text-[14px] text-[#536575] italic leading-snug">{translatedStory}</p>
             )}
           </div>
         </div>
@@ -655,7 +655,7 @@ const BiraFableLab: React.FC<{
         {/* Controls Deck */}
         <div className="md:col-span-6 space-y-3">
           <div className="space-y-1.5">
-            <label className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+            <label className="text-[13px] font-bold uppercase tracking-wider text-[#536575]">
               1. {t(lang, 'Protagonista', 'Protagonista', 'Hero')}
             </label>
             <div className="grid grid-cols-3 gap-1.5">
@@ -667,15 +667,15 @@ const BiraFableLab: React.FC<{
                     AudioManager.playUiClick();
                     setHeroId(item.id);
                   }}
-                  className={`p-2 rounded-lg border text-left text-xs transition-colors ${
+                  className={`p-2 rounded-lg border text-left text-[14px] transition-colors ${
                     heroId === item.id
-                      ? 'bg-emerald-500/20 border-emerald-400 text-white font-bold'
-                      : 'bg-[#0e1821] border-white/10 text-slate-300 hover:border-white/25'
+                      ? 'bg-emerald-100 border-emerald-400 text-[#10283d] font-bold'
+                      : 'bg-[#fbf1da] border-[#10283d]/15 text-[#35495c] hover:border-[#10283d]/30'
                   }`}
                 >
                   <div>{item.eu}</div>
                   {lang !== 'eu' && (
-                    <div className="text-[10px] text-slate-400 mt-0.5">
+                    <div className="text-[13px] text-[#536575] mt-0.5">
                       {lang === 'en' ? item.en : item.es}
                     </div>
                   )}
@@ -685,7 +685,7 @@ const BiraFableLab: React.FC<{
           </div>
 
           <div className="space-y-1.5">
-            <label className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+            <label className="text-[13px] font-bold uppercase tracking-wider text-[#536575]">
               2. {t(lang, 'Escenario del País Vasco', 'Euskal Herriko Lekua', 'Basque Setting')}
             </label>
             <div className="grid grid-cols-1 gap-1.5">
@@ -697,15 +697,15 @@ const BiraFableLab: React.FC<{
                     AudioManager.playUiClick();
                     setSettingId(item.id);
                   }}
-                  className={`px-3 py-2 rounded-lg border text-left text-xs flex items-center justify-between gap-2 transition-colors ${
+                  className={`px-3 py-2 rounded-lg border text-left text-[14px] flex items-center justify-between gap-2 transition-colors ${
                     settingId === item.id
-                      ? 'bg-emerald-500/20 border-emerald-400 text-white font-bold'
-                      : 'bg-[#0e1821] border-white/10 text-slate-300 hover:border-white/25'
+                      ? 'bg-emerald-100 border-emerald-400 text-[#10283d] font-bold'
+                      : 'bg-[#fbf1da] border-[#10283d]/15 text-[#35495c] hover:border-[#10283d]/30'
                   }`}
                 >
                   <span>{item.eu}</span>
                   {lang !== 'eu' && (
-                    <span className="text-[11px] text-slate-400">
+                    <span className="text-[13px] text-[#536575]">
                       {lang === 'en' ? item.en : item.es}
                     </span>
                   )}
@@ -715,7 +715,7 @@ const BiraFableLab: React.FC<{
           </div>
 
           <div className="space-y-1.5">
-            <label className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+            <label className="text-[13px] font-bold uppercase tracking-wider text-[#536575]">
               3. {t(lang, 'Moraleja (Atsotitza)', 'Irakaspena (Atsotitza)', 'Basque Moral')}
             </label>
             <div className="grid grid-cols-1 gap-1.5">
@@ -728,10 +728,10 @@ const BiraFableLab: React.FC<{
                     setMoralId(item.id);
                     setPickedMeaningId(null);
                   }}
-                  className={`px-3 py-2 rounded-lg border text-left text-xs transition-colors ${
+                  className={`px-3 py-2 rounded-lg border text-left text-[14px] transition-colors ${
                     moralId === item.id
-                      ? 'bg-emerald-500/20 border-emerald-400 text-white font-bold'
-                      : 'bg-[#0e1821] border-white/10 text-slate-300 hover:border-white/25'
+                      ? 'bg-emerald-100 border-emerald-400 text-[#10283d] font-bold'
+                      : 'bg-[#fbf1da] border-[#10283d]/15 text-[#35495c] hover:border-[#10283d]/30'
                   }`}
                 >
                   <div>{item.eu}</div>
@@ -741,8 +741,8 @@ const BiraFableLab: React.FC<{
           </div>
 
           {/* 4. Proverb Comprehension Check */}
-          <div className="p-3 rounded-xl bg-[#0e1821] border border-amber-400/25 space-y-2">
-            <div className="text-[11px] font-bold uppercase tracking-wider text-amber-300">
+          <div className="p-3 rounded-xl bg-[#fbf1da] border border-amber-600/60 space-y-2">
+            <div className="text-[13px] font-bold uppercase tracking-wider text-amber-800">
               4.{' '}
               {t(
                 lang,
@@ -764,12 +764,12 @@ const BiraFableLab: React.FC<{
                       else AudioManager.playUiClick();
                       setPickedMeaningId(opt.id);
                     }}
-                    className={`px-3 py-2 rounded-lg border text-left text-xs transition-colors ${
+                    className={`px-3 py-2 rounded-lg border text-left text-[14px] transition-colors ${
                       selected && isRight
-                        ? 'bg-emerald-500/25 border-emerald-400 text-emerald-100 font-bold'
+                        ? 'bg-emerald-100 border-emerald-400 text-emerald-800 font-bold'
                         : selected && !isRight
-                          ? 'bg-rose-500/20 border-rose-400 text-rose-200'
-                          : 'bg-[#0b131b] border-white/10 text-slate-300 hover:border-white/25'
+                          ? 'bg-rose-100 border-rose-400 text-rose-800'
+                          : 'bg-[#fbf1da] border-[#10283d]/15 text-[#35495c] hover:border-[#10283d]/30'
                     }`}
                   >
                     {opt.meaning[lang]}
@@ -778,7 +778,7 @@ const BiraFableLab: React.FC<{
               })}
             </div>
             {wrongMeaning && (
-              <p className="text-[11px] text-rose-300">
+              <p className="text-[13px] text-rose-800">
                 {t(
                   lang,
                   'Fíjate en las palabras clave del proverbio en euskera e inténtalo de nuevo.',
@@ -796,10 +796,10 @@ const BiraFableLab: React.FC<{
               AudioManager.playSuccess();
               onComplete();
             }}
-            className={`w-full py-2.5 px-4 rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition-colors ${
+            className={`w-full py-2.5 px-4 rounded-xl text-[14px] font-bold flex items-center justify-center gap-2 transition-colors ${
               (interactedCount >= 2 && comprehensionSolved) || completed
                 ? 'bg-emerald-400 hover:bg-emerald-300 text-slate-950'
-                : 'bg-slate-800 text-slate-500 cursor-not-allowed'
+                : 'bg-[#efe4cc] text-[#536575] cursor-not-allowed'
             }`}
           >
             <CheckCircle2 className="w-4 h-4" />
@@ -926,8 +926,8 @@ const ZientziaCurieLab: React.FC<{
 
   return (
     <div className="space-y-4">
-      <div className="p-3.5 rounded-xl bg-[#0e1821] border border-cyan-400/30">
-        <div className="text-xs font-bold text-cyan-300">
+      <div className="p-3.5 rounded-xl bg-[#fbf1da] border border-cyan-600/60">
+        <div className="text-[14px] font-bold text-cyan-800">
           {t(
             lang,
             'Laboratorio de Marie Curie · Espectro de Ondas y Escáner de Rayos X',
@@ -935,7 +935,7 @@ const ZientziaCurieLab: React.FC<{
             'Marie Curie’s Lab · Electromagnetic Spectrum & Safe X-Ray Scanner'
           )}
         </div>
-        <p className="text-xs text-slate-300 mt-0.5">
+        <p className="text-[14px] text-[#35495c] mt-0.5">
           {t(
             lang,
             'Sube la energía de la onda hasta la banda de Rayos X y escanea las 3 muestras para ver su interior sin abrirlas.',
@@ -947,12 +947,12 @@ const ZientziaCurieLab: React.FC<{
 
       <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-start">
         {/* Interactive X-Ray Viewport & Live Wave Oscilloscope */}
-        <div className="md:col-span-7 p-4 rounded-xl bg-[#0b131b] border border-white/10 space-y-3">
+        <div className="md:col-span-7 p-4 rounded-xl bg-[#fbf1da] border border-[#10283d]/15 space-y-3">
           {/* Live wave frequency */}
-          <div className="p-2.5 rounded-lg bg-[#081018] border border-cyan-500/20">
-            <div className="flex items-center justify-between text-[11px] mb-1">
-              <span className="text-cyan-300 font-semibold">{bandLabel}</span>
-              <span className="font-mono-num text-white font-bold">{energy} keV</span>
+          <div className="p-2.5 rounded-lg bg-[#fbf1da] border border-cyan-600/60">
+            <div className="flex items-center justify-between text-[13px] mb-1">
+              <span className="text-cyan-800 font-semibold">{bandLabel}</span>
+              <span className="font-mono-num text-[#10283d] font-bold">{energy} keV</span>
             </div>
             <svg viewBox="0 0 280 64" className="w-full h-14">
               <line x1="0" y1="32" x2="280" y2="32" stroke="#1e293b" strokeWidth="1" />
@@ -966,7 +966,7 @@ const ZientziaCurieLab: React.FC<{
           </div>
 
           {/* Specimen X-Ray viewer */}
-          <div className="p-3 rounded-lg bg-[#091521] border border-white/10 flex flex-col items-center">
+          <div className="p-3 rounded-lg bg-[#fbf1da] border border-[#10283d]/15 flex flex-col items-center">
             <svg viewBox="0 0 240 120" className="w-full h-28">
               <rect width="240" height="120" rx="8" fill="#060d14" />
               {/* Outer shell fades as X-ray energy increases */}
@@ -1026,15 +1026,15 @@ const ZientziaCurieLab: React.FC<{
                 )}
               </g>
             </svg>
-            <div className="text-xs text-center mt-2">
+            <div className="text-[14px] text-center mt-2">
               {scannedIds.includes(specimen.id) ? (
-                <span className="text-emerald-300 font-medium">{specimen.hiddenFinding[lang]}</span>
+                <span className="text-emerald-800 font-medium">{specimen.hiddenFinding[lang]}</span>
               ) : inBand ? (
-                <span className="text-cyan-300 font-semibold">
+                <span className="text-cyan-800 font-semibold">
                   ● {t(lang, '¡Señal enfocada! Pulsa Escanear Muestra.', 'Seinalea fokatuta! Sakatu Eskaneatu.', 'Signal locked! Press Scan Specimen.')}
                 </span>
               ) : energy < specimen.minEnergy ? (
-                <span className="text-amber-300">
+                <span className="text-amber-800">
                   ▲{' '}
                   {energy < 65
                     ? t(
@@ -1051,7 +1051,7 @@ const ZientziaCurieLab: React.FC<{
                       )}
                 </span>
               ) : (
-                <span className="text-amber-300">
+                <span className="text-amber-800">
                   ▼{' '}
                   {t(
                     lang,
@@ -1067,10 +1067,10 @@ const ZientziaCurieLab: React.FC<{
 
         {/* Right Controls Deck */}
         <div className="md:col-span-5 space-y-3">
-          <div className="p-3.5 rounded-xl bg-[#0e1821] border border-white/10 space-y-2">
-            <label className="text-xs font-bold text-white flex justify-between">
+          <div className="p-3.5 rounded-xl bg-[#fbf1da] border border-[#10283d]/15 space-y-2">
+            <label className="text-[14px] font-bold text-[#10283d] flex justify-between">
               <span>{t(lang, 'Energía de Onda', 'Uhin Energia', 'Wave Energy')}</span>
-              <span className="font-mono-num text-cyan-300">{energy} keV</span>
+              <span className="font-mono-num text-cyan-800">{energy} keV</span>
             </label>
             <input
               type="range"
@@ -1080,7 +1080,7 @@ const ZientziaCurieLab: React.FC<{
               onChange={(e) => setEnergy(Number(e.target.value))}
               className="w-full accent-cyan-400"
             />
-            <div className="flex justify-between text-[10px] text-slate-400 font-mono-num">
+            <div className="flex justify-between text-[13px] text-[#536575] font-mono-num">
               <span>{t(lang, 'Radio', 'Irratia', 'Radio')}</span>
               <span>{t(lang, 'Luz', 'Argia', 'Light')}</span>
               <span>UV</span>
@@ -1099,14 +1099,14 @@ const ZientziaCurieLab: React.FC<{
                     AudioManager.playUiClick();
                     setSelectedId(s.id);
                   }}
-                  className={`w-full px-3 py-2.5 rounded-xl border text-left text-xs flex items-center justify-between gap-2 transition-colors ${
+                  className={`w-full px-3 py-2.5 rounded-xl border text-left text-[14px] flex items-center justify-between gap-2 transition-colors ${
                     selectedId === s.id
-                      ? 'bg-cyan-500/15 border-cyan-400 text-white font-bold'
-                      : 'bg-[#0e1821] border-white/10 text-slate-300 hover:border-white/25'
+                      ? 'bg-cyan-100 border-cyan-400 text-[#10283d] font-bold'
+                      : 'bg-[#fbf1da] border-[#10283d]/15 text-[#35495c] hover:border-[#10283d]/30'
                   }`}
                 >
                   <span>{s.name[lang]}</span>
-                  <span className={done ? 'text-emerald-400 font-semibold font-mono-num' : 'text-slate-400 text-[11px]'}>
+                  <span className={done ? 'text-emerald-800 font-semibold font-mono-num' : 'text-[#536575] text-[13px]'}>
                     {done ? `● ${s.minEnergy}–${s.maxEnergy} keV` : s.densityClue[lang]}
                   </span>
                 </button>
@@ -1118,10 +1118,10 @@ const ZientziaCurieLab: React.FC<{
             type="button"
             disabled={!inBand}
             onClick={handleScan}
-            className={`w-full py-2.5 px-4 rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition-colors ${
+            className={`w-full py-2.5 px-4 rounded-xl text-[14px] font-bold flex items-center justify-center gap-2 transition-colors ${
               inBand
                 ? 'bg-cyan-400 hover:bg-cyan-300 text-slate-950'
-                : 'bg-slate-800 text-slate-500 cursor-not-allowed'
+                : 'bg-[#efe4cc] text-[#536575] cursor-not-allowed'
             }`}
           >
             <FlaskConical className="w-4 h-4" />
@@ -1170,8 +1170,8 @@ const NaturaTerrariumLab: React.FC<{
 
   return (
     <div className="space-y-4">
-      <div className="p-3.5 rounded-xl bg-[#0e1821] border border-emerald-400/30">
-        <div className="text-xs font-bold text-emerald-300">
+      <div className="p-3.5 rounded-xl bg-[#fbf1da] border border-emerald-600/60">
+        <div className="text-[14px] font-bold text-emerald-800">
           {t(
             lang,
             'Terrario de Jane Goodall · Equilibrio de un Micro-Ecosistema',
@@ -1179,7 +1179,7 @@ const NaturaTerrariumLab: React.FC<{
             'Jane Goodall’s Terrarium · Living Micro-Ecosystem Balance'
           )}
         </div>
-        <p className="text-xs text-slate-300 mt-0.5">
+        <p className="text-[14px] text-[#35495c] mt-0.5">
           {t(
             lang,
             'Regula árboles, lluvia, polinizadores y herbívoros hasta que los 4 indicadores alcancen armonía viva (● ÓPTIMO).',
@@ -1191,8 +1191,8 @@ const NaturaTerrariumLab: React.FC<{
 
       <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-start">
         {/* Live SVG Terrarium Stage */}
-        <div className="md:col-span-6 p-4 rounded-xl bg-[#0b131b] border border-white/10 space-y-3">
-          <svg viewBox="0 0 300 175" className="w-full h-44 rounded-lg bg-[#0d222e] border border-white/10">
+        <div className="md:col-span-6 p-4 rounded-xl bg-[#fbf1da] border border-[#10283d]/15 space-y-3">
+          <svg viewBox="0 0 300 175" className="w-full h-44 rounded-lg bg-white border border-[#10283d]/15">
             <rect width="300" height="175" fill={rain > 78 ? '#1e293b' : '#0f3045'} />
             {/* Sun */}
             <circle cx="255" cy="34" r="16" fill="#fde047" opacity={rain > 75 ? 0.35 : 0.95} />
@@ -1242,28 +1242,28 @@ const NaturaTerrariumLab: React.FC<{
           </svg>
 
           {/* 4 explicit dual-coded health indicators */}
-          <div className="grid grid-cols-2 gap-2 text-[11px] font-mono-num">
-            <div className="p-2 rounded-lg bg-[#0e1821] border border-white/10 flex justify-between">
-              <span className="text-slate-300">O₂</span>
-              <span className={metrics.oxygenOk ? 'text-emerald-400 font-bold' : 'text-amber-300 font-bold'}>
+          <div className="grid grid-cols-2 gap-2 text-[13px] font-mono-num">
+            <div className="p-2 rounded-lg bg-[#fbf1da] border border-[#10283d]/15 flex justify-between">
+              <span className="text-[#35495c]">O₂</span>
+              <span className={metrics.oxygenOk ? 'text-emerald-800 font-bold' : 'text-amber-800 font-bold'}>
                 {metrics.oxygenOk ? '● OK' : t(lang, '▲ AJUSTAR', '▲ DOITU', '▲ ADJUST')}
               </span>
             </div>
-            <div className="p-2 rounded-lg bg-[#0e1821] border border-white/10 flex justify-between">
-              <span className="text-slate-300">{t(lang, 'Agua', 'Ura', 'Water')}</span>
-              <span className={metrics.waterOk ? 'text-emerald-400 font-bold' : 'text-amber-300 font-bold'}>
+            <div className="p-2 rounded-lg bg-[#fbf1da] border border-[#10283d]/15 flex justify-between">
+              <span className="text-[#35495c]">{t(lang, 'Agua', 'Ura', 'Water')}</span>
+              <span className={metrics.waterOk ? 'text-emerald-800 font-bold' : 'text-amber-800 font-bold'}>
                 {metrics.waterOk ? '● OK' : t(lang, '▲ AJUSTAR', '▲ DOITU', '▲ ADJUST')}
               </span>
             </div>
-            <div className="p-2 rounded-lg bg-[#0e1821] border border-white/10 flex justify-between">
-              <span className="text-slate-300">{t(lang, 'Polen', 'Polena', 'Pollen')}</span>
-              <span className={metrics.pollOk ? 'text-emerald-400 font-bold' : 'text-amber-300 font-bold'}>
+            <div className="p-2 rounded-lg bg-[#fbf1da] border border-[#10283d]/15 flex justify-between">
+              <span className="text-[#35495c]">{t(lang, 'Polen', 'Polena', 'Pollen')}</span>
+              <span className={metrics.pollOk ? 'text-emerald-800 font-bold' : 'text-amber-800 font-bold'}>
                 {metrics.pollOk ? '● OK' : t(lang, '▲ AJUSTAR', '▲ DOITU', '▲ ADJUST')}
               </span>
             </div>
-            <div className="p-2 rounded-lg bg-[#0e1821] border border-white/10 flex justify-between">
-              <span className="text-slate-300">{t(lang, 'Trófica', 'Trofikoa', 'Food Web')}</span>
-              <span className={metrics.foodWebOk ? 'text-emerald-400 font-bold' : 'text-amber-300 font-bold'}>
+            <div className="p-2 rounded-lg bg-[#fbf1da] border border-[#10283d]/15 flex justify-between">
+              <span className="text-[#35495c]">{t(lang, 'Trófica', 'Trofikoa', 'Food Web')}</span>
+              <span className={metrics.foodWebOk ? 'text-emerald-800 font-bold' : 'text-amber-800 font-bold'}>
                 {metrics.foodWebOk ? '● OK' : t(lang, '▲ AJUSTAR', '▲ DOITU', '▲ ADJUST')}
               </span>
             </div>
@@ -1272,35 +1272,35 @@ const NaturaTerrariumLab: React.FC<{
 
         {/* Sliders Deck */}
         <div className="md:col-span-6 space-y-3">
-          <div className="p-3.5 rounded-xl bg-[#0e1821] border border-white/10 space-y-3">
+          <div className="p-3.5 rounded-xl bg-[#fbf1da] border border-[#10283d]/15 space-y-3">
             <div className="space-y-1">
-              <div className="flex justify-between text-xs">
-                <span className="text-slate-200 font-semibold">{t(lang, 'Bosque (Árboles)', 'Basoa (Zuhaitzak)', 'Canopy Trees')}</span>
-                <span className="font-mono-num text-emerald-300">{trees}%</span>
+              <div className="flex justify-between text-[14px]">
+                <span className="text-[#35495c] font-semibold">{t(lang, 'Bosque (Árboles)', 'Basoa (Zuhaitzak)', 'Canopy Trees')}</span>
+                <span className="font-mono-num text-emerald-800">{trees}%</span>
               </div>
               <input type="range" min={10} max={100} value={trees} onChange={(e) => setTrees(Number(e.target.value))} className="w-full accent-emerald-400" />
             </div>
 
             <div className="space-y-1">
-              <div className="flex justify-between text-xs">
-                <span className="text-slate-200 font-semibold">{t(lang, 'Lluvia y Ríos', 'Euria eta Ibaiak', 'Rainfall & Streams')}</span>
-                <span className="font-mono-num text-sky-300">{rain} mm</span>
+              <div className="flex justify-between text-[14px]">
+                <span className="text-[#35495c] font-semibold">{t(lang, 'Lluvia y Ríos', 'Euria eta Ibaiak', 'Rainfall & Streams')}</span>
+                <span className="font-mono-num text-sky-800">{rain} mm</span>
               </div>
               <input type="range" min={10} max={100} value={rain} onChange={(e) => setRain(Number(e.target.value))} className="w-full accent-sky-400" />
             </div>
 
             <div className="space-y-1">
-              <div className="flex justify-between text-xs">
-                <span className="text-slate-200 font-semibold">{t(lang, 'Abejas y Polinizadores', 'Erleak eta Polinizatzaileak', 'Pollinators')}</span>
-                <span className="font-mono-num text-amber-300">{bees}%</span>
+              <div className="flex justify-between text-[14px]">
+                <span className="text-[#35495c] font-semibold">{t(lang, 'Abejas y Polinizadores', 'Erleak eta Polinizatzaileak', 'Pollinators')}</span>
+                <span className="font-mono-num text-amber-800">{bees}%</span>
               </div>
               <input type="range" min={10} max={100} value={bees} onChange={(e) => setBees(Number(e.target.value))} className="w-full accent-amber-400" />
             </div>
 
             <div className="space-y-1">
-              <div className="flex justify-between text-xs">
-                <span className="text-slate-200 font-semibold">{t(lang, 'Herbívoros', 'Belarjaleak', 'Herbivores')}</span>
-                <span className="font-mono-num text-purple-300">{herbivores}%</span>
+              <div className="flex justify-between text-[14px]">
+                <span className="text-[#35495c] font-semibold">{t(lang, 'Herbívoros', 'Belarjaleak', 'Herbivores')}</span>
+                <span className="font-mono-num text-purple-800">{herbivores}%</span>
               </div>
               <input type="range" min={10} max={100} value={herbivores} onChange={(e) => setHerbivores(Number(e.target.value))} className="w-full accent-purple-400" />
             </div>
@@ -1313,10 +1313,10 @@ const NaturaTerrariumLab: React.FC<{
               AudioManager.playSuccess();
               onComplete();
             }}
-            className={`w-full py-2.5 px-4 rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition-colors ${
+            className={`w-full py-2.5 px-4 rounded-xl text-[14px] font-bold flex items-center justify-center gap-2 transition-colors ${
               metrics.balanced
                 ? 'bg-emerald-400 hover:bg-emerald-300 text-slate-950'
-                : 'bg-slate-800 text-slate-500 cursor-not-allowed'
+                : 'bg-[#efe4cc] text-[#536575] cursor-not-allowed'
             }`}
           >
             <Sparkles className="w-4 h-4" />
@@ -1459,8 +1459,8 @@ const HistoriaExcavationLab: React.FC<{
 
   return (
     <div className="space-y-4">
-      <div className="p-3.5 rounded-xl bg-[#0e1821] border border-amber-400/30">
-        <div className="text-xs font-bold text-amber-300">
+      <div className="p-3.5 rounded-xl bg-[#fbf1da] border border-amber-600/60">
+        <div className="text-[14px] font-bold text-amber-800">
           {t(
             lang,
             'Yacimiento de Hipatia de Alejandría · Estratigrafía Arqueológica',
@@ -1468,7 +1468,7 @@ const HistoriaExcavationLab: React.FC<{
             'Hypatia’s Excavation Site · Archaeological Stratigraphy'
           )}
         </div>
-        <p className="text-xs text-slate-300 mt-0.5">
+        <p className="text-[14px] text-[#35495c] mt-0.5">
           {t(
             lang,
             'Cuanto más profundo es el estrato de tierra, más antigua es la reliquia. Excava las 4 capas y clasifica cada hallazgo en su etapa histórica.',
@@ -1480,13 +1480,13 @@ const HistoriaExcavationLab: React.FC<{
 
       <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-start">
         {/* Left: Interactive Stratigraphy Trench */}
-        <div className="md:col-span-6 p-3.5 rounded-xl bg-[#0b131b] border border-white/10 space-y-2">
-          <div className="flex items-center justify-between text-[11px] font-semibold text-slate-400">
+        <div className="md:col-span-6 p-3.5 rounded-xl bg-[#fbf1da] border border-[#10283d]/15 space-y-2">
+          <div className="flex items-center justify-between text-[13px] font-semibold text-[#536575]">
             <span className="inline-flex items-center gap-1.5">
-              <Layers className="w-3.5 h-3.5 text-amber-300" />
+              <Layers className="w-3.5 h-3.5 text-amber-800" />
               {t(lang, 'Corte del Yacimiento', 'Aztarnategiaren Ebakidura', 'Excavation Strata')}
             </span>
-            <span className="font-mono-num text-amber-300">{matchedCount}/4 OK</span>
+            <span className="font-mono-num text-amber-800">{matchedCount}/4 OK</span>
           </div>
 
           <div className="space-y-2">
@@ -1501,23 +1501,23 @@ const HistoriaExcavationLab: React.FC<{
                   onClick={() => handleDig(st.id)}
                   className={`w-full p-2.5 rounded-xl border text-left transition-all ${
                     isSelected
-                      ? 'bg-[#1a2634] border-amber-300'
+                      ? 'bg-white border-amber-300'
                       : unearthed
-                        ? 'bg-[#111c27] border-white/15 hover:border-white/30'
-                        : 'bg-[#291e16] border-amber-900/60 hover:border-amber-500/60'
+                        ? 'bg-white border-[#10283d]/15 hover:border-[#10283d]/30'
+                        : 'bg-white border-amber-600/60 hover:border-amber-600/60'
                   }`}
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-[11px] font-mono font-bold text-amber-300">
+                    <span className="text-[13px] font-mono font-bold text-amber-800">
                       {st.depthLabel}
                     </span>
                     <span
-                      className={`text-[11px] font-bold ${
+                      className={`text-[13px] font-bold ${
                         isCorrect
-                          ? 'text-emerald-400'
+                          ? 'text-emerald-800'
                           : unearthed
-                            ? 'text-amber-300'
-                            : 'text-slate-400'
+                            ? 'text-amber-800'
+                            : 'text-[#536575]'
                       }`}
                     >
                       {isCorrect
@@ -1527,7 +1527,7 @@ const HistoriaExcavationLab: React.FC<{
                           : t(lang, 'Clic para excavar', 'Klik induskatzeko', 'Click to dig')}
                     </span>
                   </div>
-                  <div className="text-xs font-bold text-white mt-0.5">
+                  <div className="text-[14px] font-bold text-[#10283d] mt-0.5">
                     {unearthed
                       ? st.artifactName[lang]
                       : t(lang, 'Capa de tierra compacta...', 'Lur-geruza trinkoa...', 'Compacted soil layer...')}
@@ -1539,8 +1539,8 @@ const HistoriaExcavationLab: React.FC<{
         </div>
 
         {/* Right: Artifact Inspector & Era Classifier */}
-        <div className="md:col-span-6 p-4 rounded-xl bg-[#0e1821] border border-white/10 space-y-3">
-          <div className="flex items-center gap-2 text-xs font-bold text-amber-300">
+        <div className="md:col-span-6 p-4 rounded-xl bg-[#fbf1da] border border-[#10283d]/15 space-y-3">
+          <div className="flex items-center gap-2 text-[14px] font-bold text-amber-800">
             <Compass className="w-4 h-4" />
             {selectedStratum.depthLabel} ·{' '}
             {isDug
@@ -1548,7 +1548,7 @@ const HistoriaExcavationLab: React.FC<{
               : t(lang, 'Sin excavar todavía', 'Oraindik induskatu gabe', 'Not yet unearthed')}
           </div>
 
-          <div className="p-3 rounded-lg bg-[#091118] border border-white/10 min-h-[68px] text-xs text-slate-200 leading-relaxed">
+          <div className="p-3 rounded-lg bg-[#fbf1da] border border-[#10283d]/15 min-h-[68px] text-[14px] text-[#35495c] leading-relaxed">
             {isDug
               ? selectedStratum.clue[lang]
               : t(
@@ -1560,7 +1560,7 @@ const HistoriaExcavationLab: React.FC<{
           </div>
 
           <div className="space-y-1.5">
-            <div className="text-[11px] font-semibold text-slate-300">
+            <div className="text-[13px] font-semibold text-[#35495c]">
               {t(lang, 'Clasifica este hallazgo en su época:', 'Sailkatu aurkikuntza bere aroan:', 'Assign this artifact to its era:')}
             </div>
             <div className="grid grid-cols-2 gap-2">
@@ -1573,14 +1573,14 @@ const HistoriaExcavationLab: React.FC<{
                     type="button"
                     disabled={!isDug}
                     onClick={() => handleAssignEra(era.id)}
-                    className={`px-3 py-2 rounded-lg border text-xs font-bold transition-colors ${
+                    className={`px-3 py-2 rounded-lg border text-[14px] font-bold transition-colors ${
                       !isDug
-                        ? 'bg-slate-800/50 border-white/5 text-slate-500 cursor-not-allowed'
+                        ? 'bg-[#efe4cc] border-[#10283d]/15 text-[#536575] cursor-not-allowed'
                         : right
-                          ? 'bg-emerald-500/20 border-emerald-400 text-emerald-200'
+                          ? 'bg-emerald-100 border-emerald-400 text-emerald-800'
                           : picked
-                            ? 'bg-rose-500/20 border-rose-400 text-rose-200'
-                            : 'bg-[#142230] border-white/10 hover:border-amber-400/70 text-white'
+                            ? 'bg-rose-100 border-rose-400 text-rose-800'
+                            : 'bg-white border-[#10283d]/15 hover:border-amber-600/60 text-[#10283d]'
                     }`}
                   >
                     {era.label[lang]}
@@ -1597,10 +1597,10 @@ const HistoriaExcavationLab: React.FC<{
               AudioManager.playSuccess();
               onComplete();
             }}
-            className={`w-full py-2.5 px-4 rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition-colors ${
+            className={`w-full py-2.5 px-4 rounded-xl text-[14px] font-bold flex items-center justify-center gap-2 transition-colors ${
               allMatched
                 ? 'bg-amber-400 hover:bg-amber-300 text-slate-950'
-                : 'bg-slate-800 text-slate-500 cursor-not-allowed'
+                : 'bg-[#efe4cc] text-[#536575] cursor-not-allowed'
             }`}
           >
             <Landmark className="w-4 h-4" />

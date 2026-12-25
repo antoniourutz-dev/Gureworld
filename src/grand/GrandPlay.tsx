@@ -1,16 +1,17 @@
 import { useEffect, useRef, useState } from 'react';
-import { Check, ChevronRight, Languages, Lightbulb, Lock, Pause, Play, RotateCcw, Star, Volume2, X } from 'lucide-react';
+import { Check, ChevronRight, Languages, Lightbulb, Lock, Pause, Play, RotateCcw, Star, Volume2, X, Gift, Sparkles } from 'lucide-react';
 import { AudioManager } from '../systems/AudioManager';
-import type { AppLanguage } from '../types/world';
+import type { AvatarCustomization, AppLanguage } from '../types/world';
 import { MobileControls } from '../ui/MobileControls';
 import { translator } from '../valley/puzzles';
 import type { WorldRuntimeState } from '../world/RuntimeBridge';
 import './grand.css';
 import { how, lens, levels } from './info';
-import { levelOpen, starsOf, type Grand, type GrandId, type Level, type Result } from './progress';
+import { levelOpen, starsOf, type Grand, type GrandId, type Level, type Result, funIds, funOpen, tripFrom, tripOpen } from './progress';
 import { stage, stageY } from './stage';
 import { clearView, hand, say, show, starsFor, useView } from './store';
-import { titles } from './titles';
+import { funTitles, titles } from './titles';
+import { earned, type Prize } from '../systems/wardrobe';
 
 const Stars = ({ n, size = 20 }: { n: number; size?: number }) => (
   <span className="grand-stars" role="img" aria-label={n + '/3'}>
@@ -20,7 +21,7 @@ const Stars = ({ n, size = 20 }: { n: number; size?: number }) => (
   </span>
 );
 
-export function GrandPlay({ id, grand, lang, rt, touch, lock, leave, score }: {
+export function GrandPlay({ id, grand, lang, rt, touch, lock, leave, score, wear }: {
   id: GrandId;
   grand: Grand;
   lang: AppLanguage;
@@ -28,14 +29,16 @@ export function GrandPlay({ id, grand, lang, rt, touch, lock, leave, score }: {
   touch: boolean;
   lock: (v: boolean) => void;
   leave: () => void;
-  score: (r: Result) => { xp: number; coins: number };
+  score: (r: Result) => { xp: number; coins: number; next: { grand: Grand } };
+  wear: (patch: Partial<AvatarCustomization>) => void;
 }) {
   const t = translator(lang);
   const v = useView();
   const [level, setLevel] = useState<Level>(() => (starsOf(grand, id).findIndex((s, i) => !s && levelOpen(grand, id, i as Level)) + 3) % 3 as Level);
   const [paused, setPaused] = useState(false);
   const [helped, setHelped] = useState(false);
-  const [prize, setPrize] = useState<{ xp: number; coins: number } | null>(null);
+  const [prize, setPrize] = useState<{ xp: number; coins: number; tokens: number; news: Prize[]; opens: string[] } | null>(null);
+  const [worn, setWorn] = useState<string[]>([]);
   const misses = useRef(grand.misses[id] ?? []);
   const playing = !!v.play && !v.result;
 
@@ -81,7 +84,12 @@ export function GrandPlay({ id, grand, lang, rt, touch, lock, leave, score }: {
   useEffect(() => {
     if (!v.result) return;
     const stars = starsFor(v.result.errors);
-    setPrize(score({ id, level, stars, missed: v.result.missed, solved: v.result.solved }));
+    const out = score({ id, level, stars, missed: v.result.missed, solved: v.result.solved }),
+      now = out.next.grand;
+    const fun = funIds.filter((f) => funOpen(now, f) && !funOpen(grand, f)).map((f) => t(`Nueva máquina en la recreativa: ${funTitles[f].es}`, `Makina berria arkadean: ${funTitles[f].eu}`, `New machine in the arcade: ${funTitles[f].en}`));
+    const trips = (Object.keys(tripFrom) as (keyof typeof tripFrom)[]).filter((k) => tripOpen(now, k) && !tripOpen(grand, k)).map((k) => t(`Nuevo destino: ${titles[k].es}`, `Helmuga berria: ${titles[k].eu}`, `New destination: ${titles[k].en}`));
+    setWorn([]);
+    setPrize({ xp: out.xp, coins: out.coins, tokens: now.fun.tokens - grand.fun.tokens, news: earned(grand, now), opens: [...trips, ...fun] });
   }, [v.result]);
 
   const stars = v.result ? starsFor(v.result.errors) : 0;
@@ -198,8 +206,31 @@ export function GrandPlay({ id, grand, lang, rt, touch, lock, leave, score }: {
                 {prize && (
                   <p className="grand-prize">
                     +{prize.xp} XP{prize.coins > 0 && ` · +${prize.coins} ${t('monedas', 'txanpon', 'coins')}`}
+                    {prize.tokens > 0 && ` · +${prize.tokens} ${t('fichas de recreativa', 'arkade-fitxa', 'arcade tokens')}`}
                   </p>
                 )}
+                {prize?.opens.map((o) => (
+                  <p className="grand-news" key={o}>
+                    <Sparkles size={20} /> {o}
+                  </p>
+                ))}
+                {prize?.news.map((n) => (
+                  <button
+                    key={n.id}
+                    className="grand-news gift"
+                    disabled={worn.includes(n.id)}
+                    onClick={() => {
+                      wear(n.wear);
+                      setWorn((w) => [...w, n.id]);
+                    }}
+                  >
+                    <Gift size={20} />
+                    <span>
+                      {t('Has ganado', 'Irabazi duzu', 'You earned')}: {n.name[lang]}
+                      <small>{worn.includes(n.id) ? t('¡Puesto!', 'Jantzita!', 'You are wearing it!') : t('Pulsa para ponértelo', 'Sakatu janzteko', 'Press to put it on')}</small>
+                    </span>
+                  </button>
+                ))}
                 {v.result.reasons.length > 0 && (
                   <div className="grand-learn">
                     <b>{t('Para recordar', 'Gogoratzeko', 'To remember')}</b>

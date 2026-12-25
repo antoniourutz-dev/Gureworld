@@ -102,9 +102,6 @@ export default function Realm({
       <mesh position={[0, 0.03, 0]} rotation={[-Math.PI / 2, 0, 0]} material={mats.gold}>
         <ringGeometry args={[21.5, 22.3, 40]} />
       </mesh>
-      <mesh position={[0, 0.025, 0]} rotation={[-Math.PI / 2, 0, 0]} material={mats.sandstone}>
-        <circleGeometry args={[16.5, 32]} />
-      </mesh>
 
       {/* GIANT WALKABLE 3D PIANO KEYBOARD RUNWAY from Portal to Concert Stage (Live playable!) */}
       <group position={[0, 0.05, 1.5]}>
@@ -236,7 +233,7 @@ export default function Realm({
         </mesh>
       </group>
 
-      {/* WEST STATION: Oído Sinfónico — Basque Txalaparta & Sound Crystals (New Mini-Game) */}
+      {/* WEST STATION: Oído saltarín — Basque Txalaparta & Sound Crystals (New Mini-Game) */}
       <group position={[-12.2, 0, -2.5]} rotation={[0, Math.PI / 2, 0]}>
         <mesh position={[0, 0.5, 0]} material={mats.darkOak} castShadow receiveShadow>
           <boxGeometry args={[3.4, 1.0, 2.0]} />

@@ -75,7 +75,7 @@ export const ZientziaMachine: React.FC = () => {
   return (
     <div className="space-y-4">
       {/* Mode selector tabs */}
-      <div className="flex flex-wrap items-center gap-1.5 p-1 rounded-xl bg-[#0b151e] border border-white/10">
+      <div className="flex flex-wrap items-center gap-1.5 p-1 rounded-xl bg-[#fbf1da] border border-[#10283d]/15">
         {[
           { id: 'wind' as const, label: 'Aerogenerador', icon: <Wind className="w-4 h-4" /> },
           { id: 'solar' as const, label: 'Placa Solar', icon: <Sun className="w-4 h-4" /> },
@@ -89,10 +89,10 @@ export const ZientziaMachine: React.FC = () => {
               AudioManager.playUiClick();
               setMode(tab.id);
             }}
-            className={`flex-1 min-w-[130px] inline-flex items-center justify-center gap-2 px-3 py-2 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap ${
+            className={`flex-1 min-w-[130px] inline-flex items-center justify-center gap-2 px-3 py-2 rounded-lg text-[14px] font-semibold transition-colors whitespace-nowrap ${
               mode === tab.id
                 ? 'bg-cyan-400 text-slate-950'
-                : 'text-slate-300 hover:bg-white/10'
+                : 'text-[#35495c] hover:bg-[#10283d]/10'
             }`}
           >
             {tab.icon}
@@ -102,7 +102,7 @@ export const ZientziaMachine: React.FC = () => {
       </div>
 
       {/* Main Interactive Machine Stage */}
-      <div className="rounded-xl border border-white/10 bg-[#0a141d] overflow-hidden">
+      <div className="rounded-xl border border-[#10283d]/15 bg-[#fbf1da] overflow-hidden">
         <svg viewBox="0 0 640 270" className="w-full h-auto block select-none">
           <defs>
             <linearGradient id="skyDay" x1="0" y1="0" x2="0" y2="1">
@@ -455,13 +455,13 @@ export const ZientziaMachine: React.FC = () => {
       </div>
 
       {/* Interactive Control Deck + Punchy 1-Line Discovery */}
-      <div className="rounded-xl border border-white/10 bg-[#0e1924] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="rounded-xl border border-[#10283d]/15 bg-white p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex-1 space-y-1.5">
           {mode === 'wind' && (
             <label className="block space-y-1.5">
-              <div className="flex items-center justify-between text-xs font-semibold text-white">
+              <div className="flex items-center justify-between text-[14px] font-semibold text-[#10283d]">
                 <span>Fuerza del viento</span>
-                <span className="font-mono-num text-cyan-300">{windSpeed}% · {windKw} kW</span>
+                <span className="font-mono-num text-cyan-800">{windSpeed}% · {windKw} kW</span>
               </div>
               <input
                 type="range"
@@ -476,7 +476,7 @@ export const ZientziaMachine: React.FC = () => {
 
           {mode === 'solar' && (
             <div className="space-y-1.5">
-              <div className="text-xs font-semibold text-white">Cambia el clima y mira qué pasa:</div>
+              <div className="text-[14px] font-semibold text-[#10283d]">Cambia el clima y mira qué pasa:</div>
               <div className="flex flex-wrap gap-2">
                 {[
                   { id: 'sunny' as const, label: 'Sol radiante (25 kW)', icon: <Sun className="w-3.5 h-3.5" /> },
@@ -490,10 +490,10 @@ export const ZientziaMachine: React.FC = () => {
                       AudioManager.playUiClick();
                       setSkyMode(opt.id);
                     }}
-                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors ${
+                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[14px] font-semibold border transition-colors ${
                       skyMode === opt.id
                         ? 'bg-amber-400 text-slate-950 border-amber-300'
-                        : 'bg-[#132230] text-slate-200 border-white/10 hover:bg-white/10'
+                        : 'bg-white text-[#35495c] border-[#10283d]/15 hover:bg-[#10283d]/10'
                     }`}
                   >
                     {opt.icon}
@@ -506,9 +506,9 @@ export const ZientziaMachine: React.FC = () => {
 
           {mode === 'hydro' && (
             <label className="block space-y-1.5">
-              <div className="flex items-center justify-between text-xs font-semibold text-white">
+              <div className="flex items-center justify-between text-[14px] font-semibold text-[#10283d]">
                 <span>Caudal del río del valle</span>
-                <span className="font-mono-num text-cyan-300">{riverFlow}% · {hydroKw} kW</span>
+                <span className="font-mono-num text-cyan-800">{riverFlow}% · {hydroKw} kW</span>
               </div>
               <input
                 type="range"
@@ -523,9 +523,9 @@ export const ZientziaMachine: React.FC = () => {
 
           {mode === 'astronomy' && (
             <label className="block space-y-1.5">
-              <div className="flex items-center justify-between text-xs font-semibold text-white">
+              <div className="flex items-center justify-between text-[14px] font-semibold text-[#10283d]">
                 <span>Mueve la Tierra por los meses del año</span>
-                <span className="font-mono-num text-indigo-300">
+                <span className="font-mono-num text-indigo-800">
                   Mes {orbitMonth}/12 · {seasonInfo.name.split(' ')[0]}
                 </span>
               </div>
@@ -541,8 +541,8 @@ export const ZientziaMachine: React.FC = () => {
           )}
         </div>
 
-        <div className="sm:max-w-[260px] flex items-start gap-2 text-xs text-emerald-200 bg-emerald-950/40 border border-emerald-400/25 rounded-lg px-3 py-2.5">
-          <Zap className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
+        <div className="sm:max-w-[260px] flex items-start gap-2 text-[14px] text-emerald-800 bg-emerald-100 border border-emerald-600/60 rounded-lg px-3 py-2.5">
+          <Zap className="w-4 h-4 text-emerald-800 shrink-0 mt-0.5" />
           <span className="leading-snug">{microCaption}</span>
         </div>
       </div>

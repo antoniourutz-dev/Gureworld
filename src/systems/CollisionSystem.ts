@@ -438,6 +438,8 @@ const INTERIOR_COLLIDERS: Record<Exclude<SceneId, 'exterior'>, BoxCollider[]> = 
     { id: 'cab_zientzia', minX: 1.5, maxX: 4.1, minY: 0, maxY: 3.6, minZ: -12.1, maxZ: -9.5 },
     { id: 'cab_natura', minX: 6.5, maxX: 9.1, minY: 0, maxY: 3.6, minZ: -8.9, maxZ: -6.3 },
     { id: 'cab_historia', minX: 10.1, maxX: 12.7, minY: 0, maxY: 3.6, minZ: -3.3, maxZ: -0.7 },
+    // Fun machines, in front, facing whoever comes in
+    ...([['blokeak', -10.4, 3.6], ['zerura', -6.4, 1.4], ['pilota', 6.4, 1.4], ['rallya', 10.4, 3.6]] as const).map(([id, x, z]) => ({ id: 'cab_' + id, minX: x - 1.2, maxX: x + 1.2, minY: 0, maxY: 3.6, minZ: z - 1.2, maxZ: z + 1.2 })),
   ],
   etxea: createInteriorRoomColliders(6.6, 5.6, [
     { id: 'etxea_pedestal', minX: -2.2, maxX: 2.2, minY: 0, maxY: 1.5, minZ: -4.6, maxZ: -3.0 },

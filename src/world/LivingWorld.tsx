@@ -369,6 +369,40 @@ function landscape(id: SceneId, low: boolean, count: number) {
   }
   return groups;
 }
+/** A soft, uneven mound for bushes, crowns and boulders: darker underneath, lighter on top. */
+const mound = (detail: number) => {
+  const g = new T.IcosahedronGeometry(1, detail);
+  const p = g.attributes.position,
+    c = new Float32Array(p.count * 3),
+    v = new T.Vector3();
+  for (let i = 0; i < p.count; i++) {
+    v.fromBufferAttribute(p, i).normalize();
+    const n = Math.sin(v.x * 5.1 + 1) * Math.sin(v.y * 4.7 + 2) * Math.sin(v.z * 5.3) * 0.17 + Math.sin(v.x * 11 + v.y * 9) * Math.sin(v.z * 12 - v.y * 7) * 0.05;
+    p.setXYZ(i, v.x * (1 + n), v.y * (1 + n), v.z * (1 + n));
+    const k = 0.62 + 0.42 * T.MathUtils.smoothstep(v.y, -0.8, 0.9) + n * 0.9;
+    c.set([k, k, k], i * 3);
+  }
+  g.setAttribute('color', new T.BufferAttribute(c, 3));
+  // Shared directions keep the surface smooth across faces.
+  const flat = g.clone();
+  flat.computeVertexNormals();
+  const sum = new Map<string, T.Vector3>();
+  const key = (i: number) => [p.getX(i), p.getY(i), p.getZ(i)].map((x) => x.toFixed(3)).join();
+  for (let i = 0; i < p.count; i++) {
+    const k = key(i);
+    if (!sum.has(k)) sum.set(k, new T.Vector3());
+    sum.get(k)!.add(v.fromBufferAttribute(flat.attributes.normal, i));
+  }
+  for (let i = 0; i < p.count; i++) {
+    const n = sum.get(key(i))!;
+    v.copy(n).normalize();
+    g.attributes.normal.setXYZ(i, v.x, v.y, v.z);
+  }
+  return g;
+};
+const lump = mound(5);
+/** The same shape with fewer faces, for crowns and flower beds on modest devices. */
+export const softLump = mound(3);
 function Layer({ shape, items, shadow }: { shape: Shape; items: Part[]; shadow: T.Texture }) {
   const ref = useRef<T.InstancedMesh>(null);
   useLayoutEffect(() => {
@@ -402,15 +436,17 @@ function Layer({ shape, items, shadow }: { shape: Shape; items: Part[]; shadow: 
         />
       ) : shape === 'ring' ? (
         <torusGeometry args={[1, 0.072, 6, 24]} />
+      ) : shape === 'stone' ? (
+        <primitive object={lump} attach="geometry" dispose={null} />
       ) : (
-        <dodecahedronGeometry args={[1, 0]} />
+        <sphereGeometry args={[1, 10, 8]} />
       )}
       {shape === 'shadow' ? (
         <meshBasicMaterial transparent map={shadow} opacity={0.8} depthWrite={false} />
       ) : shape === 'glint' ? (
         <meshBasicMaterial toneMapped={false} />
       ) : (
-        <meshStandardMaterial roughness={0.73} flatShading={shape !== 'drum'} />
+        <meshStandardMaterial roughness={0.73} flatShading={shape === 'spire'} vertexColors={shape === 'stone'} />
       )}
     </instancedMesh>
   );

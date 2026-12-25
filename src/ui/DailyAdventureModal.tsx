@@ -150,12 +150,12 @@ export const DailyAdventureModal: React.FC<DailyAdventureModalProps> = ({
       role="dialog"
       aria-modal="true"
       aria-label={copy.title}
-      className="fixed inset-0 z-40 bg-slate-950/70 flex items-center justify-center p-4 pointer-events-auto"
+      className="fixed inset-0 z-40 bg-[#041936]/70 flex items-center justify-center p-4 pointer-events-auto"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="storybook-card w-full max-w-xl max-h-[90dvh] overflow-y-auto p-5 sm:p-6 text-[#fff8df] space-y-5">
+      <div className="game-sheet bg-[#fffaf0] rounded-[28px] border-4 border-[#10283d] shadow-2xl w-full max-w-xl max-h-[90dvh] overflow-y-auto p-5 sm:p-6 text-[#10283d] space-y-5">
         {/* Header */}
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
@@ -166,14 +166,14 @@ export const DailyAdventureModal: React.FC<DailyAdventureModalProps> = ({
               <h2 className="font-display text-lg sm:text-xl font-bold leading-tight">
                 {copy.title}
               </h2>
-              <p className="text-xs text-slate-200/85 mt-0.5">{copy.subtitle}</p>
+              <p className="text-[14px] text-[#35495c] mt-0.5">{copy.subtitle}</p>
             </div>
           </div>
           <button
             type="button"
             onClick={onClose}
             aria-label={copy.close}
-            className="p-2 rounded-xl text-slate-300 hover:text-white hover:bg-white/10 transition-colors shrink-0"
+            className="p-2 rounded-xl text-[#35495c] hover:text-[#10283d] hover:bg-[#10283d]/10 transition-colors shrink-0"
           >
             <X className="w-5 h-5" />
           </button>
@@ -181,16 +181,16 @@ export const DailyAdventureModal: React.FC<DailyAdventureModalProps> = ({
 
         {/* Progress strip */}
         <div className="space-y-1.5">
-          <div className="flex items-center justify-between text-xs font-semibold">
-            <span className="inline-flex items-center gap-1.5 text-amber-200 font-mono-num">
-              <Sparkles className="w-3.5 h-3.5 text-amber-300" />
+          <div className="flex items-center justify-between text-[14px] font-semibold">
+            <span className="inline-flex items-center gap-1.5 text-amber-800 font-mono-num">
+              <Sparkles className="w-3.5 h-3.5 text-amber-800" />
               {dateKey} · {completedCount}/{goals.length}
             </span>
-            <span className="text-emerald-300 font-mono-num">
+            <span className="text-emerald-800 font-mono-num">
               {copy.chestsCount}: {gameState.narrative.dailyAdventuresCompleted ?? 0}
             </span>
           </div>
-          <div className="h-2 rounded-full bg-slate-950/60 overflow-hidden border border-amber-100/20">
+          <div className="h-2 rounded-full bg-[#efe4cc] overflow-hidden border border-[#10283d]/15">
             <div
               className="h-full rounded-full bg-gradient-to-r from-emerald-400 via-amber-300 to-rose-300 transition-all duration-500"
               style={{ width: `${Math.max(8, Math.round((completedCount / goals.length) * 100))}%` }}
@@ -207,8 +207,8 @@ export const DailyAdventureModal: React.FC<DailyAdventureModalProps> = ({
                 key={goal.id}
                 className={`rounded-2xl p-3.5 border transition-colors flex items-center justify-between gap-3 ${
                   done
-                    ? 'bg-emerald-500/15 border-emerald-400/50'
-                    : 'bg-slate-950/35 border-amber-100/20 hover:border-amber-200/45'
+                    ? 'bg-emerald-100 border-emerald-600/60'
+                    : 'bg-[#efe4cc] border-[#10283d]/15 hover:border-amber-600/60'
                 }`}
               >
                 <div className="flex items-start gap-3 min-w-0">
@@ -222,20 +222,20 @@ export const DailyAdventureModal: React.FC<DailyAdventureModalProps> = ({
                     {done ? <CheckCircle2 className="w-5 h-5" /> : <Compass className="w-5 h-5" />}
                   </div>
                   <div className="min-w-0">
-                    <div className="font-display text-sm font-bold text-[#fff8df] flex items-center gap-2 flex-wrap">
+                    <div className="font-display text-[16px] font-bold text-[#10283d] flex items-center gap-2 flex-wrap">
                       <span>{goal.title}</span>
-                      <span className="text-[11px] font-mono-num px-1.5 py-0.5 rounded-md bg-white/10 text-amber-200">
+                      <span className="text-[13px] font-mono-num px-1.5 py-0.5 rounded-md bg-[#10283d]/10 text-amber-800">
                         +{goal.rewardXp} XP · +{goal.rewardCoins}
                       </span>
                     </div>
-                    <p className="text-xs text-slate-200/85 mt-0.5 leading-snug">
+                    <p className="text-[14px] text-[#35495c] mt-0.5 leading-snug">
                       {goal.description}
                     </p>
                   </div>
                 </div>
 
                 {done ? (
-                  <span className="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-emerald-400/20 text-emerald-200 text-xs font-bold">
+                  <span className="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-emerald-100 text-emerald-800 text-[14px] font-bold">
                     <CheckCircle2 className="w-3.5 h-3.5" />
                     {copy.completedTag}
                   </span>
@@ -243,7 +243,7 @@ export const DailyAdventureModal: React.FC<DailyAdventureModalProps> = ({
                   <button
                     type="button"
                     onClick={() => onExecuteGoalAction(goal.quickAction)}
-                    className="shrink-0 inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-amber-300 text-slate-950 text-xs font-extrabold hover:brightness-110 transition shadow-sm"
+                    className="shrink-0 inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-amber-300 text-slate-950 text-[14px] font-extrabold hover:brightness-110 transition shadow-sm"
                   >
                     {goal.ctaLabel}
                     <ArrowRight className="w-3.5 h-3.5" />
@@ -259,16 +259,16 @@ export const DailyAdventureModal: React.FC<DailyAdventureModalProps> = ({
           className={`rounded-2xl p-4 border-2 flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
             allDone && !daily.chestClaimed
               ? 'bg-gradient-to-r from-amber-500/25 via-emerald-500/20 to-amber-500/25 border-amber-300'
-              : 'bg-slate-950/35 border-amber-100/20'
+              : 'bg-[#efe4cc] border-[#10283d]/15'
           }`}
         >
           <div className="flex items-center gap-3">
-            <div className="w-11 h-11 rounded-2xl bg-amber-300/20 border border-amber-300/50 flex items-center justify-center text-amber-300 shrink-0">
+            <div className="w-11 h-11 rounded-2xl bg-amber-100 border border-amber-600/60 flex items-center justify-center text-amber-800 shrink-0">
               <Gift className="w-6 h-6" />
             </div>
             <div>
-              <div className="font-display text-sm font-bold text-amber-200">{copy.chestTitle}</div>
-              <p className="text-xs text-slate-200/85 mt-0.5">
+              <div className="font-display text-[16px] font-bold text-amber-800">{copy.chestTitle}</div>
+              <p className="text-[14px] text-[#35495c] mt-0.5">
                 {daily.chestClaimed ? copy.chestClaimed : copy.chestHint}
               </p>
             </div>
@@ -278,7 +278,7 @@ export const DailyAdventureModal: React.FC<DailyAdventureModalProps> = ({
               type="button"
               data-testid="claim-daily-chest"
               onClick={onClaimChest}
-              className="shrink-0 inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-gradient-to-r from-amber-300 to-emerald-300 text-slate-950 text-xs font-extrabold shadow-lg hover:brightness-110 transition"
+              className="shrink-0 inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-gradient-to-r from-amber-300 to-emerald-300 text-slate-950 text-[14px] font-extrabold shadow-lg hover:brightness-110 transition"
             >
               <Coins className="w-4 h-4" />
               {copy.chestClaim}
@@ -287,16 +287,16 @@ export const DailyAdventureModal: React.FC<DailyAdventureModalProps> = ({
         </div>
 
         {/* 3D Biome Wonders Discovery Tracker */}
-        <div className="pt-2 border-t border-amber-100/15 space-y-2">
+        <div className="pt-2 border-t border-[#10283d]/15 space-y-2">
           <div className="flex items-center justify-between gap-2">
             <div>
-              <h3 className="font-display text-sm font-bold text-[#fff8df] flex items-center gap-1.5">
-                <Wind className="w-4 h-4 text-sky-300" />
+              <h3 className="font-display text-[16px] font-bold text-[#10283d] flex items-center gap-1.5">
+                <Wind className="w-4 h-4 text-sky-800" />
                 {copy.toysTitle}
               </h3>
-              <p className="text-[11px] text-slate-300">{copy.toysSubtitle}</p>
+              <p className="text-[13px] text-[#35495c]">{copy.toysSubtitle}</p>
             </div>
-            <span className="font-mono-num text-xs font-bold text-sky-300 shrink-0">
+            <span className="font-mono-num text-[14px] font-bold text-sky-800 shrink-0">
               {solvedToys.length}/4
             </span>
           </div>
@@ -308,10 +308,10 @@ export const DailyAdventureModal: React.FC<DailyAdventureModalProps> = ({
                   key={toy.id}
                   type="button"
                   onClick={() => onTravelDistrict(toy.districtId)}
-                  className={`flex items-center justify-between gap-2 px-3 py-2 rounded-xl border text-left text-xs font-semibold transition ${
+                  className={`flex items-center justify-between gap-2 px-3 py-2 rounded-xl border text-left text-[14px] font-semibold transition ${
                     solved
-                      ? 'bg-emerald-500/15 border-emerald-400/50 text-emerald-100'
-                      : 'bg-white/5 border-white/10 text-slate-200 hover:bg-white/10'
+                      ? 'bg-emerald-100 border-emerald-600/60 text-emerald-800'
+                      : 'bg-[#10283d]/5 border-[#10283d]/15 text-[#35495c] hover:bg-[#10283d]/10'
                   }`}
                 >
                   <span className="truncate flex items-center gap-1.5">
@@ -322,7 +322,7 @@ export const DailyAdventureModal: React.FC<DailyAdventureModalProps> = ({
                     {toy.label[language]}
                   </span>
                   {solved ? (
-                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-300 shrink-0" />
+                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-800 shrink-0" />
                   ) : (
                     <ArrowRight className="w-3 h-3 opacity-65 shrink-0" />
                   )}

@@ -1,3 +1,4 @@
+import '../workshop/workshop.css';
 import { Apply } from '../workshop/Apply';
 import React, { useEffect, useState } from 'react';
 import { ArrowRight, BookOpen, CheckCircle2, FlaskConical, X } from 'lucide-react';
@@ -30,7 +31,7 @@ const META: Record<
   }
 > = {
   zientzia: {
-    accentClass: 'text-cyan-400',
+    accentClass: 'text-cyan-800',
     copy: {
       es: {
         kicker: 'Zientzia Gunea · Enseñanza Interactiva',
@@ -50,7 +51,7 @@ const META: Record<
     },
   },
   doinu: {
-    accentClass: 'text-amber-400',
+    accentClass: 'text-amber-800',
     copy: {
       es: {
         kicker: 'Doinu · Casa de la Música',
@@ -70,7 +71,7 @@ const META: Record<
     },
   },
   ku: {
-    accentClass: 'text-sky-400',
+    accentClass: 'text-sky-800',
     copy: {
       es: {
         kicker: 'Ku · Matematikaren Akademia',
@@ -90,7 +91,7 @@ const META: Record<
     },
   },
   bira: {
-    accentClass: 'text-emerald-400',
+    accentClass: 'text-emerald-800',
     copy: {
       es: {
         kicker: 'Bira · Euskararen Akademia',
@@ -110,7 +111,7 @@ const META: Record<
     },
   },
   natura: {
-    accentClass: 'text-emerald-400',
+    accentClass: 'text-emerald-800',
     copy: {
       es: {
         kicker: 'Natura · Valle de la Biosfera',
@@ -130,7 +131,7 @@ const META: Record<
     },
   },
   historia: {
-    accentClass: 'text-amber-400',
+    accentClass: 'text-amber-800',
     copy: {
       es: {
         kicker: 'Historia · Ciudadela del Tiempo',
@@ -176,13 +177,13 @@ export const InteractiveExplainerModal: React.FC<InteractiveExplainerModalProps>
       style={{ backgroundColor: 'rgba(8, 14, 21, 0.84)' }}
     >
       <div
-        className="w-full max-w-3xl max-h-[90vh] overflow-y-auto ikasi-scroll rounded-2xl border border-white/15 shadow-2xl text-slate-100 p-6 space-y-5"
-        style={{ backgroundColor: '#131f2a' }}
+        className="w-full max-w-3xl max-h-[90vh] overflow-y-auto ikasi-scroll rounded-[28px] border-4 border-[#10283d] shadow-2xl game-sheet text-[#35495c] p-6 space-y-5"
+        style={{ backgroundColor: '#fffaf0' }}
       >
-        <div className="flex items-start justify-between gap-4 border-b border-white/10 pb-4">
+        <div className="flex items-start justify-between gap-4 border-b border-[#10283d]/15 pb-4">
           <div>
-            <p className={`text-xs font-semibold ${entry.accentClass}`}>{info.kicker}</p>
-            <h2 className="text-2xl font-bold text-white mt-0.5">{info.title}</h2>
+            <p className={`text-[14px] font-semibold ${entry.accentClass}`}>{info.kicker}</p>
+            <h2 className="text-2xl font-bold text-[#10283d] mt-0.5">{info.title}</h2>
           </div>
           <button
             type="button"
@@ -190,7 +191,7 @@ export const InteractiveExplainerModal: React.FC<InteractiveExplainerModalProps>
               AudioManager.playUiClick();
               onClose();
             }}
-            className="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 transition-colors"
+            className="p-2 rounded-lg text-[#536575] hover:text-[#10283d] hover:bg-[#10283d]/10 transition-colors"
             aria-label={ui.closeLabel}
           >
             <X className="w-5 h-5" />
@@ -198,17 +199,17 @@ export const InteractiveExplainerModal: React.FC<InteractiveExplainerModalProps>
         </div>
 
         {/* Clean 2-Mode Switch: Interactive Machine vs Hands-On Practical Lab */}
-        <div className="grid grid-cols-2 gap-2 p-1 rounded-xl bg-[#0c151e] border border-white/10">
+        <div className="grid grid-cols-2 gap-2 p-1 rounded-xl bg-[#fbf1da] border border-[#10283d]/15">
           <button
             type="button"
             onClick={() => {
               AudioManager.playUiClick();
               setMode('machine');
             }}
-            className={`py-2 px-3 rounded-lg text-xs font-bold inline-flex items-center justify-center gap-2 transition-colors ${
+            className={`py-2 px-3 rounded-lg text-[14px] font-bold inline-flex items-center justify-center gap-2 transition-colors ${
               mode === 'machine'
                 ? 'bg-[#2ea873] text-slate-950'
-                : 'text-slate-300 hover:text-white hover:bg-white/5'
+                : 'text-[#35495c] hover:text-[#10283d] hover:bg-[#10283d]/5'
             }`}
           >
             <BookOpen className="w-4 h-4" />
@@ -224,10 +225,10 @@ export const InteractiveExplainerModal: React.FC<InteractiveExplainerModalProps>
               AudioManager.playUiClick();
               setMode('lab');
             }}
-            className={`py-2 px-3 rounded-lg text-xs font-bold inline-flex items-center justify-center gap-2 transition-colors ${
+            className={`py-2 px-3 rounded-lg text-[14px] font-bold inline-flex items-center justify-center gap-2 transition-colors ${
               mode === 'lab'
                 ? 'bg-sky-400 text-slate-950'
-                : 'text-slate-300 hover:text-white hover:bg-white/5'
+                : 'text-[#35495c] hover:text-[#10283d] hover:bg-[#10283d]/5'
             }`}
           >
             <FlaskConical className="w-4 h-4" />
@@ -259,14 +260,14 @@ export const InteractiveExplainerModal: React.FC<InteractiveExplainerModalProps>
         )}
 
         <Apply key={mode} id={academyId} lang={language}/>
-        <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-white/10">
+        <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-[#10283d]/15">
           <button
             type="button"
             onClick={() => {
               AudioManager.playUiClick();
               onClose();
             }}
-            className="px-4 py-2 rounded-lg border border-white/15 text-xs font-semibold text-slate-200 hover:bg-white/10 transition-colors"
+            className="px-4 py-2 rounded-lg border border-[#10283d]/15 text-[14px] font-semibold text-[#35495c] hover:bg-[#10283d]/10 transition-colors"
           >
             {ui.backToWorld}
           </button>
@@ -278,7 +279,7 @@ export const InteractiveExplainerModal: React.FC<InteractiveExplainerModalProps>
                 AudioManager.playUiClick();
                 onLaunchActivity(academyId);
               }}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#2ea873] hover:bg-[#38bd83] text-slate-950 font-semibold text-xs transition-colors"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#2ea873] hover:bg-[#38bd83] text-slate-950 font-semibold text-[14px] transition-colors"
             >
               {info.ctaLabel}
               <ArrowRight className="w-4 h-4" />

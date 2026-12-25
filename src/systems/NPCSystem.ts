@@ -455,17 +455,17 @@ export class NPCSystem {
             language === 'eu'
               ? done
                 ? [
-                    'Ikaragarria! Behatoki Kosmikoak 5 gune ditu: Energia Garbiaren Laborategia, Makina Interaktiboa, Kosmosaren Esploratzailea, Eguzki Planetarioa eta 24h Sare Adimenduna.',
+                    'Ikaragarria! Behatoki Kosmikoak 5 gune ditu: Energia Garbiaren Laborategia, Makina Interaktiboa, Espazioko jauzia, Eguzki Planetarioa eta 24h Sare Adimenduna.',
                     'Bisitatu hego-mendebaldeko teleskopioa planetak eta ilargi-faseak ordenatzeko, eta hego-ekialdeko bateria dorrea!',
                   ]
                 : [
                     'Ongi etorri Zientziako Behatoki Kosmikora! Hemen Astronomia eta Energia Berriztagarriak esploratzen ditugu.',
-                    '5 gune dituzu: Energia Simulatzailea iparraldean, Makina Interaktiboa ekialdean, Kosmosaren Erronka mendebaldean, Planetarioa hego-mendebaldean eta 24h Sarea hego-ekialdean.',
+                    '5 gune dituzu: Energia Simulatzailea iparraldean, Makina Interaktiboa ekialdean, Espazioko jauzia mendebaldean, Planetarioa hego-mendebaldean eta 24h Sarea hego-ekialdean.',
                   ]
               : language === 'en'
                 ? done
                   ? [
-                      'Amazing work! The Cosmic Observatory features 5 stations: Clean Energy Lab, Interactive Machine, Cosmos Explorer, Solar Planetarium, and 24h Smart Grid.',
+                      'Amazing work! The Cosmic Observatory features 5 stations: Clean Energy Lab, Interactive Machine, Space Leap, Solar Planetarium, and 24h Smart Grid.',
                       'Try the southwest telescope for planets & moon phases, and the southeast battery tower to balance a full 24-hour energy day!',
                     ]
                   : [
@@ -575,11 +575,11 @@ export class NPCSystem {
                 : done
                   ? [
                       '¡Magnífico trabajo, Cronista del Tiempo! Has conectado las 5 grandes edades de la humanidad.',
-                      'Vuelve a explorar la Máquina de las Eras al este o supera tu récord en Detective de Reliquias al oeste.',
+                      'Vuelve a explorar la Máquina de las Eras al este o supera tu récord en Saltos en el tiempo al oeste.',
                     ]
                   : [
                       '¡Bienvenido a la Ciudadela del Tiempo! Aquí recorrerás desde las cuevas de Santimamiñe y Roma hasta la Edad Contemporánea.',
-                      'Al norte te espera el Telar del Tiempo (cronología), al este la Máquina de las Eras y al oeste el juego Detective de Reliquias.',
+                      'Al norte te espera el Telar del Tiempo (cronología), al este la Máquina de las Eras y al oeste el juego Saltos en el tiempo.',
                     ],
           actionLabel:
             language === 'eu'
@@ -605,16 +605,16 @@ export class NPCSystem {
             language === 'eu'
               ? done
                 ? [
-                    'Ingeniaritza bikaina! Ez galdu mendebaldeko Kalkulu Dorrea edo ekialdeko Benetako Bizitzako Matematikak.',
+                    'Ingeniaritza bikaina! Ez galdu mendebaldeko «Kalkulua jauzika» jokoa edo ekialdeko Benetako Bizitzako Matematikak.',
                   ]
                 : [
                     'Ongi etorri Kuren Artxipelago Geometrikora. Hemen matematikak zeruan flotatzen dute kristalen eta zubien artean.',
-                    '3 gune dituzu: Zubi Matematikoa iparraldean, Kalkulu Dorrea mendebaldean eta Benetako Mates Makina ekialdean.',
+                    '3 gune dituzu: Zubi Matematikoa iparraldean, «Kalkulua jauzika» mendebaldean eta Benetako Mates Makina ekialdean.',
                   ]
               : language === 'en'
                 ? done
                   ? [
-                      'Brilliant engineering! Don’t miss the Lightning Calculation Tower to the west or the Real-World Math Machine to the east.',
+                      'Brilliant engineering! Don’t miss Leap and Count to the west or the Real-World Math Machine to the east.',
                     ]
                   : [
                       'Welcome to Ku’s Geometric Archipelago, where mathematics floats in the sky among crystals and bridges.',
@@ -622,7 +622,7 @@ export class NPCSystem {
                     ]
                 : done
                   ? [
-                      '¡Gran ingeniería! No te pierdas la Torre de Cálculo Relámpago al oeste de la isla ni la Máquina de Mates Reales al este.',
+                      '¡Gran ingeniería! No te pierdas el juego Cálculo a saltos al oeste de la isla ni la Máquina de Mates Reales al este.',
                     ]
                   : [
                       'Ongi etorri al Archipiélago Geométrico de Ku. Aquí las matemáticas flotan en el cielo entre cristales y puentes.',
@@ -652,28 +652,28 @@ export class NPCSystem {
             language === 'eu'
               ? done
                 ? [
-                    'Zein belarri fina! Probatu orain Belarri Sinfonikoa jokoa mendebaldean edo sortu melodiak Partitura Makinan.',
+                    'Zein belarri fina! Probatu orain «Belarri jauzilaria» jokoa mendebaldean edo sortu melodiak Partitura Makinan.',
                   ]
                 : [
                     'Kaixo artista! Doinuren Uharte Sinfonikoetara iritsi zara, urrezko hodeien gaineko anfiteatro irekira.',
-                    'Esploratu erdiko Piano Erraldoia, ekialdeko Partitura Makina eta mendebaldeko Belarri Sinfonikoa.',
+                    'Esploratu erdiko Piano Erraldoia, ekialdeko Partitura Makina eta mendebaldeko «Belarri jauzilaria» jokoa.',
                   ]
               : language === 'en'
                 ? done
                   ? [
-                      'What a sharp musical ear! Try Symphonic Ear to the west or compose melodies on the Sheet Music Machine to the east.',
+                      'What a sharp musical ear! Try Leaping Ears to the west or compose melodies on the Sheet Music Machine to the east.',
                     ]
                   : [
                       'Hello artist! You have reached Doinu’s Symphonic Isles, a sunlit amphitheater floating above golden clouds.',
-                      'Explore the Giant Piano (North), the Sheet Music & Instruments Machine (East), and Symphonic Ear (West).',
+                      'Explore the Giant Piano (North), the Sheet Music & Instruments Machine (East), and Leaping Ears (West).',
                     ]
                 : done
                   ? [
-                      '¡Qué oído tan fino! Prueba ahora el juego de Oído Sinfónico al oeste del anfiteatro o crea melodías en la Máquina de Partituras.',
+                      '¡Qué oído tan fino! Prueba ahora el juego de Oído saltarín al oeste del anfiteatro o crea melodías en la Máquina de Partituras.',
                     ]
                   : [
                       'Kaixo, artista. Has llegado a las Islas Sinfónicas de Doinu, un anfiteatro abierto sobre nubes doradas.',
-                      'Explora el Piano Gigante central, la Máquina de Partituras al este y el juego de Oído Sinfónico al oeste.',
+                      'Explora el Piano Gigante central, la Máquina de Partituras al este y el juego de Oído saltarín al oeste.',
                     ],
           actionLabel:
             language === 'eu'
@@ -699,16 +699,16 @@ export class NPCSystem {
             language === 'eu'
               ? done
                 ? [
-                    'Zorionak! Probatu orain mendebaldeko Euskarazko Memoria Magikoa edo bizi berriro Mari eta Basajaunen istorioak ekialdean.',
+                    'Zorionak! Probatu orain mendebaldeko «Hitzak hodei gainean» jokoa edo bizi berriro Mari eta Basajaunen istorioak ekialdean.',
                   ]
                 : [
                     'Ongi etorri Birako Kondairaren Basora, Euskal Herriko mendi magikoetan inspiratuta.',
-                    'Hemen esaldiak eraiki ditzakezu iparraldeko monolitoan, Euskal Mitologiaren Antzokia ikusi ekialdean eta Memoria Magikoan jokatu mendebaldean.',
+                    'Hemen esaldiak eraiki ditzakezu iparraldeko monolitoan, Euskal Mitologiaren Antzokia ikusi ekialdean eta «Hitzak hodei gainean» jokatu mendebaldean.',
                   ]
               : language === 'en'
                 ? done
                   ? [
-                      'Zorionak! Try the Magic Basque Memory game to the west or relive the myths of Mari and Basajaun to the east.',
+                      'Zorionak! Try the Words on Clouds game to the west or relive the myths of Mari and Basajaun to the east.',
                     ]
                   : [
                       'Welcome to Bira’s Forest of Legends, inspired by the enchanted mountains of the Basque Country.',
@@ -716,11 +716,11 @@ export class NPCSystem {
                     ]
                 : done
                   ? [
-                      '¡Zorionak! Prueba ahora el juego de Memoria Mágica en Euskera al oeste del claro o revive las historias de Mari y Basajaun al este.',
+                      '¡Zorionak! Prueba ahora el juego de Palabras sobre nubes al oeste del claro o revive las historias de Mari y Basajaun al este.',
                     ]
                   : [
                       'Ongi etorri al Bosque de las Leyendas de Bira, inspirado en los montes mágicos de Euskal Herria.',
-                      'Aquí puedes construir frases en el monolito central, ver el Teatro de Mitología Vasca al este y jugar a Memoria Mágica en Euskera al oeste.',
+                      'Aquí puedes construir frases en el monolito central, ver el Teatro de Mitología Vasca al este y jugar a Palabras sobre nubes al oeste.',
                     ],
           actionLabel:
             language === 'eu'

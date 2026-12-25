@@ -180,16 +180,16 @@ export const BiraMythologyMachine: React.FC = () => {
   return (
     <div className="space-y-4">
       {/* Story selector */}
-      <div className="flex flex-wrap items-center gap-1.5 p-1 rounded-xl bg-[#0b151e] border border-white/10">
+      <div className="flex flex-wrap items-center gap-1.5 p-1 rounded-xl bg-[#fbf1da] border border-[#10283d]/15">
         {MYTH_STORIES.map((st, idx) => (
           <button
             key={st.id}
             type="button"
             onClick={() => selectStory(idx)}
-            className={`flex-1 min-w-[140px] px-3 py-2 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap ${
+            className={`flex-1 min-w-[140px] px-3 py-2 rounded-lg text-[14px] font-semibold transition-colors whitespace-nowrap ${
               storyIdx === idx
                 ? 'bg-emerald-400 text-slate-950'
-                : 'text-slate-300 hover:bg-white/10'
+                : 'text-[#35495c] hover:bg-[#10283d]/10'
             }`}
           >
             {st.title}
@@ -198,15 +198,15 @@ export const BiraMythologyMachine: React.FC = () => {
       </div>
 
       {/* Illustrated Scene Canvas */}
-      <div className="rounded-xl border border-white/10 bg-[#0b151e] overflow-hidden">
+      <div className="rounded-xl border border-[#10283d]/15 bg-[#fbf1da] overflow-hidden">
         <MythArtwork story={storyIdx} page={slideIdx} title={slide.headline} />
-        <div className="p-4 space-y-3 border-t border-white/10">
+        <div className="p-4 space-y-3 border-t border-[#10283d]/15">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <div className="text-xs text-emerald-400 font-semibold">
+              <div className="text-[14px] text-emerald-800 font-semibold">
                 {story.title} · Escena {slideIdx + 1}/{story.slides.length}
               </div>
-              <h3 className="text-lg font-bold text-white mt-0.5">{slide.headline}</h3>
+              <h3 className="text-lg font-bold text-[#10283d] mt-0.5">{slide.headline}</h3>
             </div>
 
             <div className="flex items-center gap-1.5">
@@ -217,7 +217,7 @@ export const BiraMythologyMachine: React.FC = () => {
                   AudioManager.playUiClick();
                   setSlideIdx((i) => Math.max(0, i - 1));
                 }}
-                className="p-2 rounded-lg border border-white/15 text-slate-200 hover:bg-white/10 disabled:opacity-35"
+                className="p-2 rounded-lg border border-[#10283d]/15 text-[#35495c] hover:bg-[#10283d]/10 disabled:opacity-35"
                 aria-label="Escena anterior"
               >
                 <ChevronLeft className="w-4 h-4" />
@@ -229,7 +229,7 @@ export const BiraMythologyMachine: React.FC = () => {
                   AudioManager.playUiClick();
                   setSlideIdx((i) => Math.min(story.slides.length - 1, i + 1));
                 }}
-                className="p-2 rounded-lg border border-white/15 text-slate-200 hover:bg-white/10 disabled:opacity-35"
+                className="p-2 rounded-lg border border-[#10283d]/15 text-[#35495c] hover:bg-[#10283d]/10 disabled:opacity-35"
                 aria-label="Siguiente escena"
               >
                 <ChevronRight className="w-4 h-4" />
@@ -237,11 +237,11 @@ export const BiraMythologyMachine: React.FC = () => {
             </div>
           </div>
 
-          <p className="text-sm text-slate-200 leading-relaxed">{slide.caption}</p>
+          <p className="text-[16px] text-[#35495c] leading-relaxed">{slide.caption}</p>
 
           {/* Clickable Euskera Magic Words */}
           <div className="flex flex-wrap items-center gap-2 pt-1">
-            <span className="text-xs text-slate-400">Pulsa las palabras en euskera:</span>
+            <span className="text-[14px] text-[#536575]">Pulsa las palabras en euskera:</span>
             {slide.words.map((w) => {
               const isOpen = revealedWords.includes(w.eu);
               return (
@@ -249,15 +249,15 @@ export const BiraMythologyMachine: React.FC = () => {
                   key={w.eu}
                   type="button"
                   onClick={() => toggleWord(w.eu)}
-                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-semibold transition-colors ${
+                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-[14px] font-semibold transition-colors ${
                     isOpen
-                      ? 'bg-emerald-500/20 border-emerald-400 text-emerald-200'
-                      : 'bg-[#142534] border-white/15 text-white hover:border-emerald-400/60'
+                      ? 'bg-emerald-100 border-emerald-400 text-emerald-800'
+                      : 'bg-white border-[#10283d]/15 text-[#10283d] hover:border-emerald-600/60'
                   }`}
                 >
-                  <Volume2 className="w-3.5 h-3.5 text-emerald-300" />
+                  <Volume2 className="w-3.5 h-3.5 text-emerald-800" />
                   <span>{w.eu}</span>
-                  {isOpen && <span className="text-amber-300">= {w.es}</span>}
+                  {isOpen && <span className="text-amber-800">= {w.es}</span>}
                 </button>
               );
             })}
@@ -267,8 +267,8 @@ export const BiraMythologyMachine: React.FC = () => {
 
       {/* Quick 1-Tap Mythology Check on Last Slide */}
       {slideIdx === story.slides.length - 1 && (
-        <div className="rounded-xl border border-emerald-400/30 bg-[#0d1c24] p-4 space-y-2.5">
-          <div className="flex items-center gap-2 text-xs font-semibold text-emerald-300">
+        <div className="rounded-xl border border-emerald-600/60 bg-white p-4 space-y-2.5">
+          <div className="flex items-center gap-2 text-[14px] font-semibold text-emerald-800">
             <Sparkles className="w-4 h-4" />
             <span>Mini-reto de la leyenda: {story.quizPrompt}</span>
           </div>
@@ -286,7 +286,7 @@ export const BiraMythologyMachine: React.FC = () => {
                     setQuizFeedback('wrong');
                   }
                 }}
-                className="px-3.5 py-2 rounded-lg border border-white/15 bg-[#132533] hover:border-emerald-400 text-xs font-semibold text-white transition-colors"
+                className="px-3.5 py-2 rounded-lg border border-[#10283d]/15 bg-white hover:border-emerald-400 text-[14px] font-semibold text-[#10283d] transition-colors"
               >
                 {opt.label}
               </button>
@@ -294,8 +294,8 @@ export const BiraMythologyMachine: React.FC = () => {
           </div>
           {quizFeedback && (
             <div
-              className={`text-xs font-semibold ${
-                quizFeedback === 'correct' ? 'text-emerald-300' : 'text-amber-300'
+              className={`text-[14px] font-semibold ${
+                quizFeedback === 'correct' ? 'text-emerald-800' : 'text-amber-800'
               }`}
             >
               {quizFeedback === 'correct'

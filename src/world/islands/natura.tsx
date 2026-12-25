@@ -219,18 +219,6 @@ export default function Realm({
         <mesh position={[0, 5.2, 0]} material={mats.darkOak} castShadow>
           <cylinderGeometry args={[1.45, 2.45, 10.6, 10]} />
         </mesh>
-        <mesh position={[0, 10.8, 0]} material={mats.oakLeaf} castShadow>
-          <dodecahedronGeometry args={[6.4, 1]} />
-        </mesh>
-        <mesh position={[-4.5, 9.2, 1.4]} material={mats.oakLeafLight} castShadow>
-          <dodecahedronGeometry args={[4.1, 1]} />
-        </mesh>
-        <mesh position={[4.6, 9.4, 1.2]} material={mats.oakLeafLight} castShadow>
-          <dodecahedronGeometry args={[4.2, 1]} />
-        </mesh>
-        <mesh position={[0, 13.8, -0.8]} material={mats.oakLeafLight}>
-          <dodecahedronGeometry args={[3.6, 1]} />
-        </mesh>
       </group>
       <group ref={heroLandmarkRef} position={[0, 11.2, -25.5]}>
         <mesh position={[0, 5.6, 0]} material={mats.emeraldGlow}>
@@ -246,12 +234,6 @@ export default function Realm({
         <group key={`natura-tree-${idx}`} position={[tree.x, 0, tree.z]} scale={tree.scale}>
           <mesh position={[0, 2.2, 0]} material={mats.warmOak} castShadow>
             <cylinderGeometry args={[0.42, 0.65, 4.4, 8]} />
-          </mesh>
-          <mesh position={[0, 5.1, 0]} material={idx % 2 === 0 ? mats.oakLeafLight : mats.oakLeaf} castShadow>
-            <dodecahedronGeometry args={[2.55, 1]} />
-          </mesh>
-          <mesh position={[1.15, 4.2, 0.55]} material={mats.oakLeafLight}>
-            <dodecahedronGeometry args={[1.55, 0]} />
           </mesh>
           {/* Wildflower bush at base */}
           <mesh position={[-0.9, 0.45, 0.9]} material={idx % 2 === 0 ? mats.blossomPink : mats.blossomGold}>

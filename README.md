@@ -57,3 +57,19 @@ Cada mundo tiene un juego 3D con tres niveles, y el valle tiene el Correo.
 - `games/`: una escena por juego. `Kit.tsx` reúne cielo, plataforma, etiquetas y efectos; `models.ts`, los modelos.
 - `stage.ts`: suelo, paredes y cámara de la plataforma. Mientras está activa sustituye a las colisiones del mundo.
 - `progress.ts`: estrellas, premios y fallos recientes. Los fallos vuelven a salir al empezar la siguiente partida.
+
+Tres familias amplían los ocho grandes juegos y comparten su base:
+
+- **A saltos** (`games/Jauzi.tsx`, `logic/jauzi.ts`): uno por mundo, tres niveles. Mates, música, euskera e inglés se generan; ciencias, naturaleza, historia y arte salen de `logic/facts.ts`.
+- **Viajes** (`games/Bidaia.tsx`, `logic/journeys.ts`): Egipto, la ciudad de las máquinas y el jardín de la vida. Se abren con dos niveles del gran juego de su mundo. Otro destino es otra entrada de datos con siete lugares, dos tandas de preguntas y tres procesos que ordenar.
+- **¿Quién lo pintó?** (`games/Artistak.tsx`, `paintings.ts`): cuadros originales que imitan la forma de trabajar de cada artista. No hay reproducciones.
+
+## Recreativa y premios
+
+`src/fun` tiene cuatro juegos solo para divertirse. Cada uno se abre al superar 2, 4, 7 y 10 niveles, y cada partida cuesta una ficha. Superar un nivel da dos fichas.
+
+`src/systems/wardrobe.ts` reúne los peinados y complementos. No se compran: cada uno pide un número de niveles o tres estrellas en un juego.
+
+## Personajes (`src/figure`)
+
+`mesh.ts` crea el cuerpo con huesos, `head.ts` la cara y el pelo, `rig.ts` lo anima todo y `brain.ts` decide qué hace cada vecino. `brain.ts` no dibuja nada y se prueba sin navegador.

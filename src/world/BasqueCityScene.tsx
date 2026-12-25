@@ -1,4 +1,6 @@
+import { Villagers } from './Villagers';
 import { Village, FountainSong, PlazaPaving } from './Village';
+import { softLump } from './LivingWorld';
 import { Blossoms, Grass, Leaves, Peaks, WallShade, crowns, useGroundMaterial } from './Nature';
 import { Flock, Sparks } from './Life';
 import { Quarters } from './Quarters';
@@ -163,6 +165,9 @@ function seededRandom(seed: number): () => number {
 function isClearOfStructures(x: number, z: number, margin = 3): boolean {
   return Math.abs(x - riverCenterX(z)) > 7.8 && clearance(x, z) > margin;
 }
+
+const crownLow = softLump.clone().scale(1.95, 1.75, 1.95),
+  crownTop = softLump.clone().rotateY(1.2).scale(1.5, 1.3, 1.5);
 
 export const BasqueCityScene: React.FC<BasqueCitySceneProps> = ({
   lush,
@@ -373,6 +378,7 @@ export const BasqueCityScene: React.FC<BasqueCitySceneProps> = ({
           color: '#ffffff',
           roughness: 0.82,
           metalness: 0.02,
+          vertexColors: true,
         });
         m.userData.windTime = { value: 0 };
         m.onBeforeCompile = (shader) => {
@@ -964,11 +970,11 @@ export const BasqueCityScene: React.FC<BasqueCitySceneProps> = ({
               <boxGeometry args={[2.4, 0.68, 0.95]} />
             </mesh>
             <mesh position={[-0.55, 0.88, -1.2]}>
-              <dodecahedronGeometry args={[0.45, 0]} />
+              <sphereGeometry args={[0.45, 16, 12]} />
               <meshStandardMaterial color="#3d8a52" roughness={0.82} />
             </mesh>
             <mesh position={[0.55, 0.84, -1.2]}>
-              <dodecahedronGeometry args={[0.4, 0]} />
+              <sphereGeometry args={[0.4, 16, 12]} />
               <meshStandardMaterial color="#4e9e56" roughness={0.82} />
             </mesh>
           </group>
@@ -1439,7 +1445,7 @@ export const BasqueCityScene: React.FC<BasqueCitySceneProps> = ({
         castShadow
         receiveShadow
       >
-        <dodecahedronGeometry args={[1.95, 1]} />
+        <primitive object={crownLow} attach="geometry" dispose={null} />
       </instancedMesh>
       <instancedMesh
         ref={canopyTopInstRef}
@@ -1447,7 +1453,7 @@ export const BasqueCityScene: React.FC<BasqueCitySceneProps> = ({
         material={mats.foliage}
         castShadow
       >
-        <dodecahedronGeometry args={[1.45, 1]} />
+        <primitive object={crownTop} attach="geometry" dispose={null} />
       </instancedMesh>
         </>
       )}
@@ -1458,7 +1464,7 @@ export const BasqueCityScene: React.FC<BasqueCitySceneProps> = ({
         castShadow
         receiveShadow
       >
-        <dodecahedronGeometry args={[1.0, 0]} />
+        <primitive object={softLump} attach="geometry" dispose={null} />
       </instancedMesh>
 <Blossoms count={flowerCount * 5} />
 
@@ -1576,6 +1582,7 @@ export const BasqueCityScene: React.FC<BasqueCitySceneProps> = ({
       {exteriorNPCs.map((npc) => (
         <NPCMesh key={npc.id} npc={npc} runtimeRef={runtimeRef} contactShadowTex={textures.contactShadow} />
       ))}
+      <Villagers rt={runtimeRef} shadow={textures.contactShadow} count={lush === 0 ? 3 : 6} />
 
       {/* ================================================================
           DIEGETIC SKY BEACON & GROUND TARGET FOR ACTIVE QUEST OBJECTIVE

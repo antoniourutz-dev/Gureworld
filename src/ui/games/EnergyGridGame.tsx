@@ -261,20 +261,20 @@ export const EnergyGridGame: React.FC<EnergyGridGameProps> = ({ onClose, onCompl
       style={{ backgroundColor: 'rgba(6, 11, 20, 0.84)' }}
     >
       <div
-        className="w-full max-w-3xl max-h-[90vh] flex flex-col rounded-2xl border border-emerald-400/25 shadow-2xl overflow-hidden text-slate-100"
-        style={{ backgroundColor: '#0f1b26' }}
+        className="w-full max-w-3xl max-h-[90vh] flex flex-col rounded-[28px] border-4 border-[#10283d] shadow-2xl game-sheet overflow-hidden text-[#35495c]"
+        style={{ backgroundColor: '#fffaf0' }}
       >
         {/* Header */}
-        <div className="px-5 py-4 border-b border-white/10 bg-[#0a131c] flex items-center justify-between gap-3">
+        <div className="px-5 py-4 border-b border-[#10283d]/15 bg-[#fbf1da] flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
-            <div className="w-10 h-10 rounded-xl bg-emerald-400/20 border border-emerald-400/45 flex items-center justify-center text-emerald-300 shrink-0">
+            <div className="w-10 h-10 rounded-xl bg-emerald-100 border border-emerald-600/60 flex items-center justify-center text-emerald-800 shrink-0">
               <Zap className="w-5 h-5" />
             </div>
             <div className="min-w-0">
-              <div className="text-xs font-medium text-emerald-300">
+              <div className="text-[14px] font-medium text-emerald-800">
                 Observatorio Cósmico · Simulador de red eléctrica
               </div>
-              <h2 className="text-lg font-bold text-white truncate">
+              <h2 className="text-lg font-bold text-[#10283d] truncate">
                 Red Eléctrica Inteligente y Baterías Limpias
               </h2>
             </div>
@@ -282,7 +282,7 @@ export const EnergyGridGame: React.FC<EnergyGridGameProps> = ({ onClose, onCompl
           <button
             type="button"
             onClick={onClose}
-            className="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 transition-colors shrink-0"
+            className="p-2 rounded-lg text-[#536575] hover:text-[#10283d] hover:bg-[#10283d]/10 transition-colors shrink-0"
             aria-label="Cerrar juego de red eléctrica"
           >
             <X className="w-5 h-5" />
@@ -290,18 +290,18 @@ export const EnergyGridGame: React.FC<EnergyGridGameProps> = ({ onClose, onCompl
         </div>
 
         {/* Shift Progress Bar */}
-        <div className="px-5 py-2.5 bg-[#0c1620] border-b border-white/10 flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2 text-xs font-semibold text-white">
-            {shift.weatherIcon === 'sun' && <Sun className="w-4 h-4 text-amber-300" />}
-            {shift.weatherIcon === 'cloud' && <Cloud className="w-4 h-4 text-slate-300" />}
-            {shift.weatherIcon === 'rain' && <CloudRain className="w-4 h-4 text-sky-300" />}
-            {shift.weatherIcon === 'night' && <Moon className="w-4 h-4 text-indigo-300" />}
+        <div className="px-5 py-2.5 bg-[#fbf1da] border-b border-[#10283d]/15 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2 text-[14px] font-semibold text-[#10283d]">
+            {shift.weatherIcon === 'sun' && <Sun className="w-4 h-4 text-amber-800" />}
+            {shift.weatherIcon === 'cloud' && <Cloud className="w-4 h-4 text-[#35495c]" />}
+            {shift.weatherIcon === 'rain' && <CloudRain className="w-4 h-4 text-sky-800" />}
+            {shift.weatherIcon === 'night' && <Moon className="w-4 h-4 text-indigo-800" />}
             <span>{shift.timeLabel}</span>
-            <span className="text-slate-400">· {shift.weatherLabel}</span>
+            <span className="text-[#536575]">· {shift.weatherLabel}</span>
           </div>
-          <div className="flex items-center gap-3 text-xs font-mono-num">
-            <span className="text-emerald-300">Batería: {batteryStored}/60 kWh</span>
-            <span className="text-slate-400">
+          <div className="flex items-center gap-3 text-[14px] font-mono-num">
+            <span className="text-emerald-800">Batería: {batteryStored}/60 kWh</span>
+            <span className="text-[#536575]">
               Turno {shiftIdx + 1}/{DAY_SHIFTS.length}
             </span>
           </div>
@@ -315,21 +315,21 @@ export const EnergyGridGame: React.FC<EnergyGridGameProps> = ({ onClose, onCompl
                 <CheckCircle2 className="w-9 h-9" />
               </div>
               <div>
-                <h3 className="text-2xl font-bold text-white">¡Cinco turnos de energía limpia!</h3>
-                <p className="text-sm text-slate-300 mt-1">
+                <h3 className="text-2xl font-bold text-[#10283d]">¡Cinco turnos de energía limpia!</h3>
+                <p className="text-[16px] text-[#35495c] mt-1">
                   Has cubierto la demanda en las cinco franjas · Puntuación:{' '}
-                  <span className="font-mono-num text-emerald-300 font-bold">{finalScore}%</span>
+                  <span className="font-mono-num text-emerald-800 font-bold">{finalScore}%</span>
                 </p>
               </div>
-              <div className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-500/20 border border-emerald-400/40 text-xs font-semibold text-emerald-200">
-                <Sparkles className="w-4 h-4 text-emerald-300" />
+              <div className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-100 border border-emerald-600/60 text-[14px] font-semibold text-emerald-800">
+                <Sparkles className="w-4 h-4 text-emerald-800" />
                 Insignia «Maestro de la Red Limpia» desbloqueada
               </div>
               <div className="flex items-center justify-center gap-3 pt-2">
                 <button
                   type="button"
                   onClick={handleRestart}
-                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-sm font-semibold text-white transition-colors"
+                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#10283d]/10 hover:bg-[#10283d]/10 text-[16px] font-semibold text-[#10283d] transition-colors"
                 >
                   <RotateCcw className="w-4 h-4" />
                   Repetir jornada
@@ -337,7 +337,7 @@ export const EnergyGridGame: React.FC<EnergyGridGameProps> = ({ onClose, onCompl
                 <button
                   type="button"
                   onClick={onClose}
-                  className="px-5 py-2.5 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-sm font-bold text-slate-950 transition-colors"
+                  className="px-5 py-2.5 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-[16px] font-bold text-slate-950 transition-colors"
                 >
                   Volver al Observatorio 3D
                 </button>
@@ -346,7 +346,7 @@ export const EnergyGridGame: React.FC<EnergyGridGameProps> = ({ onClose, onCompl
           ) : (
             <>
               {/* Live Animated Eco-Grid Valley Diagram */}
-              <div className="rounded-xl border border-white/10 overflow-hidden bg-[#08121b]">
+              <div className="rounded-xl border border-[#10283d]/15 overflow-hidden bg-[#fbf1da]">
                 <svg viewBox="0 0 640 210" className="w-full h-auto block select-none">
                   <defs>
                     <linearGradient id="gridSky" x1="0" y1="0" x2="0" y2="1">
@@ -498,12 +498,12 @@ export const EnergyGridGame: React.FC<EnergyGridGameProps> = ({ onClose, onCompl
               </div>
 
               {/* Demand vs Net Generation Meter */}
-              <div className="p-3.5 rounded-xl bg-[#0a131c] border border-white/10 space-y-2">
-                <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono-num">
-                  <span className="text-slate-300">
-                    Demanda del valle: <strong className="text-white">{shift.townDemandKw} kW</strong>
+              <div className="p-3.5 rounded-xl bg-[#fbf1da] border border-[#10283d]/15 space-y-2">
+                <div className="flex flex-wrap items-center justify-between gap-2 text-[14px] font-mono-num">
+                  <span className="text-[#35495c]">
+                    Demanda del valle: <strong className="text-[#10283d]">{shift.townDemandKw} kW</strong>
                   </span>
-                  <span className={isBalanced ? 'text-emerald-300 font-bold' : 'text-amber-300 font-bold'}>
+                  <span className={isBalanced ? 'text-emerald-800 font-bold' : 'text-amber-800 font-bold'}>
                     Red actual: {netGridKw} kW{' '}
                     {surplus > 25
                       ? `(Exceso +${surplus} kW)`
@@ -512,7 +512,7 @@ export const EnergyGridGame: React.FC<EnergyGridGameProps> = ({ onClose, onCompl
                         : '· Equilibrado'}
                   </span>
                 </div>
-                <div className="h-2.5 rounded-full bg-slate-800 overflow-hidden">
+                <div className="h-2.5 rounded-full bg-[#efe4cc] overflow-hidden">
                   <div
                     className="h-full rounded-full transition-all duration-200"
                     style={{
@@ -521,8 +521,8 @@ export const EnergyGridGame: React.FC<EnergyGridGameProps> = ({ onClose, onCompl
                     }}
                   />
                 </div>
-                <p className="text-xs text-slate-300">{shift.hint}</p>
-                <p className="text-xs text-emerald-200">
+                <p className="text-[14px] text-[#35495c]">{shift.hint}</p>
+                <p className="text-[14px] text-emerald-800">
                   Cada turno simula una hora. Cargar a 20 kW durante una hora almacena 20 kWh. Guarda al menos
                   20 kWh para la última franja.
                 </p>
@@ -535,20 +535,20 @@ export const EnergyGridGame: React.FC<EnergyGridGameProps> = ({ onClose, onCompl
                   onClick={() => handleToggle(setWindOn)}
                   className={`p-3 rounded-xl border text-left transition-colors ${
                     windOn
-                      ? 'bg-sky-500/20 border-sky-400 text-white'
-                      : 'bg-[#12202d] border-white/10 text-slate-400 hover:border-white/25'
+                      ? 'bg-sky-100 border-sky-400 text-[#10283d]'
+                      : 'bg-white border-[#10283d]/15 text-[#536575] hover:border-[#10283d]/30'
                   }`}
                 >
                   <div className="flex items-center justify-between">
-                    <span className="inline-flex items-center gap-1.5 text-xs font-bold">
-                      <Wind className="w-4 h-4 text-sky-300" />
+                    <span className="inline-flex items-center gap-1.5 text-[14px] font-bold">
+                      <Wind className="w-4 h-4 text-sky-800" />
                       Eólica
                     </span>
-                    <span className="text-[11px] font-mono-num font-bold">
+                    <span className="text-[13px] font-mono-num font-bold">
                       {windOn ? `+${shift.windIntensity} kW` : 'OFF'}
                     </span>
                   </div>
-                  <div className="text-[11px] opacity-75 mt-1">Disponible: {shift.windIntensity} kW</div>
+                  <div className="text-[13px] opacity-75 mt-1">Disponible: {shift.windIntensity} kW</div>
                 </button>
 
                 <button
@@ -556,20 +556,20 @@ export const EnergyGridGame: React.FC<EnergyGridGameProps> = ({ onClose, onCompl
                   onClick={() => handleToggle(setSolarOn)}
                   className={`p-3 rounded-xl border text-left transition-colors ${
                     solarOn
-                      ? 'bg-amber-500/20 border-amber-400 text-white'
-                      : 'bg-[#12202d] border-white/10 text-slate-400 hover:border-white/25'
+                      ? 'bg-amber-100 border-amber-400 text-[#10283d]'
+                      : 'bg-white border-[#10283d]/15 text-[#536575] hover:border-[#10283d]/30'
                   }`}
                 >
                   <div className="flex items-center justify-between">
-                    <span className="inline-flex items-center gap-1.5 text-xs font-bold">
-                      <Sun className="w-4 h-4 text-amber-300" />
+                    <span className="inline-flex items-center gap-1.5 text-[14px] font-bold">
+                      <Sun className="w-4 h-4 text-amber-800" />
                       Solar
                     </span>
-                    <span className="text-[11px] font-mono-num font-bold">
+                    <span className="text-[13px] font-mono-num font-bold">
                       {solarOn ? `+${shift.sunIntensity} kW` : 'OFF'}
                     </span>
                   </div>
-                  <div className="text-[11px] opacity-75 mt-1">Disponible: {shift.sunIntensity} kW</div>
+                  <div className="text-[13px] opacity-75 mt-1">Disponible: {shift.sunIntensity} kW</div>
                 </button>
 
                 <button
@@ -577,27 +577,27 @@ export const EnergyGridGame: React.FC<EnergyGridGameProps> = ({ onClose, onCompl
                   onClick={() => handleToggle(setHydroOn)}
                   className={`p-3 rounded-xl border text-left transition-colors ${
                     hydroOn
-                      ? 'bg-cyan-500/20 border-cyan-400 text-white'
-                      : 'bg-[#12202d] border-white/10 text-slate-400 hover:border-white/25'
+                      ? 'bg-cyan-100 border-cyan-400 text-[#10283d]'
+                      : 'bg-white border-[#10283d]/15 text-[#536575] hover:border-[#10283d]/30'
                   }`}
                 >
                   <div className="flex items-center justify-between">
-                    <span className="inline-flex items-center gap-1.5 text-xs font-bold">
-                      <Waves className="w-4 h-4 text-cyan-300" />
+                    <span className="inline-flex items-center gap-1.5 text-[14px] font-bold">
+                      <Waves className="w-4 h-4 text-cyan-800" />
                       Hidráulica
                     </span>
-                    <span className="text-[11px] font-mono-num font-bold">
+                    <span className="text-[13px] font-mono-num font-bold">
                       {hydroOn ? `+${shift.hydroIntensity} kW` : 'OFF'}
                     </span>
                   </div>
-                  <div className="text-[11px] opacity-75 mt-1">Disponible: {shift.hydroIntensity} kW</div>
+                  <div className="text-[13px] opacity-75 mt-1">Disponible: {shift.hydroIntensity} kW</div>
                 </button>
               </div>
 
               {/* Battery Storage Control Strip */}
-              <div className="p-3.5 rounded-xl bg-[#0a131c] border border-emerald-400/20 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <div className="flex items-center gap-2 text-xs font-semibold text-emerald-200">
-                  <BatteryCharging className="w-4 h-4 text-emerald-400 shrink-0" />
+              <div className="p-3.5 rounded-xl bg-[#fbf1da] border border-emerald-600/60 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div className="flex items-center gap-2 text-[14px] font-semibold text-emerald-800">
+                  <BatteryCharging className="w-4 h-4 text-emerald-800 shrink-0" />
                   <span>Batería del Valle ({batteryStored}/60 kWh):</span>
                 </div>
                 <div className="flex flex-wrap gap-1.5">
@@ -611,12 +611,12 @@ export const EnergyGridGame: React.FC<EnergyGridGameProps> = ({ onClose, onCompl
                       type="button"
                       disabled={b.disabled || shiftPassed}
                       onClick={() => handleSetBatteryMode(b.id)}
-                      className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors ${
+                      className={`px-3 py-1.5 rounded-lg text-[14px] font-semibold border transition-colors ${
                         batteryMode === b.id
                           ? 'bg-emerald-400 text-slate-950 border-emerald-300'
                           : b.disabled
-                            ? 'bg-slate-900/40 text-slate-600 border-white/5 cursor-not-allowed'
-                            : 'bg-[#12202d] text-slate-200 border-white/10 hover:bg-white/10'
+                            ? 'bg-[#efe4cc] text-[#536575] border-[#10283d]/15 cursor-not-allowed'
+                            : 'bg-white text-[#35495c] border-[#10283d]/15 hover:bg-[#10283d]/10'
                       }`}
                     >
                       {b.label}
@@ -627,10 +627,10 @@ export const EnergyGridGame: React.FC<EnergyGridGameProps> = ({ onClose, onCompl
 
               {feedback && (
                 <div
-                  className={`p-3 rounded-xl border text-xs font-medium ${
+                  className={`p-3 rounded-xl border text-[14px] font-medium ${
                     feedback.ok
-                      ? 'bg-emerald-500/15 border-emerald-400/40 text-emerald-200'
-                      : 'bg-amber-500/15 border-amber-400/40 text-amber-200'
+                      ? 'bg-emerald-100 border-emerald-600/60 text-emerald-800'
+                      : 'bg-amber-100 border-amber-600/60 text-amber-800'
                   }`}
                 >
                   {feedback.text}
@@ -642,7 +642,7 @@ export const EnergyGridGame: React.FC<EnergyGridGameProps> = ({ onClose, onCompl
                   <button
                     type="button"
                     onClick={handleNextShift}
-                    className="px-5 py-2.5 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-bold text-sm transition-colors"
+                    className="px-5 py-2.5 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-bold text-[16px] transition-colors"
                   >
                     {shiftIdx + 1 < DAY_SHIFTS.length ? 'Siguiente franja horaria →' : 'Finalizar jornada'}
                   </button>
@@ -650,7 +650,7 @@ export const EnergyGridGame: React.FC<EnergyGridGameProps> = ({ onClose, onCompl
                   <button
                     type="button"
                     onClick={handleConfirmShift}
-                    className="px-5 py-2.5 rounded-xl bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-bold text-sm transition-colors"
+                    className="px-5 py-2.5 rounded-xl bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-bold text-[16px] transition-colors"
                   >
                     Activar turno eléctrico
                   </button>

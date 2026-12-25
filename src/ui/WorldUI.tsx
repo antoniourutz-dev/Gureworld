@@ -1,7 +1,8 @@
 import {useLabs} from '../labs/Hub';
 import {spoken,voiceStart,growth,isIsland} from '../voyage/progress';
 import {labName,stars,ports,titles} from '../labs/progress';
-import {FlaskConical,Headphones} from 'lucide-react';
+import {FlaskConical,Headphones,
+} from 'lucide-react';
 import {fragments} from '../beacon/progress';
 import { translator } from '../valley/puzzles';
 import { studioInfo } from '../play/model';
@@ -9,7 +10,8 @@ import { Lantern } from '../valley/Lantern';
 import { storyFor } from '../valley/stories';
 import { lights } from '../valley/learning';
 import { ChevronRight, Footprints, Trophy } from 'lucide-react';
-import type { GrandId } from '../grand/progress';
+import { funIds, starSum, type GrandId } from '../grand/progress';
+import type { FunId } from '../types/world';
 import { postTitle, titles as grandTitles } from '../grand/titles';
 import { SongTracker } from './SongPanel';
 import { route } from '../systems/WaterSong';
@@ -85,6 +87,7 @@ import { PhotoPostcardModal, captureStorybookPostcard } from './PhotoPostcardMod
 import { OnboardingGuide, type OnboardingProgress } from './OnboardingGuide';
 import { DailyAdventureModal } from './DailyAdventureModal';
 import { WorldGuide } from './WorldGuide';
+import { ArcadeGuide } from './ArcadeGuide';
 import { VehiclePicker, vehicleIcons } from './VehiclePicker';
 import { HeroFace } from '../hero/HeroFace';
 import type { VehicleId } from '../systems/vehicles';
@@ -95,9 +98,10 @@ const DailyBlitzModal = React.lazy(() => import('./DailyBlitzModal').then(m => (
 const MenusOverlay = React.lazy(() => import('./MenusOverlay').then(m => ({ default: m.MenusOverlay })));
 const ActivityModal = React.lazy(() => import('./ActivityModal').then(m => ({ default: m.ActivityModal })));
 const InteractiveExplainerModal = React.lazy(() => import('./InteractiveExplainerModal').then(m => ({ default: m.InteractiveExplainerModal })));
-const WorldMiniGameModal = React.lazy(() => import('./WorldMiniGameModal').then(m => ({ default: m.WorldMiniGameModal })));
 const AstronomyGame = React.lazy(() => import('./games/AstronomyGame').then(m => ({ default: m.AstronomyGame })));
 const EnergyGridGame = React.lazy(() => import('./games/EnergyGridGame').then(m => ({ default: m.EnergyGridGame })));
+const FunArcade = React.lazy(() => import('../fun/FunArcade').then(m => ({ default: m.FunArcade })));
+const isFun = (id: ArcadeCabinetId): id is FunId => (funIds as string[]).includes(id);
 const ArcadeGameModal = React.lazy(() => import('./ArcadeGameModal').then(m => ({ default: m.ArcadeGameModal })));
 const KorrikaArcadeModal = React.lazy(() =>
   import('../arcade/korrika/KorrikaArcadeModal').then(m => ({ default: m.KorrikaArcadeModal }))
@@ -163,6 +167,10 @@ interface WorldUIProps {
   challenge: WorldId | 'daily' | 'stations' | 'beacon' | 'studio' | null;
   onSelectStation: (target: InteractableTarget) => void;
   onGrand: (id: GrandId | 'post') => void;
+  onFun: (id: FunId) => void;
+  onFunPay: (id: FunId) => boolean;
+  onFunRefund: () => void;
+  onFunScore: (id: FunId, score: number) => void;
   onAdventure: (id: WorldId | 'stations' | 'beacon' | 'studio') => void;
   onOpenDailyBlitz: () => void;
   onCloseChallenge: () => void;
@@ -273,7 +281,7 @@ export const WorldUI: React.FC<WorldUIProps> = ({
   onOpenStorybook,
   onCloseStorybook,
   onCompleteStory,
-  challenge, onGrand, onAdventure, onSelectStation,
+  challenge, onGrand, onFun, onFunPay, onFunRefund, onFunScore, onAdventure, onSelectStation,
   onOpenDailyBlitz,
   onCloseChallenge,
   onUpdateChallenge,
@@ -468,7 +476,8 @@ export const WorldUI: React.FC<WorldUIProps> = ({
               id={world}
               lang={language}
               p={gameState.pedagogical}
-              onStep={(step) => step === 'grand' ? onGrand(world) : (step === 'lab' ? hub.open(world) : onAdventure(step === 'story' ? world : step === 'chest' ? 'beacon' : 'studio'))}
+              onStep={(step) => step === 'grand' ? onGrand(world) : step === 'jump' ? onGrand(`jauzi_${world}`) : (step === 'lab' ? hub.open(world) : onAdventure(step === 'story' ? world : step === 'chest' ? 'beacon' : 'studio'))}
+              onGrand={onGrand}
               onStations={() => onAdventure('stations')}
               onPostals={() => onOpenPostalStudio()}
             />
@@ -481,6 +490,15 @@ export const WorldUI: React.FC<WorldUIProps> = ({
                 {gameState.narrative.scene === 'english' ? grandTitles.english[language] : postTitle[language]}
               </span>
               <ChevronRight size={20} />
+            </button>
+          )}
+          {gameState.narrative.scene === 'english' && !anyModalOpen && !isTransitioning && (
+            <button className="world-guide-trip" data-testid="jump-open" onClick={() => onGrand('jauzi_english')}>
+              <Footprints size={22} />
+              <span>
+                {grandTitles.jauzi_english[language]}
+                <small>{starSum(gameState.pedagogical.grand, 'jauzi_english')}/9 ★</small>
+              </span>
             </button>
           )}
           {gameState.narrative.scene === 'english' && !anyModalOpen && (
@@ -505,7 +523,8 @@ export const WorldUI: React.FC<WorldUIProps> = ({
               </div>
             </details>
           )}
-          {!guide&&!onboardingActive&&gameState.narrative.scene!=='english'&&gameState.narrative.scene!==world&&(<button
+          {gameState.narrative.scene === 'arcade' && !anyModalOpen && !isTransitioning && <ArcadeGuide grand={gameState.pedagogical.grand} lang={language} onOpen={onFun} />}
+          {!guide&&!onboardingActive&&gameState.narrative.scene!=='arcade'&&gameState.narrative.scene!=='english'&&gameState.narrative.scene!==world&&(<button
             type="button"
             onClick={() => onOpenMenu('missions')}
             className="w-full text-left pt-1.5 border-t border-amber-100/20 group"
@@ -1058,19 +1077,12 @@ export const WorldUI: React.FC<WorldUIProps> = ({
               onClose={onCloseMiniGame}
               onComplete={(score, xp) => onCompleteMiniGame('zientzia_astronomy', score, xp)}
             />
-          ) : activeMiniGame === 'zientzia_energy_grid' ? (
+          ) : (
             <EnergyGridGame
               onClose={onCloseMiniGame}
               onComplete={(score, xp) => onCompleteMiniGame('zientzia_energy_grid', score, xp)}
             />
-          ) : (
-            <WorldMiniGameModal
-              academyId={activeMiniGame}
-              language={language}
-              onClose={onCloseMiniGame}
-              onComplete={(id, score, xp) => onCompleteMiniGame(id, score, xp)}
-            />
-          )}
+                    )}
         </div>
       )}
 
@@ -1128,7 +1140,24 @@ export const WorldUI: React.FC<WorldUIProps> = ({
           />
         </div>
       )}
-      {activeArcadeGame && activeArcadeGame !== 'korrika' && (
+      {activeArcadeGame && isFun(activeArcadeGame) && (
+        <React.Suspense fallback={null}>
+          <FunArcade
+            id={activeArcadeGame}
+            grand={gameState.pedagogical.grand}
+            lang={language}
+            avatar={gameState.narrative.avatar}
+            low={gameState.preferences.graphicsQuality === 'low'}
+            volume={gameState.preferences.soundEnabled ? gameState.preferences.masterVolume : 0}
+            touch={gameState.preferences.showTouchControls}
+            onPay={() => onFunPay(activeArcadeGame)}
+            onRefund={onFunRefund}
+            onScore={(score) => onFunScore(activeArcadeGame, score)}
+            onClose={onCloseArcadeGame}
+          />
+        </React.Suspense>
+      )}
+      {activeArcadeGame && activeArcadeGame !== 'korrika' && !isFun(activeArcadeGame) && (
         <div className="pointer-events-auto">
           <ArcadeGameModal
             academyId={activeArcadeGame}

@@ -1,3 +1,4 @@
+import { IslandGround, SurfaceClock, skyMaterial } from './Finish';
 import { useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
@@ -205,6 +206,8 @@ export function Harbour({
     []
   );
   useEffect(() => () => seaMat.dispose(), [seaMat]);
+  const sky = useMemo(() => skyMaterial({ top: '#2b86d6', mid: '#74c3f2', horizon: '#dcf4ff', sun: [0.55, 0.5, -0.6], glow: '#fff3d0', cloud: '#ffffff', shade: '#b7d6ea', cover: 0.52 }), []);
+  useEffect(() => () => sky.dispose(), [sky]);
 
   useFrame(({ clock }) => {
     const t = clock.elapsedTime;
@@ -249,6 +252,11 @@ export function Harbour({
       </mesh>
       <Disc p={[0, -0.609, 0]} h={1.16} r={22.61} c="#e1ae65" top={22.12} />
       <Disc p={[0, -0.059, 0]} h={0.115} r={22.11} c="#fad495" />
+      <SurfaceClock />
+      <IslandGround kind="sand" r={22.05} y={0.001} />
+      <mesh material={sky}>
+        <sphereGeometry args={[150, 28, 18]} />
+      </mesh>
       {/* Bobbing coastal marker buoy off the starboard bow */}
       <group ref={buoyRef} position={[-18.5, -0.68, -22.5]}>
         <Disc p={[0, 0.35, 0]} r={0.62} top={0.34} h={0.95} c={coral} />

@@ -1,3 +1,4 @@
+import { howTo, owned, prizes } from '../systems/wardrobe';
 import { HeroFace } from '../hero/HeroFace';
 import React from 'react';
 import {
@@ -156,21 +157,21 @@ export const MenusOverlay: React.FC<MenusOverlayProps> = ({
       style={{ backgroundColor: 'rgba(9, 15, 22, 0.74)' }}
     >
       <div
-        className="w-full max-w-3xl max-h-[86vh] flex flex-col rounded-2xl border border-white/15 shadow-2xl overflow-hidden text-slate-100"
-        style={{ backgroundColor: '#131f2a' }}
+        className="w-full max-w-3xl max-h-[86vh] flex flex-col rounded-[28px] border-4 border-[#10283d] shadow-2xl game-sheet overflow-hidden text-[#35495c]"
+        style={{ backgroundColor: '#fffaf0' }}
       >
         {/* Top Tab Bar */}
-        <div className="flex items-center justify-between gap-2 px-5 py-3.5 border-b border-white/10 bg-[#0e1821]">
+        <div className="flex items-center justify-between gap-2 px-5 py-3.5 border-b border-[#10283d]/15 bg-[#fbf1da]">
           <div className="flex items-center gap-1 overflow-x-auto">
             {tabs.map((tab) => (
               <button
                 key={tab.id}
                 type="button"
                 onClick={() => onSelectTab(tab.id)}
-                className={`inline-flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-semibold whitespace-nowrap shrink-0 transition-colors ${
+                className={`inline-flex items-center gap-2 px-3 py-2 rounded-lg text-[14px] font-semibold whitespace-nowrap shrink-0 transition-colors ${
                   activeTab === tab.id
                     ? 'bg-[#2ea873] text-slate-950'
-                    : 'text-slate-300 hover:text-white hover:bg-white/10'
+                    : 'text-[#35495c] hover:text-[#10283d] hover:bg-[#10283d]/10'
                 }`}
               >
                 {tab.icon}
@@ -182,7 +183,7 @@ export const MenusOverlay: React.FC<MenusOverlayProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 transition-colors shrink-0"
+            className="p-2 rounded-lg text-[#536575] hover:text-[#10283d] hover:bg-[#10283d]/10 transition-colors shrink-0"
             aria-label={ui.closeLabel}
           >
             <X className="w-5 h-5" />
@@ -195,15 +196,15 @@ export const MenusOverlay: React.FC<MenusOverlayProps> = ({
           {activeTab === 'missions' && (
             <div className="space-y-6">
               {/* Daily Study Blitz Banner */}
-              <div className="p-4 rounded-xl border border-amber-400/35 bg-[#14202b] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="p-4 rounded-xl border border-amber-600/60 bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div className="space-y-0.5">
-                  <div className="inline-flex items-center gap-1.5 text-xs font-bold text-amber-300">
+                  <div className="inline-flex items-center gap-1.5 text-[14px] font-bold text-amber-800">
                     <Zap className="w-4 h-4" />
                     {ui.quickBlitzTitle}
                   </div>
-                  <p className="text-xs text-slate-300">
+                  <p className="text-[14px] text-[#35495c]">
                     {ui.quickBlitzDesc}{' '}
-                    <span className="font-mono-num text-white font-semibold">
+                    <span className="font-mono-num text-[#10283d] font-semibold">
                       ({pedagogical.dailyBlitzCompletedCount})
                     </span>
                   </p>
@@ -211,7 +212,7 @@ export const MenusOverlay: React.FC<MenusOverlayProps> = ({
                 <button
                   type="button"
                   onClick={onOpenDailyBlitz}
-                  className="px-4 py-2 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-bold whitespace-nowrap shrink-0 transition-colors"
+                  className="px-4 py-2 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 text-[14px] font-bold whitespace-nowrap shrink-0 transition-colors"
                 >
                   {ui.openBlitzBtn}
                 </button>
@@ -220,14 +221,14 @@ export const MenusOverlay: React.FC<MenusOverlayProps> = ({
               {/* 5-Quest Selector Strip */}
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
-                  <h3 className="text-sm font-semibold text-white">
+                  <h3 className="text-[16px] font-semibold text-[#10283d]">
                     {ui.menuTitleMissions} ({allQuests.length})
                   </h3>
                   {!activeQuest.isCompleted && (
                     <button
                       type="button"
                       onClick={onToggleQuestPause}
-                      className="text-xs font-medium text-emerald-300 hover:text-emerald-200 underline"
+                      className="text-[14px] font-medium text-emerald-800 hover:text-emerald-800 underline"
                     >
                       {activeQuest.isPaused ? ui.resumeMission : ui.pauseMission}
                     </button>
@@ -245,18 +246,18 @@ export const MenusOverlay: React.FC<MenusOverlayProps> = ({
                         onClick={() => onSelectActiveQuest(q.questId)}
                         className={`p-3 rounded-xl border text-left transition-colors ${
                           isSelected
-                            ? 'bg-emerald-500/15 border-emerald-400/70'
-                            : 'bg-[#0e1821] border-white/10 hover:border-white/25'
+                            ? 'bg-emerald-100 border-emerald-600/60'
+                            : 'bg-[#fbf1da] border-[#10283d]/15 hover:border-[#10283d]/30'
                         }`}
                       >
-                        <div className="flex items-center justify-between gap-2 text-[11px]">
+                        <div className="flex items-center justify-between gap-2 text-[13px]">
                           <span
                             className={
                               q.isCompleted
-                                ? 'text-emerald-400 font-semibold'
+                                ? 'text-emerald-800 font-semibold'
                                 : isSelected
-                                  ? 'text-emerald-300 font-semibold'
-                                  : 'text-slate-400'
+                                  ? 'text-emerald-800 font-semibold'
+                                  : 'text-[#536575]'
                             }
                           >
                             {q.isCompleted
@@ -265,14 +266,14 @@ export const MenusOverlay: React.FC<MenusOverlayProps> = ({
                                 ? ui.activeMissionTag
                                 : ui.availableMissionTag}
                           </span>
-                          <span className="font-mono-num text-slate-300">
+                          <span className="font-mono-num text-[#35495c]">
                             {doneObjs}/{q.objectives.length}
                           </span>
                         </div>
-                        <div className="text-sm font-bold text-white mt-1 leading-snug">
+                        <div className="text-[16px] font-bold text-[#10283d] mt-1 leading-snug">
                           {q.title}
                         </div>
-                        <div className="text-[11px] text-slate-400 mt-0.5 truncate">
+                        <div className="text-[13px] text-[#536575] mt-0.5 truncate">
                           {q.rewardSummary}
                         </div>
                       </button>
@@ -284,26 +285,26 @@ export const MenusOverlay: React.FC<MenusOverlayProps> = ({
               {/* Active Quest Detail */}
               <div className="space-y-3">
                 <div>
-                  <p className="text-xs text-emerald-400 font-medium">{activeQuest.subtitle}</p>
-                  <h2 className="text-xl font-bold text-white mt-0.5">{activeQuest.title}</h2>
-                  <p className="text-sm text-slate-300 mt-1">
+                  <p className="text-[14px] text-emerald-800 font-medium">{activeQuest.subtitle}</p>
+                  <h2 className="text-xl font-bold text-[#10283d] mt-0.5">{activeQuest.title}</h2>
+                  <p className="text-[16px] text-[#35495c] mt-1">
                     {activeQuest.isPaused ? ui.pauseMissionNotice : activeQuest.currentStepHint}
                   </p>
                 </div>
 
-                <div className="divide-y divide-white/10 border-y border-white/10">
+                <div className="divide-y divide-white/10 border-y border-[#10283d]/15">
                   {activeQuest.objectives.map((obj) => (
                     <div key={obj.id} className="py-2.5 flex items-center justify-between gap-4">
                       <span
-                        className={`text-sm ${
-                          obj.completed ? 'text-slate-400 line-through' : 'text-slate-100 font-medium'
+                        className={`text-[16px] ${
+                          obj.completed ? 'text-[#536575] line-through' : 'text-[#35495c] font-medium'
                         }`}
                       >
                         {obj.label}
                       </span>
                       <span
-                        className={`text-xs font-medium whitespace-nowrap ${
-                          obj.completed ? 'text-emerald-400' : 'text-slate-400'
+                        className={`text-[14px] font-medium whitespace-nowrap ${
+                          obj.completed ? 'text-emerald-800' : 'text-[#536575]'
                         }`}
                       >
                         {obj.completed ? ui.completedStatus : ui.pendingStatus}
@@ -314,21 +315,21 @@ export const MenusOverlay: React.FC<MenusOverlayProps> = ({
               </div>
 
               {/* Fun World Exploration Challenges */}
-              <div className="p-4 rounded-xl border border-white/10 bg-[#0e1821] space-y-2.5">
-                <h3 className="text-sm font-semibold text-white">
+              <div className="p-4 rounded-xl border border-[#10283d]/15 bg-[#fbf1da] space-y-2.5">
+                <h3 className="text-[16px] font-semibold text-[#10283d]">
                   {language === 'eu'
                     ? 'Haraneko Erronka Dibertigarriak'
                     : language === 'en'
                       ? 'Valley Exploration Challenges'
                       : 'Retos divertidos del Valle'}
                 </h3>
-                <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs">
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 text-[14px]">
                   <div className="space-y-0.5">
-                    <div className="text-amber-300 font-semibold">{ui.starsLabel}</div>
-                    <div className="font-mono-num text-white text-sm">
+                    <div className="text-amber-800 font-semibold">{ui.starsLabel}</div>
+                    <div className="font-mono-num text-[#10283d] text-[16px]">
                       {narrative.collectedStars.length} / {COLLECTIBLE_STARS.length}
                     </div>
-                    <div className="text-slate-400">
+                    <div className="text-[#536575]">
                       {language === 'eu'
                         ? 'Zubi eta plataformetan ezkutatuta'
                         : language === 'en'
@@ -337,17 +338,17 @@ export const MenusOverlay: React.FC<MenusOverlayProps> = ({
                     </div>
                   </div>
                   <div className="space-y-0.5">
-                    <div className="text-pink-300 font-semibold">
+                    <div className="text-pink-800 font-semibold">
                       {language === 'eu'
                         ? 'Emakume Aitzindariak'
                         : language === 'en'
                           ? 'Women Pioneers Met'
                           : 'Pioneras Conocidas'}
                     </div>
-                    <div className="font-mono-num text-white text-sm">
+                    <div className="font-mono-num text-[#10283d] text-[16px]">
                       {(narrative.metPioneers ?? []).length} / {PIONEER_NPC_IDS.length}
                     </div>
-                    <div className="text-slate-400">
+                    <div className="text-[#536575]">
                       {language === 'eu'
                         ? '6 munduetan oinez dabiltzanak'
                         : language === 'en'
@@ -356,17 +357,17 @@ export const MenusOverlay: React.FC<MenusOverlayProps> = ({
                     </div>
                   </div>
                   <div className="space-y-0.5">
-                    <div className="text-sky-300 font-semibold">
+                    <div className="text-sky-800 font-semibold">
                       {language === 'eu'
                         ? 'Laborategi Praktikoak'
                         : language === 'en'
                           ? 'Hands-On Labs'
                           : 'Laboratorios Prácticos'}
                     </div>
-                    <div className="font-mono-num text-white text-sm">
+                    <div className="font-mono-num text-[#10283d] text-[16px]">
                       {(narrative.completedLabs ?? []).length} / 6
                     </div>
-                    <div className="text-slate-400">
+                    <div className="text-[#536575]">
                       {language === 'eu'
                         ? 'Eraiki, konposatu eta esperimentatu'
                         : language === 'en'
@@ -375,17 +376,17 @@ export const MenusOverlay: React.FC<MenusOverlayProps> = ({
                     </div>
                   </div>
                   <div className="space-y-0.5">
-                    <div className="text-emerald-300 font-semibold">
+                    <div className="text-emerald-800 font-semibold">
                       {language === 'eu'
                         ? '3D Errelikiak'
                         : language === 'en'
                           ? '3D World Relics'
                           : 'Reliquias 3D'}
                     </div>
-                    <div className="font-mono-num text-white text-sm">
+                    <div className="font-mono-num text-[#10283d] text-[16px]">
                       {(narrative.collectedRelics ?? []).length} / {WORLD_RELICS.length}
                     </div>
-                    <div className="text-slate-400">
+                    <div className="text-[#536575]">
                       {language === 'eu'
                         ? 'Mundu bakoitzeko idulki batean'
                         : language === 'en'
@@ -394,13 +395,13 @@ export const MenusOverlay: React.FC<MenusOverlayProps> = ({
                     </div>
                   </div>
                   <div className="space-y-0.5">
-                    <div className="text-rose-300 font-semibold">{ui.arenaRaceTitle}</div>
-                    <div className="font-mono-num text-white text-sm">
+                    <div className="text-rose-800 font-semibold">{ui.arenaRaceTitle}</div>
+                    <div className="font-mono-num text-[#10283d] text-[16px]">
                       {narrative.bestArenaTimeSec
                         ? `${narrative.bestArenaTimeSec.toFixed(1)} s`
                         : ui.pendingStatus}
                     </div>
-                    <div className="text-slate-400">
+                    <div className="text-[#536575]">
                       {language === 'eu'
                         ? '8 eraztun erlojupekoan iparraldean'
                         : language === 'en'
@@ -409,17 +410,17 @@ export const MenusOverlay: React.FC<MenusOverlayProps> = ({
                     </div>
                   </div>
                   <div className="space-y-0.5">
-                    <div className="text-purple-300 font-semibold">
+                    <div className="text-purple-800 font-semibold">
                       {language === 'eu'
                         ? 'Melodia Sekretua'
                         : language === 'en'
                           ? 'Secret Melody'
                           : 'Melodía Secreta'}
                     </div>
-                    <div className="font-mono-num text-white text-sm">
+                    <div className="font-mono-num text-[#10283d] text-[16px]">
                       {narrative.melodyPuzzleSolved ? ui.completedStatus : 'Do → Mi → Sol → La'}
                     </div>
-                    <div className="text-slate-400">
+                    <div className="text-[#536575]">
                       {language === 'eu'
                         ? 'Harri Musikalak mendebaldean'
                         : language === 'en'
@@ -435,22 +436,22 @@ export const MenusOverlay: React.FC<MenusOverlayProps> = ({
           {/* ==================== PROGRESS, INVENTORY & BADGES TAB ==================== */}
           {activeTab === 'inventory' && (
             <div className="space-y-6">
-              <div className="p-4 rounded-xl border border-white/10 bg-[#0e1821] space-y-2.5">
+              <div className="p-4 rounded-xl border border-[#10283d]/15 bg-[#fbf1da] space-y-2.5">
                 <div className="flex items-center justify-between gap-3">
                   <div>
-                    <div className="text-xs text-emerald-400 font-medium">
+                    <div className="text-[14px] text-emerald-800 font-medium">
                       {ui.levelPrefix} {levelInfo.level} · {ui.levelExplorerLabel}
                     </div>
-                    <div className="text-lg font-bold text-white">{localizedLevelTitle}</div>
+                    <div className="text-lg font-bold text-[#10283d]">{localizedLevelTitle}</div>
                   </div>
-                  <div className="text-right font-mono-num text-xs text-slate-300">
-                    <div className="text-base font-bold text-white">{levelInfo.currentXp} XP</div>
+                  <div className="text-right font-mono-num text-[14px] text-[#35495c]">
+                    <div className="text-[17px] font-bold text-[#10283d]">{levelInfo.currentXp} XP</div>
                     <div>
                       {ui.nextBtn}: {levelInfo.nextLevelXp} XP
                     </div>
                   </div>
                 </div>
-                <div className="h-2 rounded-full bg-slate-800 overflow-hidden">
+                <div className="h-2 rounded-full bg-[#efe4cc] overflow-hidden">
                   <div
                     className="h-full bg-[#2ea873] transition-all duration-300"
                     style={{ width: `${levelInfo.progressPct}%` }}
@@ -460,11 +461,11 @@ export const MenusOverlay: React.FC<MenusOverlayProps> = ({
 
               <div>
                 <div className="flex items-center justify-between mb-3">
-                  <h2 className="text-lg font-bold text-white flex items-center gap-2">
-                    <Award className="w-5 h-5 text-emerald-400" />
+                  <h2 className="text-lg font-bold text-[#10283d] flex items-center gap-2">
+                    <Award className="w-5 h-5 text-emerald-800" />
                     {ui.earnedBadgesTitle}
                   </h2>
-                  <span className="text-xs font-mono-num text-slate-400">
+                  <span className="text-[14px] font-mono-num text-[#536575]">
                     {pedagogical.earnedBadges.length}/{allBadges.length} {ui.badgesLabel.toLowerCase()}
                   </span>
                 </div>
@@ -478,24 +479,24 @@ export const MenusOverlay: React.FC<MenusOverlayProps> = ({
                         key={badge.id}
                         className={`p-4 rounded-xl border transition-opacity ${
                           unlocked
-                            ? 'bg-[#0e1821] border-white/15'
-                            : 'bg-[#0d151d] border-white/5 opacity-60'
+                            ? 'bg-[#fbf1da] border-[#10283d]/15'
+                            : 'bg-[#fbf1da] border-[#10283d]/15 opacity-60'
                         }`}
                       >
                         <div className="flex items-center justify-between gap-2">
-                          <span className="text-sm font-bold text-white">{badgeCopy.title}</span>
+                          <span className="text-[16px] font-bold text-[#10283d]">{badgeCopy.title}</span>
                           <span
-                            className="text-xs font-semibold"
+                            className="text-[14px] font-semibold"
                             style={{ color: unlocked ? badge.color : '#64748b' }}
                           >
                             {unlocked ? ui.completedStatus : ui.pendingStatus}
                           </span>
                         </div>
-                        <p className="text-xs text-slate-400 mt-1 leading-relaxed">
+                        <p className="text-[14px] text-[#536575] mt-1 leading-relaxed">
                           {badgeCopy.description}
                         </p>
                         {result && result.attempts > 0 && (
-                          <div className="flex items-center justify-between mt-2 pt-2 border-t border-white/5 text-xs font-mono-num text-slate-300">
+                          <div className="flex items-center justify-between mt-2 pt-2 border-t border-[#10283d]/15 text-[14px] font-mono-num text-[#35495c]">
                             <span>
                               {ui.bestScore}: {result.bestScore}/100
                             </span>
@@ -505,8 +506,8 @@ export const MenusOverlay: React.FC<MenusOverlayProps> = ({
                                   key={n}
                                   className={`w-3.5 h-3.5 ${
                                     n <= result.starsEarned
-                                      ? 'text-amber-400 fill-amber-400'
-                                      : 'text-slate-700'
+                                      ? 'text-amber-800 fill-amber-400'
+                                      : 'text-[#536575]'
                                   }`}
                                 />
                               ))}
@@ -520,9 +521,9 @@ export const MenusOverlay: React.FC<MenusOverlayProps> = ({
               </div>
 
               <div>
-                <h3 className="text-lg font-bold text-white mb-3">{ui.inventoryTitle}</h3>
+                <h3 className="text-lg font-bold text-[#10283d] mb-3">{ui.inventoryTitle}</h3>
                 {items.length === 0 ? (
-                  <p className="text-xs text-slate-400">{ui.emptyInventory}</p>
+                  <p className="text-[14px] text-[#536575]">{ui.emptyInventory}</p>
                 ) : (
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     {items.map((item) => {
@@ -530,11 +531,11 @@ export const MenusOverlay: React.FC<MenusOverlayProps> = ({
                       return (
                         <div
                           key={item.id}
-                          className="p-3.5 rounded-xl border border-white/10 bg-[#0e1821]"
+                          className="p-3.5 rounded-xl border border-[#10283d]/15 bg-[#fbf1da]"
                         >
                           <div className="flex items-center justify-between gap-2">
-                            <span className="text-sm font-semibold text-white">{itemCopy.name}</span>
-                            <span className="text-xs text-slate-400">
+                            <span className="text-[16px] font-semibold text-[#10283d]">{itemCopy.name}</span>
+                            <span className="text-[14px] text-[#536575]">
                               {item.category === 'trophy'
                                 ? 'Nire Etxea'
                                 : language === 'eu'
@@ -544,7 +545,7 @@ export const MenusOverlay: React.FC<MenusOverlayProps> = ({
                                     : 'Equipo'}
                             </span>
                           </div>
-                          <p className="text-xs text-slate-400 mt-1">{itemCopy.description}</p>
+                          <p className="text-[14px] text-[#536575] mt-1">{itemCopy.description}</p>
                         </div>
                       );
                     })}
@@ -559,15 +560,15 @@ export const MenusOverlay: React.FC<MenusOverlayProps> = ({
             <div className="space-y-6">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
-                  <h2 className="text-xl font-bold text-white">{ui.menuTitleStyle}</h2>
-                  <p className="text-sm text-slate-400 mt-0.5">{ui.menuSubtitleStyle}</p>
+                  <h2 className="text-xl font-bold text-[#10283d]">{ui.menuTitleStyle}</h2>
+                  <p className="text-[16px] text-[#536575] mt-0.5">{ui.menuSubtitleStyle}</p>
                 </div>
                 <button
                   type="button"
                   onClick={() => onSelectTab('shop')}
-                  className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-amber-400/15 border border-amber-400/40 text-amber-200 hover:bg-amber-400/25 text-xs font-bold transition-colors"
+                  className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-amber-100 border border-amber-600/60 text-amber-800 hover:bg-amber-100 text-[14px] font-bold transition-colors"
                 >
-                  <ShoppingBag className="w-4 h-4 text-amber-300" />
+                  <ShoppingBag className="w-4 h-4 text-amber-800" />
                   {ui.menuShop} · {coins}
                 </button>
               </div>
@@ -575,19 +576,19 @@ export const MenusOverlay: React.FC<MenusOverlayProps> = ({
               {/* Character Silhouette (Chico / Chica) & Hair Style */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <label className="text-xs font-semibold uppercase tracking-wider text-slate-300 flex items-center gap-1.5">
-                    <User className="w-3.5 h-3.5 text-emerald-400" />
+                  <label className="text-[14px] font-semibold uppercase tracking-wider text-[#35495c] flex items-center gap-1.5">
+                    <User className="w-3.5 h-3.5 text-emerald-800" />
                     {language === 'eu' ? 'Pertsonaia' : language === 'en' ? 'Character' : 'Personaje'}
                   </label>
                   <button
                     type="button"
                     onClick={onPickHero}
-                    className="w-full flex items-center gap-3 px-3 py-2 rounded-xl border border-emerald-400 bg-emerald-500/20 text-white text-sm font-bold text-left hover:bg-emerald-500/30"
+                    className="w-full flex items-center gap-3 px-3 py-2 rounded-xl border border-emerald-400 bg-emerald-100 text-[#10283d] text-[16px] font-bold text-left hover:bg-emerald-100"
                   >
                     <HeroFace avatar={narrative.avatar} className="w-11 h-11 shrink-0" />
                     <span>
                       {narrative.playerName}
-                      <small className="block text-xs font-semibold text-emerald-200">
+                      <small className="block text-[14px] font-semibold text-emerald-800">
                         {language === 'eu'
                           ? 'Aldatu pertsonaia edo izena'
                           : language === 'en'
@@ -599,7 +600,7 @@ export const MenusOverlay: React.FC<MenusOverlayProps> = ({
                 </div>
 
                 <div className="space-y-2">
-                  <label className="text-xs font-semibold uppercase tracking-wider text-slate-300">
+                  <label className="text-[14px] font-semibold uppercase tracking-wider text-[#35495c]">
                     {language === 'eu' ? 'Orrazkera' : language === 'en' ? 'Hairstyle' : 'Tipo de Pelo'}
                   </label>
                   <div className="flex flex-wrap gap-1.5">
@@ -610,10 +611,10 @@ export const MenusOverlay: React.FC<MenusOverlayProps> = ({
                           key={hs.id}
                           type="button"
                           onClick={() => onUpdateAvatar({ hairStyle: hs.id })}
-                          className={`px-2.5 py-1.5 rounded-lg border text-xs font-semibold transition-colors ${
+                          className={`px-2.5 py-1.5 rounded-lg border text-[14px] font-semibold transition-colors ${
                             selected
-                              ? 'border-emerald-400 bg-emerald-500/20 text-white'
-                              : 'border-white/10 bg-[#0e1821] text-slate-300 hover:border-white/25'
+                              ? 'border-emerald-400 bg-emerald-100 text-[#10283d]'
+                              : 'border-[#10283d]/15 bg-[#fbf1da] text-[#35495c] hover:border-[#10283d]/30'
                           }`}
                         >
                           {hs.label[language]}
@@ -624,9 +625,36 @@ export const MenusOverlay: React.FC<MenusOverlayProps> = ({
                 </div>
               </div>
 
+              {/* Souvenirs of what has been learnt */}
+              <div className="space-y-2">
+                <label className="text-[14px] font-semibold uppercase tracking-wider text-[#35495c]">
+                  {language === 'eu' ? 'Ikasiz irabazitakoak' : language === 'en' ? 'Earned by learning' : 'Premios por aprender'} · {prizes.filter((p) => owned(pedagogical.grand, p)).length}/{prizes.length}
+                </label>
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2" data-testid="wardrobe-prizes">
+                  {prizes.map((p) => {
+                    const have = owned(pedagogical.grand, p);
+                    const slot = p.wear.extra ? 'extra' : 'hairStyle';
+                    const on = narrative.avatar[slot] === p.wear[slot];
+                    return (
+                      <button
+                        key={p.id}
+                        type="button"
+                        disabled={!have}
+                        aria-pressed={on}
+                        onClick={() => onUpdateAvatar(slot === 'extra' && on ? { extra: 'none' } : p.wear)}
+                        className={`px-3 py-2 rounded-xl border text-left text-[16px] font-bold ${on ? 'border-emerald-400 bg-emerald-100 text-[#10283d]' : have ? 'border-amber-600/60 bg-amber-100 text-[#10283d] hover:border-amber-200' : 'border-[#10283d]/15 bg-[#fbf1da] text-[#35495c]'}`}
+                      >
+                        {p.name[language]}
+                        <small className="block text-[14px] font-semibold text-[#35495c]">{have ? (on ? (language === 'eu' ? 'Jantzita' : language === 'en' ? 'Wearing it' : 'Puesto') : language === 'eu' ? 'Jantzi' : language === 'en' ? 'Put it on' : 'Ponérselo') : howTo(p, language)}</small>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
               {/* Jacket Swatches */}
               <div className="space-y-2">
-                <label className="text-xs font-semibold uppercase tracking-wider text-slate-300">
+                <label className="text-[14px] font-semibold uppercase tracking-wider text-[#35495c]">
                   {ui.jacketColor}
                 </label>
                 <div className="flex flex-wrap gap-2">
@@ -637,14 +665,14 @@ export const MenusOverlay: React.FC<MenusOverlayProps> = ({
                         key={sw.color}
                         type="button"
                         onClick={() => onUpdateAvatar({ jacketColor: sw.color })}
-                        className={`inline-flex items-center gap-2 px-3 py-2 rounded-xl border text-xs font-semibold transition-colors ${
+                        className={`inline-flex items-center gap-2 px-3 py-2 rounded-xl border text-[14px] font-semibold transition-colors ${
                           selected
-                            ? 'border-emerald-400 bg-emerald-500/15 text-white'
-                            : 'border-white/10 bg-[#0e1821] text-slate-300 hover:border-white/25'
+                            ? 'border-emerald-400 bg-emerald-100 text-[#10283d]'
+                            : 'border-[#10283d]/15 bg-[#fbf1da] text-[#35495c] hover:border-[#10283d]/30'
                         }`}
                       >
                         <span
-                          className="w-4 h-4 rounded-full border border-white/30"
+                          className="w-4 h-4 rounded-full border border-[#10283d]/30"
                           style={{ backgroundColor: sw.color }}
                         />
                         {sw.label[language]}
@@ -657,7 +685,7 @@ export const MenusOverlay: React.FC<MenusOverlayProps> = ({
               {/* Scarf & Hair Swatches */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <label className="text-xs font-semibold uppercase tracking-wider text-slate-300">
+                  <label className="text-[14px] font-semibold uppercase tracking-wider text-[#35495c]">
                     {language === 'eu' ? 'Bufanda' : language === 'en' ? 'Scarf' : 'Bufanda'}
                   </label>
                   <div className="flex flex-wrap gap-2">
@@ -668,14 +696,14 @@ export const MenusOverlay: React.FC<MenusOverlayProps> = ({
                           key={sw.color}
                           type="button"
                           onClick={() => onUpdateAvatar({ scarfColor: sw.color })}
-                          className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-xs font-medium ${
+                          className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-[14px] font-medium ${
                             selected
-                              ? 'border-emerald-400 bg-emerald-500/15 text-white'
-                              : 'border-white/10 bg-[#0e1821] text-slate-300'
+                              ? 'border-emerald-400 bg-emerald-100 text-[#10283d]'
+                              : 'border-[#10283d]/15 bg-[#fbf1da] text-[#35495c]'
                           }`}
                         >
                           <span
-                            className="w-3.5 h-3.5 rounded-full border border-white/30"
+                            className="w-3.5 h-3.5 rounded-full border border-[#10283d]/30"
                             style={{ backgroundColor: sw.color }}
                           />
                           {sw.label[language]}
@@ -686,7 +714,7 @@ export const MenusOverlay: React.FC<MenusOverlayProps> = ({
                 </div>
 
                 <div className="space-y-2">
-                  <label className="text-xs font-semibold uppercase tracking-wider text-slate-300">
+                  <label className="text-[14px] font-semibold uppercase tracking-wider text-[#35495c]">
                     {language === 'eu' ? 'Ilearen Kolorea' : language === 'en' ? 'Hair Color' : 'Color de Pelo'}
                   </label>
                   <div className="flex flex-wrap gap-2">
@@ -697,14 +725,14 @@ export const MenusOverlay: React.FC<MenusOverlayProps> = ({
                           key={sw.color}
                           type="button"
                           onClick={() => onUpdateAvatar({ hairColor: sw.color })}
-                          className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-xs font-medium ${
+                          className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-[14px] font-medium ${
                             selected
-                              ? 'border-emerald-400 bg-emerald-500/15 text-white'
-                              : 'border-white/10 bg-[#0e1821] text-slate-300'
+                              ? 'border-emerald-400 bg-emerald-100 text-[#10283d]'
+                              : 'border-[#10283d]/15 bg-[#fbf1da] text-[#35495c]'
                           }`}
                         >
                           <span
-                            className="w-3.5 h-3.5 rounded-full border border-white/30"
+                            className="w-3.5 h-3.5 rounded-full border border-[#10283d]/30"
                             style={{ backgroundColor: sw.color }}
                           />
                           {sw.label[language]}
@@ -717,7 +745,7 @@ export const MenusOverlay: React.FC<MenusOverlayProps> = ({
 
               {/* Hats & Unlockables */}
               <div className="space-y-2">
-                <label className="text-xs font-semibold uppercase tracking-wider text-slate-300">
+                <label className="text-[14px] font-semibold uppercase tracking-wider text-[#35495c]">
                   {language === 'eu'
                     ? 'Txapelak eta 3D Osagarriak'
                     : language === 'en'
@@ -742,20 +770,20 @@ export const MenusOverlay: React.FC<MenusOverlayProps> = ({
                         onClick={() => (locked ? onSelectTab('shop') : onUpdateAvatar({ hat: hat.id }))}
                         className={`p-3 rounded-xl border text-left flex items-center justify-between gap-3 transition-colors ${
                           locked
-                            ? 'bg-[#0c131a] border-white/10 opacity-70 hover:border-amber-400/40'
+                            ? 'bg-[#fbf1da] border-[#10283d]/15 opacity-70 hover:border-amber-600/60'
                             : selected
-                              ? 'bg-emerald-500/15 border-emerald-400 text-white'
-                              : 'bg-[#0e1821] border-white/10 hover:border-white/25 text-slate-200'
+                              ? 'bg-emerald-100 border-emerald-400 text-[#10283d]'
+                              : 'bg-[#fbf1da] border-[#10283d]/15 hover:border-[#10283d]/30 text-[#35495c]'
                         }`}
                       >
                         <div>
-                          <div className="text-sm font-semibold">{hatCopy.label}</div>
-                          <div className="text-[11px] text-slate-400">{hatCopy.hint}</div>
+                          <div className="text-[16px] font-semibold">{hatCopy.label}</div>
+                          <div className="text-[13px] text-[#536575]">{hatCopy.hint}</div>
                         </div>
                         {locked ? (
-                          <Lock className="w-4 h-4 text-amber-300 shrink-0" />
+                          <Lock className="w-4 h-4 text-amber-800 shrink-0" />
                         ) : selected ? (
-                          <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+                          <CheckCircle2 className="w-4 h-4 text-emerald-800 shrink-0" />
                         ) : null}
                       </button>
                     );
@@ -764,9 +792,9 @@ export const MenusOverlay: React.FC<MenusOverlayProps> = ({
               </div>
 
               {/* 3D Backpacks & Wings + Hoverboard Skins */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-white/10">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-[#10283d]/15">
                 <div className="space-y-2">
-                  <label className="text-xs font-semibold uppercase tracking-wider text-slate-300">
+                  <label className="text-[14px] font-semibold uppercase tracking-wider text-[#35495c]">
                     {language === 'eu' ? '3D Motxila eta Hegoak' : language === 'en' ? '3D Backpacks & Wings' : 'Mochilas y Alas 3D'}
                   </label>
                   <div className="space-y-1.5">
@@ -782,12 +810,12 @@ export const MenusOverlay: React.FC<MenusOverlayProps> = ({
                               ? onUpdateAvatar({ backpack: pack.id })
                               : onSelectTab('shop')
                           }
-                          className={`w-full px-3 py-2 rounded-lg border text-xs font-semibold flex items-center justify-between transition-colors ${
+                          className={`w-full px-3 py-2 rounded-lg border text-[14px] font-semibold flex items-center justify-between transition-colors ${
                             !unlocked
-                              ? 'bg-[#0c131a] border-white/10 text-slate-400 hover:border-amber-400/40'
+                              ? 'bg-[#fbf1da] border-[#10283d]/15 text-[#536575] hover:border-amber-600/60'
                               : selected
-                                ? 'bg-emerald-500/15 border-emerald-400 text-white'
-                                : 'bg-[#0e1821] border-white/10 text-slate-200 hover:border-white/25'
+                                ? 'bg-emerald-100 border-emerald-400 text-[#10283d]'
+                                : 'bg-[#fbf1da] border-[#10283d]/15 text-[#35495c] hover:border-[#10283d]/30'
                           }`}
                         >
                           <span className="flex items-center gap-2">
@@ -798,9 +826,9 @@ export const MenusOverlay: React.FC<MenusOverlayProps> = ({
                             {pack.label[language]}
                           </span>
                           {!unlocked ? (
-                            <Lock className="w-3.5 h-3.5 text-amber-300" />
+                            <Lock className="w-3.5 h-3.5 text-amber-800" />
                           ) : selected ? (
-                            <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
+                            <CheckCircle2 className="w-3.5 h-3.5 text-emerald-800" />
                           ) : null}
                         </button>
                       );
@@ -809,7 +837,7 @@ export const MenusOverlay: React.FC<MenusOverlayProps> = ({
                 </div>
 
                 <div className="space-y-2">
-                  <label className="text-xs font-semibold uppercase tracking-wider text-slate-300">
+                  <label className="text-[14px] font-semibold uppercase tracking-wider text-[#35495c]">
                     {language === 'eu' ? 'Patinete Diseinua' : language === 'en' ? 'Hoverboard Skin' : 'Diseño de Patinete'}
                   </label>
                   <div className="space-y-1.5">
@@ -825,12 +853,12 @@ export const MenusOverlay: React.FC<MenusOverlayProps> = ({
                               ? onUpdateAvatar({ hoverboardSkin: skin.id })
                               : onSelectTab('shop')
                           }
-                          className={`w-full px-3 py-2 rounded-lg border text-xs font-semibold flex items-center justify-between transition-colors ${
+                          className={`w-full px-3 py-2 rounded-lg border text-[14px] font-semibold flex items-center justify-between transition-colors ${
                             !unlocked
-                              ? 'bg-[#0c131a] border-white/10 text-slate-400 hover:border-amber-400/40'
+                              ? 'bg-[#fbf1da] border-[#10283d]/15 text-[#536575] hover:border-amber-600/60'
                               : selected
-                                ? 'bg-cyan-500/15 border-cyan-400 text-white'
-                                : 'bg-[#0e1821] border-white/10 text-slate-200 hover:border-white/25'
+                                ? 'bg-cyan-100 border-cyan-400 text-[#10283d]'
+                                : 'bg-[#fbf1da] border-[#10283d]/15 text-[#35495c] hover:border-[#10283d]/30'
                           }`}
                         >
                           <span className="flex items-center gap-2">
@@ -841,9 +869,9 @@ export const MenusOverlay: React.FC<MenusOverlayProps> = ({
                             {skin.label[language]}
                           </span>
                           {!unlocked ? (
-                            <Lock className="w-3.5 h-3.5 text-amber-300" />
+                            <Lock className="w-3.5 h-3.5 text-amber-800" />
                           ) : selected ? (
-                            <CheckCircle2 className="w-3.5 h-3.5 text-cyan-300" />
+                            <CheckCircle2 className="w-3.5 h-3.5 text-cyan-800" />
                           ) : null}
                         </button>
                       );
@@ -853,8 +881,8 @@ export const MenusOverlay: React.FC<MenusOverlayProps> = ({
               </div>
 
               {/* Nire Etxea Room Theme */}
-              <div className="space-y-2 pt-2 border-t border-white/10">
-                <label className="text-xs font-semibold uppercase tracking-wider text-slate-300">
+              <div className="space-y-2 pt-2 border-t border-[#10283d]/15">
+                <label className="text-[14px] font-semibold uppercase tracking-wider text-[#35495c]">
                   {ui.homeThemeTitle}
                 </label>
                 <div className="grid grid-cols-3 gap-2.5">
@@ -868,21 +896,21 @@ export const MenusOverlay: React.FC<MenusOverlayProps> = ({
                           onClick={() => onUpdateHomeTheme(theme.id)}
                           className={`p-3 rounded-xl border text-left transition-colors ${
                             selected
-                              ? 'bg-emerald-500/15 border-emerald-400 text-white'
-                              : 'bg-[#0e1821] border-white/10 text-slate-200 hover:border-white/25'
+                              ? 'bg-emerald-100 border-emerald-400 text-[#10283d]'
+                              : 'bg-[#fbf1da] border-[#10283d]/15 text-[#35495c] hover:border-[#10283d]/30'
                           }`}
                         >
                           <div className="flex items-center gap-1.5 mb-1.5">
                             <span
-                              className="w-4 h-4 rounded-md border border-white/25"
+                              className="w-4 h-4 rounded-md border border-[#10283d]/30"
                               style={{ backgroundColor: theme.rugColor }}
                             />
                             <span
-                              className="w-4 h-4 rounded-md border border-white/25"
+                              className="w-4 h-4 rounded-md border border-[#10283d]/30"
                               style={{ backgroundColor: theme.sofaColor }}
                             />
                           </div>
-                          <div className="text-xs font-semibold">
+                          <div className="text-[14px] font-semibold">
                             {getLocalizedHomeThemeName(theme.id, language)}
                           </div>
                         </button>
@@ -899,8 +927,8 @@ export const MenusOverlay: React.FC<MenusOverlayProps> = ({
             <div className="space-y-5">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
-                  <h2 className="text-xl font-bold text-white">IkasiGune Denda</h2>
-                  <p className="text-xs text-slate-400 mt-0.5">
+                  <h2 className="text-xl font-bold text-[#10283d]">IkasiGune Denda</h2>
+                  <p className="text-[14px] text-[#536575] mt-0.5">
                     {language === 'eu'
                       ? 'Desblokeatu jantziak, 3D hegoak eta patineteak zure altxor, misio eta txanponekin.'
                       : language === 'en'
@@ -908,19 +936,19 @@ export const MenusOverlay: React.FC<MenusOverlayProps> = ({
                         : 'Desbloquea trajes, alas 3D, sombreros y patinetes con tus monedas, tesoros y misiones.'}
                   </p>
                 </div>
-                <div className="flex items-center gap-2 text-xs font-bold">
-                  <div className="px-3 py-1.5 rounded-xl bg-amber-500/15 border border-amber-400/40 text-amber-300 flex items-center gap-1.5 font-mono-num">
+                <div className="flex items-center gap-2 text-[14px] font-bold">
+                  <div className="px-3 py-1.5 rounded-xl bg-amber-100 border border-amber-600/60 text-amber-800 flex items-center gap-1.5 font-mono-num">
                     <Coins className="w-4 h-4" />
                     {coins}
                   </div>
-                  <div className="px-3 py-1.5 rounded-xl bg-emerald-500/15 border border-emerald-400/35 text-emerald-300 font-mono-num">
+                  <div className="px-3 py-1.5 rounded-xl bg-emerald-100 border border-emerald-600/60 text-emerald-800 font-mono-num">
                     {language === 'eu'
                       ? `${totalTreasures} altxor`
                       : language === 'en'
                         ? `${totalTreasures} treasures`
                         : `${totalTreasures} tesoros`}
                   </div>
-                  <div className="px-3 py-1.5 rounded-xl bg-sky-500/15 border border-sky-400/35 text-sky-300 font-mono-num">
+                  <div className="px-3 py-1.5 rounded-xl bg-sky-100 border border-sky-600/60 text-sky-800 font-mono-num">
                     {completedQuestsCount}/{allQuests.length}
                   </div>
                 </div>
@@ -942,10 +970,10 @@ export const MenusOverlay: React.FC<MenusOverlayProps> = ({
                     key={cat.id}
                     type="button"
                     onClick={() => setShopCategory(cat.id)}
-                    className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors ${
+                    className={`px-3 py-1.5 rounded-lg text-[14px] font-semibold border transition-colors ${
                       shopCategory === cat.id
                         ? 'bg-[#2ea873] border-[#2ea873] text-slate-950'
-                        : 'bg-[#0e1821] border-white/10 text-slate-300 hover:border-white/25'
+                        : 'bg-[#fbf1da] border-[#10283d]/15 text-[#35495c] hover:border-[#10283d]/30'
                     }`}
                   >
                     {cat[language]}
@@ -984,29 +1012,29 @@ export const MenusOverlay: React.FC<MenusOverlayProps> = ({
                       key={item.id}
                       className={`p-4 rounded-xl border flex flex-col justify-between gap-3 ${
                         owned
-                          ? 'bg-[#0e1c24] border-emerald-400/35'
-                          : 'bg-[#0e1821] border-white/10'
+                          ? 'bg-white border-emerald-600/60'
+                          : 'bg-[#fbf1da] border-[#10283d]/15'
                       }`}
                     >
                       <div className="space-y-1.5">
                         <div className="flex items-center justify-between gap-2">
-                          <span className="inline-flex items-center gap-2 text-sm font-bold text-white">
+                          <span className="inline-flex items-center gap-2 text-[16px] font-bold text-[#10283d]">
                             <span
                               className="w-3 h-3 rounded-full"
                               style={{ backgroundColor: item.accentColor }}
                             />
                             {item.name[language]}
                           </span>
-                          <span className="inline-flex items-center gap-1 text-xs font-bold font-mono-num text-amber-300">
+                          <span className="inline-flex items-center gap-1 text-[14px] font-bold font-mono-num text-amber-800">
                             <Coins className="w-3.5 h-3.5" />
                             {item.price}
                           </span>
                         </div>
-                        <p className="text-xs text-slate-400 leading-relaxed">
+                        <p className="text-[14px] text-[#536575] leading-relaxed">
                           {item.description[language]}
                         </p>
                         {(item.requiredTreasures || item.requiredQuests) && (
-                          <div className="text-[11px] font-medium text-sky-300/90">
+                          <div className="text-[13px] font-medium text-sky-800">
                             {item.requiredTreasures
                               ? language === 'eu'
                                 ? `Beharrezkoa: ${item.requiredTreasures} altxor (${totalTreasures}/${item.requiredTreasures})`
@@ -1028,7 +1056,7 @@ export const MenusOverlay: React.FC<MenusOverlayProps> = ({
                             <button
                               type="button"
                               onClick={() => onFastTravel('nire_etxea', true)}
-                              className="w-full py-2 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition-colors bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-400/40"
+                              className="w-full py-2 rounded-lg text-[14px] font-bold flex items-center justify-center gap-1.5 transition-colors bg-emerald-100 hover:bg-emerald-100 text-emerald-800 border border-emerald-600/60"
                             >
                               <CheckCircle2 className="w-3.5 h-3.5" />
                               {language === 'eu'
@@ -1041,10 +1069,10 @@ export const MenusOverlay: React.FC<MenusOverlayProps> = ({
                             <button
                               type="button"
                               onClick={() => onUpdateAvatar(item.applyPatch)}
-                              className={`w-full py-2 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition-colors ${
+                              className={`w-full py-2 rounded-lg text-[14px] font-bold flex items-center justify-center gap-1.5 transition-colors ${
                                 equipped
-                                  ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/40'
-                                  : 'bg-white/10 hover:bg-white/15 text-white'
+                                  ? 'bg-emerald-100 text-emerald-800 border border-emerald-600/60'
+                                  : 'bg-[#10283d]/10 hover:bg-[#10283d]/10 text-[#10283d]'
                               }`}
                             >
                               <CheckCircle2 className="w-3.5 h-3.5" />
@@ -1066,10 +1094,10 @@ export const MenusOverlay: React.FC<MenusOverlayProps> = ({
                             type="button"
                             disabled={!meetsGates || !canAfford}
                             onClick={() => onBuyShopItem(item.id)}
-                            className={`w-full py-2 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition-colors ${
+                            className={`w-full py-2 rounded-lg text-[14px] font-bold flex items-center justify-center gap-1.5 transition-colors ${
                               meetsGates && canAfford
                                 ? 'bg-amber-400 hover:bg-amber-300 text-slate-950'
-                                : 'bg-white/5 text-slate-500 cursor-not-allowed'
+                                : 'bg-[#10283d]/5 text-[#536575] cursor-not-allowed'
                             }`}
                           >
                             {!meetsGates && <Lock className="w-3.5 h-3.5" />}
@@ -1104,8 +1132,8 @@ export const MenusOverlay: React.FC<MenusOverlayProps> = ({
           {activeTab === 'travel' && (
             <div className="space-y-4">
               <div>
-                <h2 className="text-xl font-bold text-white">{ui.menuTitleMap}</h2>
-                <p className="text-sm text-slate-400 mt-0.5">{ui.menuSubtitleMap}</p>
+                <h2 className="text-xl font-bold text-[#10283d]">{ui.menuTitleMap}</h2>
+                <p className="text-[16px] text-[#536575] mt-0.5">{ui.menuSubtitleMap}</p>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {ALL_DISTRICTS.map((district) => {
@@ -1113,14 +1141,14 @@ export const MenusOverlay: React.FC<MenusOverlayProps> = ({
                   return (
                     <div
                       key={district.id}
-                      className="p-4 rounded-xl border border-white/10 bg-[#0e1821] flex flex-col justify-between gap-3"
+                      className="p-4 rounded-xl border border-[#10283d]/15 bg-[#fbf1da] flex flex-col justify-between gap-3"
                     >
                       <div>
-                        <div className="text-xs font-medium" style={{ color: district.accentColor }}>
+                        <div className="text-[14px] font-medium" style={{ color: district.accentColor }}>
                           {dCopy.subtitle}
                         </div>
-                        <h3 className="text-base font-bold text-white mt-0.5">{dCopy.name}</h3>
-                        <p className="text-xs text-slate-400 mt-1 leading-relaxed">
+                        <h3 className="text-[17px] font-bold text-[#10283d] mt-0.5">{dCopy.name}</h3>
+                        <p className="text-[14px] text-[#536575] mt-1 leading-relaxed">
                           {dCopy.description}
                         </p>
                       </div>
@@ -1128,7 +1156,7 @@ export const MenusOverlay: React.FC<MenusOverlayProps> = ({
                         <button
                           type="button"
                           onClick={() => onFastTravel(district.id, false)}
-                          className="flex-1 px-3 py-2 rounded-lg bg-white/10 hover:bg-white/15 text-xs font-semibold text-white transition-colors"
+                          className="flex-1 px-3 py-2 rounded-lg bg-[#10283d]/10 hover:bg-[#10283d]/10 text-[14px] font-semibold text-[#10283d] transition-colors"
                         >
                           {district.hasInterior && district.interiorSceneId !== 'etxea'
                             ? portalActionText.goPortal
@@ -1138,7 +1166,7 @@ export const MenusOverlay: React.FC<MenusOverlayProps> = ({
                           <button
                             type="button"
                             onClick={() => onFastTravel(district.id, true)}
-                            className="flex-1 px-3 py-2 rounded-lg text-xs font-semibold text-slate-950 transition-colors"
+                            className="flex-1 px-3 py-2 rounded-lg text-[14px] font-semibold text-slate-950 transition-colors"
                             style={{ backgroundColor: district.accentColor }}
                           >
                             {district.interiorSceneId === 'etxea'
@@ -1158,19 +1186,19 @@ export const MenusOverlay: React.FC<MenusOverlayProps> = ({
           {activeTab === 'settings' && (
             <div className="space-y-5">
               <div>
-                <h2 className="text-xl font-bold text-white">{ui.menuTitleSettings}</h2>
-                <p className="text-sm text-slate-400 mt-0.5">{ui.menuSubtitleSettings}</p>
+                <h2 className="text-xl font-bold text-[#10283d]">{ui.menuTitleSettings}</h2>
+                <p className="text-[16px] text-[#536575] mt-0.5">{ui.menuSubtitleSettings}</p>
               </div>
 
               {/* PROMINENT LANGUAGE SELECTOR (ES / EU / EN) */}
-              <div className="p-4 rounded-xl border border-emerald-400/35 bg-[#0e1821] space-y-2.5">
+              <div className="p-4 rounded-xl border border-emerald-600/60 bg-[#fbf1da] space-y-2.5">
                 <div className="flex items-center justify-between gap-2">
                   <div>
-                    <label className="text-sm font-bold text-white flex items-center gap-2">
-                      <Globe className="w-4 h-4 text-emerald-400" />
+                    <label className="text-[16px] font-bold text-[#10283d] flex items-center gap-2">
+                      <Globe className="w-4 h-4 text-emerald-800" />
                       {ui.languageTitle}
                     </label>
-                    <p className="text-xs text-slate-400 mt-0.5">{ui.languageDesc}</p>
+                    <p className="text-[14px] text-[#536575] mt-0.5">{ui.languageDesc}</p>
                   </div>
                 </div>
                 <div className="grid grid-cols-3 gap-2">
@@ -1182,10 +1210,10 @@ export const MenusOverlay: React.FC<MenusOverlayProps> = ({
                         key={langCode}
                         type="button"
                         onClick={() => onChangeLanguage(langCode)}
-                        className={`px-3 py-2.5 rounded-xl border text-xs font-bold transition-colors flex items-center justify-center gap-2 ${
+                        className={`px-3 py-2.5 rounded-xl border text-[14px] font-bold transition-colors flex items-center justify-center gap-2 ${
                           active
                             ? 'bg-emerald-400 border-emerald-300 text-slate-950'
-                            : 'bg-[#131f2a] border-white/10 text-slate-200 hover:border-white/30'
+                            : 'bg-white border-[#10283d]/15 text-[#35495c] hover:border-[#10283d]/30'
                         }`}
                       >
                         <span className="font-mono-num opacity-80">{meta.code}</span>
@@ -1197,8 +1225,8 @@ export const MenusOverlay: React.FC<MenusOverlayProps> = ({
               </div>
 
               <div className="space-y-2">
-                <label className="text-sm font-semibold text-white flex items-center gap-2">
-                  <Sun className="w-4 h-4 text-amber-300" />
+                <label className="text-[16px] font-semibold text-[#10283d] flex items-center gap-2">
+                  <Sun className="w-4 h-4 text-amber-800" />
                   {ui.skyTitle}
                 </label>
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
@@ -1207,10 +1235,10 @@ export const MenusOverlay: React.FC<MenusOverlayProps> = ({
                       key={preset}
                       type="button"
                       onClick={() => onUpdatePreferences({ skyPreset: preset })}
-                      className={`px-3 py-2.5 rounded-xl border text-xs font-semibold transition-colors ${
+                      className={`px-3 py-2.5 rounded-xl border text-[14px] font-semibold transition-colors ${
                         preferences.skyPreset === preset
                           ? 'bg-amber-400 border-amber-400 text-slate-950'
-                          : 'bg-[#0e1821] border-white/10 text-slate-200 hover:border-white/25'
+                          : 'bg-[#fbf1da] border-[#10283d]/15 text-[#35495c] hover:border-[#10283d]/30'
                       }`}
                     >
                       {label}
@@ -1220,7 +1248,7 @@ export const MenusOverlay: React.FC<MenusOverlayProps> = ({
               </div>
 
               <div className="space-y-2">
-                <label className="text-sm font-semibold text-white block">{ui.graphicsTitle}</label>
+                <label className="text-[16px] font-semibold text-[#10283d] block">{ui.graphicsTitle}</label>
                 <div className="grid grid-cols-3 gap-2">
                   {(['low', 'medium', 'high'] as GraphicsQuality[]).map((q) => {
                     const labels: Record<GraphicsQuality, string> = {
@@ -1233,10 +1261,10 @@ export const MenusOverlay: React.FC<MenusOverlayProps> = ({
                         key={q}
                         type="button"
                         onClick={() => onUpdatePreferences({ graphicsQuality: q })}
-                        className={`px-3 py-2.5 rounded-xl border text-xs font-semibold transition-colors ${
+                        className={`px-3 py-2.5 rounded-xl border text-[14px] font-semibold transition-colors ${
                           preferences.graphicsQuality === q
                             ? 'bg-[#2ea873] border-[#2ea873] text-slate-950'
-                            : 'bg-[#0e1821] border-white/10 text-slate-200 hover:border-white/25'
+                            : 'bg-[#fbf1da] border-[#10283d]/15 text-[#35495c] hover:border-[#10283d]/30'
                         }`}
                       >
                         {labels[q]}
@@ -1246,29 +1274,29 @@ export const MenusOverlay: React.FC<MenusOverlayProps> = ({
                 </div>
               </div>
 
-              <div className="p-4 rounded-xl border border-white/10 bg-[#0e1821] space-y-3">
+              <div className="p-4 rounded-xl border border-[#10283d]/15 bg-[#fbf1da] space-y-3">
                 <div className="flex items-center justify-between">
-                  <span className="text-sm font-semibold text-white">{ui.soundEffects}</span>
+                  <span className="text-[16px] font-semibold text-[#10283d]">{ui.soundEffects}</span>
                   <button
                     type="button"
                     onClick={() => onUpdatePreferences({ soundEnabled: !preferences.soundEnabled })}
-                    className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/15 text-xs font-semibold text-white"
+                    className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[#10283d]/10 hover:bg-[#10283d]/10 text-[14px] font-semibold text-[#10283d]"
                   >
                     {preferences.soundEnabled ? (
                       <>
-                        <Volume2 className="w-4 h-4 text-emerald-400" />{' '}
+                        <Volume2 className="w-4 h-4 text-emerald-800" />{' '}
                         {language === 'eu' ? 'BAI' : language === 'es' ? 'SÍ' : 'ON'}
                       </>
                     ) : (
                       <>
-                        <VolumeX className="w-4 h-4 text-slate-400" />{' '}
+                        <VolumeX className="w-4 h-4 text-[#536575]" />{' '}
                         {language === 'eu' ? 'EZ' : language === 'es' ? 'NO' : 'OFF'}
                       </>
                     )}
                   </button>
                 </div>
                 <div className="flex items-center gap-3">
-                  <button type="button" className="text-sm font-bold rounded-lg bg-white/10 py-2 px-3 text-white" aria-pressed={!!preferences.musicEnabled} onClick={()=>onUpdatePreferences({musicEnabled:!preferences.musicEnabled,soundEnabled:true})}>
+                  <button type="button" className="text-[16px] font-bold rounded-lg bg-[#10283d]/10 py-2 px-3 text-[#10283d]" aria-pressed={!!preferences.musicEnabled} onClick={()=>onUpdatePreferences({musicEnabled:!preferences.musicEnabled,soundEnabled:true})}>
                     ♫ {language === 'es' ? 'Música' : language === 'eu' ? 'Musika' : 'Music'} ·{' '}
                     {preferences.musicEnabled
                       ? language === 'eu' ? 'BAI' : language === 'es' ? 'SÍ' : 'ON'
@@ -1276,7 +1304,7 @@ export const MenusOverlay: React.FC<MenusOverlayProps> = ({
                   </button>
                 </div>
                 <div className="flex items-center gap-3">
-                  <span className="text-xs text-slate-400 w-20">{ui.volume}</span>
+                  <span className="text-[14px] text-[#536575] w-20">{ui.volume}</span>
                   <input
                     type="range"
                     min={0}
@@ -1288,27 +1316,27 @@ export const MenusOverlay: React.FC<MenusOverlayProps> = ({
                     }
                     className="flex-1 accent-emerald-400"
                   />
-                  <span className="text-xs font-mono-num text-slate-300 w-10 text-right">
+                  <span className="text-[14px] font-mono-num text-[#35495c] w-10 text-right">
                     {Math.round(preferences.masterVolume * 100)}%
                   </span>
                 </div>
               </div>
 
-              <div className="p-4 rounded-xl border border-white/10 bg-[#0e1821] space-y-3">
+              <div className="p-4 rounded-xl border border-[#10283d]/15 bg-[#fbf1da] space-y-3">
                 <div className="flex items-center justify-between">
                   <div>
-                    <div className="text-sm font-semibold text-white">{ui.controlsTitle}</div>
-                    <div className="text-xs text-slate-400">{ui.controlsMove}</div>
+                    <div className="text-[16px] font-semibold text-[#10283d]">{ui.controlsTitle}</div>
+                    <div className="text-[14px] text-[#536575]">{ui.controlsMove}</div>
                   </div>
                   <button
                     type="button"
                     onClick={() =>
                       onUpdatePreferences({ showTouchControls: !preferences.showTouchControls })
                     }
-                    className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
+                    className={`px-3.5 py-1.5 rounded-lg text-[14px] font-semibold transition-colors ${
                       preferences.showTouchControls
                         ? 'bg-[#2ea873] text-slate-950'
-                        : 'bg-white/10 text-slate-200'
+                        : 'bg-[#10283d]/10 text-[#35495c]'
                     }`}
                   >
                     {language === 'eu' ? 'Ukipen' : language === 'es' ? 'Táctil' : 'Touch'}:{' '}
@@ -1318,7 +1346,7 @@ export const MenusOverlay: React.FC<MenusOverlayProps> = ({
                   </button>
                 </div>
 
-                <div className="text-xs text-slate-400 pt-2 border-t border-white/10 leading-relaxed">
+                <div className="text-[14px] text-[#536575] pt-2 border-t border-[#10283d]/15 leading-relaxed">
                   {ui.controlsCamera} · {ui.controlsJumpSprint} · {ui.controlsInteract} · {ui.controlsMenus}
                 </div>
               </div>
@@ -1330,7 +1358,7 @@ export const MenusOverlay: React.FC<MenusOverlayProps> = ({
                     onRespawn();
                     onClose();
                   }}
-                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-white/10 hover:bg-white/15 text-xs font-semibold text-white transition-colors"
+                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-[#10283d]/10 hover:bg-[#10283d]/10 text-[14px] font-semibold text-[#10283d] transition-colors"
                 >
                   <RotateCcw className="w-4 h-4" />
                   {ui.safeRespawnBtn}
@@ -1340,7 +1368,7 @@ export const MenusOverlay: React.FC<MenusOverlayProps> = ({
                   <button
                     type="button"
                     onClick={() => setConfirmingReset(true)}
-                    className="px-4 py-2.5 rounded-lg border border-red-400/35 text-xs font-semibold text-red-300 hover:bg-red-500/15 transition-colors"
+                    className="px-4 py-2.5 rounded-lg border border-red-600/60 text-[14px] font-semibold text-red-800 hover:bg-red-100 transition-colors"
                   >
                     {ui.resetProgressBtn}
                   </button>
@@ -1348,14 +1376,14 @@ export const MenusOverlay: React.FC<MenusOverlayProps> = ({
                   <div
                     role="alertdialog"
                     aria-label={ui.resetProgressBtn}
-                    className="w-full p-3.5 rounded-xl border border-red-400/45 bg-red-950/50 flex flex-wrap items-center justify-between gap-3"
+                    className="w-full p-3.5 rounded-xl border border-red-600/60 bg-red-100 flex flex-wrap items-center justify-between gap-3"
                   >
-                    <span className="text-xs font-semibold text-red-100">{ui.resetConfirmText}</span>
+                    <span className="text-[14px] font-semibold text-red-800">{ui.resetConfirmText}</span>
                     <div className="flex items-center gap-2">
                       <button
                         type="button"
                         onClick={() => setConfirmingReset(false)}
-                        className="px-3.5 py-2 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-semibold text-white transition-colors"
+                        className="px-3.5 py-2 rounded-lg bg-[#10283d]/10 hover:bg-[#10283d]/10 text-[14px] font-semibold text-[#10283d] transition-colors"
                       >
                         {ui.resetCancel}
                       </button>
@@ -1365,7 +1393,7 @@ export const MenusOverlay: React.FC<MenusOverlayProps> = ({
                           setConfirmingReset(false);
                           onResetProgress();
                         }}
-                        className="px-3.5 py-2 rounded-lg bg-red-600 hover:bg-red-500 text-xs font-bold text-white transition-colors"
+                        className="px-3.5 py-2 rounded-lg bg-red-600 hover:bg-red-500 text-[14px] font-bold text-white transition-colors"
                       >
                         {ui.resetConfirm}
                       </button>

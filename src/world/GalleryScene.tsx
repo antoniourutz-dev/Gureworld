@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import type { AppLanguage } from '../types/world';
 import { exampleWindow, palette, size, type Gallery } from '../valley/mosaic';
 import { translator } from '../valley/puzzles';
+import { IslandGround, SurfaceClock, skyMaterial } from './Finish';
 import { PortalArch3D } from './PortalArch3D';
 import { createSignTexture } from './ProceduralTextures';
 import { useLatestPostalTexture } from './useLatestPostalTexture';
@@ -296,47 +297,14 @@ export function GalleryScene({
 
   useEffect(() => {
     scene.background = new THREE.Color('#f4d2b4');
-    scene.fog = new THREE.FogExp2('#f4d2b4', 0.0085);
+    scene.fog = new THREE.FogExp2('#e9c3a6', 0.004);
     return () => {
       scene.fog = null;
     };
   }, [scene]);
 
   // Warm golden-hour atelier sky dome (properly tone-mapped)
-  const skyMat = useMemo(
-    () =>
-      new THREE.ShaderMaterial({
-        side: THREE.BackSide,
-        depthWrite: false,
-        uniforms: {
-          uTop: { value: new THREE.Color('#2c6a9e') },
-          uMid: { value: new THREE.Color('#8ec8e8') },
-          uHorizon: { value: new THREE.Color('#ffe0bd') },
-        },
-        vertexShader: `
-          varying vec3 vPos;
-          void main() {
-            vPos = position;
-            gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
-          }
-        `,
-        fragmentShader: `
-          uniform vec3 uTop;
-          uniform vec3 uMid;
-          uniform vec3 uHorizon;
-          varying vec3 vPos;
-          void main() {
-            float h = normalize(vPos).y;
-            vec3 col = mix(uHorizon, uMid, smoothstep(-0.05, 0.34, h));
-            col = mix(col, uTop, smoothstep(0.3, 0.85, h));
-            gl_FragColor = vec4(col, 1.0);
-            #include <tonemapping_fragment>
-            #include <colorspace_fragment>
-          }
-        `,
-      }),
-    []
-  );
+  const skyMat = useMemo(() => skyMaterial({ top: '#2f78b8', mid: '#8fcbea', horizon: '#ffdcb8', sun: [0.5, 0.45, -0.75], glow: '#ffe9c0', cloud: '#ffffff', shade: '#d9b7ae', cover: 0.5 }), []);
   useEffect(() => () => skyMat.dispose(), [skyMat]);
 
   // Floating golden dust motes in the gallery sunbeams
@@ -373,8 +341,8 @@ export function GalleryScene({
       <mesh material={skyMat} frustumCulled={false}>
         <sphereGeometry args={[140, 28, 16]} />
       </mesh>
-      <hemisphereLight args={['#fff6dc', '#9b6c7a', 1.55]} />
-      <directionalLight position={[10, 18, 12]} color="#fff1dc" intensity={2.1} />
+      <hemisphereLight args={['#fff6e6', '#8d6470', 0.95]} />
+      <directionalLight position={[10, 18, 12]} color="#ffe6c2" intensity={1.75} castShadow shadow-mapSize={[1024, 1024]} shadow-camera-left={-22} shadow-camera-right={22} shadow-camera-top={22} shadow-camera-bottom={-22} shadow-bias={-0.0005} shadow-normalBias={0.03} />
       <directionalLight position={[-12, 10, -10]} color="#9cd9ff" intensity={0.65} />
 
       {/* Warm limestone & oak atelier floor */}
@@ -382,16 +350,8 @@ export function GalleryScene({
         <cylinderGeometry args={[22.4, 21.4, 1, 64]} />
         <meshStandardMaterial color="#f2cfa6" roughness={0.78} />
       </mesh>
-      <mesh rotation-x={-Math.PI / 2} position-y={-0.025} receiveShadow>
-        <circleGeometry args={[15.5, 48]} />
-        <meshStandardMaterial color="#f9e6c8" roughness={0.72} />
-      </mesh>
-      {[3.2, 6.4, 9.8, 13.5, 17.6, 21.4].map((r, idx) => (
-        <mesh key={r} rotation-x={-Math.PI / 2} position-y={-0.015}>
-          <ringGeometry args={[r - 0.11, r + 0.11, 64]} />
-          <meshStandardMaterial color={idx % 2 === 0 ? '#a8574f' : '#e0a943'} roughness={0.55} />
-        </mesh>
-      ))}
+      <SurfaceClock />
+      <IslandGround kind="terrazzo" r={22.2} y={-0.02} />
 
       {/* Sculpted colonnade with colorful stained-glass friezes & warm lanterns */}
       {Array.from({ length: 16 }, (_, i) => {

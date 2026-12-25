@@ -24,6 +24,7 @@ export function useCarry(rt: GameProps['rt'], items: Loose[], label: string, dro
   function take(i: number) {
     h.current = i;
     setHeld(i);
+    rt.current.carrying = i >= 0;
     show({ act: i < 0 ? null : label });
     hand.act = i < 0 ? null : put;
   }
@@ -47,7 +48,10 @@ export function useCarry(rt: GameProps['rt'], items: Loose[], label: string, dro
     AudioManager.playUiClick();
     cb.current(i, x, z);
   }
-  useEffect(() => () => void (hand.act = null), []);
+  useEffect(() => () => {
+    hand.act = null;
+    rt.current.carrying = false;
+  }, []);
   useFrame(({ clock }, dt) => {
     const p = rt.current.playerPos;
     if (skip.current >= 0) {

@@ -249,14 +249,14 @@ export const HistoriaMachine: React.FC<HistoriaMachineProps> = ({ language }) =>
               }}
               className={`p-2.5 rounded-xl border text-left transition-all ${
                 active
-                  ? 'bg-amber-400/15 border-amber-300 text-white'
-                  : 'bg-[#0e1821] border-white/10 text-slate-300 hover:border-white/25'
+                  ? 'bg-amber-100 border-amber-300 text-[#10283d]'
+                  : 'bg-[#fbf1da] border-[#10283d]/15 text-[#35495c] hover:border-[#10283d]/30'
               }`}
             >
-              <div className="text-[10px] font-mono font-bold" style={{ color: era.color }}>
+              <div className="text-[13px] font-mono font-bold" style={{ color: era.color }}>
                 {idx + 1}. {era.span}
               </div>
-              <div className="text-xs font-bold mt-0.5 truncate">{era.title[language]}</div>
+              <div className="text-[14px] font-bold mt-0.5 truncate">{era.title[language]}</div>
             </button>
           );
         })}
@@ -264,8 +264,8 @@ export const HistoriaMachine: React.FC<HistoriaMachineProps> = ({ language }) =>
 
       {/* Interactive Era Visual Diorama + Milestone Details */}
       <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-stretch">
-        <div className="md:col-span-6 p-3 rounded-xl bg-[#0b131b] border border-white/10 flex flex-col justify-between">
-          <svg viewBox="0 0 320 175" className="w-full h-44 rounded-lg border border-white/10 bg-[#0d1924]">
+        <div className="md:col-span-6 p-3 rounded-xl bg-[#fbf1da] border border-[#10283d]/15 flex flex-col justify-between">
+          <svg viewBox="0 0 320 175" className="w-full h-44 rounded-lg border border-[#10283d]/15 bg-white">
             <rect width="320" height="175" fill="#0d1924" />
             {/* Horizon glow */}
             <ellipse cx="160" cy="145" rx="150" ry="26" fill={currentEra.color} opacity="0.16" />
@@ -347,7 +347,7 @@ export const HistoriaMachine: React.FC<HistoriaMachineProps> = ({ language }) =>
             )}
           </svg>
 
-          <div className="mt-2.5 flex items-center justify-between text-[11px] font-mono text-slate-400">
+          <div className="mt-2.5 flex items-center justify-between text-[13px] font-mono text-[#536575]">
             <span>{currentEra.span}</span>
             <span style={{ color: currentEra.color }} className="font-bold">
               {currentEra.title[language]}
@@ -355,9 +355,9 @@ export const HistoriaMachine: React.FC<HistoriaMachineProps> = ({ language }) =>
           </div>
         </div>
 
-        <div className="md:col-span-6 p-4 rounded-xl bg-[#0e1821] border border-white/10 space-y-3 flex flex-col justify-between">
+        <div className="md:col-span-6 p-4 rounded-xl bg-[#fbf1da] border border-[#10283d]/15 space-y-3 flex flex-col justify-between">
           <div className="space-y-2.5">
-            <div className="flex items-center gap-2 text-xs font-bold text-amber-300">
+            <div className="flex items-center gap-2 text-[14px] font-bold text-amber-800">
               {selectedEra === 'prehistory' ? (
                 <Flame className="w-4 h-4" />
               ) : selectedEra === 'antiquity' ? (
@@ -374,26 +374,26 @@ export const HistoriaMachine: React.FC<HistoriaMachineProps> = ({ language }) =>
               </span>
             </div>
 
-            <p className="text-xs sm:text-sm text-slate-200 leading-relaxed">
+            <p className="text-[14px] sm:text-[16px] text-[#35495c] leading-relaxed">
               {currentEra.turningPoint[language]}
             </p>
 
-            <div className="p-2.5 rounded-lg bg-[#0a1219] border border-white/10 space-y-1">
-              <div className="text-[11px] font-semibold text-amber-300">
+            <div className="p-2.5 rounded-lg bg-[#fbf1da] border border-[#10283d]/15 space-y-1">
+              <div className="text-[13px] font-semibold text-amber-800">
                 {pick(language, 'Hitos y Patrimonio', 'Mugarriak eta Ondarea', 'Landmarks & Heritage')}
               </div>
-              <div className="text-xs text-slate-300">{currentEra.landmark[language]}</div>
+              <div className="text-[14px] text-[#35495c]">{currentEra.landmark[language]}</div>
             </div>
 
-            <div className="p-2.5 rounded-lg bg-[#0a1219] border border-white/10 space-y-1">
-              <div className="text-[11px] font-semibold text-sky-300">
+            <div className="p-2.5 rounded-lg bg-[#fbf1da] border border-[#10283d]/15 space-y-1">
+              <div className="text-[13px] font-semibold text-sky-800">
                 {pick(language, 'Protagonistas del saber', 'Jakintzaren protagonistak', 'Key Pioneers')}
               </div>
-              <div className="text-xs text-slate-300">{currentEra.pioneer[language]}</div>
+              <div className="text-[14px] text-[#35495c]">{currentEra.pioneer[language]}</div>
             </div>
           </div>
 
-          <div className="text-[11px] text-slate-400">
+          <div className="text-[13px] text-[#536575]">
             {pick(
               language,
               'Clave histórica: cada etapa nace de un gran invento —fuego, escritura, imprenta o vapor.',
@@ -405,9 +405,9 @@ export const HistoriaMachine: React.FC<HistoriaMachineProps> = ({ language }) =>
       </div>
 
       {/* Interactive Era Classifier Mini-Tester */}
-      <div className="p-4 rounded-xl bg-[#0c1620] border border-amber-400/25 space-y-2.5">
+      <div className="p-4 rounded-xl bg-[#fbf1da] border border-amber-600/60 space-y-2.5">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2 text-xs font-bold text-amber-300">
+          <div className="flex items-center gap-2 text-[14px] font-bold text-amber-800">
             <Sparkles className="w-4 h-4" />
             {pick(
               language,
@@ -417,18 +417,18 @@ export const HistoriaMachine: React.FC<HistoriaMachineProps> = ({ language }) =>
             )}
           </div>
           {testFeedback === 'ok' && (
-            <span className="text-xs font-bold text-emerald-400">
+            <span className="text-[14px] font-bold text-emerald-800">
               ● {pick(language, '¡Etapa exacta!', 'Aro zuzena!', 'Exact era!')}
             </span>
           )}
           {testFeedback === 'wrong' && (
-            <span className="text-xs font-bold text-rose-300">
+            <span className="text-[14px] font-bold text-rose-800">
               ▲ {pick(language, 'Explora la línea temporal', 'Aztertu denbora-lerroa', 'Check the timeline dial')}
             </span>
           )}
         </div>
 
-        <div className="text-sm font-bold text-white bg-[#091118] border border-white/10 rounded-lg px-3.5 py-2.5">
+        <div className="text-[16px] font-bold text-[#10283d] bg-[#fbf1da] border border-[#10283d]/15 rounded-lg px-3.5 py-2.5">
           {activeRelic.label[language]}
         </div>
 
@@ -438,7 +438,7 @@ export const HistoriaMachine: React.FC<HistoriaMachineProps> = ({ language }) =>
               key={era.id}
               type="button"
               onClick={() => handleCheckEra(era.id)}
-              className="px-2.5 py-2 rounded-lg bg-[#142230] hover:bg-[#1b2e42] border border-white/10 text-xs font-semibold text-slate-100 transition-colors"
+              className="px-2.5 py-2 rounded-lg bg-white hover:bg-white border border-[#10283d]/15 text-[14px] font-semibold text-[#35495c] transition-colors"
             >
               {era.title[language]}
             </button>

@@ -4,6 +4,7 @@ import * as T from 'three';
 import type { WorldRuntimeState } from './RuntimeBridge';
 import { concert, beatMs } from '../systems/WaterSong';
 import { houses, lamps, trees } from './villagePlan';
+import { softLump } from './LivingWorld';
 import type { GraphicsQuality, SkyPreset } from '../types/world';
 
 type Part = { matrix: T.Matrix4; color: string };
@@ -249,6 +250,7 @@ function Batch({
     if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
     mesh.computeBoundingSphere();
   }, [parts]);
+  const soft = kind === 'leaves' || kind === 'garden' || kind === 'blooms';
   const geom = useMemo(() => {
     switch (kind) {
       case 'roof': {
@@ -263,8 +265,9 @@ function Batch({
         return new T.CylinderGeometry(1, 1, 1, 14);
       case 'leaves':
       case 'garden':
+        return softLump.clone();
       case 'blooms':
-        return new T.DodecahedronGeometry(1, 0);
+        return new T.SphereGeometry(1, 9, 7);
       case 'shade':
         return new T.PlaneGeometry().rotateX(-PI / 2);
       default:
@@ -288,7 +291,7 @@ function Batch({
           emissiveIntensity={evening || festival ? 1.9 : 0.065}
         />
       ) : (
-        <meshStandardMaterial roughness={0.89} flatShading />
+        <meshStandardMaterial roughness={0.89} flatShading={!soft} vertexColors={kind === 'leaves' || kind === 'garden'} />
       )}
     </instancedMesh>
   );

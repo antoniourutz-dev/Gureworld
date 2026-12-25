@@ -31,12 +31,13 @@ export type DistrictId =
 export type AcademyId = 'ku' | 'doinu' | 'bira' | 'zientzia' | 'natura' | 'historia';
 
 // Arcade cabinets include the 6 classic academy games plus the flagship Korrika World 3D runner.
-export type ArcadeCabinetId = AcademyId | 'korrika';
+export type FunId = 'blokeak' | 'zerura' | 'pilota' | 'rallya';
+export type ArcadeCabinetId = AcademyId | 'korrika' | FunId;
 
 // The six original academies also have arcade cabinets and Atlas expeditions.
 export type WorldId = AcademyId | 'arte';
 
-export type MiniGameId = AcademyId | 'zientzia_astronomy' | 'zientzia_energy_grid';
+export type MiniGameId = 'zientzia_astronomy' | 'zientzia_energy_grid';
 
 export type DifficultyLevel = 'basico' | 'avanzado';
 
@@ -46,7 +47,8 @@ export type SkyPreset = 'morning' | 'noon' | 'sunset' | 'night';
 
 export type AvatarGender = 'chico' | 'chica';
 
-export type AvatarHairStyle = 'short' | 'bob' | 'ponytail' | 'curly' | 'braids' | 'long' | 'long_fringe';
+export type AvatarHairStyle = 'short' | 'bob' | 'ponytail' | 'curly' | 'braids' | 'long' | 'long_fringe' | 'bun' | 'pigtails' | 'spiky' | 'afro' | 'crest';
+export type ExtraId = 'none' | 'glasses' | 'notes' | 'eguzkilore' | 'goggles' | 'flowers' | 'cape' | 'brushes' | 'medal' | 'sailor' | 'nemes' | 'antenna' | 'wings';
 
 export type HeroId = 'rubia' | 'peque' | 'morena' | 'rubio';
 
@@ -82,6 +84,8 @@ export interface AvatarCustomization {
   eyeColor?: string;
   height?: number;
   hat: AvatarHatId;
+  /** Souvenir of a big game. See systems/wardrobe. */
+  extra?: ExtraId;
   backpack: AvatarBackpackId;
   hoverboardSkin: HoverboardSkinId;
 }

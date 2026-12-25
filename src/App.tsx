@@ -1,6 +1,7 @@
 import { hand } from './grand/store';
 import { stage, stageY } from './grand/stage';
-import { scoreGrand, scorePost, type GrandId } from './grand/progress';
+import { onHead } from './systems/wardrobe';
+import { keepBest, payFun, scoreGrand, scorePost, type GrandId } from './grand/progress';
 /**
  * @license
  * SPDX-License-Identifier: Apache-2.0
@@ -73,7 +74,7 @@ import {
   localizeInteractable,
   WORLD_RELICS,
 } from './systems/InteractionSystem';
-import { NPCSystem, PIONEER_NPC_IDS } from './systems/NPCSystem';
+import { NPCSystem, PIONEER_NPC_IDS, WORLD_NPCS } from './systems/NPCSystem';
 import { AudioManager } from './systems/AudioManager';
 import {
   getDistrictCopy,
@@ -375,6 +376,8 @@ export default function App({ gameState, setGameState, onMap,onPickHero,initialR
     runtimeRef.current.closeUp = speaker && songIndex !== null
       ? { x: speaker.x, z: speaker.z, reveal: waterStage > songIndex ? waterStage : undefined }
       : null;
+    // The person who is speaking gestures while the dialogue is open.
+    runtimeRef.current.talking = dialogue ? (WORLD_NPCS.find((n) => n.name === dialogue.speaker)?.id ?? 'kimu') : null;
     runtimeRef.current.expedition=!!run;
     runtimeRef.current.pose=posing;
     runtimeRef.current.controlsLocked = Boolean(atlasOpen || atlasLocked ||
@@ -1557,7 +1560,8 @@ export default function App({ gameState, setGameState, onMap,onPickHero,initialR
         }
         case 'minigame': {
           AudioManager.playUiClick();
-          setActiveMiniGame(target.payload as MiniGameId);
+          if (target.payload === 'zientzia_astronomy' || target.payload === 'zientzia_energy_grid') setActiveMiniGame(target.payload);
+          else setGrand(`jauzi_${target.payload as AcademyId}`);
           break;
         }
         case 'arena_race': {
@@ -1935,7 +1939,12 @@ export default function App({ gameState, setGameState, onMap,onPickHero,initialR
       narrative: {
         ...prev.narrative,
         customizedStyleOnce: true,
-        avatar: { ...prev.narrative.avatar, ...patch },
+        avatar: {
+          ...prev.narrative.avatar,
+          ...patch,
+          // One thing on the head at a time
+          ...(patch.hat && patch.hat !== 'none' && onHead.includes(prev.narrative.avatar.extra) ? { extra: 'none' as const } : {}),
+        },
       },
     }));
   }, []);
@@ -2751,7 +2760,7 @@ export default function App({ gameState, setGameState, onMap,onPickHero,initialR
           score={r=>{const out=scorePost(gameStateRef.current.pedagogical,r);setGameState(g=>({...g,pedagogical:scorePost(g.pedagogical,r).next}));creditDailyGoal('explore');return out;}}/>
         :<GrandPlay id={grand} grand={gameState.pedagogical.grand} lang={language} rt={runtimeRef} touch={gameState.preferences.showTouchControls}
           lock={setAtlasLocked} leave={leaveGrand}
-          score={r=>{const out=scoreGrand(gameStateRef.current.pedagogical,r);setGameState(g=>({...g,pedagogical:scoreGrand(g.pedagogical,r).next}));creditDailyGoal('study');return out;}}/>}
+          score={r=>{const out=scoreGrand(gameStateRef.current.pedagogical,r);setGameState(g=>({...g,pedagogical:scoreGrand(g.pedagogical,r).next}));creditDailyGoal('study');return out;}} wear={handleUpdateAvatar}/>}
       </Suspense>:run?(!isTransitioning&&gameState.narrative.scene===expeditionScene&&
       <AtlasPlay key={run.n+'-'+run.day} rt={runtimeRef} run={run} atlas={atlas} lang={language}
         lock={setAtlasLocked} book={()=>setAtlasOpen(true)} leave={()=>{setRun(null);setCelebration(null)}}
@@ -2769,6 +2778,10 @@ export default function App({ gameState, setGameState, onMap,onPickHero,initialR
       /> : dedication!==null?<Festival lang={language} choice={dedication} onExit={endFestival}/>:
       <WorldUI
         onGrand={setGrand}
+        onFun={setActiveArcadeGame}
+        onFunPay={id=>{const next=payFun(gameStateRef.current.pedagogical.grand,id);if(!next)return false;setGameState(g=>({...g,pedagogical:{...g.pedagogical,grand:payFun(g.pedagogical.grand,id)??g.pedagogical.grand}}));return true;}}
+        onFunRefund={()=>setGameState(g=>({...g,pedagogical:{...g.pedagogical,grand:{...g.pedagogical.grand,fun:{...g.pedagogical.grand.fun,tokens:g.pedagogical.grand.fun.tokens+1}}}}))}
+        onFunScore={(id,score)=>setGameState(g=>({...g,pedagogical:{...g.pedagogical,grand:keepBest(g.pedagogical.grand,id,score)}}))}
         onAtlas={()=>setAtlasOpen(true)} onVisitSong={visitSong}
         onToggleSong={()=>setGameState(prev=>({...prev,pedagogical:{...prev.pedagogical,waterSong:{...prev.pedagogical.waterSong,tracking:!prev.pedagogical.waterSong.tracking}}}))}
         gameState={gameState}

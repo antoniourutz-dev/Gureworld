@@ -326,7 +326,7 @@ export default function Realm({
         </mesh>
       </group>
 
-      {/* WEST STATION: Detective de Reliquias e Inventos (Mini-Game) */}
+      {/* WEST STATION: Saltos en el tiempo (Mini-Game) */}
       <group position={[-12.2, 0, -2.5]} rotation={[0, Math.PI / 2, 0]}>
         <mesh position={[0, 0.48, 0]} material={mats.terracottaTile} castShadow receiveShadow>
           <cylinderGeometry args={[2.1, 2.4, 0.96, 8]} />
