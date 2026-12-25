@@ -88,6 +88,7 @@ import { PhotoPostcardModal, captureStorybookPostcard } from './PhotoPostcardMod
 import { OnboardingGuide, type OnboardingProgress } from './OnboardingGuide';
 import { DailyAdventureModal } from './DailyAdventureModal';
 import { WorldGuide, worldSteps } from './WorldGuide';
+import { isQuarter, quarterDoor, quarterNames } from '../quarter/plan';
 import { PhoneHud, type PhoneItem } from './PhoneHud';
 import { usePhone } from './usePhone';
 import { isleNames } from '../sky/names';
@@ -425,6 +426,7 @@ export const WorldUI: React.FC<WorldUIProps> = ({
   };
 
   const phone = usePhone();
+  const zoneName = isQuarter(gameState.narrative.scene) && hud.z < -34 ? quarterNames[gameState.narrative.scene][language] : hud.zoneTitle;
   const radar = (
         <Minimap
           scene={gameState.narrative.scene}
@@ -464,7 +466,7 @@ export const WorldUI: React.FC<WorldUIProps> = ({
             </button>
             <div>
               <strong>{gameState.narrative.playerName ?? 'IkasiGune'}</strong>
-              <span>{hud.zoneTitle}</span>
+              <span>{zoneName}</span>
               <i>
                 <i style={{ width: `${Math.max(6, levelInfo.progressPct)}%` }} />
               </i>
@@ -488,6 +490,12 @@ export const WorldUI: React.FC<WorldUIProps> = ({
               p={gameState.pedagogical}
               onStep={(step) => step === 'grand' ? onGrand(world) : step === 'jump' ? onGrand(`jauzi_${world}`) : (step === 'lab' ? hub.open(world) : onAdventure(step === 'story' ? world : step === 'chest' ? 'beacon' : 'studio'))}
               onGrand={onGrand}
+              onQuarter={() => {
+                const r = runtimeRef.current;
+                r.hoverboardActive = false;
+                r.teleportQueue = { x: quarterDoor.x, y: 0, z: quarterDoor.z, yaw: quarterDoor.yaw };
+                r.cameraYaw = 0;
+              }}
               onStations={() => onAdventure('stations')}
               onPostals={() => onOpenPostalStudio()}
             />
@@ -633,7 +641,7 @@ export const WorldUI: React.FC<WorldUIProps> = ({
           lang={language}
           avatar={gameState.narrative.avatar}
           level={levelInfo.level}
-          zone={hud.zoneTitle.split(' · ')[0]}
+          zone={zoneName.split(' · ')[0]}
           progress={phoneProgress}
           items={phoneItems}
           guide={tracker}

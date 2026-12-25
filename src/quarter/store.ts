@@ -58,3 +58,13 @@ export function fromStand(id: QuarterId, i: number, x: number, z: number) {
     a = facing(id, i);
   return { x: s.x + x * Math.cos(a) + z * Math.sin(a), z: s.z - x * Math.sin(a) + z * Math.cos(a) };
 }
+/** The piece on stage, or nothing. It goes on while the player walks about. */
+export const usePlaying = () =>
+  useSyncExternalStore(
+    (f) => {
+      listeners.add(f);
+      return () => listeners.delete(f);
+    },
+    () => view.playing,
+    () => null,
+  );

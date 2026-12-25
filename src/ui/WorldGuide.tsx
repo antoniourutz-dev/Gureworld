@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ChevronDown, ChevronRight, FlaskConical, Footprints, Gamepad2, Lock, Mail, PackageOpen, Palette, Plane, Sparkles, Star, Telescope, Trophy } from 'lucide-react';
+import { ChevronDown, ChevronRight, FlaskConical, Footprints, Gamepad2, Lock, Mail, PackageOpen, Palette, Plane, Signpost, Sparkles, Star, Telescope, Trophy } from 'lucide-react';
 import type { AppLanguage, SavedGameState, WorldId } from '../types/world';
 import { studioInfo } from '../play/model';
 import { lights } from '../valley/learning';
@@ -8,6 +8,8 @@ import { labName, stars } from '../labs/progress';
 import { fragments } from '../beacon/progress';
 import { starSum, starsOf, tripNeeds, tripOpen, type GrandId } from '../grand/progress';
 import { titles } from '../grand/titles';
+import { isQuarter, quarterHints, quarterNames } from '../quarter/plan';
+import { quarterDone } from '../quarter/progress';
 import { isleNames } from '../sky/names';
 import type { InsideId } from '../sky/plan';
 import { solvedAt } from '../sky/progress';
@@ -38,6 +40,7 @@ export function WorldGuide({
   onStations,
   onPostals,
   onGrand,
+  onQuarter,
 }: {
   id: WorldId;
   lang: AppLanguage;
@@ -46,6 +49,7 @@ export function WorldGuide({
   onStations: () => void;
   onPostals: () => void;
   onGrand: (id: GrandId | InsideId) => void;
+  onQuarter: () => void;
 }) {
   const [open, setOpen] = useState(false);
   const t = translator(lang);
@@ -83,6 +87,15 @@ export function WorldGuide({
                 ? `${starSum(p.grand, trip)}/9 ★`
                 : t(`Supera ${tripNeeds} niveles de «${titles[id][lang]}»`, `Gainditu «${titles[id][lang]}» jokoaren ${tripNeeds} maila`, `Pass ${tripNeeds} levels of “${titles[id][lang]}”`)}
             </small>
+          </span>
+        </button>
+      )}
+      {isQuarter(id) && (
+        <button className="world-guide-trip quarter" data-testid="world-quarter" onClick={onQuarter}>
+          <Signpost size={22} />
+          <span>
+            {quarterNames[id][lang]}
+            <small>{quarterHints[id][lang]} · {quarterDone(id, p).join('/')}</small>
           </span>
         </button>
       )}

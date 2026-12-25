@@ -97,6 +97,11 @@ class AudioManagerService {
     return this.ensureContext();
   }
 
+  /** Where music goes in: past the compressor of the effects, so that loud passages do not pump. */
+  public getMusicBus(): AudioNode | null {
+    return this.ensureContext() && this.masterGain;
+  }
+
   private getStepNoiseBuffer(ctx: AudioContext): AudioBuffer {
     if (this.stepNoiseBuffer && this.stepNoiseBuffer.sampleRate === ctx.sampleRate) {
       return this.stepNoiseBuffer;

@@ -84,3 +84,36 @@
   .q-crops button { min-height: 62px; }
   .q-care button { min-height: 54px; }
 }
+.q-load svg, .q-spin { animation: q-spin 1s linear infinite; display: inline; margin-right: 8px; vertical-align: -4px; }
+@keyframes q-spin { to { rotate: 360deg; } }
+.q-pads { display: grid; grid-template-columns: repeat(5, 1fr); gap: 7px; touch-action: none; }
+.q-pads button { min-height: 62px; border-radius: 17px; background: var(--p); color: #fff; font: 700 21px/1 Fredoka, sans-serif; text-shadow: 0 1px 3px #0007; box-shadow: inset 0 -5px #0002; user-select: none; -webkit-user-select: none; touch-action: none; transition: scale .08s; }
+.q-pads button.lit { scale: .93; filter: brightness(1.25); }
+.q-pads button.next { box-shadow: 0 0 0 5px #17324b, 0 0 0 9px #ffd23e; animation: q-next .7s ease-in-out infinite alternate; }
+@keyframes q-next { to { filter: brightness(1.18); } }
+.q-tunes { display: grid; gap: 7px; }
+.q-tunes button, .q-play { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 4px 14px; border-radius: 17px; background: #fbe5cf; color: #5a2f0a; font: 700 17px/1.15 Fredoka, sans-serif; text-align: left; }
+.q-tunes .q-stars, .q-play .q-stars { margin-left: auto; }
+.q-play { background: #17324b; color: #fff8df; }
+.q-track { height: 13px; border-radius: 7px; background: #e3e9e6; overflow: hidden; }
+.q-track i { display: block; height: 100%; border-radius: 7px; background: #f0872c; transition: width .2s linear; }
+.q-row { display: flex; justify-content: space-between; gap: 8px; }
+.q-inline { display: inline-grid; place-items: center; width: 34px; height: 30px; vertical-align: middle; border-radius: 10px; background: #eef2f0; }
+.q-songs { display: grid; gap: 6px; }
+.q-songs button { display: flex; align-items: center; gap: 11px; min-height: 52px; padding: 4px 12px 4px 6px; border-radius: 17px; background: #f1f4f1; color: #17324b; font: 600 17px/1.15 Fredoka, sans-serif; text-align: left; }
+.q-songs button:hover { background: #e4ece6; }
+.q-songs i { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 13px; color: #fff; }
+.q-songs small { display: block; margin-top: 2px; font: 700 13.5px/1.15 Nunito, sans-serif; color: #4b6072; }
+.q-songs b { margin-left: auto; color: #2f8a4f; }
+.q-mixer { display: flex; flex-wrap: wrap; gap: 7px; }
+.q-mixer button { min-height: 44px; padding: 0 14px; border-radius: 15px; background: #e3e9e6; color: #4b6072; font: 700 15px/1 Nunito, sans-serif; text-decoration: line-through; }
+.q-mixer [aria-pressed='true'] { background: #17324b; color: #ffe08a; text-decoration: none; }
+.q-mixer button:disabled { opacity: .6; text-decoration: none; }
+.q-options .yes { background: #cdeab0; box-shadow: inset 0 0 0 3px #3aa845; opacity: 1; }
+.saber-go svg { display: inline; vertical-align: -4px; }
+.q-now { position: fixed; z-index: 22; left: 50%; translate: -50% 0; top: calc(60px + env(safe-area-inset-top)); display: flex; align-items: center; gap: 8px; max-width: 80vw; min-height: 40px; padding: 0 13px; border-radius: 20px; background: #0f2f43d9; color: #ffe08a; font: 600 15px/1 Fredoka, sans-serif; }
+.q-now span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (min-width: 761px) and (min-height: 541px) { .q-now { top: 16px; } }
+@media (max-width: 760px), (max-aspect-ratio: 1.1) { .q-pads button { min-height: 54px; } }
+@media (max-height: 540px) and (orientation: landscape) { .q-pads button { min-height: 46px; font-size: 18px; } .q-pads { gap: 5px; } .q-now { top: 8px; } }
+@media (prefers-reduced-motion: reduce) { .q-pads button.next { animation: none; } }

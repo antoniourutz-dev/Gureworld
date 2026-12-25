@@ -1,0 +1,13 @@
+Instrument recordings used in the auditorium of Gureworld.
+
+Source: tonejs-instruments, (c) 2018 Nicholaus P. Brosowsky, packaged by Makefully Studios
+https://github.com/nbrosowsky/tonejs-instruments
+https://github.com/Makefully-Studios/tonejs-instruments
+Licence of the samples: Creative Commons Attribution 3.0 (https://creativecommons.org/licenses/by/3.0/)
+
+Original recordings, as listed by the project:
+bass: Karoryfer. cello: Freesound, flcellogrl, "Real cello notes". saxophone: Karoryfer.
+flute, harp, piano, trumpet, violin, xylophone: Versilian Studios Chamber Orchestra 2 (Community Edition).
+acoustic guitar: University of Iowa Electronic Music Studios.
+
+Changes: some of the notes were chosen, trimmed to three seconds or less, turned to mono and compressed again.

@@ -4,6 +4,9 @@ import { crown as crownDragon, decide, finishCourse, scoreBall, solveExhibit, st
 import { SkyPlay } from './sky/SkyPlay';
 import { tellSky } from './sky/store';
 import { quarterDoor, type QuarterId } from './quarter/plan';
+import { NowPlaying } from './quarter/Music';
+import { silence } from './quarter/music/band';
+import { tellQuarter, usePlaying } from './quarter/store';
 import { QuarterPlay } from './quarter/QuarterPlay';
 import { stage, stageY } from './grand/stage';
 import { onHead } from './systems/wardrobe';
@@ -2688,7 +2691,16 @@ export default function App({ gameState, setGameState, onMap,onPickHero,initialR
     }));
   }, []);
 
+  const onStage = usePlaying();
+  // The band stops at the door of its world.
+  useEffect(() => {
+    if (gameState.narrative.scene === 'doinu' && !grand) return;
+    silence();
+    tellQuarter({ playing: null });
+  }, [gameState.narrative.scene, grand]);
   const ambienceActive =
+    !onStage &&
+    !(stand?.id === 'doinu') &&
     gameState.preferences.soundEnabled &&
     !hub.active &&
     !run &&
@@ -2824,6 +2836,7 @@ export default function App({ gameState, setGameState, onMap,onPickHero,initialR
         onBiomeToyToast={handleBiomeToyToast}
       />
 
+      {onStage && !stand && !overlayOpen && <NowPlaying lang={language} id={onStage} />}
       {cache!==-1&&<Cache index={cache} lang={language} onClose={()=>setCache(-1)}
         bonus={gameState.narrative.collectedChests.length>=2&&!gameState.pedagogical.earnedBadges.includes('treasure_finder')} onOpen={v=>{runtimeRef.current.kimuCelebrateTimer=2;setGameState(prev=>openCache(prev,cache,v));creditDailyGoal('explore');}}/>}
       {atlasOpen&&<AtlasBook lang={language} atlas={atlas} close={()=>setAtlasOpen(false)}

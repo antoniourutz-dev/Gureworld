@@ -6,7 +6,9 @@ import { AudioManager } from '../systems/AudioManager';
 import type { AppLanguage, SavedGameState } from '../types/world';
 import type { WorldRuntimeState } from '../world/RuntimeBridge';
 import { witnesses } from './logic/historia';
-import { exhibitAt, shedAt } from './content';
+import { InstrumentPanel, StagePanel } from './Music';
+import { instrumentIds } from './music/pieces';
+import { exhibitAt, shedAt, stageAt } from './content';
 import { PlotPanel, ShedPanel } from './Garden';
 import { Workshop } from './Workshop';
 import './quarter.css';
@@ -25,7 +27,7 @@ export function sitAt(rt: React.RefObject<WorldRuntimeState>, id: QuarterId, i: 
   const spot = fromStand(id, i, -(r0 + 1.5) * 0.74, (r0 + 1.3) * 0.72);
   r.hoverboardActive = false;
   r.teleportQueue = { x: spot.x, y: 0, z: spot.z, yaw: Math.atan2(s.x - spot.x, s.z - spot.z) };
-  r.shot = { x: s.x, y: big ? 4.3 : bed ? 1.1 : 2.6, z: s.z, d: big ? 17 : 9.2, yaw: a, pitch: big ? 0.17 : bed ? 0.42 : 0.2 };
+  r.shot = { x: s.x, y: id === 'doinu' && big ? 3 : big ? 4.3 : bed ? 1.1 : 2.6, z: s.z, d: id === 'doinu' && big ? 13.4 : big ? 17 : 9.2, yaw: a, pitch: big ? 0.17 : bed ? 0.42 : 0.2 };
 }
 export function leaveStand(rt: React.RefObject<WorldRuntimeState>, id: QuarterId, i: number) {
   const s = standsOf[id][i],
@@ -63,6 +65,7 @@ export function QuarterPlay({ id, stand, p, lang, rt, close, solve, commit }: {
     panel = <Panel key={at.key} e={at.e} had={p.sky.exhibits[at.key] ?? 0} v={v} hue={isleLook[id].hue} lang={lang} set={(i, x) => setQuarterDial(stand, i, x)} start={() => tellQuarter({ runs: quarter().runs.map((r, i) => (i === stand ? r + 1 : r)) })} solve={(g) => solve(at.key, g)} close={close} wide={innerWidth > innerHeight} tale={id === 'historia' && witnesses[stand] ? { who: witnesses[stand].who, text: witnesses[stand].tale } : undefined} />;
   else if (id === 'ku') panel = <Workshop stand={stand} p={p} lang={lang} commit={commit} close={close} />;
   else if (id === 'natura') panel = stand === shedAt ? <ShedPanel p={p} lang={lang} commit={commit} close={close} /> : <PlotPanel i={stand} p={p} lang={lang} commit={commit} close={close} />;
+  else if (id === 'doinu') panel = stand === stageAt ? <StagePanel p={p} lang={lang} commit={commit} close={close} /> : <InstrumentPanel by={instrumentIds[stand]} p={p} lang={lang} commit={commit} close={close} />;
   return (
     <div className="saber" data-testid="quarter">
       {panel}

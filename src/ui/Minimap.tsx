@@ -1,3 +1,4 @@
+import { isQuarter, square, standsOf } from '../quarter/plan';
 import React from 'react';
 import { AppLanguage, DistrictId, SceneId } from '../types/world';
 import { riverCenterX } from '../systems/CollisionSystem';
@@ -157,6 +158,16 @@ export const Minimap: React.FC<MinimapProps> = ({
           ) : themedRadar ? (
             <>
               {/* Circular themed floating world radar */}
+              <g transform={isQuarter(scene) && playerZ < -34 ? 'translate(0 157)' : undefined}>
+              {isQuarter(scene) && (
+                <g fill={themedRadar.bg} stroke={themedRadar.rim} strokeWidth="2">
+                  <rect x="54" y="-34" width="12" height="50" />
+                  <circle cx="60" cy={60 + (square.z / 22) * 44} r={square.r * 2 - 2} />
+                  {standsOf[scene].map((s, i) => (
+                    <circle key={i} cx={60 + s.x * 2} cy={60 + s.z * 2} r={s.r > 3.4 ? 7 : 3.6} fill={themedRadar.rim} stroke="#0e171f" strokeWidth="1" />
+                  ))}
+                </g>
+              )}
               <circle
                 cx="60"
                 cy="60"
@@ -193,6 +204,7 @@ export const Minimap: React.FC<MinimapProps> = ({
                 transform={`translate(${60 + (playerX / 22) * 44}, ${60 + (playerZ / 22) * 44}) rotate(${headingDeg})`}
               >
                 <polygon points="0,-5 3.8,4 0,2 -3.8,4" fill="#ffffff" />
+              </g>
               </g>
             </>
           ) : (

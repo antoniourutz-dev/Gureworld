@@ -99,7 +99,7 @@ export function PhoneHud({ lang, avatar, level, zone, progress, items, guide, ra
                 )}
               </div>
             ) : (
-              <div className="ph-guide">{guide}</div>
+              <div className="ph-guide" onClick={(e) => (e.target as HTMLElement).closest('[data-testid="world-quarter"]') && setPage(null)}>{guide}</div>
             )}
           </section>
         </div>

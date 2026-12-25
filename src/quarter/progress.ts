@@ -1,4 +1,8 @@
 import type { SavedGameState } from '../types/world';
+import { bits } from '../sky/progress';
+import { machinesOf } from './content';
+import { pieces } from './music/pieces';
+import type { QuarterId } from './plan';
 import { workshopIds, type Level, type WorkshopId } from './logic/ku';
 import { canCook, cook, cropIds, crops, dishes, emptyPlot, plotCount, type Basket, type CropId, type Plot } from './logic/natura';
 
@@ -87,4 +91,13 @@ export function scoreTune(p: P, tune: string, stars: number) {
     xp = gain * 20 + 3,
     coins = gain * 6;
   return { xp, coins, gain, next: pay(p, xp, coins, { music: gain ? { ...m, tunes: { ...m.tunes, [tune]: stars } } : m }) };
+}
+/** How much of a quarter has been lived. */
+export function quarterDone(id: QuarterId, p: P): [number, number] {
+  const q = p.quarters,
+    m = machinesOf[id];
+  if (m) return [m.list.reduce((n, e) => n + bits(p.sky.exhibits[`${m.key}.${e.id}`]), 0), m.list.length * 3];
+  if (id === 'ku') return [workshopIds.reduce((n, w) => n + workshopStars(q, w), 0), 54];
+  if (id === 'natura') return [cropIds.filter((c) => q.garden.picked[c]).length + dishes.filter((d) => q.garden.dishes[d.id]).length, cropIds.length + dishes.length];
+  return [q.music.heard.length, pieces.length];
 }
