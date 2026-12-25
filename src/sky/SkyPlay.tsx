@@ -95,6 +95,12 @@ export function SkyPlay({ sky, lang, rt, hidden, outdoors, nest, closeNest, lock
     tellSky({ finale: page === 'end0' ? 1 : page === 'end1' ? 2 : page === 'end2' ? 3 : 0 });
     return () => tellSky({ finale: 0 });
   }, [page]);
+  // On a phone the card is opened from the menu.
+  useEffect(() => {
+    const open = () => setPage('card');
+    window.addEventListener('sky-card', open);
+    return () => window.removeEventListener('sky-card', open);
+  }, []);
   const next = skyIds.find((id) => sky.dragon.choices[id] === undefined);
   const close = () => setPage(null);
   const course = courses.find((c) => c.id === (v.course ?? v.done?.id));

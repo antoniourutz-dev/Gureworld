@@ -9,7 +9,7 @@ import { studioInfo } from '../play/model';
 import { Lantern } from '../valley/Lantern';
 import { storyFor } from '../valley/stories';
 import { lights } from '../valley/learning';
-import { ChevronRight, Footprints, Trophy } from 'lucide-react';
+import { ChevronRight, Egg, Footprints, Hand, Trophy } from 'lucide-react';
 import { funIds, starSum, type GrandId } from '../grand/progress';
 import type { FunId } from '../types/world';
 import { postTitle, titles as grandTitles } from '../grand/titles';
@@ -87,7 +87,9 @@ import { MobileControls } from './MobileControls';
 import { PhotoPostcardModal, captureStorybookPostcard } from './PhotoPostcardModal';
 import { OnboardingGuide, type OnboardingProgress } from './OnboardingGuide';
 import { DailyAdventureModal } from './DailyAdventureModal';
-import { WorldGuide } from './WorldGuide';
+import { WorldGuide, worldSteps } from './WorldGuide';
+import { PhoneHud, type PhoneItem } from './PhoneHud';
+import { usePhone } from './usePhone';
 import { isleNames } from '../sky/names';
 import type { InsideId } from '../sky/plan';
 import { solvedAt } from '../sky/progress';
@@ -422,35 +424,39 @@ export const WorldUI: React.FC<WorldUIProps> = ({
     onUpdatePreferences({ skyPreset: next });
   };
 
-  return (
-    <div className="fixed inset-0 z-20 pointer-events-none select-none">
-      {/* Smooth Storybook Scene Transition Veil */}
-      <div
-        className={`fixed inset-0 z-50 bg-gradient-to-b from-[#0d2233] via-[#0e2d3a] to-[#0a1b28] pointer-events-none transition-opacity duration-200 flex items-center justify-center ${
-          isTransitioning ? 'opacity-100' : 'opacity-0'
-        }`}
-      >
-        <div className="flex flex-col items-center gap-2 text-amber-200/90">
-          <Sparkles className="w-7 h-7 animate-pulse" />
-          <span className="font-display text-sm tracking-wide text-[#fff8df]">IkasiGune World</span>
-        </div>
-      </div>
-
-      {/* PLAYABLE 90-SECOND ONBOARDING GUIDE ("Tu primer día en el Valle") */}
-      {onboardingActive && gameState.narrative.scene === 'exterior' && !anyModalOpen && !isTransitioning && !hud.arenaRaceActive && (
-        <OnboardingGuide
+  const phone = usePhone();
+  const radar = (
+        <Minimap
+          scene={gameState.narrative.scene}
           language={language}
-          progress={onboardingProgress}
-          isTouch={gameState.preferences.showTouchControls}
-          nearestStarMeters={nearestStarMeters}
-          onTriggerHoverboard={onToggleHoverboard}
-          onSkip={onSkipOnboarding}
+          playerX={hud.x}
+          playerZ={hud.z}
+          playerYaw={hud.playerYaw}
+          cameraYaw={hud.cameraYaw}
+          discoveredPlaces={gameState.narrative.discoveredPlaces}
+          questTargetPos={
+            gameState.narrative.scene === 'exterior' ? guide?[guide.x,0,guide.z]:activeQuest.targetPosition : null
+          }
+          onOpenFastTravel={() => onOpenMenu('travel')}
         />
-      )}
-
-      {/* TOP-LEFT: Compact Storybook Tracker */}
-      <div className="city-tracker fixed top-4 left-4 z-20 max-w-[278px] sm:max-w-[336px] pointer-events-auto">
-        <div className="city-tracker-card px-3.5 py-2.5 space-y-1.5">
+  );
+  const garage = (
+            <VehiclePicker
+              lang={language}
+              state={gameState}
+              riding={hud.hoverboardActive}
+              onPick={(id) => {
+                onPickVehicle(id);
+                setGarageOpen(false);
+              }}
+              onWalk={() => {
+                if (hud.hoverboardActive) onToggleHoverboard();
+                setGarageOpen(false);
+              }}
+            />
+  );
+  const tracker = (
+    <>
           <div className="city-hero">
             <button type="button" onClick={() => onOpenMenu('style')} aria-label={ui.dockStyle}>
               <HeroFace avatar={gameState.narrative.avatar} />
@@ -486,7 +492,7 @@ export const WorldUI: React.FC<WorldUIProps> = ({
               onPostals={() => onOpenPostalStudio()}
             />
           )}
-          {(gameState.narrative.scene === 'english' || (gameState.narrative.scene === 'exterior' && !onboardingActive)) && !anyModalOpen && !isTransitioning && (
+          {(gameState.narrative.scene === 'english' || (gameState.narrative.scene === 'exterior' && (phone || !onboardingActive))) && !anyModalOpen && !isTransitioning && (
             <button className="world-guide-next" data-testid="grand-open" onClick={() => onGrand(gameState.narrative.scene === 'english' ? 'english' : 'post')}>
               {gameState.narrative.scene === 'english' ? <Trophy size={24} /> : <Mail size={24} />}
               <span>
@@ -537,7 +543,7 @@ export const WorldUI: React.FC<WorldUIProps> = ({
             </details>
           )}
           {gameState.narrative.scene === 'arcade' && !anyModalOpen && !isTransitioning && <ArcadeGuide grand={gameState.pedagogical.grand} lang={language} onOpen={onFun} />}
-          {!guide&&!onboardingActive&&gameState.narrative.scene!=='arcade'&&gameState.narrative.scene!=='english'&&gameState.narrative.scene!==world&&(<button
+          {!guide&&(phone||!onboardingActive)&&gameState.narrative.scene!=='arcade'&&gameState.narrative.scene!=='english'&&gameState.narrative.scene!==world&&(<button
             type="button"
             onClick={() => onOpenMenu('missions')}
             className="w-full text-left pt-1.5 border-t border-amber-100/20 group"
@@ -558,31 +564,103 @@ export const WorldUI: React.FC<WorldUIProps> = ({
           </button>)}
           {showGuide && !onboardingActive && <SongTracker lang={language} song={song} near={guideDistance<=3.9}
              distance={Math.round(guideDistance)} onVisit={onVisitSong} onToggle={onToggleSong}/>}
+    </>
+  );
+  const tr = translator(language);
+  const here = gameState.narrative.scene;
+  const phoneProgress =
+    here === world
+      ? `${worldSteps(world, gameState.pedagogical, language).reduce((n, s) => n + s.done, 0)}/18`
+      : here === 'english'
+        ? `${spoken(gameState.pedagogical.voyage)}/27`
+        : here === 'exterior' && questDistanceMeters !== null && !activeQuest.isPaused
+          ? `${questDistanceMeters} m`
+          : undefined;
+  const phoneItems: PhoneItem[] = [
+    { id: 'daily', main: true, icon: dailyChestReady ? <Gift /> : <Sparkles />, label: `${tr('Hoy', 'Gaur', 'Today')} ${dailyDoneCount}/${dailyGoals.length}`, go: onOpenDailyAdventure, alert: dailyChestReady },
+    { id: 'missions', main: true, icon: <Backpack />, label: tr('Misiones', 'Misioak', 'Missions'), go: () => onOpenMenu('missions') },
+    { id: 'travel', main: true, icon: <MapPin />, label: tr('Viajar', 'Bidaiatu', 'Travel'), go: () => onOpenMenu('travel') },
+    { id: 'valley', main: true, icon: <MapIcon />, label: tr('Mapa del valle', 'Haraneko mapa', 'Valley map'), go: onMap },
+    { id: 'style', main: true, icon: <Palette />, label: ui.dockStyle, go: () => onOpenMenu('style') },
+    { id: 'settings', main: true, icon: <Pause />, label: tr('Ajustes', 'Ezarpenak', 'Settings'), go: () => onOpenMenu('settings') },
+    { id: 'photo', main: true, icon: <Camera />, label: tr('Foto', 'Argazkia', 'Photo'), go: handleCapturePostcard },
+    { id: 'shop', icon: <ShoppingBag />, label: ui.dockShop, go: () => onOpenMenu('shop') },
+    { id: 'badges', icon: <Award />, label: tr('Insignias', 'Intsigniak', 'Badges'), go: () => onOpenMenu('inventory') },
+    { id: 'stories', icon: <BookOpen />, label: ui.dockStories, go: onOpenStorybook },
+    { id: 'blitz', icon: <Zap />, label: ui.dockBlitz, go: onOpenDailyBlitz },
+    { id: 'learn', icon: <Telescope />, label: ui.dockLearn, go: () => (here === 'english' ? hub.open('cafe') : world === 'arte' ? onAdventure(world) : onOpenExplainer(contextualAcademy)) },
+    { id: 'atlas', icon: <Footprints />, label: 'Atlas', go: onAtlas },
+    ...(here === 'exterior' ? [{ id: 'dragon', icon: <Egg />, label: tr('El dragón', 'Herensugea', 'The dragon'), go: () => void window.dispatchEvent(new Event('sky-card')) }, { id: 'sky', stay: true, icon: gameState.preferences.skyPreset === 'night' ? <Moon /> : <Sun />, label: tr('Hora del día', 'Eguneko ordua', 'Time of day'), go: cycleSkyPreset }] : []),
+    { id: 'wave', icon: <Hand />, label: tr('Saludar', 'Agurtu', 'Wave'), go: onEmote },
+    { id: 'language', stay: true, icon: <Globe />, label: LANGUAGE_META[language].code, go: onCycleLanguage },
+    { id: 'sound', stay: true, icon: gameState.preferences.soundEnabled ? <Volume2 /> : <VolumeX />, label: tr('Sonido', 'Soinua', 'Sound'), go: () => onUpdatePreferences({ soundEnabled: !gameState.preferences.soundEnabled }) },
+  ];
+
+  return (
+    <div className="fixed inset-0 z-20 pointer-events-none select-none">
+      {/* Smooth Storybook Scene Transition Veil */}
+      <div
+        className={`fixed inset-0 z-50 bg-gradient-to-b from-[#0d2233] via-[#0e2d3a] to-[#0a1b28] pointer-events-none transition-opacity duration-200 flex items-center justify-center ${
+          isTransitioning ? 'opacity-100' : 'opacity-0'
+        }`}
+      >
+        <div className="flex flex-col items-center gap-2 text-amber-200/90">
+          <Sparkles className="w-7 h-7 animate-pulse" />
+          <span className="font-display text-sm tracking-wide text-[#fff8df]">IkasiGune World</span>
         </div>
       </div>
 
-      {!anyModalOpen && !isTransitioning && !hud.arenaRaceActive && (
+      {/* PLAYABLE 90-SECOND ONBOARDING GUIDE ("Tu primer día en el Valle") */}
+      {onboardingActive && gameState.narrative.scene === 'exterior' && !anyModalOpen && !isTransitioning && !hud.arenaRaceActive && (
+        <OnboardingGuide
+          language={language}
+          progress={onboardingProgress}
+          isTouch={gameState.preferences.showTouchControls}
+          nearestStarMeters={nearestStarMeters}
+          onTriggerHoverboard={onToggleHoverboard}
+          onSkip={onSkipOnboarding}
+        />
+      )}
+
+      {/* TOP-LEFT: Compact Storybook Tracker */}
+      {!phone && (
+        <div className="city-tracker fixed top-4 left-4 z-20 max-w-[278px] sm:max-w-[336px] pointer-events-auto">
+          <div className="city-tracker-card px-3.5 py-2.5 space-y-1.5">{tracker}</div>
+        </div>
+      )}
+      {phone && (
+        <PhoneHud
+          lang={language}
+          avatar={gameState.narrative.avatar}
+          level={levelInfo.level}
+          zone={hud.zoneTitle.split(' · ')[0]}
+          progress={phoneProgress}
+          items={phoneItems}
+          guide={tracker}
+          radar={gameState.narrative.scene === 'exterior' ? radar : undefined}
+          act={hud.nearestTarget && !garageOpen ? { label: hud.nearestTarget.label, icon: React.createElement(getInteractAccent(hud.nearestTarget.type).Icon, { size: 21 }), color: getInteractAccent(hud.nearestTarget.type).color, go: onInteract } : undefined}
+          blocked={anyModalOpen || isTransitioning}
+          ride={
+            gameState.narrative.scene !== 'exterior' ? undefined : (
+              <>
+                {garageOpen && <div className="ph-garage">{garage}</div>}
+                <button className={'ph-ride' + (hud.hoverboardActive || garageOpen ? ' on' : '')} data-testid="hud-vehicle" aria-expanded={garageOpen} aria-label={translator(language)('Vehículo', 'Ibilgailua', 'Ride')} onClick={() => setGarageOpen((v) => !v)}>
+                  {React.createElement(vehicleIcons[gameState.narrative.vehicle ?? 'patinete'])}
+                </button>
+              </>
+            )
+          }
+        />
+      )}
+
+      {!phone && !anyModalOpen && !isTransitioning && !hud.arenaRaceActive && (
         <button className="city-map" onClick={onMap}>
           <MapIcon size={18}/>{language==='eu'?'Harana':language==='es'?'Valle':'Valley'}
         </button>
       )}
 
       {/* TOP-RIGHT: Dynamic Circular Minimap */}
-      <div className="city-radar fixed top-4 right-4 z-20 pointer-events-auto">
-        <Minimap
-          scene={gameState.narrative.scene}
-          language={language}
-          playerX={hud.x}
-          playerZ={hud.z}
-          playerYaw={hud.playerYaw}
-          cameraYaw={hud.cameraYaw}
-          discoveredPlaces={gameState.narrative.discoveredPlaces}
-          questTargetPos={
-            gameState.narrative.scene === 'exterior' ? guide?[guide.x,0,guide.z]:activeQuest.targetPosition : null
-          }
-          onOpenFastTravel={() => onOpenMenu('travel')}
-        />
-      </div>
+      {!phone && <div className="city-radar fixed top-4 right-4 z-20 pointer-events-auto">{radar}</div>}
 
       {/* ACTIVE ARENA TIMED RING RACE TRACKER (Top-Center) */}
       {hud.arenaRaceActive && !anyModalOpen && (
@@ -654,7 +732,7 @@ export const WorldUI: React.FC<WorldUIProps> = ({
       <CelebrationOverlay event={celebration} onDismiss={onDismissCelebration} />
 
       {/* CONTEXTUAL INTERACTION PROMPT (TYPE-CODED + CLICK/E SUPPORT) */}
-      {hud.nearestTarget && !anyModalOpen && (() => {
+      {!phone && hud.nearestTarget && !anyModalOpen && (() => {
         const { color, Icon } = getInteractAccent(hud.nearestTarget.type);
         return (
           <div
@@ -753,7 +831,7 @@ export const WorldUI: React.FC<WorldUIProps> = ({
       )}
 
       {/* MINIMALIST STORYBOOK VASCO BOTTOM ACTION BAR */}
-      {!anyModalOpen && (
+      {!phone && !anyModalOpen && (
         <div className="city-dock fixed bottom-4 left-1/2 -translate-x-1/2 z-20 flex flex-col items-center pointer-events-auto max-w-[95vw]">
           {moreDrawerOpen && (
             <div
@@ -906,19 +984,7 @@ export const WorldUI: React.FC<WorldUIProps> = ({
           )}
 
           {garageOpen && gameState.narrative.scene === 'exterior' && (
-            <VehiclePicker
-              lang={language}
-              state={gameState}
-              riding={hud.hoverboardActive}
-              onPick={(id) => {
-                onPickVehicle(id);
-                setGarageOpen(false);
-              }}
-              onWalk={() => {
-                if (hud.hoverboardActive) onToggleHoverboard();
-                setGarageOpen(false);
-              }}
-            />
+            garage
           )}
 
           <div className="city-dock-bar flex items-center gap-1 px-2 py-1.5 max-w-full">

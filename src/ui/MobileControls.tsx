@@ -1,6 +1,8 @@
 import { vehicleById } from '../systems/vehicles';
 import React, { useEffect, useRef, useState } from 'react';
-import { Compass, Hand, Wind } from 'lucide-react';
+import { ChevronDown, ChevronsUp, Compass, Hand, Wind } from 'lucide-react';
+import { usePhone } from './usePhone';
+import './phone.css';
 import { AppLanguage } from '../types/world';
 import { getUiCopy } from '../systems/i18n';
 import { WorldRuntimeState } from '../world/RuntimeBridge';
@@ -36,6 +38,7 @@ export const MobileControls: React.FC<MobileControlsProps> = ({
   const [knobOffset, setKnobOffset] = useState({ x: 0, y: 0 });
   const flying = !!vehicleById(runtimeRef.current.vehicle).climb && hoverboardActive;
   const [sprintLocked, setSprintLocked] = useState(false);
+  const phone = usePhone();
 
   const joyTouchId = useRef<number | null>(null);
   const joyOrigin = useRef({ x: 0, y: 0 });
@@ -85,6 +88,12 @@ export const MobileControls: React.FC<MobileControlsProps> = ({
     setKnobOffset({ x: nx, y: ny });
     runtimeRef.current.input.joystickX = nx / MAX_RADIUS;
     runtimeRef.current.input.joystickY = -ny / MAX_RADIUS;
+    if (phone) {
+      // On a phone there is no run button: the thumb runs by reaching past the ring.
+      const run = dist > MAX_RADIUS * 1.35;
+      runtimeRef.current.input.sprint = run;
+      if (run !== sprintLocked) setSprintLocked(run);
+    }
   };
 
   const onJoyMove = (e: React.PointerEvent) => {
@@ -98,6 +107,10 @@ export const MobileControls: React.FC<MobileControlsProps> = ({
     setKnobOffset({ x: 0, y: 0 });
     runtimeRef.current.input.joystickX = 0;
     runtimeRef.current.input.joystickY = 0;
+    if (phone) {
+      runtimeRef.current.input.sprint = false;
+      setSprintLocked(false);
+    }
   };
 
   const toggleSprint = () => {
@@ -109,6 +122,34 @@ export const MobileControls: React.FC<MobileControlsProps> = ({
   const recenterLabel =
     language === 'eu' ? 'Kamera zentratu' : language === 'en' ? 'Center camera' : 'Centrar cámara';
   const emoteLabel = language === 'eu' ? 'Agurtu' : language === 'en' ? 'Wave' : 'Saludar';
+
+  const hold = (key: 'up' | 'down', on: boolean) => () => {
+    if (on && key === 'up') runtimeRef.current.input.jumpPressed = true;
+    runtimeRef.current.input[key] = on;
+  };
+  if (phone)
+    return (
+      <>
+        <div
+          onPointerDown={onJoyStart}
+          onPointerMove={onJoyMove}
+          onPointerUp={onJoyEnd}
+          onPointerCancel={onJoyEnd}
+          className={'touch-stick ph-stick' + (sprintLocked ? ' run' : '')}
+          aria-label="Joystick"
+        >
+          <i style={{ transform: `translate(${knobOffset.x}px, ${knobOffset.y}px)` }} />
+        </div>
+        {flying && (
+          <button type="button" className="ph-down" data-testid="touch-down" aria-label={language === 'eu' ? 'Jaitsi' : language === 'en' ? 'Down' : 'Bajar'} onPointerDown={hold('down', true)} onPointerUp={hold('down', false)} onPointerLeave={hold('down', false)} onPointerCancel={hold('down', false)}>
+            <ChevronDown size={30} />
+          </button>
+        )}
+        <button type="button" className="ph-jump" data-testid="touch-up" aria-label={flying ? (language === 'eu' ? 'Igo' : language === 'en' ? 'Up' : 'Subir') : ui.mobileJump} onPointerDown={hold('up', true)} onPointerUp={hold('up', false)} onPointerLeave={hold('up', false)} onPointerCancel={hold('up', false)}>
+          <ChevronsUp size={34} />
+        </button>
+      </>
+    );
 
   return (
     <>

@@ -18,6 +18,9 @@ interface OnboardingGuideProps {
   onSkip: () => void;
 }
 
+import { usePhone } from './usePhone';
+import './phone.css';
+
 const COPY: Record<
   AppLanguage,
   {
@@ -118,6 +121,7 @@ export const OnboardingGuide: React.FC<OnboardingGuideProps> = ({
   onSkip,
 }) => {
   const copy = COPY[language];
+  const phone = usePhone();
   const stepStates = [
     {
       id: 'move',
@@ -156,6 +160,19 @@ export const OnboardingGuide: React.FC<OnboardingGuideProps> = ({
   const activeStep = stepStates.find((s) => !s.done);
   if (!activeStep) return null;
   const ActiveIcon = activeStep.Icon;
+  if (phone)
+    return (
+      <aside className="ph-first" data-testid="onboarding-guide" aria-live="polite">
+        <ActiveIcon size={22} />
+        <div>
+          <strong>{activeStep.title}</strong>
+          {activeStep.hint}
+        </div>
+        <button type="button" onClick={onSkip} aria-label={copy.skip}>
+          <X size={19} />
+        </button>
+      </aside>
+    );
 
   return (
     <aside

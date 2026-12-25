@@ -67,8 +67,8 @@
   .saber-ways button { min-height: 54px; }
   .saber-talk { padding: 17px; bottom: 10px; }
   .saber-talk p { font-size: 16px; }
-  .saber-act.touch { bottom: 190px; }
-  .saber-tip { bottom: 200px; font-size: 14.5px; }
+  .saber-act.touch { bottom: calc(108px + env(safe-area-inset-bottom)); left: auto; right: 14px; translate: none; }
+  .saber-tip { top: calc(70px + env(safe-area-inset-top)); bottom: auto; width: calc(100vw - 28px); font-size: 14.5px; }
 }
 @media (max-height: 540px) and (orientation: landscape) {
   .saber-panel { width: min(360px, 47vw); max-height: calc(100dvh - 16px); right: 8px; padding: 13px 15px; gap: 8px; border-radius: 22px; }
