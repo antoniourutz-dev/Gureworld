@@ -391,6 +391,8 @@ export const AVATAR_HAIR_STYLES: {
   { id: 'ponytail', label: { es: 'Coleta Alta', eu: 'Mototsa', en: 'High Ponytail' } },
   { id: 'curly', label: { es: 'Rizado', eu: 'Kizkurra', en: 'Curly Afro' } },
   { id: 'braids', label: { es: 'Dos Trenzas', eu: 'Bi Txirikorda', en: 'Twin Braids' } },
+  { id: 'long', label: { es: 'Melena Larga', eu: 'Ile Luzea', en: 'Long Hair' } },
+  { id: 'long_fringe', label: { es: 'Larga con Flequillo', eu: 'Luzea Kopetarekin', en: 'Long with Fringe' } },
 ];
 
 export interface HatOption {

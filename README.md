@@ -28,6 +28,14 @@ La ruta solo admite referencias del [catálogo de frases](shared/voice.ts). Las 
 
 La aplicación funciona sin cuentas. El filtro de origen y el límite en memoria de 24 solicitudes por minuto y dirección, con hasta tres en curso por instancia, no sustituyen una cuota global ni el control de acceso. Para un centro con muchos alumnos que comparten red, revisa los límites, establece alertas de consumo en Azure y aplica protección de acceso y límites globales en el alojamiento antes de abrir el servicio a gran escala. Revisa con el centro cómo se informará y gestionará el uso de voz infantil. Los perfiles locales están pensados para practicar y sus datos pueden modificarse desde el dispositivo.
 
+## El valle, los personajes y los vehículos
+
+- [villagePlan.ts](src/world/villagePlan.ts) es el plano único del valle: arcos, senderos, casas, árboles, farolas y monumentos. El escenario, las colisiones, el minimapa y los viajes rápidos leen de ahí. Mueve un lugar en el plano y ejecuta `npm test`: [plan.test.ts](tests/plan.test.ts) falla si dos lugares se solapan, si algo corta un sendero o si un personaje o un cofre queda dentro de una pared.
+- Los cuatro barrios dan sentido a cada dirección: colina de los retos al norte, ribera al este, bosque al sur y juegos al oeste. Cada sendero lleva el color de su mundo.
+- Los personajes están en [heroes.ts](src/systems/heroes.ts) y la pantalla de elección en [src/hero](src/hero). El nombre se guarda en la partida, y también en la nube si se inicia sesión. Conviene usar un apodo.
+- Los vehículos están en [vehicles.ts](src/systems/vehicles.ts). El patinete y la bici están disponibles desde el principio. La pottoka se gana con tres estrellas y el coche al visitar tres mundos.
+- La calidad gráfica baja sola si el equipo no mantiene unos 33 fotogramas por segundo: primero el brillo, después la hierba y por último las hojas y la resolución. En desarrollo, `?gpu` fuerza la versión completa en equipos sin tarjeta gráfica.
+
 ## Cómo evolucionar un mundo
 
 - Los seis escenarios temáticos tienen módulos propios en [src/world/islands](src/world/islands). Comparten iluminación, materiales y comportamiento en [ThemedWorldsScene.tsx](src/world/ThemedWorldsScene.tsx). Arte e Inglés usan [GalleryScene.tsx](src/world/GalleryScene.tsx) y [Harbour.tsx](src/world/Harbour.tsx). El navegador solicita el escenario al entrar en él.

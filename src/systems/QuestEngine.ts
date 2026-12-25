@@ -288,9 +288,9 @@ export class QuestEngine {
         id: 'visit_jolas',
         label: pick(
           lang,
-          'Salta en los trampolines de Jolas Parkea (este)',
-          'Egin salto Jolas Parkeko tranpolinetan (ekialdea)',
-          'Bounce on the trampolines at Jolas Parkea (East)'
+          'Salta en los trampolines de Jolas Parkea (oeste)',
+          'Egin salto Jolas Parkeko tranpolinetan (mendebaldea)',
+          'Bounce on the trampolines at Jolas Parkea (West)'
         ),
         completed: foundPark,
       },
@@ -362,11 +362,11 @@ export class QuestEngine {
       if (!foundPark) {
         currentStepHint = pick(
           lang,
-          'Ve al este de Kimu Plaza y salta sobre los trampolines de Jolas Parkea.',
-          'Zoaz Kimu Plazaren ekialdera eta egin salto Jolas Parkean.',
-          'Head east of Kimu Plaza and jump on the Jolas Parkea bounce pads.'
+          'Ve al oeste, pasa la Plaza Sonora y sigue el sendero amarillo hasta los trampolines.',
+          'Zoaz mendebaldera, igaro Plaza Sonora eta jarraitu bide horiari tranpolinetaraino.',
+          'Head west, pass Plaza Sonora and follow the yellow trail to the trampolines.'
         );
-        targetPosition = [20.5, 0, -4.5];
+        targetPosition = [-69.4, 0, -29];
         targetLabel = 'Jolas Parkea';
       } else if (!melodyDone) {
         currentStepHint = pick(
@@ -375,7 +375,7 @@ export class QuestEngine {
           'Zapaldu mendebaldeko Harri Musikalak ordenan: Do → Mi → Sol → La.',
           'Step on the Musical Stones to the west in order: Do → Mi → Sol → La.'
         );
-        targetPosition = [-19.0, 0, 0];
+        targetPosition = [-44, 0, 0];
         targetLabel = 'Plaza Sonora';
       } else if (!machineTried) {
         currentStepHint = pick(
@@ -402,7 +402,7 @@ export class QuestEngine {
           `Bildu beste ${4 - starsCount} Jakintzaren Izar zubietan, lorategietan eta plataformetan.`,
           `Collect ${4 - starsCount} more Knowledge Stars across bridges, gardens, and platforms.`
         );
-        targetPosition = [45, 1.5, 0];
+        targetPosition = [78, 1.5, 0];
         targetLabel = pick(lang, 'Puente del Río', 'Ibaiko Zubia', 'River Bridge');
       } else {
         currentStepHint = pick(
@@ -543,7 +543,7 @@ export class QuestEngine {
           'Zoaz iparraldera IkasiGune Arenara eta aktibatu totem gorria lasterketarako.',
           'Head north to IkasiGune Arena and activate the red race totem.'
         );
-        targetPosition = [0, 0, -45.5];
+        targetPosition = [0, 0, -91.5];
         targetLabel = 'IkasiGune Arena';
       } else if (!blitzDone) {
         currentStepHint = pick(
@@ -552,7 +552,7 @@ export class QuestEngine {
           'Sakatu «Erronka» behean edo Kimu Plazako taulan Erronka Azkarrerako.',
           'Click "Blitz" below or visit the Plaza Mission Board for a Quick Study Blitz.'
         );
-        targetPosition = [-5.5, 0, 7.5];
+        targetPosition = [-9.6, 0, 4.9];
         targetLabel = pick(lang, 'Panel de Misiones', 'Misioen Taula', 'Quest Board');
       } else if (!anyAdvanced) {
         currentStepHint = pick(
@@ -916,7 +916,7 @@ export class QuestEngine {
           'Jo Do-Mi-Sol-La Harri Musikaletan (mendebaldea) edo korrika egin Arenan (iparraldea).',
           'Play Do-Mi-Sol-La on the Musical Stones (West) or finish the Arena Ring Race (North).'
         );
-        targetPosition = [-19, 0, 0];
+        targetPosition = [-44, 0, 0];
         targetLabel = 'Plaza Sonora';
       } else {
         currentStepHint = pick(

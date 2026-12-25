@@ -11,10 +11,11 @@ interface ValleyLivingDetailsProps {
 }
 
 const GARLAND_SPANS: [[number, number, number], [number, number, number]][] = [
-  [[-14.2, 2.7, -5.2], [-14.2, 2.7, 5.2]],
-  [[14.2, 2.7, -5.2], [14.2, 2.7, 5.2]],
-  [[-14.2, 2.7, 5.2], [-7.5, 3.2, 13.5]],
-  [[14.2, 2.7, 5.2], [7.5, 3.2, 13.5]],
+  // Bunting over the four gates of the square
+  [[-3, 5.1, -15], [3, 5.1, -15]],
+  [[-3, 5.1, 15], [3, 5.1, 15]],
+  [[-15, 5.1, -3], [-15, 5.1, 3]],
+  [[15, 5.1, -3], [15, 5.1, 3]],
 ];
 
 const FLOWER_PLANTER_ANGLES = [0.42, 1.15, 1.99, 2.72, 3.56, 4.29, 5.13, 5.86];
@@ -192,8 +193,8 @@ export const ValleyLivingDetails: React.FC<ValleyLivingDetailsProps> = ({
       {showPlanters && (
         <group name="valley-bloom-planters">
           {FLOWER_PLANTER_ANGLES.map((ang, idx) => {
-            const x = Math.cos(ang) * 14.9;
-            const z = Math.sin(ang) * 14.9;
+            const x = Math.cos(ang) * 16.7;
+            const z = Math.sin(ang) * 16.7;
             return (
               <group key={idx} position={[x, 0, z]}>
                 <mesh position={[0, 0.24, 0]} material={mats.wood} castShadow receiveShadow>

@@ -4,6 +4,7 @@ import { WorldId, AcademyId, AppLanguage, InteractableTarget, SceneId } from '..
 import { TREASURE_CHESTS } from './CollisionSystem';
 import { NPCSystem, WORLD_NPCS } from './NPCSystem';
 import { SCHOOL_REGISTRY } from './SchoolRegistry';
+import { sonora, square } from '../world/villagePlan';
 
 export interface WorldRelicDefinition {
   id: string;
@@ -120,8 +121,8 @@ export const WORLD_RELICS: WorldRelicDefinition[] = [
   },
 ];
 
-export const beaconPosition:[number,number,number]=[2.35,0,8.35];
-export const lanternPosition: [number, number, number] = [-2.4, 0, 8.9];
+export const beaconPosition:[number,number,number]=[4.4,0,10.2];
+export const lanternPosition: [number, number, number] = [-3.4, 0, 10.4];
 export const tablePosition:[number,number,number]=[2.1,0,2.25];
 export const portStops=[
  {id:'cafe',name:'Harbour Café',p:[-1.42,0,-3.65]},
@@ -129,7 +130,7 @@ export const portStops=[
  {id:'radio',name:'Radio Pip',p:[7,0,2.4]}
 ] as const;
 const STATIC_INTERACTABLES: InteractableTarget[] = [
- {id:'door_english',scene:'exterior',type:'door_enter',label:'English Harbour',sublabel:'Speak with Pip',position:[0,0,-19.8],radius:3.65,payload:'english'},
+ {id:'door_english',scene:'exterior',type:'door_enter',label:'English Harbour',sublabel:'Speak with Pip',position:SCHOOL_REGISTRY.english.doorPosition!,radius:3.65,payload:'english'},
  {id:'exit_english',scene:'english',type:'door_exit',label:'Volver al valle',position:[0,0,15.8],radius:3.04,payload:'english'},
  ...portStops.map(({id,name,p}):InteractableTarget=>({id:'port_'+id,scene:'english',type:'workbench',label:name,sublabel:'Speak with Pip',position:[...p],radius:4.15,payload:id})),
  ...subjects.map((id):InteractableTarget=>({id:'lab_'+id,scene:id,type:'workbench',label:'Laboratorio 3D',sublabel:'Predice y experimenta',position:tablePosition,radius:4.6,payload:id})),
@@ -264,7 +265,7 @@ const STATIC_INTERACTABLES: InteractableTarget[] = [
     type: 'shop',
     label: 'Abrir IkasiGune Denda',
     sublabel: 'Tienda de trajes, alas 3D, sombreros y patinetes',
-    position: [12.4, 0, 11.8],
+    position: [square.shop[0] - 2.4, 0, square.shop[2]],
     radius: 3.5,
     payload: 'shop',
   },
@@ -274,7 +275,7 @@ const STATIC_INTERACTABLES: InteractableTarget[] = [
     type: 'story',
     label: 'Leer Crónicas del Valle',
     sublabel: '6 Historias interactivas ilustradas de cultura, ciencia e historia',
-    position: [-11.2, 0, 13.4],
+    position: square.stories,
     radius: 3.5,
     payload: 'stories',
   },
@@ -284,7 +285,7 @@ const STATIC_INTERACTABLES: InteractableTarget[] = [
     type: 'board',
     label: 'Consultar Panel de Misiones',
     sublabel: 'Kimu Plaza · Diario y objetivos',
-    position: [-5.5, 0, 7.5],
+    position: square.board,
     radius: 3.4,
     payload: 'missions',
   },
@@ -294,7 +295,7 @@ const STATIC_INTERACTABLES: InteractableTarget[] = [
     type: 'sign',
     label: 'Leer Señalización de Portales',
     sublabel: 'Mapa de los 8 Mundos y zonas divertidas',
-    position: [5.5, 0, 7.5],
+    position: square.sign,
     radius: 3.3,
     payload: 'plaza_sign',
   },
@@ -304,7 +305,7 @@ const STATIC_INTERACTABLES: InteractableTarget[] = [
     type: 'arena_race',
     label: 'Iniciar Carrera de Anillos',
     sublabel: 'IkasiGune Arena · Reto contrarreloj de 8 anillos',
-    position: [0, 0, -45.5],
+    position: [0, 0, -91.5],
     radius: 4.0,
     payload: 'arena_race',
   },
@@ -314,7 +315,7 @@ const STATIC_INTERACTABLES: InteractableTarget[] = [
     type: 'sign',
     label: 'Leer Acertijo Musical',
     sublabel: 'Plaza Sonora · Melodía secreta de 4 piedras',
-    position: [-15.8, 0, 0],
+    position: [sonora.x + 3.4, 0, -2.6],
     radius: 3.1,
     payload: 'plaza_sonora_clue',
   },

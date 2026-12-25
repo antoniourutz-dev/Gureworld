@@ -309,3 +309,236 @@ button:not(:disabled) { cursor: pointer; }
     scroll-behavior: auto !important;
   }
 }
+
+/* Player card, guided world panel and vehicle picker */
+@layer components {
+  .city-hero {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+  }
+  .city-hero > button {
+    position: relative;
+    flex: none;
+    width: 54px;
+    height: 54px;
+    border-radius: 50%;
+    border: 3px solid #ffd561;
+  }
+  .city-hero > button svg {
+    width: 100%;
+    height: 100%;
+  }
+  .city-hero > button b {
+    position: absolute;
+    right: -7px;
+    bottom: -5px;
+    min-width: 23px;
+    padding: 0 5px;
+    border-radius: 12px;
+    background: #ffd561;
+    color: #45270d;
+    font: 900 13px/21px Nunito, sans-serif;
+    border: 2px solid #143047;
+  }
+  .city-hero > div:nth-child(2) {
+    flex: 1;
+    min-width: 0;
+  }
+  .city-hero strong {
+    display: block;
+    font: 700 19px/1.15 Fredoka, Nunito, sans-serif;
+    color: #fff8df;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .city-hero > div:nth-child(2) > span {
+    display: block;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #a9f2d3;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .city-hero > div > i {
+    display: block;
+    height: 7px;
+    margin-top: 5px;
+    border-radius: 5px;
+    background: #071c2b;
+    overflow: hidden;
+  }
+  .city-hero > div > i > i {
+    display: block;
+    height: 100%;
+    border-radius: 5px;
+    background: linear-gradient(90deg, #34d399, #ffd561);
+    transition: width 0.5s;
+  }
+  .city-hero-loot {
+    display: grid;
+    gap: 3px;
+    font: 800 14px/1.2 Nunito, sans-serif;
+    color: #ffe08a;
+  }
+  .city-hero-loot span {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .world-guide {
+    display: grid;
+    gap: 7px;
+    padding-top: 4px;
+  }
+  .world-guide-bar {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr) auto;
+    align-items: center;
+    gap: 5px;
+    font: 900 13px/1 Nunito, sans-serif;
+    color: #ffe08a;
+  }
+  .world-guide-bar i {
+    height: 8px;
+    border-radius: 6px;
+    background: linear-gradient(90deg, #ffd561 var(--fill), #071c2b var(--fill));
+  }
+  .world-guide-next {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    min-height: 56px;
+    padding: 7px 13px;
+    text-align: left;
+    border-radius: 17px;
+    border: 2px solid #fff1a7;
+    background: linear-gradient(#ffe676, #ffbe24 70%, #ffb21a);
+    box-shadow: 0 4px #8a4d12;
+    color: #45270d;
+    font: 700 16.5px/1.12 Fredoka, Nunito, sans-serif;
+  }
+  .world-guide-next span {
+    flex: 1;
+  }
+  .world-guide-next small {
+    display: block;
+    font: 900 12.5px/1.2 Nunito, sans-serif;
+    color: #7a4a12;
+  }
+  .world-guide-next:active {
+    transform: translateY(3px);
+    box-shadow: 0 1px #8a4d12;
+  }
+  .world-guide-more {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    min-height: 32px;
+    color: #cfe5ee;
+    font-weight: 800;
+    font-size: 13px;
+  }
+  .world-guide-list {
+    display: grid;
+    gap: 5px;
+  }
+  .world-guide-list button {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-height: 42px;
+    padding: 4px 11px;
+    border-radius: 13px;
+    background: #ffffff14;
+    color: #fff8df;
+    font-weight: 800;
+    font-size: 14px;
+    text-align: left;
+  }
+  .world-guide-list button:hover {
+    background: #ffffff26;
+  }
+  .world-guide-list span {
+    flex: 1;
+  }
+  .world-guide-list b {
+    color: #ffe08a;
+  }
+
+  .vehicle-picker {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    margin-bottom: 9px;
+    padding: 11px;
+  }
+  .vehicle-picker button {
+    display: grid;
+    justify-items: center;
+    align-content: center;
+    gap: 3px;
+    width: 102px;
+    min-height: 82px;
+    padding: 7px 5px;
+    border-radius: 16px;
+    border: 2px solid transparent;
+    background: #ffffff17;
+    color: #fff8df;
+    text-align: center;
+  }
+  .vehicle-picker button:not(:disabled):hover {
+    background: #ffffff2b;
+  }
+  .vehicle-picker [aria-pressed='true'] {
+    border-color: #ffd561;
+  }
+  .vehicle-picker button:disabled {
+    background: #071c2b8c;
+    color: #a7bcc8;
+  }
+  .vehicle-picker svg {
+    color: #8fe6ff;
+  }
+  .vehicle-picker button:disabled svg {
+    color: #89a0ad;
+  }
+  .vehicle-picker strong {
+    font: 700 14px/1.1 Fredoka, Nunito, sans-serif;
+  }
+  .vehicle-picker small {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    font-size: 12px;
+    font-weight: 800;
+  }
+}
+@media (max-width: 640px) {
+  .vehicle-picker button {
+    width: 76px;
+    min-height: 74px;
+  }
+  .vehicle-picker strong {
+    font-size: 12.5px;
+  }
+}
+@media (max-width: 640px) {
+  .onboarding-guide {
+    top: 84px;
+  }
+  body:has(.onboarding-guide) :is(.city-radar, .city-map) {
+    display: none;
+  }
+  .city-hero strong {
+    font-size: 17px;
+  }
+  .city-prompt.dock-closed {
+    bottom: 262px;
+  }
+}

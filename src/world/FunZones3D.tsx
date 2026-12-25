@@ -8,6 +8,7 @@ import {
   MUSICAL_STONES,
   PARKOUR_PLATFORMS,
 } from '../systems/CollisionSystem';
+import { sonora } from './villagePlan';
 import { ProceduralTextureSet } from './ProceduralTextures';
 import { WorldRuntimeState } from './RuntimeBridge';
 
@@ -248,6 +249,13 @@ export const FunZones3D: React.FC<FunZones3DProps> = ({
       {/* ================================================================
           3. PLAZA SONORA — PENTATONIC MUSICAL STEPPING STONES + MELODY PLAQUE
          ================================================================ */}
+      <mesh position={[sonora.x, 0.04, 0]} receiveShadow material={mats.stone}>
+        <cylinderGeometry args={[sonora.r - 0.2, sonora.r, 0.06, 40]} />
+      </mesh>
+      <mesh position={[sonora.x, 0.08, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+        <ringGeometry args={[sonora.r - 0.75, sonora.r - 0.35, 48]} />
+        <meshStandardMaterial color="#c455e6" roughness={0.6} />
+      </mesh>
       <group ref={stonesGroupRef} name="musical-stepping-stones">
         {MUSICAL_STONES.map((stone) => (
           <mesh
@@ -269,7 +277,7 @@ export const FunZones3D: React.FC<FunZones3DProps> = ({
         ))}
       </group>
       {/* Harmonic Clue Totem showing the 4 secret colors (Do Red -> Mi Green -> Sol Blue -> La Purple) */}
-      <group position={[-15.8, 0, 0]} name="plaza-sonora-totem">
+      <group position={[sonora.x + 3.4, 0, -2.6]} name="plaza-sonora-totem">
         <mesh position={[0, 1.0, 0]} material={mats.timber} castShadow>
           <boxGeometry args={[0.38, 2.0, 0.38]} />
         </mesh>
@@ -312,7 +320,7 @@ export const FunZones3D: React.FC<FunZones3DProps> = ({
          ================================================================ */}
       <group name="arena-race-course">
         {/* Interactive Start Totem at Arena south court */}
-        <group position={[0, 0, -45.5]}>
+        <group position={[0, 0, -91.5]}>
           <mesh position={[0, 0.95, 0]} material={mats.totemBase} castShadow>
             <cylinderGeometry args={[0.42, 0.62, 1.9, 12]} />
           </mesh>

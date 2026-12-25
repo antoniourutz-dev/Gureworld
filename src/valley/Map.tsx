@@ -59,6 +59,7 @@ import { worlds } from '../systems/Atlas';
 import { Lantern } from './Lantern';
 import { festivalName, storyFor } from './stories';
 import { Portrait } from '../ui/AtlasBook';
+import { HeroFace } from '../hero/HeroFace';
 import './valley.css';
 
 export const landmarks = {
@@ -150,7 +151,9 @@ export function ValleyMap({
   switchSlot,
   onVoyage,
   onAtlas,
+  onPickHero,
 }: {
+  onPickHero: () => void;
   state: SavedGameState;
   switchSlot: (n: number) => boolean;
   onVoyage: () => void;
@@ -202,6 +205,9 @@ export function ValleyMap({
   const journal = t('Mi cuaderno', 'Nire koadernoa', 'My journal');
   const sound = t('Sonido', 'Soinua', 'Sound');
   const streak = currentStreak(p, day);
+  // Suggest the world with the least progress, in reading order of the map
+  const reached = (id: WorldId) => lights(journey, id) + [1, 2, 4].filter((b) => (p.studio.badges[id] ?? 0) & b).length;
+  const suggested = [...subjects].sort((a, b) => reached(a) - reached(b))[0];
   return (
     <>
       <main className={'valley' + (evening ? ' evening' : '')}>
@@ -220,9 +226,18 @@ export function ValleyMap({
           ))}
         </div>
         <header>
-          <h1>
-            IkasiGune <span>World</span>
-          </h1>
+          <div className="v-brand">
+            <h1>
+              IkasiGune <span>World</span>
+            </h1>
+            <button className="v-hero" data-testid="map-hero" onClick={onPickHero} title={t('Cambiar personaje', 'Aldatu pertsonaia', 'Change character')}>
+              <HeroFace avatar={state.narrative.avatar} />
+              <span>
+                {state.narrative.playerName}
+                <small>{p.totalPoints} XP</small>
+              </span>
+            </button>
+          </div>
           <div className="v-festival be-launch">
             <button
               className="be-quest"
@@ -234,7 +249,7 @@ export function ValleyMap({
               <b>{treasures(p.beacon).length}/7</b>
               {due > 0 && <em>{due}</em>}
             </button>
-            <button
+            {lit > 0 && <button
               className="be-lanterns"
               aria-label={festival + ' · ' + lit + '/7'}
               title={festival}
@@ -245,7 +260,7 @@ export function ValleyMap({
             >
               <Lantern lit />
               <b>{lit}/7</b>
-            </button>
+            </button>}
           </div>
           <div className="v-tools">
             <button
@@ -267,8 +282,6 @@ export function ValleyMap({
               }}
             >
               <BookOpen />
-              <span>{p.totalPoints} XP</span>
-              <i />
               <Gem />
               {done}/{subjects.length}
               {dueLabs > 0 && <em className="lab-due">{dueLabs}</em>}
@@ -323,8 +336,7 @@ export function ValleyMap({
               <span className="v-games">
                 <Mic />
                 {spoken(p.voyage)}/27
-              </span>{' '}
-              Pip
+              </span>
             </span>
           </span>
         </button>
@@ -368,6 +380,11 @@ export function ValleyMap({
                 {gameTitle}
               </span>
               {isLit && <Lantern lit />}
+              {id === suggested && (
+                <span className="v-here">
+                  {p.totalPoints ? t('¡Prueba aquí!', 'Saiatu hemen!', 'Try here!') : t('¡Empieza aquí!', 'Hasi hemen!', 'Start here!')}
+                </span>
+              )}
               {fragments(p.beacon, id) === 3 && (
                 <i className="be-pin">
                   <Gem size={14} />
@@ -379,10 +396,12 @@ export function ValleyMap({
               <span className="v-sign">
                 {labels[id]}
                 <span className="v-stars">
-                  <span className="v-games">
-                    <Gamepad2 />
-                    {wins}/3
-                  </span>
+                  {wins > 0 && (
+                    <span className="v-games">
+                      <Gamepad2 />
+                      {wins}/3
+                    </span>
+                  )}
                   {[0, 1, 2].map((n) => (
                     <Star key={n} className={count > n ? 'won' : ''} />
                   ))}
@@ -510,7 +529,7 @@ export function ValleyMap({
                         }}
                       >
                         <Sprite i={n * 2} />
-                        {n + 1}
+                        {(n === ProgressManager.currentSlot() ? state.narrative.playerName : ProgressManager.slotName(n)) ?? n + 1}
                       </button>
                     ))}
                   </div>
@@ -604,6 +623,17 @@ export function ValleyMap({
                     </small>
                   </span>
                   {Math.floor(p.atlas.results.length / 2)}/6
+                  <ChevronRight />
+                </button>
+                <button
+                  onClick={() => {
+                    setBook(false);
+                    setGuide(true);
+                  }}
+                >
+                  <Lantern lit />
+                  <span>{festival}</span>
+                  {lit}/7
                   <ChevronRight />
                 </button>
                 <button onClick={() => onEnter(true)}>

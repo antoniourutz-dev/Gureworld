@@ -1,5 +1,7 @@
 import React from 'react';
 import { AppLanguage, DistrictId, SceneId } from '../types/world';
+import { riverCenterX } from '../systems/CollisionSystem';
+import { trails, valley } from '../world/villagePlan';
 import { ALL_DISTRICTS } from '../systems/SchoolRegistry';
 import { getUiCopy } from '../systems/i18n';
 
@@ -15,7 +17,7 @@ interface MinimapProps {
   onOpenFastTravel: () => void;
 }
 
-const WORLD_SPAN = 152; // -76..+76 mapped into 120px SVG
+const WORLD_SPAN = 262; // -131..+131 mapped into 120px SVG
 
 function toMapCoord(val: number): number {
   return 60 + (val / WORLD_SPAN) * 110;
@@ -84,34 +86,25 @@ export const Minimap: React.FC<MinimapProps> = ({
           {scene === 'exterior' ? (
             <>
               {/* Valley soft terrain contour */}
-              <circle cx="60" cy="60" r="56" fill="#182924" />
-              <circle cx="60" cy="60" r="44" fill="#1d342b" />
+              <circle cx="60" cy="60" r="56" fill="#4c8a45" />
+              <circle cx="60" cy="60" r="44" fill="#5fa04e" />
 
-              {/* River ribbon */}
               <path
-                d="M 92 4 Q 98 32 92 60 Q 86 88 94 116"
+                d={'M' + Array.from({ length: 27 }, (_, i) => (i - 13) * 10).map((z) => `${toMapCoord(riverCenterX(z)).toFixed(1)} ${toMapCoord(z).toFixed(1)}`).join('L')}
                 fill="none"
-                stroke="#256f87"
+                stroke="#3fa3c4"
                 strokeWidth="5"
-                strokeLinecap="round"
               />
-              {/* Bridge */}
-              <line x1="87" y1="60" x2="98" y2="60" stroke="#b89368" strokeWidth="3.5" />
-
-              {/* Main pathways from Kimu Plaza */}
-              <g stroke="rgba(226, 222, 210, 0.24)" strokeWidth="2.2">
-                <line x1="60" y1="60" x2={toMapCoord(-30)} y2={toMapCoord(-24)} />
-                <line x1="60" y1="60" x2={toMapCoord(28)} y2={toMapCoord(-24)} />
-                <line x1="60" y1="60" x2={toMapCoord(-28)} y2={toMapCoord(26)} />
-                <line x1="60" y1="60" x2={toMapCoord(24)} y2={toMapCoord(26)} />
-                <line x1="60" y1="60" x2={toMapCoord(0)} y2={toMapCoord(-52)} />
-                <line x1="60" y1="60" x2={toMapCoord(0)} y2={toMapCoord(56)} />
-                <line x1="60" y1="60" x2={toMapCoord(64)} y2={toMapCoord(0)} />
-                <line x1="60" y1="60" x2={toMapCoord(-36)} y2={toMapCoord(0)} />
+              {/* Trails share their colour with the real ones */}
+              <g strokeWidth="2.4" strokeLinecap="round">
+                <line x1={toMapCoord(valley.bridge[0])} y1="60" x2={toMapCoord(valley.bridge[1])} y2="60" stroke="#e0b57c" strokeWidth="4" />
+                {trails.map((t) => (
+                  <line key={t.id} x1={toMapCoord(t.from[0])} y1={toMapCoord(t.from[1])} x2={toMapCoord(t.to[0])} y2={toMapCoord(t.to[1])} stroke={t.color} />
+                ))}
               </g>
 
               {/* Kimu Plaza ring */}
-              <circle cx="60" cy="60" r="9.5" fill="rgba(220, 216, 206, 0.28)" stroke="rgba(255,255,255,0.22)" strokeWidth="1" />
+              <circle cx="60" cy="60" r="7" fill="#ecd9b0" stroke="rgba(255,255,255,0.22)" strokeWidth="1" />
 
               {/* Landmarks & Portals */}
               {ALL_DISTRICTS.filter((d) => d.id !== 'kimu_plaza').map((d) => {
@@ -124,7 +117,7 @@ export const Minimap: React.FC<MinimapProps> = ({
                       cx={mx}
                       cy={my}
                       r={d.category === 'academy' ? 4.4 : 3.4}
-                      fill={discovered ? d.accentColor : '#64748b'}
+                      fill={discovered ? d.accentColor : '#e8ead8'}
                       stroke="#0e171f"
                       strokeWidth="1.2"
                     />

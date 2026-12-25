@@ -214,7 +214,7 @@ export const PortalArch3D: React.FC<PortalArch3DProps> = ({
     }
     if (crownRef.current) {
       crownRef.current.rotation.y += dt * 1.1;
-      crownRef.current.position.y = 6.75 + Math.sin(t * 2.2) * 0.18;
+      crownRef.current.position.y = 8 + Math.sin(t * 2.2) * 0.18;
     }
     if (sparksRef.current) {
       sparksRef.current.rotation.z = -t * 0.75;
@@ -616,8 +616,8 @@ export const PortalArch3D: React.FC<PortalArch3DProps> = ({
 
       {/* Optional Crisp Portal Title Sign above arch */}
       {signTexture && (
-        <mesh position={[0, 5.85, 0.84]}>
-          <planeGeometry args={[5.2, 1.45]} />
+        <mesh position={[0, 6.05, 0.96]}>
+          <planeGeometry args={[6.4, 2]} />
           <meshStandardMaterial map={signTexture} roughness={0.35} side={THREE.DoubleSide} />
         </mesh>
       )}

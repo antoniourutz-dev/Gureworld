@@ -540,6 +540,40 @@ class AudioManagerService {
     this.playPianoNote(freq, 0.5, 0.3, 'crystal');
   }
 
+  /** A latxa sheep. Pitch 1 is an adult. */
+  public playBaa(pitch = 1): void {
+    const ctx = this.ensureContext();
+    const bus = this.getBus();
+    if (!ctx || !bus) return;
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const wobble = ctx.createOscillator();
+    const depth = ctx.createGain();
+    const filter = ctx.createBiquadFilter();
+    const gain = ctx.createGain();
+    osc.type = 'sawtooth';
+    osc.frequency.setValueAtTime(330 * pitch, now);
+    osc.frequency.linearRampToValueAtTime(285 * pitch, now + 0.5);
+    wobble.frequency.value = 13;
+    depth.gain.value = 26;
+    wobble.connect(depth);
+    depth.connect(osc.frequency);
+    filter.type = 'bandpass';
+    filter.frequency.value = 950 * pitch;
+    filter.Q.value = 1.6;
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.linearRampToValueAtTime(0.16, now + 0.06);
+    gain.gain.setValueAtTime(0.15, now + 0.36);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.58);
+    osc.connect(filter);
+    filter.connect(gain);
+    gain.connect(bus);
+    osc.start(now);
+    wobble.start(now);
+    osc.stop(now + 0.6);
+    wobble.stop(now + 0.6);
+  }
+
   public playKimuChirp(): void {
     const ctx = this.ensureContext();
     const bus = this.getBus();

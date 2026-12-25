@@ -37,6 +37,7 @@ import {
   BIOME_TOY_COPY,
   claimDailyAdventureChest,
   recordDailyAdventureEvent,
+  getTodayDateKey,
   type DailyAdventureGoal,
 } from './systems/DailyAdventureSystem';
 import type { OnboardingProgress } from './ui/OnboardingGuide';
@@ -46,6 +47,7 @@ import {
   GALTZAGORRI_HIDEOUTS,
   TREASURE_CHESTS,
 } from './systems/CollisionSystem';
+import { vehicleById, vehicleProgress, vehicles, type VehicleId } from './systems/vehicles';
 import { ProgressManager } from './systems/ProgressManager';
 import {
   InventorySystem,
@@ -161,7 +163,8 @@ function getLocalizedSignDialogue(key: string, lang: AppLanguage): DialogueSessi
   return null;
 }
 
-export default function App({ gameState, setGameState, onMap,initialRun,initialWorld }: {
+export default function App({ gameState, setGameState, onMap,onPickHero,initialRun,initialWorld }: {
+  onPickHero: () => void;
   initialWorld: WorldId | 'english' | null;
   initialRun:Run|null;
   gameState: SavedGameState;
@@ -460,7 +463,7 @@ export default function App({ gameState, setGameState, onMap,initialRun,initialW
       setDialogue(null);
       runtimeRef.current.arenaRaceActive = false;
       runtimeRef.current.portalCooldownUntil = performance.now() + 1800;
-      if (nextScene === 'etxea') {
+      if (nextScene !== 'exterior') {
         runtimeRef.current.hoverboardActive = false;
       }
 
@@ -686,6 +689,37 @@ export default function App({ gameState, setGameState, onMap,initialRun,initialW
     },
     [creditDailyGoal, showToast]
   );
+
+  const handleTrail = useCallback(
+    (id: string) => {
+      const today = getTodayDateKey();
+      const t = translator(gameStateRef.current.preferences.language ?? 'es');
+      AudioManager.playSuccess();
+      runtimeRef.current.kimuCelebrateTimer = 2;
+      showToast(
+        t('¡Sendero completo!', 'Bidea osatuta!', 'Trail complete!'),
+        t('Has recogido todas sus chispas. +15 monedas · +15 XP', 'Txinparta guztiak bildu dituzu. +15 txanpon · +15 XP', 'You collected every spark. +15 coins · +15 XP'),
+        3200
+      );
+      setGameState((prev) => {
+        const old = prev.narrative.trailDay;
+        const ids = old?.dateKey === today ? old.ids : [];
+        if (ids.includes(id)) return prev;
+        return {
+          ...prev,
+          narrative: { ...prev.narrative, trailDay: { dateKey: today, ids: [...ids, id] } },
+          pedagogical: {
+            ...prev.pedagogical,
+            coins: (prev.pedagogical.coins ?? 0) + 15,
+            totalPoints: prev.pedagogical.totalPoints + 15,
+          },
+        };
+      });
+    },
+    [showToast, setGameState]
+  );
+  const trailDay = gameState.narrative.trailDay;
+  const trailsDone = useMemo(() => (trailDay?.dateKey === getTodayDateKey() ? trailDay.ids : []), [trailDay]);
 
   const handleArenaRingPass60Hz = useCallback(
     (ringIndex: number, finished: boolean, finalTimeSec?: number) => {
@@ -957,26 +991,47 @@ export default function App({ gameState, setGameState, onMap,initialRun,initialW
       );
       return;
     }
+    const saved = vehicleById(gameStateRef.current.narrative.vehicle);
+    const ride = vehicleProgress(saved, gameStateRef.current).open ? saved : vehicles[0];
     const next = !rt.hoverboardActive;
+    rt.vehicle = ride.id;
     rt.hoverboardActive = next;
     setOnboardingUsedSkill(true);
     AudioManager.playHoverToggle(next);
     if (next) {
       rt.kimuCelebrateTimer = 0.8;
       showToast(
-        t('Eco-Patinete activado', 'Eko-Aeropatinetea aktibatuta', 'Eco-Hoverboard active'),
+        rt.scene === 'exterior' ? ride.name[curLang] : vehicles[0].name[curLang],
         t(
-          'Deslízate rápido por el valle · Mantén Shift para turbo.',
-          'Irristatu azkar haranean zehar · Sakatu Shift turboa erabiltzeko.',
-          'Glide fast across the valley · Hold Shift for turbo.'
+          'Por los senderos de color irás más rápido.',
+          'Koloretako bideetan azkarrago joango zara.',
+          'You go faster on the coloured trails.'
         ),
         2800
       );
     }
   }, [showToast]);
 
+  const handlePickVehicle = useCallback(
+    (id: VehicleId) => {
+      if (!vehicleProgress(vehicleById(id), gameStateRef.current).open) return;
+      const rt = runtimeRef.current;
+      rt.vehicle = id;
+      rt.hoverboardActive = rt.scene !== 'etxea';
+      setOnboardingUsedSkill(true);
+      AudioManager.playHoverToggle(true);
+      setGameState((prev) => ({ ...prev, narrative: { ...prev.narrative, vehicle: id } }));
+    },
+    [setGameState]
+  );
+
   const handleEmote = useCallback(() => {
     const rt = runtimeRef.current;
+    if (rt.hoverboardActive && rt.scene === 'exterior' && rt.vehicle !== 'patinete') {
+      // The bell, the pony's hooves or the horn
+      const tune = { bici: [1568, 1568], pottoka: [196, 220, 196], kotxe: [392, 494] }[rt.vehicle];
+      tune.forEach((f, i) => AudioManager.playPianoNote(f, 0.35, 0.3, rt.vehicle === 'pottoka' ? 'txalaparta' : 'crystal', i * 0.13));
+    }
     rt.emoteTimer = 1.4;
     rt.kimuCelebrateTimer = 1.4;
     setOnboardingUsedSkill(true);
@@ -1020,9 +1075,9 @@ export default function App({ gameState, setGameState, onMap,initialRun,initialW
                   'Press V for your Eco-Hoverboard or switch between Spanish, Basque, and English anytime from the bottom bar!',
                 ]
               : [
-                  '¡Ongi etorri a IkasiGune World! Soy Kimu y te acompañaré mientras exploras, juegas y aprendes por todo el valle.',
-                  'Alrededor del valle te esperan 8 mundos: Matemáticas (Ku), Música (Doinu), Euskera (Bira), Ciencia, Naturaleza, Historia, Galería de Arte y English Harbour.',
-                  'Pulsa V para tu Eco-Patinete Volador o cambia el idioma entre Español, Euskara e Inglés en un clic desde la barra inferior.',
+                  `¡Ongi etorri, ${cur.narrative.playerName ?? 'explorador'}! Soy Kimu y te acompañaré mientras exploras, juegas y aprendes por todo el valle.`,
+                  'Hay cuatro barrios: la Colina de los retos al norte, la Ribera al este, el Bosque al sur y el barrio de Juegos al oeste. Cada sendero tiene el color de su mundo.',
+                  'Está lejos para ir a pie: elige un vehículo. Y si ves una oveja latxa, salúdala con F.',
                 ],
       });
       setDialogueIndex(0);
@@ -2613,6 +2668,8 @@ export default function App({ gameState, setGameState, onMap,initialRun,initialW
         ducked={audioDucked}
       />
       <WorldEngine
+        trailsDone={trailsDone}
+        onTrail={handleTrail}
         sceneId={gameState.narrative.scene}
         language={language}
         graphicsQuality={gameState.preferences.graphicsQuality}
@@ -2772,12 +2829,17 @@ export default function App({ gameState, setGameState, onMap,initialRun,initialW
         onInteract={handleInteract}
         onToggleHoverboard={handleToggleHoverboard}
         onEmote={handleEmote}
+        onPickVehicle={handlePickVehicle}
         onCancelArenaRace={() => {
           runtimeRef.current.arenaRaceActive = false;
         }}
         onSelectActiveQuest={handleSelectActiveQuest}
         onToggleQuestPause={handleToggleQuestPause}
         onUpdateAvatar={handleUpdateAvatar}
+        onPickHero={() => {
+          setActiveMenu(null);
+          onPickHero();
+        }}
         onBuyShopItem={handleBuyShopItem}
         onUpdateHomeTheme={handleUpdateHomeTheme}
         onFastTravel={handleFastTravel}

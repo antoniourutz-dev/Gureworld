@@ -215,11 +215,11 @@ export const CameraController: React.FC<CameraControllerProps> = ({
         camera.position.set(Math.sin(angle)*r,3.8+3.2*t,Math.cos(angle)*r);
         camera.lookAt(0,2.4+t,0);
       } else if (rt.closeUp?.reveal === 1) {
-        camera.position.set(40, 6, 14);
-        camera.lookAt(45, -1.6, 0);
+        camera.position.set(73, 6, 14);
+        camera.lookAt(78, -1.6, 0);
       } else if (rt.closeUp?.reveal === 3) {
-        camera.position.set(43, 3.2, 8.5);
-        camera.lookAt(50.45, -.25, 11.5);
+        camera.position.set(76, 3.2, 8.5);
+        camera.lookAt(83.45, -.25, 11.5);
       } else if (rt.closeUp?.reveal === 4) {
         camera.position.set(2, 3.5, 8.6);
         camera.lookAt(0, -.4, 0);

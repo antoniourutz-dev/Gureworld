@@ -1,4 +1,12 @@
 import { DistrictId, SchoolDefinition } from '../types/world';
+import { arena, home, park, places, type PlaceId } from '../world/villagePlan';
+
+/** Arches take their position, door and return point from the plan. */
+const arch = (id: PlaceId): Pick<SchoolDefinition, 'position' | 'doorPosition' | 'exteriorReturnPosition'> => ({
+  position: [places[id].x, 0, places[id].z],
+  doorPosition: places[id].door,
+  exteriorReturnPosition: places[id].back,
+});
 
 /**
  * SchoolRegistry: Central data-driven registry for all spaces, academies,
@@ -15,9 +23,9 @@ export const SCHOOL_REGISTRY: Record<DistrictId, SchoolDefinition> = {
     exteriorReturnPosition: [0, 0, 8.5],
     discoveryRadius: 16,
     description:
-      'El corazón verde de IkasiGune World, con su fuente central, jardines, piedras musicales interactivas y caminos a todas las academias.',
+      'El corazón verde de IkasiGune World, con su fuente, la tienda y ocho senderos de colores que llevan a cada barrio.',
     kimuIntro:
-      'Ongi etorri a Kimu Plaza. Prueba a caminar sobre las piedras musicales del lado oeste o sigue los senderos hacia las academias.',
+      'Ongi etorri a Kimu Plaza. Cada sendero tiene el color del mundo al que lleva. ¡Elige uno y síguelo!',
     hasInterior: false,
   },
   ku: {
@@ -26,11 +34,9 @@ export const SCHOOL_REGISTRY: Record<DistrictId, SchoolDefinition> = {
     subtitle: 'Mundo de Matemáticas',
     category: 'academy',
     accentColor: '#2b82d9',
-    position: [-28, 0, -22],
-    doorPosition: [-26.5, 0, -20.5],
-    exteriorReturnPosition: [-23.5, 0, -17.5],
+    ...arch('ku'),
     interiorSceneId: 'ku',
-    discoveryRadius: 19,
+    discoveryRadius: 13,
     description:
       'Portal dimensional hacia un archipiélago flotante de geometría pura con retos de puentes, torre de cálculo y mates reales.',
     kimuIntro:
@@ -44,11 +50,9 @@ export const SCHOOL_REGISTRY: Record<DistrictId, SchoolDefinition> = {
     subtitle: 'Mundo de Música',
     category: 'academy',
     accentColor: '#d97b2b',
-    position: [26, 0, -22],
-    doorPosition: [24.5, 0, -20.5],
-    exteriorReturnPosition: [21.5, 0, -17.5],
+    ...arch('doinu'),
     interiorSceneId: 'doinu',
-    discoveryRadius: 19,
+    discoveryRadius: 13,
     description:
       'Portal armónico hacia un anfiteatro dorado sobre las nubes con piano gigante, partituras vivas y juegos de oído musical.',
     kimuIntro:
@@ -62,11 +66,9 @@ export const SCHOOL_REGISTRY: Record<DistrictId, SchoolDefinition> = {
     subtitle: 'Mundo de Euskera y Mitología',
     category: 'academy',
     accentColor: '#369964',
-    position: [-26, 0, 24],
-    doorPosition: [-24.5, 0, 22.5],
-    exteriorReturnPosition: [-21.5, 0, 19.5],
+    ...arch('bira'),
     interiorSceneId: 'bira',
-    discoveryRadius: 19,
+    discoveryRadius: 13,
     description:
       'Crómlech mágico que abre el paso al bosque encantado vasco con mitología interactiva, memoria mágica y taller de euskera.',
     kimuIntro:
@@ -80,9 +82,9 @@ export const SCHOOL_REGISTRY: Record<DistrictId, SchoolDefinition> = {
     subtitle: 'Parque de Saltos y Plataformas',
     category: 'fun',
     accentColor: '#eab308',
-    position: [23, 0, -3],
-    exteriorReturnPosition: [18.5, 0, -2.5],
-    discoveryRadius: 13,
+    position: [park.x, 0, park.z],
+    exteriorReturnPosition: [-68, 0, -21],
+    discoveryRadius: 10,
     description:
       'Zona divertida de trampolines de impulso, plataformas flotantes de madera y estrellas coleccionables sobre el prado.',
     kimuIntro:
@@ -95,11 +97,9 @@ export const SCHOOL_REGISTRY: Record<DistrictId, SchoolDefinition> = {
     subtitle: 'Mundo de Ciencia y Energía',
     category: 'district',
     accentColor: '#1f9aa8',
-    position: [63, 0, 0],
-    doorPosition: [60.8, 0, 0],
-    exteriorReturnPosition: [56.8, 0, 0],
+    ...arch('zientzia'),
     interiorSceneId: 'zientzia',
-    discoveryRadius: 18,
+    discoveryRadius: 13,
     description:
       'Portal cuántico al otro lado del puente que te teletransporta a una estación espacial con auroras, planetas y laboratorios vivos.',
     kimuIntro:
@@ -113,11 +113,9 @@ export const SCHOOL_REGISTRY: Record<DistrictId, SchoolDefinition> = {
     subtitle: 'Mundo de Naturaleza y Ecosistemas',
     category: 'academy',
     accentColor: '#10b981',
-    position: [0, 0, 32],
-    doorPosition: [0, 0, 29.8],
-    exteriorReturnPosition: [0, 0, 25.8],
+    ...arch('natura'),
     interiorSceneId: 'natura',
-    discoveryRadius: 18,
+    discoveryRadius: 13,
     description:
       'Portal vivo al sur de la plaza que abre un santuario natural con fotosíntesis, ciclo del agua, cadenas tróficas y fauna.',
     kimuIntro:
@@ -131,11 +129,9 @@ export const SCHOOL_REGISTRY: Record<DistrictId, SchoolDefinition> = {
     subtitle: 'Mundo de Historia y Civilizaciones',
     category: 'academy',
     accentColor: '#d97706',
-    position: [0, 0, 56],
-    doorPosition: [0, 0, 53.8],
-    exteriorReturnPosition: [0, 0, 49.8],
+    ...arch('historia'),
     interiorSceneId: 'historia',
-    discoveryRadius: 17,
+    discoveryRadius: 13,
     description:
       'Arco clásico al sur del valle que abre la Ciudadela del Tiempo: Prehistoria, Antigüedad, Edad Media, Edad Moderna y Edad Contemporánea.',
     kimuIntro:
@@ -143,16 +139,14 @@ export const SCHOOL_REGISTRY: Record<DistrictId, SchoolDefinition> = {
     activityId: 'historia',
     hasInterior: true,
   },
-  english:{id:'english',name:'English Harbour',subtitle:'Speak with Pip',category:'academy',accentColor:'#ff7049',position:[0,0,-22],doorPosition:[0,0,-19.8],exteriorReturnPosition:[0,0,-16.3],interiorSceneId:'english',discoveryRadius:7,description:'Aprende inglés hablando con Pip en el puerto.',kimuIntro:'Pip te espera en el puerto de Inglés.',hasInterior:true},
+  english:{id:'english',name:'English Harbour',subtitle:'Speak with Pip',category:'academy',accentColor:'#ff7049',...arch('english'),interiorSceneId:'english',discoveryRadius:7,description:'Aprende inglés hablando con Pip en el puerto.',kimuIntro:'Pip te espera en el puerto de Inglés.',hasInterior:true},
   arte: {
     id: 'arte',
     name: 'Galería del Puente',
     subtitle: 'Luz y composición',
     category: 'academy',
     accentColor: '#f34e91',
-    position: [20, 0, 0],
-    doorPosition: [17.8, 0, 0],
-    exteriorReturnPosition: [14.5, 0, 0],
+    ...arch('arte'),
     interiorSceneId: 'arte',
     discoveryRadius: 8,
     description: 'Crea y expón vidrieras en el taller de Margo.',
@@ -165,11 +159,9 @@ export const SCHOOL_REGISTRY: Record<DistrictId, SchoolDefinition> = {
     subtitle: 'Juegos Arcade Educativos',
     category: 'fun',
     accentColor: '#e879f9',
-    position: [-36, 0, 0],
-    doorPosition: [-33.8, 0, 0],
-    exteriorReturnPosition: [-29.8, 0, 0],
+    ...arch('arcade'),
     interiorSceneId: 'arcade',
-    discoveryRadius: 11.5,
+    discoveryRadius: 9,
     description:
       'Mundo neo-retro con 6 cabinas arcade jugables en tiempo real dedicadas a Matemáticas, Música, Euskera, Ciencia, Naturaleza e Historia.',
     kimuIntro:
@@ -182,8 +174,8 @@ export const SCHOOL_REGISTRY: Record<DistrictId, SchoolDefinition> = {
     subtitle: 'Estadio y Circuito de Anillos',
     category: 'arena',
     accentColor: '#c9564a',
-    position: [0, 0, -52],
-    exteriorReturnPosition: [0, 0, -33.5],
+    position: [0, 0, arena.z],
+    exteriorReturnPosition: [0, 0, -79.5],
     discoveryRadius: 20,
     description:
       'Estadio abierto de piedra y madera donde puedes lanzar la Carrera de Anillos contrarreloj y batir tu propio récord.',
@@ -197,11 +189,11 @@ export const SCHOOL_REGISTRY: Record<DistrictId, SchoolDefinition> = {
     subtitle: 'Tu Casa y Sala de Trofeos',
     category: 'home',
     accentColor: '#b8834b',
-    position: [24, 0, 26],
-    doorPosition: [24, 0, 20.8],
-    exteriorReturnPosition: [24, 0, 18.2],
+    position: [home.x, 0, home.z],
+    doorPosition: home.door,
+    exteriorReturnPosition: home.back,
     interiorSceneId: 'etxea',
-    discoveryRadius: 14,
+    discoveryRadius: 10,
     description:
       'Tu refugio de piedra y madera en el valle donde se exhiben en 3D tus trofeos, insignias y estrellas.',
     kimuIntro:

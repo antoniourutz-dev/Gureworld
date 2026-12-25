@@ -36,7 +36,7 @@ function Casket({ color, count }: { color: string; count: number }) {
     </mesh>
   );
   return (
-    <group position={beaconPosition} rotation-y={-0.32}>
+    <group position={beaconPosition} rotation-y={-0.62}>
       <mesh position={[0, 0.13, 0]}>
         <cylinderGeometry args={[0.93, 1, 0.25, 8]} />
         <meshStandardMaterial color={rim} />

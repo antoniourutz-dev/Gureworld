@@ -333,9 +333,10 @@ function landscape(id: SceneId, low: boolean, count: number) {
         add('block', trim, s * 2.25, 0.075, z, 0.06, 0.053, 0.96);
         if (j % 3 === 0) add('block', trim, s * 2.56, 0.075, z, 0.3, 0.04, 0.3, 0, 0, PI / 4);
       }
-      for (let j = 0; j < 4; j++) {
-        const x = s * (4.9 + j * 0.56),
-          z = 9.6 - j * 5.31;
+      // Planters frame the way in and the main stage. The floor between stays free to play.
+      for (let j = 0; j < 2; j++) {
+        const x = s * (j ? 4.4 : 5),
+          z = j ? -10 : 14.4;
         add('drum', accent, x, 0.264, z, 0.64, 0.54, 0.64);
         add('drum', trim, x, 0.54, z, 0.65, 0.1, 0.65);
         if (history) pine(x, z, 2.89);

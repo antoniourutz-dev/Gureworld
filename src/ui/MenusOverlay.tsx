@@ -1,3 +1,4 @@
+import { HeroFace } from '../hero/HeroFace';
 import React from 'react';
 import {
   Award,
@@ -75,6 +76,7 @@ interface MenusOverlayProps {
   onSelectActiveQuest: (questId: QuestId) => void;
   onToggleQuestPause: () => void;
   onOpenDailyBlitz: () => void;
+  onPickHero: () => void;
   onUpdateAvatar: (patch: Partial<AvatarCustomization>) => void;
   onBuyShopItem: (itemId: string) => void;
   onUpdateHomeTheme: (theme: HomeThemeId) => void;
@@ -96,6 +98,7 @@ export const MenusOverlay: React.FC<MenusOverlayProps> = ({
   onSelectActiveQuest,
   onToggleQuestPause,
   onOpenDailyBlitz,
+  onPickHero,
   onUpdateAvatar,
   onBuyShopItem,
   onUpdateHomeTheme,
@@ -576,36 +579,23 @@ export const MenusOverlay: React.FC<MenusOverlayProps> = ({
                     <User className="w-3.5 h-3.5 text-emerald-400" />
                     {language === 'eu' ? 'Pertsonaia' : language === 'en' ? 'Character' : 'Personaje'}
                   </label>
-                  <div className="grid grid-cols-2 gap-2">
-                    {(
-                      [
-                        {
-                          id: 'chico',
-                          label: language === 'eu' ? 'Mutila' : language === 'en' ? 'Boy' : 'Chico',
-                        },
-                        {
-                          id: 'chica',
-                          label: language === 'eu' ? 'Neska' : language === 'en' ? 'Girl' : 'Chica',
-                        },
-                      ] as const
-                    ).map((g) => {
-                      const selected = (narrative.avatar.gender ?? 'chico') === g.id;
-                      return (
-                        <button
-                          key={g.id}
-                          type="button"
-                          onClick={() => onUpdateAvatar({ gender: g.id })}
-                          className={`px-3 py-2.5 rounded-xl border text-xs font-bold transition-colors ${
-                            selected
-                              ? 'border-emerald-400 bg-emerald-500/20 text-white'
-                              : 'border-white/10 bg-[#0e1821] text-slate-300 hover:border-white/25'
-                          }`}
-                        >
-                          {g.label}
-                        </button>
-                      );
-                    })}
-                  </div>
+                  <button
+                    type="button"
+                    onClick={onPickHero}
+                    className="w-full flex items-center gap-3 px-3 py-2 rounded-xl border border-emerald-400 bg-emerald-500/20 text-white text-sm font-bold text-left hover:bg-emerald-500/30"
+                  >
+                    <HeroFace avatar={narrative.avatar} className="w-11 h-11 shrink-0" />
+                    <span>
+                      {narrative.playerName}
+                      <small className="block text-xs font-semibold text-emerald-200">
+                        {language === 'eu'
+                          ? 'Aldatu pertsonaia edo izena'
+                          : language === 'en'
+                            ? 'Change character or name'
+                            : 'Cambiar personaje o nombre'}
+                      </small>
+                    </span>
+                  </button>
                 </div>
 
                 <div className="space-y-2">

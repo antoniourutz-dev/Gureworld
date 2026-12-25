@@ -389,31 +389,29 @@ export function createSignTexture(
   anisotropy = 4
 ): THREE.CanvasTexture {
   const canvas = document.createElement('canvas');
-  canvas.width = 512;
-  canvas.height = 160;
+  canvas.width = 1024;
+  canvas.height = 320;
   const ctx = canvas.getContext('2d')!;
 
-  // Clean architectural dark slate backing with crisp border
-  ctx.fillStyle = '#18242e';
-  ctx.fillRect(0, 0, 512, 160);
-
-  ctx.strokeStyle = accentHex;
-  ctx.lineWidth = 6;
-  ctx.strokeRect(8, 8, 496, 144);
-
-  // Accent bar at top edge
+  // Painted board: large dark letters on cream stay readable from the far end of a trail
   ctx.fillStyle = accentHex;
-  ctx.fillRect(8, 8, 496, 14);
+  ctx.fillRect(0, 0, 1024, 320);
+  ctx.fillStyle = '#fff6de';
+  ctx.beginPath();
+  ctx.roundRect(22, 22, 980, 276, 34);
+  ctx.fill();
 
-  ctx.fillStyle = '#f5f7f8';
-  ctx.font = '700 47px Fredoka, sans-serif';
+  ctx.fillStyle = '#143047';
+  ctx.font = '700 132px Fredoka, sans-serif';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillText(title, 256, 74, 470);
+  ctx.fillText(title, 512, subtitle ? 132 : 164, 930);
 
-  ctx.fillStyle = '#cbd5e1';
-  ctx.font = '700 24px Nunito, sans-serif';
-  ctx.fillText(subtitle, 256, 122, 470);
+  if (subtitle) {
+    ctx.fillStyle = '#4a6172';
+    ctx.font = '800 54px Nunito, sans-serif';
+    ctx.fillText(subtitle, 512, 238, 930);
+  }
 
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;

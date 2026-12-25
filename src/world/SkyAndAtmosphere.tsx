@@ -34,7 +34,7 @@ const SKY_THEMES: Record<SkyPreset, SkyTheme> = {
     horizonColor: '#ece4d3',
     sunPos: [72, 46, 52],
     sunColor: '#ffe7be',
-    sunIntensity: 1.62,
+    sunIntensity: 2.4,
     hemiSky: '#d8eeff',
     hemiGround: '#54784d',
     hemiIntensity: 0.92,
@@ -44,15 +44,15 @@ const SKY_THEMES: Record<SkyPreset, SkyTheme> = {
     isNight: false,
   },
   noon: {
-    topColor: '#2f78c8',
-    midColor: '#84c2ee',
-    horizonColor: '#d0e8f4',
+    topColor: '#2a7fd6',
+    midColor: '#7cc6f2',
+    horizonColor: '#dcf0f2',
     sunPos: [-51, 65, 36],
-    sunColor: '#fff6e1',
-    sunIntensity: 2.3,
+    sunColor: '#ffeec4',
+    sunIntensity: 2.5,
     hemiSky: '#ddf2ff',
-    hemiGround: '#5b8452',
-    hemiIntensity: 1.28,
+    hemiGround: '#86a860',
+    hemiIntensity: 1.2,
     cloudColor: '#ffffff',
     ridgeNear: '#47847d',
     ridgeFar: '#82b2ce',
@@ -64,7 +64,7 @@ const SKY_THEMES: Record<SkyPreset, SkyTheme> = {
     horizonColor: '#f7ba7d',
     sunPos: [-78, 26, -42],
     sunColor: '#ffba73',
-    sunIntensity: 1.75,
+    sunIntensity: 2.6,
     hemiSky: '#ffd9b0',
     hemiGround: '#435840',
     hemiIntensity: 0.84,
@@ -180,7 +180,7 @@ export const SkyAndAtmosphere: React.FC<SkyAndAtmosphereProps> = ({
       scene.background = new THREE.Color(theme.horizonColor);
     }
     const fogDensity =
-      graphicsQuality === 'low' ? 0.0064 : graphicsQuality === 'medium' ? 0.0044 : 0.0031;
+      graphicsQuality === 'low' ? 0.0042 : graphicsQuality === 'medium' ? 0.0028 : 0.0021;
     if (!(scene.fog instanceof THREE.FogExp2)) {
       scene.fog = new THREE.FogExp2(theme.horizonColor, fogDensity);
     } else {
@@ -286,7 +286,7 @@ export const SkyAndAtmosphere: React.FC<SkyAndAtmosphereProps> = ({
   // Layered distant Basque mountain silhouette rings (2 draw calls total, atmospheric perspective)
   const mountainRidges = useMemo(() => {
     const nearGeo = createMountainRidgeGeometry(148, -6, 17, 40, 72, 0.9);
-    const farGeo = createMountainRidgeGeometry(184, -8, 28, 58, 72, 3.1);
+    const farGeo = createMountainRidgeGeometry(290, -8, 46, 92, 220, 3.1);
     const nearMat = new THREE.MeshBasicMaterial({
       color: theme.ridgeNear,
       side: THREE.DoubleSide,
@@ -355,7 +355,7 @@ export const SkyAndAtmosphere: React.FC<SkyAndAtmosphereProps> = ({
     for (let i = 0; i < count; i++) {
       const theta = (i * 2.39996) % (Math.PI * 2);
       const phi = Math.acos(0.15 + ((i * 0.61803) % 0.84));
-      const r = 192;
+      const r = 300;
       positions[i * 3] = r * Math.sin(phi) * Math.cos(theta);
       positions[i * 3 + 1] = r * Math.cos(phi);
       positions[i * 3 + 2] = r * Math.sin(phi) * Math.sin(theta);
@@ -432,7 +432,7 @@ export const SkyAndAtmosphere: React.FC<SkyAndAtmosphereProps> = ({
         const c = clouds[idx];
         if (!c) return;
         child.position.x += dt * c.speed;
-        if (child.position.x > 125) child.position.x = -125;
+        if (child.position.x > 190) child.position.x = -190;
       });
     }
 
@@ -493,9 +493,9 @@ export const SkyAndAtmosphere: React.FC<SkyAndAtmosphereProps> = ({
   });
 
   const sunWorldPos: [number, number, number] = [
-    theme.sunPos[0] * 1.9,
-    theme.sunPos[1] * 1.9,
-    theme.sunPos[2] * 1.9,
+    theme.sunPos[0] * 3,
+    theme.sunPos[1] * 3,
+    theme.sunPos[2] * 3,
   ];
   const butterflyColors = ['#fbbf24', '#38bdf8', '#f472b6', '#a3e635', '#fb923c', '#c084fc'];
 
@@ -503,12 +503,11 @@ export const SkyAndAtmosphere: React.FC<SkyAndAtmosphereProps> = ({
     <group name="sky-and-atmosphere">
       {/* Procedural Gradient Sky Dome */}
       <mesh material={skyShaderMat} frustumCulled={false}>
-        <sphereGeometry args={[215, 24, 16]} />
+        <sphereGeometry args={[330, 24, 16]} />
       </mesh>
 
       {/* Layered Basque Cordillera Silhouette Rings (atmospheric depth around the valley) */}
       <mesh geometry={mountainRidges.farGeo} material={mountainRidges.farMat} frustumCulled={false} />
-      <mesh geometry={mountainRidges.nearGeo} material={mountainRidges.nearMat} frustumCulled={false} />
 
       {/* Starfield Dome (visible at Night & subtly at Sunset) */}
       {(skyPreset === 'night' || skyPreset === 'sunset') && (
@@ -579,18 +578,20 @@ export const SkyAndAtmosphere: React.FC<SkyAndAtmosphereProps> = ({
       <group ref={cloudsGroupRef}>
         {clouds.map((c, idx) => (
           <group key={idx} position={[c.x, c.y, c.z]} scale={c.scale}>
-            <mesh position={[0, 0, 0]}>
-              <dodecahedronGeometry args={[3.4, 1]} />
-              <meshStandardMaterial color={theme.cloudColor} roughness={0.95} fog={false} />
-            </mesh>
-            <mesh position={[-3.2, -0.5, 0.4]}>
-              <dodecahedronGeometry args={[2.5, 1]} />
-              <meshStandardMaterial color={theme.cloudColor} roughness={0.95} fog={false} />
-            </mesh>
-            <mesh position={[3.3, -0.4, -0.3]}>
-              <dodecahedronGeometry args={[2.7, 1]} />
-              <meshStandardMaterial color={theme.cloudColor} roughness={0.95} fog={false} />
-            </mesh>
+            {[
+              [0, 0.5, 0, 3.3],
+              [-3, -0.2, 0.5, 2.4],
+              [3.1, -0.1, -0.3, 2.6],
+              [-1.4, 1.7, -0.5, 2.3],
+              [1.6, 1.9, 0.4, 2],
+              [-5.2, -0.9, 0, 1.5],
+              [5.4, -0.8, 0.2, 1.7],
+            ].map(([x, y, z, r], j) => (
+              <mesh key={j} position={[x, y, z]} scale={[1.1, 0.78, 1]}>
+                <sphereGeometry args={[r, 18, 12]} />
+                <meshLambertMaterial color={theme.cloudColor} emissive={theme.cloudColor} emissiveIntensity={0.28} fog={false} />
+              </mesh>
+            ))}
           </group>
         ))}
       </group>

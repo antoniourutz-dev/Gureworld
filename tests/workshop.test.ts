@@ -125,7 +125,7 @@ test('art portal, entrance and return are reachable in every language', () => {
   assert.equal(district.interiorSceneId, 'arte');
   assert.ok(CollisionSystem.getBoxes('arte').length);
   for (const [scene, x, z, type] of [
-    ['exterior', 17.8, 0, 'door_enter'],
+    ['exterior', district.doorPosition![0], district.doorPosition![2], 'door_enter'],
     ['arte', 0, 15.8, 'door_exit'],
   ] as const) {
     const item = InteractionSystem.findNearest(scene, x, z, { x: 1, y: 0, z: 10 });

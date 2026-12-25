@@ -1,4 +1,4 @@
-import { footprints } from '../world/villagePlan';
+import { footprints, home, landmarkSpots, park, valley, placeIds, propSpots, sonora, square } from '../world/villagePlan';
 import * as THREE from 'three';
 import { SceneId } from '../types/world';
 
@@ -62,37 +62,37 @@ export interface CollectibleStarDef {
 }
 
 /**
- * Fun parkour sky-platforms in Jolas Parkea (between Kimu Plaza and the River Bridge).
+ * Fun parkour sky-platforms in Jolas Parkea (play quarter, west of the square).
  */
 export const PARKOUR_PLATFORMS: ElevatedPlatform[] = [
-  { id: 'plat_1', x: 20.5, z: -6.5, halfW: 1.85, halfD: 1.85, topY: 1.85, thickness: 0.45 },
-  { id: 'plat_2', x: 25.5, z: -7.5, halfW: 1.9, halfD: 1.9, topY: 3.35, thickness: 0.45 },
-  { id: 'plat_3', x: 29.8, z: -3.2, halfW: 2.1, halfD: 2.1, topY: 4.85, thickness: 0.45 },
-  { id: 'plat_4', x: 25.8, z: 2.2, halfW: 2.25, halfD: 2.25, topY: 6.2, thickness: 0.5 },
+  { id: 'plat_1', x: park.x + 3.5, z: park.z - 3.5, halfW: 1.85, halfD: 1.85, topY: 1.85, thickness: 0.45 },
+  { id: 'plat_2', x: park.x - 1.5, z: park.z - 4.5, halfW: 1.9, halfD: 1.9, topY: 3.35, thickness: 0.45 },
+  { id: 'plat_3', x: park.x - 5.8, z: park.z - 0.2, halfW: 2.1, halfD: 2.1, topY: 4.85, thickness: 0.45 },
+  { id: 'plat_4', x: park.x - 1.8, z: park.z + 5.2, halfW: 2.25, halfD: 2.25, topY: 6.2, thickness: 0.5 },
   // Fun overlook deck near Zientzia Gunea
-  { id: 'plat_zientzia', x: 56.5, z: 9.5, halfW: 2.2, halfD: 2.2, topY: 2.6, thickness: 0.45 },
+  { id: 'plat_zientzia', x: 95.5, z: 10.5, halfW: 2.2, halfD: 2.2, topY: 2.6, thickness: 0.45 },
 ];
 
 /**
  * Kinetic bounce pads that launch the player upward with springy audio feedback.
  */
 export const BOUNCE_PADS: BouncePadDef[] = [
-  { id: 'bounce_park_start', x: 17.5, y: 0.08, z: -4.2, radius: 1.35, boostVelocity: 12.2, color: '#eab308' },
-  { id: 'bounce_park_mid', x: 25.5, y: 3.38, z: -7.5, radius: 1.15, boostVelocity: 11.4, color: '#38bdf8' },
-  { id: 'bounce_arena_south', x: -11.5, y: 0.08, z: -43.0, radius: 1.35, boostVelocity: 13.0, color: '#f97316' },
-  { id: 'bounce_zientzia', x: 56.5, y: 0.08, z: 5.2, radius: 1.3, boostVelocity: 11.8, color: '#22d3ee' },
+  { id: 'bounce_park_start', x: park.x + 6.6, y: 0.08, z: park.z - 1.2, radius: 1.35, boostVelocity: 12.2, color: '#eab308' },
+  { id: 'bounce_park_mid', x: park.x - 1.5, y: 3.38, z: park.z - 4.5, radius: 1.15, boostVelocity: 11.4, color: '#38bdf8' },
+  { id: 'bounce_arena_south', x: -11.5, y: 0.08, z: -89.0, radius: 1.35, boostVelocity: 13.0, color: '#f97316' },
+  { id: 'bounce_zientzia', x: 95.5, y: 0.08, z: 6.2, radius: 1.3, boostVelocity: 11.8, color: '#22d3ee' },
 ];
 
 /**
- * Interactive Musical Stepping Stones on the western lawn of Kimu Plaza (pentatonic C-D-E-G-A).
+ * Interactive Musical Stepping Stones of Plaza Sonora, first stop of the play quarter (pentatonic C-D-E-G-A).
  * Walking or jumping across them plays harmonic txalaparta/marimba notes live!
  */
 export const MUSICAL_STONES: MusicalStoneDef[] = [
-  { id: 'stone_do', x: -17.5, z: -4.8, radius: 1.15, noteLabel: 'Do', freq: 261.63, color: '#ef4444' },
-  { id: 'stone_re', x: -19.0, z: -2.4, radius: 1.15, noteLabel: 'Re', freq: 293.66, color: '#f59e0b' },
-  { id: 'stone_mi', x: -19.6, z: 0.2, radius: 1.15, noteLabel: 'Mi', freq: 329.63, color: '#10b981' },
-  { id: 'stone_sol', x: -19.0, z: 2.8, radius: 1.15, noteLabel: 'Sol', freq: 392.0, color: '#3b82f6' },
-  { id: 'stone_la', x: -17.5, z: 5.2, radius: 1.15, noteLabel: 'La', freq: 440.0, color: '#a855f7' },
+  { id: 'stone_do', x: sonora.x + 2.6, z: -5, radius: 1.15, noteLabel: 'Do', freq: 261.63, color: '#ef4444' },
+  { id: 'stone_re', x: sonora.x - 0.4, z: -3.6, radius: 1.15, noteLabel: 'Re', freq: 293.66, color: '#f59e0b' },
+  { id: 'stone_mi', x: sonora.x - 1.9, z: 0, radius: 1.15, noteLabel: 'Mi', freq: 329.63, color: '#10b981' },
+  { id: 'stone_sol', x: sonora.x - 0.4, z: 3.6, radius: 1.15, noteLabel: 'Sol', freq: 392.0, color: '#3b82f6' },
+  { id: 'stone_la', x: sonora.x + 2.6, z: 5, radius: 1.15, noteLabel: 'La', freq: 440.0, color: '#a855f7' },
 ];
 
 /**
@@ -100,19 +100,19 @@ export const MUSICAL_STONES: MusicalStoneDef[] = [
  */
 export const COLLECTIBLE_STARS: CollectibleStarDef[] = [
   { id: 'star_plaza_north', x: 0, y: 1.5, z: -13.5, label: 'Estrella de Kimu Plaza' },
-  { id: 'star_musical_stones', x: -19.6, y: 1.6, z: 0.2, label: 'Estrella de la Plaza Sonora' },
-  { id: 'star_park_mid', x: 20.5, y: 3.1, z: -6.5, label: 'Estrella del Trampolín' },
-  { id: 'star_park_summit', x: 25.8, y: 7.6, z: 2.2, label: 'Estrella de la Cumbre Jolas' },
-  { id: 'star_ku_garden', x: -21.5, y: 1.5, z: -29.0, label: 'Estrella Geométrica de Ku' },
-  { id: 'star_doinu_steps', x: 37.5, y: 1.5, z: -20.5, label: 'Estrella Armónica de Doinu' },
-  { id: 'star_bira_orchard', x: -37.5, y: 1.5, z: 22.0, label: 'Estrella Literaria de Bira' },
-  { id: 'star_etxea_garden', x: 31.0, y: 1.5, z: 29.0, label: 'Estrella del Jardín de Etxea' },
-  { id: 'star_bridge_apex', x: 45.0, y: 2.8, z: 0, label: 'Estrella del Puente del Río' },
-  { id: 'star_zientzia_wind', x: 69.5, y: 1.6, z: 16.5, label: 'Estrella Eólica de Zientzia' },
-  { id: 'star_zientzia_deck', x: 56.5, y: 4.0, z: 9.5, label: 'Estrella del Mirador Solar' },
-  { id: 'star_arena_center', x: 0, y: 1.7, z: -52.0, label: 'Estrella del IkasiGune Arena' },
-  { id: 'star_natura_pond', x: -9.5, y: 1.5, z: 36.0, label: 'Estrella del Sendero Sur' },
-  { id: 'star_historia_arch', x: 8.5, y: 1.5, z: 48.0, label: 'Estrella de la Ciudadela' },
+  { id: 'star_musical_stones', x: sonora.x - 1.9, y: 1.6, z: 0, label: 'Estrella de la Plaza Sonora' },
+  { id: 'star_park_mid', x: park.x + 3.5, y: 3.1, z: park.z - 3.5, label: 'Estrella del Trampolín' },
+  { id: 'star_park_summit', x: park.x - 1.8, y: 7.6, z: park.z + 5.2, label: 'Estrella de la Cumbre Jolas' },
+  { id: 'star_ku_garden', x: -56, y: 1.5, z: -68, label: 'Estrella Geométrica de Ku' },
+  { id: 'star_doinu_steps', x: 41, y: 1.5, z: -72, label: 'Estrella Armónica de Doinu' },
+  { id: 'star_bira_orchard', x: -72, y: 1.5, z: 56, label: 'Estrella Literaria de Bira' },
+  { id: 'star_etxea_garden', x: 58.5, y: 1.5, z: 64, label: 'Estrella del Jardín de Etxea' },
+  { id: 'star_bridge_apex', x: valley.river, y: 2.8, z: 0, label: 'Estrella del Puente del Río' },
+  { id: 'star_zientzia_wind', x: 124.5, y: 1.6, z: 17, label: 'Estrella Eólica de Zientzia' },
+  { id: 'star_zientzia_deck', x: 95.5, y: 4.0, z: 10.5, label: 'Estrella del Mirador Solar' },
+  { id: 'star_arena_center', x: 0, y: 1.7, z: -98, label: 'Estrella del IkasiGune Arena' },
+  { id: 'star_natura_pond', x: -28, y: 1.5, z: 78, label: 'Estrella del Sendero Sur' },
+  { id: 'star_historia_arch', x: 12, y: 1.5, z: 98, label: 'Estrella de la Ciudadela' },
 ];
 
 export interface GaltzagorriDef {
@@ -130,43 +130,43 @@ export interface GaltzagorriDef {
 export const GALTZAGORRI_HIDEOUTS: GaltzagorriDef[] = [
   {
     id: 'galtza_plaza_bench',
-    x: -13.2,
-    z: -12.6,
+    x: -7.6,
+    z: -14.4,
     name: { es: 'Galtzagorri Txiki', eu: 'Galtzagorri Txiki', en: 'Little Galtzagorri' },
     hint: { es: 'Junto al banco noroeste de Kimu Plaza', eu: 'Kimu Plazako ipar-mendebaldeko bankuaren ondoan', en: 'By the northwest bench of Kimu Plaza' },
   },
   {
     id: 'galtza_bira_garden',
-    x: -22.5,
-    z: 18.0,
+    x: -58,
+    z: 71,
     name: { es: 'Galtzagorri Bertsolari', eu: 'Galtzagorri Bertsolaria', en: 'Rhyming Galtzagorri' },
     hint: { es: 'Entre las flores hacia el Bosque Bira', eu: 'Bira Basorako loreen artean', en: 'Among the flowers toward Bira Forest' },
   },
   {
     id: 'galtza_story_totem',
-    x: -14.8,
-    z: 16.5,
+    x: -16.4,
+    z: -7,
     name: { es: 'Galtzagorri Kontalari', eu: 'Galtzagorri Kontalaria', en: 'Storyteller Galtzagorri' },
     hint: { es: 'Asomándose tras el Tótem de Crónicas', eu: 'Kroniken Totemaren atzetik begira', en: 'Peeking behind the Chronicles Totem' },
   },
   {
     id: 'galtza_river_bank',
-    x: 34.5,
-    z: 8.2,
+    x: 66.6,
+    z: 7.5,
     name: { es: 'Galtzagorri Ibaikoa', eu: 'Ibaiko Galtzagorria', en: 'Riverbank Galtzagorri' },
     hint: { es: 'Saltando junto a la orilla del río', eu: 'Ibaiaren ertzean saltoka', en: 'Hopping along the sunny riverbank' },
   },
   {
     id: 'galtza_arena_gate',
     x: 13.5,
-    z: -36.5,
+    z: -79.5,
     name: { es: 'Galtzagorri Lasterkari', eu: 'Galtzagorri Lasterkaria', en: 'Sprinter Galtzagorri' },
     hint: { es: 'En la entrada del IkasiGune Arena', eu: 'IkasiGune Arenako sarreran', en: 'By the IkasiGune Arena entrance' },
   },
   {
     id: 'galtza_natura_oak',
-    x: 11.2,
-    z: 33.5,
+    x: -7,
+    z: 74,
     name: { es: 'Galtzagorri Haritzekoa', eu: 'Haritzeko Galtzagorria', en: 'Oakwood Galtzagorri' },
     hint: { es: 'En el sendero del robledal hacia Natura', eu: 'Naturarako hariztiaren bidezidorrean', en: 'Along the oak path toward Natura' },
   },
@@ -184,7 +184,7 @@ export interface TreasureChestDef {
 export const TREASURE_CHESTS: TreasureChestDef[] = [
   {
     id: 'chest_plaza_east',
-    position: [13.5, 0, 4.5],
+    position: [18.4, 0, 3.6],
     rotationY: -1.1,
     coins: 60,
     xp: 40,
@@ -192,7 +192,7 @@ export const TREASURE_CHESTS: TreasureChestDef[] = [
   },
   {
     id: 'chest_sonora_oak',
-    position: [-23.5, 0, -8.5],
+    position: [-48, 0, 9.2],
     rotationY: 0.75,
     coins: 60,
     xp: 40,
@@ -200,7 +200,7 @@ export const TREASURE_CHESTS: TreasureChestDef[] = [
   },
   {
     id: 'chest_jolas_deck',
-    position: [25.8, 6.2, 2.2],
+    position: [park.x - 1.8, 6.2, park.z + 5.2],
     rotationY: -2.1,
     coins: 80,
     xp: 55,
@@ -208,7 +208,7 @@ export const TREASURE_CHESTS: TreasureChestDef[] = [
   },
   {
     id: 'chest_river_bank',
-    position: [34.5, 0, 14.5],
+    position: [67.5, 0, 42],
     rotationY: -0.6,
     coins: 65,
     xp: 45,
@@ -216,7 +216,7 @@ export const TREASURE_CHESTS: TreasureChestDef[] = [
   },
   {
     id: 'chest_arena_edge',
-    position: [-14.2, 0, -52.0],
+    position: [-14.2, 0, -98],
     rotationY: 1.57,
     coins: 70,
     xp: 45,
@@ -224,7 +224,7 @@ export const TREASURE_CHESTS: TreasureChestDef[] = [
   },
   {
     id: 'chest_arcade_plaza',
-    position: [-38.2, 0, 9.8],
+    position: [-104, 0, 10.5],
     rotationY: 0.45,
     coins: 75,
     xp: 50,
@@ -232,7 +232,7 @@ export const TREASURE_CHESTS: TreasureChestDef[] = [
   },
   {
     id: 'chest_historia_arch',
-    position: [-12.5, 0, 49.5],
+    position: [14, 0, 106],
     rotationY: 0.72,
     coins: 85,
     xp: 55,
@@ -244,28 +244,28 @@ export const TREASURE_CHESTS: TreasureChestDef[] = [
  * 8 glowing rings for the IkasiGune Arena timed run!
  */
 export const ARENA_RACE_RINGS: [number, number, number][] = [
-  [0, 1.8, -42],
-  [8.5, 1.8, -47],
-  [11.0, 1.8, -54],
-  [5.0, 1.8, -61],
-  [-5.0, 1.8, -61],
-  [-11.0, 1.8, -54],
-  [-8.5, 1.8, -47],
-  [0, 2.2, -52],
+  [0, 1.8, -88],
+  [8.5, 1.8, -93],
+  [11.0, 1.8, -100],
+  [5.0, 1.8, -107],
+  [-5.0, 1.8, -107],
+  [-11.0, 1.8, -100],
+  [-8.5, 1.8, -93],
+  [0, 2.2, -98],
 ];
 
 /**
  * River centerline x as a function of z.
  */
 export function riverCenterX(z: number): number {
-  return 45 + Math.sin(z * 0.042) * 4.5;
+  return valley.river + Math.sin(z * 0.042) * 4.5;
 }
 
 /**
  * Returns true if (x, z) is on the arched stone-and-timber bridge deck at z in [-3.1, 3.1].
  */
 export function isOnBridge(x: number, z: number): boolean {
-  return x >= 37.5 && x <= 52.5 && Math.abs(z) <= 3.1;
+  return x >= valley.bridge[0] && x <= valley.bridge[1] && Math.abs(z) <= 3.1;
 }
 
 /**
@@ -287,7 +287,7 @@ export function groundHeightAt(
 
   // Bridge elevation arc over the river
   if (isOnBridge(x, z)) {
-    const t = (x - 37.5) / 15.0; // 0..1
+    const t = (x - valley.bridge[0]) / 15.0; // 0..1
     baseHeight = Math.sin(t * Math.PI) * 1.15;
   } else {
     // Riverbed carve
@@ -300,10 +300,10 @@ export function groundHeightAt(
     }
 
     // Playable valley floor stays flat across town, surrounding Basque green mountains rise outside
-    const distFromCenter = Math.hypot(x * 0.88, z * 0.96);
+    const distFromCenter = Math.hypot(x, z);
     let hill = 0;
-    if (distFromCenter > 74) {
-      const t = Math.min(1, (distFromCenter - 74) / 72);
+    if (distFromCenter > valley.flat) {
+      const t = Math.min(1, (distFromCenter - valley.flat) / 72);
       const wave =
         Math.sin(x * 0.045) * 4.5 +
         Math.cos(z * 0.048) * 4.2 +
@@ -342,34 +342,30 @@ export function isDeepWater(x: number, z: number): boolean {
 const EXTERIOR_BOXES: BoxCollider[] = [
   ...footprints,
   // NIRE ETXEA (Personal Basque Home)
-  { id: 'etxea_building', minX: 18.8, maxX: 29.2, minY: 0, maxY: 8.5, minZ: 21.2, maxZ: 30.8, blocksCamera: true },
+  { id: 'etxea_building', minX: home.x - 5.2, maxX: home.x + 5.2, minY: 0, maxY: 8.5, minZ: home.z - 4.8, maxZ: home.z + 4.8, blocksCamera: true },
   // ZIENTZIA Solar pavilion base
-  { id: 'zientzia_solar', minX: 60.5, maxX: 68.5, minY: 0, maxY: 4, minZ: 8.0, maxZ: 13.5, blocksCamera: false },
+  { id: 'zientzia_solar', minX: 113.5, maxX: 121.5, minY: 0, maxY: 4, minZ: 10.0, maxZ: 15.5, blocksCamera: false },
   // Bridge stone parapets
-  { id: 'bridge_north_rail', minX: 37.8, maxX: 52.2, minY: 0, maxY: 2.6, minZ: -3.5, maxZ: -2.85, blocksCamera: false },
-  { id: 'bridge_south_rail', minX: 37.8, maxX: 52.2, minY: 0, maxY: 2.6, minZ: 2.85, maxZ: 3.5, blocksCamera: false },
-  // Mission board in Kimu Plaza
-  { id: 'mission_board', minX: -6.5, maxX: -4.5, minY: 0, maxY: 2.8, minZ: 6.9, maxZ: 8.1, blocksCamera: false },
-  // Plaza benches
-  { id: 'bench_nw', minX: -11.6, maxX: -9.4, minY: 0, maxY: 1.2, minZ: -11.4, maxZ: -9.6, blocksCamera: false },
-  { id: 'bench_ne', minX: 9.4, maxX: 11.6, minY: 0, maxY: 1.2, minZ: -11.4, maxZ: -9.6, blocksCamera: false },
-  { id: 'bench_sw', minX: -11.6, maxX: -9.4, minY: 0, maxY: 1.2, minZ: 9.6, maxZ: 11.4, blocksCamera: false },
-  { id: 'bench_se', minX: 9.4, maxX: 11.6, minY: 0, maxY: 1.2, minZ: 9.6, maxZ: 11.4, blocksCamera: false },
-  // IkasiGune Denda (3D Shop Kiosk at [13.8, 0, 12.8])
-  { id: 'shop_kiosk', minX: 11.9, maxX: 15.7, minY: 0, maxY: 3.4, minZ: 11.3, maxZ: 14.3, blocksCamera: false },
-  // Story Lantern Totem at [-11.8, 0, 14.2]
-  { id: 'story_totem', minX: -12.7, maxX: -10.9, minY: 0, maxY: 3.2, minZ: 13.3, maxZ: 15.1, blocksCamera: false },
+  { id: 'bridge_north_rail', minX: 70.8, maxX: 85.2, minY: 0, maxY: 2.6, minZ: -3.5, maxZ: -2.85, blocksCamera: false },
+  { id: 'bridge_south_rail', minX: 70.8, maxX: 85.2, minY: 0, maxY: 2.6, minZ: 2.85, maxZ: 3.5, blocksCamera: false },
+  // Furniture on the rim of the square
+  { id: 'shop_kiosk', minX: square.shop[0] - 1.7, maxX: square.shop[0] + 1.7, minY: 0, maxY: 3.4, minZ: square.shop[2] - 2.1, maxZ: square.shop[2] + 2.1, blocksCamera: false },
+  { id: 'mission_board', minX: square.board[0] - 0.5, maxX: square.board[0] + 0.5, minY: 0, maxY: 2.8, minZ: square.board[2] - 1.2, maxZ: square.board[2] + 1.2, blocksCamera: false },
+  ...square.benches.map(([x, z], i) => ({ id: 'bench_' + i, minX: x - 1.2, maxX: x + 1.2, minY: 0, maxY: 1.2, minZ: z - 0.75, maxZ: z + 0.75, blocksCamera: false })),
 ];
 
 const EXTERIOR_CYLINDERS: CylinderCollider[] = [
   { id: 'plaza_fountain', x: 0, z: 0, radius: 3.05, minY: 0, maxY: 2.8, blocksCamera: true },
-  { id: 'plaza_signpost', x: 5.5, z: 7.5, radius: 0.45, minY: 0, maxY: 3.0, blocksCamera: false },
-  { id: 'wind_turbine', x: 69.5, z: 12.5, radius: 1.1, minY: 0, maxY: 20, blocksCamera: true },
+  { id: 'plaza_signpost', x: square.sign[0], z: square.sign[2], radius: 0.45, minY: 0, maxY: 3.0, blocksCamera: false },
+  { id: 'story_totem', x: square.stories[0], z: square.stories[2], radius: 1.15, minY: 0, maxY: 3.2, blocksCamera: false },
+  ...placeIds.filter((id) => id !== 'bira').map((id) => ({ id: 'landmark_' + id, x: landmarkSpots[id].x, z: landmarkSpots[id].z, radius: landmarkSpots[id].r, minY: 0, maxY: 14, blocksCamera: true })),
+  ...propSpots.map((p, i) => ({ id: 'prop_' + i, x: p.at[0], z: p.at[2], radius: 1.35, minY: 0, maxY: 1.7, blocksCamera: false })),
+  { id: 'wind_turbine', x: 122.5, z: 14.5, radius: 1.1, minY: 0, maxY: 20, blocksCamera: true },
   ...Array.from({ length: 14 }, (_, i) => {
     const angle = (i / 14) * Math.PI * 2;
     const x = Math.cos(angle) * 16.5;
-    const z = -52 + Math.sin(angle) * 14.5;
-    if (z > -40 && Math.abs(x) < 6.5) return null;
+    const z = -98 + Math.sin(angle) * 14.5;
+    if (z > -86 && Math.abs(x) < 6.5) return null;
     return {
       id: `arena_pillar_${i}`,
       x,
@@ -449,7 +445,7 @@ const INTERIOR_COLLIDERS: Record<Exclude<SceneId, 'exterior'>, BoxCollider[]> = 
 };
 
 export class CollisionSystem {
-  private static readonly WORLD_BOUNDARY_RADIUS = 75;
+  private static readonly WORLD_BOUNDARY_RADIUS = valley.edge;
 
   static getBoxes(scene: SceneId): BoxCollider[] {
     return scene === 'exterior' ? EXTERIOR_BOXES : INTERIOR_COLLIDERS[scene];
@@ -526,7 +522,7 @@ export class CollisionSystem {
         }
       }
 
-      const radial = Math.hypot(rx * 0.9, rz * 0.96);
+      const radial = Math.hypot(rx, rz);
       if (radial > this.WORLD_BOUNDARY_RADIUS) {
         const scale = this.WORLD_BOUNDARY_RADIUS / radial;
         rx *= scale;

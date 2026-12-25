@@ -31,6 +31,7 @@ import { CameraController } from './CameraController';
 import { KimuCompanion } from './KimuCompanion';
 import { SkyAndAtmosphere } from './SkyAndAtmosphere';
 import { JuiceFX3D } from './JuiceFX3D';
+import { Guard } from './Guard';
 import { WorldTriggers60Hz } from './WorldTriggers60Hz';
 
 import { InteractableMarkers3D } from './InteractableMarkers3D';
@@ -38,6 +39,8 @@ import type { Atlas, Run } from '../systems/Atlas';
 import { LivingWorld } from './LivingWorld';
 import { TrailScene } from './TrailScene';
 import { WorldRuntimeState } from './RuntimeBridge';
+
+const PostFX = React.lazy(() => import('./PostFX').then((m) => ({ default: m.PostFX })));
 
 const Harbour = React.lazy(() => import('./Harbour').then((m) => ({ default: m.Harbour })));
 const GalleryScene = React.lazy(() => import('./GalleryScene').then((m) => ({ default: m.GalleryScene })));
@@ -52,6 +55,8 @@ const ThemedWorldsScene = React.lazy(() =>
   import('./ThemedWorldsScene').then((m) => ({ default: m.ThemedWorldsScene })),
 );
 interface WorldEngineProps {
+  trailsDone: string[];
+  onTrail: (id: string) => void;
   paused: boolean;
   sceneId: SceneId;
   graphicsQuality: GraphicsQuality;
@@ -193,6 +198,9 @@ const EnvironmentAndLightingRig: React.FC<{
 };
 
 const SceneContents: React.FC<{
+  lush: 0 | 1 | 2;
+  trailsDone: string[];
+  onTrail: (id: string) => void;
   sceneId: SceneId;
   graphicsQuality: GraphicsQuality;
   skyPreset: SkyPreset;
@@ -235,6 +243,9 @@ const SceneContents: React.FC<{
   onBiomeToySolved?: (toyId: BiomeToyId) => void;
   onBiomeToyToast?: (title: string, message: string) => void;
 }> = ({
+  lush,
+  trailsDone,
+  onTrail,
   sceneId,
   graphicsQuality,
   skyPreset,
@@ -355,6 +366,9 @@ const SceneContents: React.FC<{
       <React.Suspense fallback={null}>
         {sceneId === 'exterior' ? (
           <BasqueCityScene
+            lush={lush}
+            trailsDone={trailsDone}
+            onTrail={onTrail}
             textures={textures}
             graphicsQuality={graphicsQuality}
             skyPreset={skyPreset}
@@ -417,6 +431,8 @@ const SceneContents: React.FC<{
 };
 
 export const WorldEngine: React.FC<WorldEngineProps> = ({
+  trailsDone,
+  onTrail,
   sceneId,
   graphicsQuality,
   skyPreset,
@@ -464,7 +480,12 @@ export const WorldEngine: React.FC<WorldEngineProps> = ({
   onBiomeToySolved,
   onBiomeToyToast,
 }) => {
-  const isSoftwareGl = useMemo(() => detectSoftwareWebGL(), []);
+  const isSoftwareGl = useMemo(
+    () => (import.meta.env.DEV && location.search.includes('gpu') ? false : detectSoftwareWebGL()),
+    [],
+  );
+  // Each step trades one effect for speed: glow, then grass, then leaves and resolution.
+  const [slow, setSlow] = useState(0);
   if (isSoftwareGl === null) throw new Error('WebGL 2 unavailable');
   const [contextLost, setContextLost] = useState(false);
 
@@ -634,7 +655,8 @@ export const WorldEngine: React.FC<WorldEngineProps> = ({
         ? [1, 1.5]
         : [1, 2];
 
-  const farPlane = graphicsQuality === 'low' ? 230 : graphicsQuality === 'medium' ? 290 : 360;
+  const lush = isSoftwareGl || graphicsQuality === 'low' || slow > 2 ? 0 : slow > 1 ? 1 : 2;
+  const farPlane = graphicsQuality === 'low' ? 380 : 480;
 
   if (contextLost) {
     const ui = getUiCopy(language);
@@ -669,14 +691,14 @@ export const WorldEngine: React.FC<WorldEngineProps> = ({
       <Canvas
         frameloop={paused ? 'never' : 'always'}
         shadows={!isSoftwareGl && graphicsQuality !== 'low'}
-        dpr={dpr}
+        dpr={slow > 2 ? 1 : dpr}
         camera={{ fov: 52, near: 0.2, far: farPlane, position: [0, 4.5, 16] }}
         gl={{
           antialias: !isSoftwareGl && graphicsQuality !== 'low',
           powerPreference: 'high-performance',
           preserveDrawingBuffer: true,
-          toneMapping: THREE.ACESFilmicToneMapping,
-          toneMappingExposure: 1.06,
+          toneMapping: THREE.NeutralToneMapping,
+          toneMappingExposure: 0.92,
           outputColorSpace: THREE.SRGBColorSpace,
         }}
         onCreated={({ gl }) => {
@@ -690,7 +712,16 @@ export const WorldEngine: React.FC<WorldEngineProps> = ({
           });
         }}
       >
+        {!isSoftwareGl && !import.meta.env.DEV && <Guard key={sceneId} onSlow={() => setSlow((n) => Math.min(3, n + 1))} />}
+        {!isSoftwareGl && graphicsQuality === 'high' && slow === 0 && (
+          <React.Suspense fallback={null}>
+            <PostFX />
+          </React.Suspense>
+        )}
         <SceneContents
+          lush={lush}
+          trailsDone={trailsDone}
+          onTrail={onTrail}
           sceneId={sceneId}
           graphicsQuality={graphicsQuality}
           skyPreset={skyPreset}

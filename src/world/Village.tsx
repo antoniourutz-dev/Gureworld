@@ -3,7 +3,7 @@ import { useFrame } from '@react-three/fiber';
 import * as T from 'three';
 import type { WorldRuntimeState } from './RuntimeBridge';
 import { concert, beatMs } from '../systems/WaterSong';
-import { houses } from './villagePlan';
+import { houses, lamps, trees } from './villagePlan';
 import type { GraphicsQuality, SkyPreset } from '../types/world';
 
 type Part = { matrix: T.Matrix4; color: string };
@@ -14,7 +14,7 @@ const wood = '#472527',
   gold = '#ffc44b';
 
 // Batch the tiny architectural details by shape instead of issuing a draw per flower or beam.
-function buildVillage(simple: boolean) {
+function buildVillage(simple: boolean, leafy: boolean) {
   const parts: Record<Shape, Part[]> = {
     timber: [],
     leaves: [],
@@ -152,32 +152,13 @@ function buildVillage(simple: boolean) {
   }
   base.identity();
   // Lime trees, warm light on the upper branches, low flower beds and contact shadows.
-  for (const [i, [x, z, s]] of [
-    [-8, -10, 1.04],
-    [8, -10, 0.97],
-    [-13, -5, 1.14],
-    [13, -5, 1.07],
-    [-13, 6, 0.94],
-    [11, 7, 0.89],
-    [-6, 14, 0.86],
-    [7, 14, 0.86],
-    [-4, -26, 1.22],
-    [4, -34, 0.93],
-    [32, 5, 1.05],
-    [32, -6, 0.94],
-    [54, -7, 1.25],
-    [58, 6, 0.83],
-    [-25, 4, 1.3],
-    [-25, -5, 1.1],
-    [6, 33, 1.24],
-    [-6, 36, 1.28],
-  ].entries()) {
+  for (const [i, [x, z, s, golden]] of trees.entries()) {
     add('metal', '#68402c', x, 1.94 * s, z, 0.34 * s, 3.88 * s, 0.34 * s);
     shadow(x - 0.7, z - 0.26, 8.1 * s, 6.2 * s);
     const summer = ['#255b32', '#348142', '#62a936', '#a2c83f'];
     const autumn = ['#9d3621', '#ce6121', '#ec9420', '#ffcf3d'];
-    const palette = i === 2 || i === 7 || i === 9 ? autumn : summer;
-    for (let j = 0; j < (simple ? 11 : 22); j++) {
+    const palette = golden ? autumn : summer;
+    for (let j = 0; j < (leafy ? 0 : simple ? 11 : 22); j++) {
       const a = j * 2.4,
         r = (1.34 + rand() * 0.6) * s;
       const tier = j % 4;
@@ -234,16 +215,7 @@ function buildVillage(simple: boolean) {
       );
   }
   // Lamps along the alleys and the bridge. The last chapter lights their glass.
-  for (const [x, z] of [
-    [-14.2, -5.2],
-    [14.2, -5.2],
-    [-14.2, 5.2],
-    [14.2, 5.2],
-    [35.2, -3.4],
-    [35.2, 3.4],
-    [54.6, -3.4],
-    [54.6, 3.4],
-  ]) {
+  for (const [x, z] of lamps) {
     box(wood, x, 2.47, z, 0.62, 0.13, 0.62);
     box(wood, x, 3.15, z, 0.76, 0.14, 0.76);
     for (const a of [-0.24, 0.24])
@@ -323,17 +295,20 @@ function Batch({
 }
 
 export function Village({
+  leafy,
   quality,
   sky,
   stage,
   shadow,
 }: {
+  /** Leaf cards draw the crowns, so skip the solid ones. */
+  leafy: boolean;
   quality: GraphicsQuality;
   sky: SkyPreset;
   stage: number;
   shadow: T.Texture;
 }) {
-  const parts = useMemo(() => buildVillage(quality === 'low'), [quality === 'low']);
+  const parts = useMemo(() => buildVillage(quality === 'low', leafy), [quality === 'low', leafy]);
   return (
     <group name="ibar-caserios">
       {(Object.keys(parts) as Shape[]).map((k) =>

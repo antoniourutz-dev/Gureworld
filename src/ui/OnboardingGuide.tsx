@@ -35,7 +35,7 @@ const COPY: Record<
   es: {
     badge: 'Primer día en el Valle · Guía de Kimu',
     skip: 'Saltar',
-    tryHover: 'Probar Patinete (V)',
+    tryHover: 'Subir al patinete (V)',
     steps: {
       move: {
         title: 'Da tus primeros pasos',
@@ -48,12 +48,12 @@ const COPY: Record<
         distPrefix: 'Estrella más cercana a',
       },
       skill: {
-        title: 'Despega con tu Eco-Patinete',
-        hint: 'Pulsa V (o el botón) para flotar sobre el valle, o F para saludar.',
+        title: 'Súbete a un vehículo',
+        hint: 'El valle es enorme. Abre «Vehículo» y elige con qué viajar.',
       },
       portal: {
         title: 'Cruza tu primer Portal',
-        hint: 'Atraviesa cualquier arco brillante alrededor de la plaza para visitar un mundo 3D.',
+        hint: 'Sigue un sendero de color y recoge sus chispas hasta llegar al arco.',
       },
     },
   },
@@ -73,12 +73,12 @@ const COPY: Record<
         distPrefix: 'Izar hurbilena',
       },
       skill: {
-        title: 'Hegan egin Eko-Patinetearekin',
-        hint: 'Sakatu V (edo botoia) haranean irristatzeko, edo F agurtzeko.',
+        title: 'Igo ibilgailu batera',
+        hint: 'Harana oso handia da. Ireki «Ibilgailua» eta aukeratu nola bidaiatu.',
       },
       portal: {
         title: 'Zeharkatu zure lehen Ataria',
-        hint: 'Sartu plazako edozein arku distiratsutik 3D mundu berri bat ezagutzeko.',
+        hint: 'Jarraitu koloretako bide bati eta bildu haren txinpartak ataria aurkitu arte.',
       },
     },
   },
@@ -98,12 +98,12 @@ const COPY: Record<
         distPrefix: 'Nearest star is',
       },
       skill: {
-        title: 'Glide on your Eco-Hoverboard',
-        hint: 'Press V (or tap below) to glide across the valley, or F to wave.',
+        title: 'Hop on a ride',
+        hint: 'The valley is huge. Open “Ride” and choose how to travel.',
       },
       portal: {
         title: 'Step through your first Portal',
-        hint: 'Walk through any glowing portal arch around the plaza to visit a 3D world.',
+        hint: 'Follow a coloured trail and collect its sparks until you reach the arch.',
       },
     },
   },
@@ -161,7 +161,7 @@ export const OnboardingGuide: React.FC<OnboardingGuideProps> = ({
     <aside
       data-testid="onboarding-guide"
       aria-live="polite"
-      className="fixed top-4 left-1/2 -translate-x-1/2 z-30 w-[min(92vw,420px)] pointer-events-auto"
+      className="onboarding-guide fixed top-4 left-1/2 -translate-x-1/2 z-30 w-[min(92vw,420px)] pointer-events-auto"
     >
       <div className="storybook-card px-4 py-3 text-[#fff8df]">
         <div className="flex items-center justify-between gap-2 mb-2">

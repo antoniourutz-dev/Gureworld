@@ -1,0 +1,55 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { chooseHero, cleanName, heroes, nameLimit } from '../src/systems/heroes';
+import { ProgressManager, createInitialGameState } from '../src/systems/ProgressManager';
+import { vehicleProgress, vehicles } from '../src/systems/vehicles';
+
+test('the four characters match the brief', () => {
+  assert.deepEqual(
+    heroes.map((h) => [h.age, h.avatar.gender, h.avatar.hairStyle]),
+    [
+      [12, 'chica', 'long'],
+      [8, 'chica', 'bob'],
+      [12, 'chica', 'long_fringe'],
+      [12, 'chico', 'short'],
+    ],
+  );
+  assert.ok(heroes[1].avatar.height! < heroes[0].avatar.height!);
+});
+
+test('choosing a character keeps progress and equipment, and survives a reload', () => {
+  const s = createInitialGameState();
+  assert.equal(s.narrative.heroId, undefined);
+  s.pedagogical.totalPoints = 320;
+  s.narrative.avatar.hat = 'txapela';
+  const next = chooseHero(s, 'peque', '  Ane   Miren ');
+  assert.equal(next.narrative.playerName, 'Ane Miren');
+  assert.equal(next.narrative.avatar.hat, 'txapela');
+  assert.equal(next.narrative.avatar.hairStyle, 'bob');
+  const back = ProgressManager.restore(JSON.stringify(next));
+  assert.equal(back.narrative.heroId, 'peque');
+  assert.equal(back.narrative.playerName, 'Ane Miren');
+  assert.equal(back.pedagogical.totalPoints, 320);
+  assert.equal(chooseHero(s, 'rubio', ' ').narrative.playerName, 'Unax');
+});
+
+test('names accept accents and refuse markup or broken saves', () => {
+  assert.equal(cleanName('Íñigo Ñ'), 'Íñigo Ñ');
+  assert.equal(cleanName('<b>Jon</b>'), 'bJonb');
+  assert.ok([...cleanName('x'.repeat(80))].length <= nameLimit);
+  const bad = createInitialGameState() as unknown as { narrative: Record<string, unknown> };
+  bad.narrative.heroId = 'nobody';
+  bad.narrative.playerName = 7;
+  const s = ProgressManager.restore(JSON.stringify(bad));
+  assert.equal(s.narrative.heroId, undefined);
+  assert.equal(s.narrative.playerName, undefined);
+});
+
+test('two vehicles are ready from the start and two are earned by exploring', () => {
+  const s = createInitialGameState();
+  const open = () => vehicles.filter((v) => vehicleProgress(v, s).open).map((v) => v.id);
+  assert.deepEqual(open(), ['patinete', 'bici']);
+  s.narrative.collectedStars = ['a', 'b', 'c'];
+  s.narrative.visitedWorlds = ['ku', 'arte', 'english'];
+  assert.equal(open().length, 4);
+});

@@ -22,7 +22,7 @@ export const cast = {
   ibon: {
     id: 'npc_ibon_bridge',
     name: 'Ibon',
-    x: 35,
+    x: 68,
     z: 1.75,
     shirt: '#235b86',
     scarf: '#ffcd39',
@@ -31,7 +31,7 @@ export const cast = {
   leire: {
     id: 'npc_leire_mill',
     name: 'Leire',
-    x: 53.4,
+    x: 86.4,
     z: 11,
     shirt: '#b13d2a',
     scarf: '#ffc754',
@@ -40,8 +40,8 @@ export const cast = {
   aitor: {
     id: 'npc_aitor_parkea',
     name: 'Aitor',
-    x: 15.8,
-    z: -7.2,
+    x: 20,
+    z: 41.9,
     shirt: '#ca8a04',
     scarf: '#38bdf8',
     hair: '#452b1d',
@@ -49,8 +49,8 @@ export const cast = {
   lur: {
     id: 'npc_lur_music',
     name: 'Oier',
-    x: -16.5,
-    z: 1.2,
+    x: -44.2,
+    z: 2.6,
     shirt: '#673d91',
     scarf: '#ff8a80',
     hair: '#26172b',
@@ -62,10 +62,10 @@ export const route = [cast.ane, cast.ibon, cast.leire, cast.aitor, cast.lur, cas
 // Landing points leave room for the actor, the camera and the bridge parapet.
 export const landings = [
   [-2.7, 5.55],
-  [32.6, 0.1],
-  [54.1, 8.35],
-  [13.2, -7.2],
-  [-13.85, 1.9],
+  [65.6, 0.1],
+  [87.1, 8.35],
+  [20, 39.2],
+  [-41.6, 1.2],
   [-2.7, 5.55],
 ];
 export const songName = (lang: AppLanguage) =>

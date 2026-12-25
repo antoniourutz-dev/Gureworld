@@ -144,7 +144,7 @@ export function LanternScene({ scene, lanterns }: { scene: SceneId; lanterns: La
   return (
     <>
       {lit && <Parade ids={ids} plaza={false} lanterns={lanterns} />}
-      <group position={lanternPosition} rotation-y={0.25}>
+      <group position={lanternPosition} rotation-y={0.62}>
         <mesh position-y={0.18}>
           <cylinderGeometry args={[0.53, 0.68, 0.33, 8]} />
           <meshStandardMaterial color="#24465c" />

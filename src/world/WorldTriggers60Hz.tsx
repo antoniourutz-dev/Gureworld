@@ -2,6 +2,7 @@ import React, { useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { DistrictId, SceneId } from '../types/world';
 import { ARENA_RACE_RINGS, COLLECTIBLE_STARS, GALTZAGORRI_HIDEOUTS } from '../systems/CollisionSystem';
+import { places, placeIds } from './villagePlan';
 import { WORLD_RELICS } from '../systems/InteractionSystem';
 import { WorldRuntimeState } from './RuntimeBridge';
 
@@ -19,22 +20,12 @@ export interface WorldTriggers60HzProps {
   onPortalReturn: (fromScene: Exclude<SceneId, 'exterior' | 'etxea'>) => void;
 }
 
-const EXTERIOR_PORTALS: {
-  id: DistrictId;
-  dest: Exclude<SceneId, 'exterior' | 'etxea'>;
-  x: number;
-  z: number;
-}[] = [
-  { id: 'ku', dest: 'ku', x: -28, z: -22 },
-  { id: 'doinu', dest: 'doinu', x: 26, z: -22 },
-  { id: 'bira', dest: 'bira', x: -26, z: 24 },
-  { id: 'zientzia_gunea', dest: 'zientzia', x: 63, z: 0 },
-  { id: 'natura', dest: 'natura', x: 0, z: 32 },
-  { id: 'historia', dest: 'historia', x: 0, z: 56 },
-  { id: 'english', dest: 'english', x: 0, z: -22 },
-  { id: 'arte', dest: 'arte', x: 20, z: 0 },
-  { id: 'arcade', dest: 'arcade', x: -36, z: 0 },
-];
+const EXTERIOR_PORTALS = placeIds.map((id) => ({
+  id: (id === 'zientzia' ? 'zientzia_gunea' : id) as DistrictId,
+  dest: id,
+  x: places[id].x,
+  z: places[id].z,
+}));
 
 /**
  * WorldTriggers60Hz: Evaluates hot spatial gameplay triggers (Knowledge Stars,

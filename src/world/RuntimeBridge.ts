@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import type { VehicleId } from '../systems/vehicles';
 import { PlayerInputState, SceneId } from '../types/world';
 
 export interface FxBurstEvent {
@@ -21,7 +22,11 @@ export interface WorldRuntimeState {
   isGrounded: boolean;
   isRunning: boolean;
   isMoving: boolean;
+  /** Riding any vehicle. The name predates the other three. */
   hoverboardActive: boolean;
+  vehicle: VehicleId;
+  /** Smoothed turn, -1 to 1, so wheels and frames can lean. */
+  steer: number;
   emoteTimer: number;
   interactAnimTimer: number;
   cameraYaw: number;
@@ -75,6 +80,8 @@ export function createWorldRuntimeState(
     isRunning: false,
     isMoving: false,
     hoverboardActive: false,
+    vehicle: 'patinete',
+    steer: 0,
     emoteTimer: 0,
     interactAnimTimer: 0,
     cameraYaw: yaw - Math.PI,

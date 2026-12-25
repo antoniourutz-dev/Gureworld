@@ -1279,3 +1279,95 @@
 .vo-slots input{background:#fff;border:1px solid #679d90;border-radius:10px;color:#153a38;font-size:16px}
 .vo-slots form button:first-of-type{background:#095d51;color:white}
 .vo-slots form button{min-height:44px}
+
+/* Player badge and suggestion on the picture map */
+.v-brand {
+  display: grid;
+  justify-items: start;
+  gap: 14px;
+}
+.valley .v-hero {
+  gap: 0;
+  filter: drop-shadow(0 3px 2px #071a3255);
+}
+.v-hero svg {
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  border: 3px solid #ffce40;
+  box-shadow: 0 0 0 2px #143047;
+  position: relative;
+  flex: none;
+}
+.v-hero span {
+  margin-left: -14px;
+  padding: 5px 16px 6px 24px;
+  border-radius: 0 20px 20px 0;
+  background: #fff9e5;
+  border: 2px solid #143047;
+  color: #143047;
+  text-align: left;
+  font: 700 17px/1.1 Fredoka, sans-serif;
+}
+.v-hero small {
+  display: block;
+  font: 800 13px/1.2 Nunito, sans-serif;
+  color: #097358;
+}
+.v-here {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 9px);
+  translate: -50% 0;
+  z-index: 3;
+  padding: 6px 13px;
+  border-radius: 16px;
+  background: #ffce40;
+  border: 2px solid #3b2a1c;
+  color: #45270d;
+  font: 700 16px/1.1 Fredoka, sans-serif;
+  white-space: nowrap;
+  pointer-events: none;
+  animation: here 1.5s ease-in-out infinite;
+}
+.v-here:after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: calc(100% - 5px);
+  width: 11px;
+  height: 11px;
+  background: inherit;
+  border: solid #3b2a1c;
+  border-width: 0 2px 2px 0;
+  transform: translateX(-50%) rotate(45deg);
+}
+@keyframes here {
+  50% {
+    transform: translateY(-6px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .v-here {
+    animation: none;
+  }
+}
+@media (max-width: 700px) {
+  .v-brand {
+    gap: 6px;
+  }
+  .v-hero svg {
+    width: 42px;
+    height: 42px;
+  }
+  .v-hero span {
+    font-size: 14px;
+    padding: 3px 10px 3px 20px;
+  }
+  .v-hero small {
+    display: none;
+  }
+  .v-here {
+    font-size: 14px;
+  }
+}

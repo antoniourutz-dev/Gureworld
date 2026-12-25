@@ -1,5 +1,8 @@
 import { Village, FountainSong, PlazaPaving } from './Village';
-import { footprints } from './villagePlan';
+import { Blossoms, Grass, Leaves, Peaks, WallShade, crowns, useGroundMaterial } from './Nature';
+import { Flock, Sparks } from './Life';
+import { Quarters } from './Quarters';
+import { arena, clearance, home, lamps, placeIds, places, square, trails, valley } from './villagePlan';
 import React, { useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
@@ -21,6 +24,10 @@ import { ValleyLivingDetails } from './ValleyLivingDetails';
 import { WorldRuntimeState } from './RuntimeBridge';
 
 interface BasqueCitySceneProps {
+  /** 0 plain shapes, 1 leaves, 2 leaves and grass */
+  lush: 0 | 1 | 2;
+  trailsDone: string[];
+  onTrail: (id: string) => void;
   textures: ProceduralTextureSet;
   graphicsQuality: GraphicsQuality;
   skyPreset: SkyPreset;
@@ -152,38 +159,15 @@ function seededRandom(seed: number): () => number {
   };
 }
 
-function isClearOfStructures(x: number, z: number): boolean {
-  // Keep Kimu Plaza and central hub open
-  if (Math.hypot(x, z) < 20) return false;
-  if (footprints.some(b => x>b.minX-1 && x<b.maxX+1 && z>b.minZ-1 && z<b.maxZ+1)) return false;
-  // Keep main avenues clear
-  if (Math.abs(z) < 6.5 && x > -5 && x < 62) return false; // Bridge avenue
-  if (Math.abs(x) < 6.5 && z < 10 && z > -68) return false; // Arena avenue
-  // Keep diagonal paths clear
-  if (Math.abs(x - z) < 6 && Math.hypot(x, z) < 42) return false;
-  if (Math.abs(x + z) < 6 && Math.hypot(x, z) < 42) return false;
-  // Keep river channel clear
-  if (Math.abs(x - riverCenterX(z)) < 7.8) return false;
-  // Keep buildings clear
-  if (Math.hypot(x + 30, z + 24) < 16) return false; // Ku
-  if (Math.hypot(x - 28, z + 24) < 16) return false; // Doinu
-  if (Math.hypot(x + 28, z - 26) < 16) return false; // Bira
-  if (Math.hypot(x - 24, z - 26) < 12) return false; // Nire Etxea
-  if (Math.hypot(x - 65, z) < 17) return false; // Zientzia Gunea
-  if (Math.hypot(x, z - 32) < 12) return false; // Natura Portal (South)
-  if (Math.hypot(x, z - 56) < 12) return false; // Historia Portal (Far South)
-  if (Math.abs(x) < 5.5 && z > 10 && z < 60) return false; // South Natura & Historia avenue
-  if (Math.hypot(x, z + 52) < 21) return false; // IkasiGune Arena
-  if (Math.hypot(x - 24, z + 3) < 12) return false; // Jolas Parkea
-  if (Math.hypot(x + 19, z) < 8.5) return false; // Plaza Sonora
-  if (Math.hypot(x + 36, z) < 12) return false; // Arcade Portal (West)
-  if (Math.abs(z) < 5.2 && x < -14 && x > -40) return false; // West Arcade avenue
-  if (Math.hypot(x - 13.8, z - 12.8) < 6.5) return false; // Shop Kiosk
-  if (Math.hypot(x + 11.8, z - 14.2) < 5.5) return false; // Story Lantern Totem
-  return true;
+/** The forest keeps its distance from everything on the plan and thickens towards the hills. */
+function isClearOfStructures(x: number, z: number, margin = 3): boolean {
+  return Math.abs(x - riverCenterX(z)) > 7.8 && clearance(x, z) > margin;
 }
 
 export const BasqueCityScene: React.FC<BasqueCitySceneProps> = ({
+  lush,
+  trailsDone,
+  onTrail,
   textures,
   graphicsQuality,
   skyPreset,
@@ -207,10 +191,8 @@ export const BasqueCityScene: React.FC<BasqueCitySceneProps> = ({
   const beaconRef = useRef<THREE.Group>(null);
   const waterwheelRef = useRef<THREE.Group>(null);
   const txalupaRef = useRef<THREE.Group>(null);
-  const cloudsRef = useRef<THREE.Group>(null);
   const storyBookRef = useRef<THREE.Group>(null);
   const shopCrownRef = useRef<THREE.Mesh>(null);
-  const butterfliesRef = useRef<THREE.Group>(null);
 
   const isEvening = skyPreset === 'sunset' || skyPreset === 'night';
   const isNight = skyPreset === 'night';
@@ -219,10 +201,9 @@ export const BasqueCityScene: React.FC<BasqueCitySceneProps> = ({
   const canopyLowInstRef = useRef<THREE.InstancedMesh>(null);
   const canopyTopInstRef = useRef<THREE.InstancedMesh>(null);
   const rockInstRef = useRef<THREE.InstancedMesh>(null);
-  const flowerInstRef = useRef<THREE.InstancedMesh>(null);
 
-  const treeCount = graphicsQuality === 'low' ? 70 : graphicsQuality === 'medium' ? 120 : 175;
-  const rockCount = graphicsQuality === 'low' ? 28 : 48;
+  const treeCount = graphicsQuality === 'low' ? 110 : graphicsQuality === 'medium' ? 230 : 330;
+  const rockCount = graphicsQuality === 'low' ? 14 : 24;
   const flowerCount = graphicsQuality === 'low' ? 60 : graphicsQuality === 'medium' ? 120 : 180;
 
   // Shared materials library (reused across all buildings to minimize shader switches)
@@ -468,26 +449,33 @@ export const BasqueCityScene: React.FC<BasqueCitySceneProps> = ({
         uniform float uSparkle;
         varying vec2 vUv;
         varying vec3 vWorldPos;
+        float vhash(vec2 q) { return fract(sin(dot(q, vec2(127.1, 311.7))) * 43758.5453); }
+        float vnoise(vec2 q) {
+          vec2 i = floor(q), f = fract(q);
+          f = f * f * (3.0 - 2.0 * f);
+          return mix(mix(vhash(i), vhash(i + vec2(1, 0)), f.x), mix(vhash(i + vec2(0, 1)), vhash(i + 1.0), f.x), f.y);
+        }
 
         void main() {
-          float flow = vUv.y * 2.4 - uTime * 0.95;
-          float waveA = sin(flow * 4.2 + sin(vUv.x * 7.5 + uTime * 0.9) * 1.4);
-          float waveB = cos(flow * 6.8 - vUv.x * 11.0 + uTime * 1.3);
-          float caustic = smoothstep(0.38, 0.92, (waveA + waveB) * 0.5 + 0.5);
-
+          vec2 p = vec2(vWorldPos.x * 0.55, vWorldPos.z * 0.24);
+          vec2 drift = vec2(sin(vWorldPos.z * 0.12) * 0.4, -uTime * 0.42);
+          float a = vnoise(p * 1.6 + drift);
+          float b = vnoise(p * 3.7 + drift * 1.7 + a * 0.9);
+          float ripple = a * 0.62 + b * 0.38;
           float bankDist = abs(vUv.x - 0.5) * 2.0;
-          vec3 col = mix(uDeepColor, uShallowColor, smoothstep(0.15, 0.92, bankDist) * 0.72 + caustic * 0.22);
+          vec3 col = mix(uDeepColor, uShallowColor, smoothstep(0.1, 0.95, bankDist) * 0.75 + (ripple - 0.5) * 0.5);
 
           vec3 viewDir = normalize(cameraPosition - vWorldPos);
           float fresnel = pow(1.0 - max(viewDir.y, 0.0), 3.0);
-          col = mix(col, uSkyColor, clamp(fresnel * 0.55, 0.0, 0.55));
+          col = mix(col, uSkyColor, clamp(fresnel * (0.45 + ripple * 0.35), 0.0, 0.7));
 
-          float foamEdge = smoothstep(0.76, 0.96, bankDist + sin(flow * 5.0 + vUv.x * 6.0) * 0.055);
-          float glint = pow(max(0.0, sin(flow * 9.0 + vUv.x * 14.0) * cos(flow * 5.5 - vUv.x * 9.0)), 6.0) * uSparkle;
-          col = mix(col, uFoamColor, foamEdge * 0.78);
-          col += uFoamColor * (caustic * 0.1 + glint * 0.7);
+          // Drawn highlights: thin bands where the noise crosses a level
+          float band = 1.0 - smoothstep(0.0, 0.035, abs(ripple - 0.58));
+          float foamEdge = smoothstep(0.8, 0.97, bankDist + (b - 0.5) * 0.24);
+          col = mix(col, uFoamColor, max(foamEdge * 0.85, band * 0.42));
+          col += uFoamColor * smoothstep(0.8, 0.95, b) * uSparkle * 0.5;
 
-          float alpha = mix(0.86, 0.52, smoothstep(0.86, 1.0, bankDist));
+          float alpha = mix(0.92, 0.6, smoothstep(0.86, 1.0, bankDist));
           gl_FragColor = vec4(col, alpha);
           #include <tonemapping_fragment>
           #include <colorspace_fragment>
@@ -522,7 +510,7 @@ export const BasqueCityScene: React.FC<BasqueCitySceneProps> = ({
     const naturaCopy = getPortalSignCopy('natura', language);
     const historiaCopy = getPortalSignCopy('historia', language);
     const artCopy = getPortalSignCopy('arte', language);
-    const arte = createSignTexture(artCopy.title, artCopy.subtitle, '#ff579e');
+    const arte = createSignTexture(artCopy.title, artCopy.subtitle, places.arte.color);
     const arcadeCopy = getPortalSignCopy('arcade', language);
     const etxeaCopy = getPortalSignCopy('etxea', language);
     const arenaCopy = getPortalSignCopy('arena', language);
@@ -530,31 +518,31 @@ export const BasqueCityScene: React.FC<BasqueCitySceneProps> = ({
     const shopCopy = getPortalSignCopy('shop', language);
     const storiesCopy = getPortalSignCopy('stories', language);
 
-    const ku = createSignTexture(kuCopy.title, kuCopy.subtitle, '#38bdf8');
-    const doinu = createSignTexture(doinuCopy.title, doinuCopy.subtitle, '#f59e0b');
-    const bira = createSignTexture(biraCopy.title, biraCopy.subtitle, '#34d399');
-    const zientzia = createSignTexture(zientziaCopy.title, zientziaCopy.subtitle, '#22d3ee');
-    const natura = createSignTexture(naturaCopy.title, naturaCopy.subtitle, '#10b981');
-    const historia = createSignTexture(historiaCopy.title, historiaCopy.subtitle, '#f59e0b');
-    const arcade = createSignTexture(arcadeCopy.title, arcadeCopy.subtitle, '#e879f9');
+    const ku = createSignTexture(kuCopy.title, kuCopy.subtitle, places.ku.color);
+    const doinu = createSignTexture(doinuCopy.title, doinuCopy.subtitle, places.doinu.color);
+    const bira = createSignTexture(biraCopy.title, biraCopy.subtitle, places.bira.color);
+    const zientzia = createSignTexture(zientziaCopy.title, zientziaCopy.subtitle, places.zientzia.color);
+    const natura = createSignTexture(naturaCopy.title, naturaCopy.subtitle, places.natura.color);
+    const historia = createSignTexture(historiaCopy.title, historiaCopy.subtitle, places.historia.color);
+    const arcade = createSignTexture(arcadeCopy.title, arcadeCopy.subtitle, places.arcade.color);
     const etxea = createSignTexture(etxeaCopy.title, etxeaCopy.subtitle, '#c28b48');
     const arena = createSignTexture(arenaCopy.title, arenaCopy.subtitle, '#c9564a');
     const misiones = createSignTexture(misionesCopy.title, misionesCopy.subtitle, '#2ea873');
     const shop = createSignTexture(shopCopy.title, shopCopy.subtitle, '#f59e0b');
     const stories = createSignTexture(storiesCopy.title, storiesCopy.subtitle, '#fb7185');
     const dirNorth = createSignTexture(
-      language === 'eu' ? '↑ ENGLISH · KU' : language === 'en' ? '↑ ENGLISH · KU' : '↑ INGLÉS · KU',
-      language === 'eu' ? 'Iparraldea' : language === 'en' ? 'North Portals' : 'Portales Norte',
+      language === 'eu' ? 'MUINOA' : language === 'en' ? 'HILL' : 'COLINA',
+      language === 'eu' ? 'Matematika · Musika · Arena' : language === 'en' ? 'Maths · Music · Arena' : 'Mates · Música · Arena',
       '#38bdf8'
     );
     const dirEast = createSignTexture(
-      language === 'eu' ? '→ ARTE · ZIENTZIA' : language === 'en' ? '→ ART · SCIENCE' : '→ ARTE · CIENCIA',
-      language === 'eu' ? 'Zubia eta Behatokia' : language === 'en' ? 'Bridge & Lab' : 'Puente y Ciencia',
+      language === 'eu' ? 'IBAIERTZA' : language === 'en' ? 'RIVERSIDE' : 'RIBERA',
+      language === 'eu' ? 'Ingelesa · Artea · Zientziak' : language === 'en' ? 'English · Art · Science' : 'Inglés · Arte · Ciencias',
       '#f59e0b'
     );
     const dirSouth = createSignTexture(
-      language === 'eu' ? '↓ NATURA · HISTORIA' : language === 'en' ? '↓ NATURE · HISTORY' : '↓ NATURA · HISTORIA',
-      language === 'eu' ? 'Hegoaldeko bidea' : language === 'en' ? 'South Trail' : 'Ruta Sur',
+      language === 'eu' ? 'BASOA' : language === 'en' ? 'FOREST' : 'BOSQUE',
+      language === 'eu' ? 'Euskara · Natura · Historia' : language === 'en' ? 'Basque · Nature · History' : 'Euskera · Naturaleza · Historia',
       '#34d399'
     );
     return {
@@ -565,9 +553,9 @@ export const BasqueCityScene: React.FC<BasqueCitySceneProps> = ({
       natura,
       historia,
       english: createSignTexture(
-        'ENGLISH HARBOUR',
+        language === 'eu' ? 'INGELESA' : language === 'en' ? 'ENGLISH' : 'INGLÉS',
         language === 'eu' ? 'Hitz egin Pip-ekin' : language === 'en' ? 'Speak with Pip' : 'Habla con Pip',
-        '#ffc64c'
+        places.english.color
       ),
       arte,
       arcade,
@@ -604,15 +592,16 @@ export const BasqueCityScene: React.FC<BasqueCitySceneProps> = ({
 
   // Sculpted Basque valley & surrounding rolling green mountains geometry
   const terrainGeo = useMemo(() => {
-    const size = 320;
-    const segments = 128;
+    const size = 500;
+    const segments = 180;
     const geo = new THREE.PlaneGeometry(size, size, segments, segments);
     geo.rotateX(-Math.PI / 2);
 
     const pos = geo.attributes.position;
     const colors = new Float32Array(pos.count * 3);
-    const cMeadow = new THREE.Color('#5c964c');
-    const cHill = new THREE.Color('#3f7a44');
+    const cMeadow = new THREE.Color('#84b956');
+    const cHill = new THREE.Color('#4f9150');
+    const grounds = placeIds.map((id) => ({ ...places[id], tint: new THREE.Color(places[id].ground) }));
     const cPeak = new THREE.Color('#5a755e');
     const cBank = new THREE.Color('#a89e82');
     const tmp = new THREE.Color();
@@ -630,6 +619,10 @@ export const BasqueCityScene: React.FC<BasqueCitySceneProps> = ({
         tmp.copy(cBank);
       } else if (y < 5) {
         tmp.copy(cMeadow).lerp(cHill, y / 5);
+        for (const g of grounds) {
+          const near = 1 - THREE.MathUtils.smoothstep(Math.hypot(x - g.x, z - g.z), 8, 19);
+          if (near > 0) tmp.lerp(g.tint, near * 0.85);
+        }
       } else {
         tmp.copy(cHill).lerp(cPeak, Math.min(1, (y - 5) / 24));
       }
@@ -645,9 +638,9 @@ export const BasqueCityScene: React.FC<BasqueCitySceneProps> = ({
 
   // Winding Basque river ribbon geometry
   const riverGeo = useMemo(() => {
-    const lengthSegs = 90;
-    const zMin = -140;
-    const zMax = 140;
+    const lengthSegs = 150;
+    const zMin = -230;
+    const zMax = 230;
     const halfW = 5.4;
     const vertices: number[] = [];
     const uvs: number[] = [];
@@ -688,7 +681,7 @@ export const BasqueCityScene: React.FC<BasqueCitySceneProps> = ({
     const arr: { x: number; y: number; rotZ: number }[] = [];
     for (let i = 0; i < count; i++) {
       const t = (i + 0.5) / count;
-      const x = 37.5 + t * 15.0;
+      const x = valley.bridge[0] + t * 15.0;
       const y = Math.sin(t * Math.PI) * 1.15;
       const slope = (Math.cos(t * Math.PI) * Math.PI * 1.15) / 15.0;
       arr.push({ x, y, rotZ: Math.atan(slope) });
@@ -696,67 +689,54 @@ export const BasqueCityScene: React.FC<BasqueCitySceneProps> = ({
     return arr;
   }, []);
 
+  const wild = useMemo(() => {
+    const rand = seededRandom(202604);
+    const list: { x: number; y: number; z: number; s: number; yaw: number }[] = [];
+    for (let guard = 0; list.length < treeCount && guard < 6000; guard++) {
+      const angle = rand() * Math.PI * 2;
+      const r = 36 + Math.pow(rand(), 0.62) * 128;
+      const x = Math.cos(angle) * r,
+        z = Math.sin(angle) * r;
+      const s = 0.85 + rand() * 0.45,
+        yaw = rand() * Math.PI * 2;
+      const y = groundHeightAt(x, z, 'exterior');
+      if (y < -0.1 || !isClearOfStructures(x, z) || list.some((t) => Math.hypot(t.x - x, t.z - z) < 3.4)) continue;
+      list.push({ x, y, z, s, yaw });
+    }
+    return list;
+  }, [treeCount]);
+  const canopy = useMemo(() => crowns(wild), [wild]);
+  const ground = useGroundMaterial();
+
   // Populate instanced Basque trees & limestone rocks
   useEffect(() => {
-    const rand = seededRandom(202604);
+    const rand = seededRandom(771);
     const dummy = new THREE.Object3D();
     const color = new THREE.Color();
-
-    if (trunkInstRef.current && canopyLowInstRef.current && canopyTopInstRef.current) {
-      const palette = ['#3d7a46', '#4a8a4b', '#336b42', '#5b964c', '#45804f'];
-      let placed = 0;
-      let guard = 0;
-      while (placed < treeCount && guard < 2400) {
-        guard++;
-        const angle = rand() * Math.PI * 2;
-        const r = 21 + Math.pow(rand(), 0.72) * 105;
-        const x = Math.cos(angle) * r;
-        const z = Math.sin(angle) * r;
-        if (!isClearOfStructures(x, z)) continue;
-
-        const y = groundHeightAt(x, z, 'exterior');
-        if (y < -0.1) continue;
-
-        const scale = 0.85 + rand() * 0.45;
-        const yaw = rand() * Math.PI * 2;
-
-        // Trunk (bottom-grounded)
-        dummy.position.set(x, y + 1.45 * scale, z);
-        dummy.rotation.set(0, yaw, 0);
-        dummy.scale.set(scale, scale, scale);
-        dummy.updateMatrix();
-        trunkInstRef.current.setMatrixAt(placed, dummy.matrix);
-
-        // Lower wide Basque oak canopy
-        dummy.position.set(x, y + 3.4 * scale, z);
-        dummy.scale.set(scale * 1.15, scale * 0.9, scale * 1.15);
-        dummy.updateMatrix();
-        canopyLowInstRef.current.setMatrixAt(placed, dummy.matrix);
-
-        // Upper crown
-        dummy.position.set(x + 0.25 * scale, y + 4.7 * scale, z - 0.15 * scale);
-        dummy.scale.set(scale * 0.82, scale * 0.82, scale * 0.82);
-        dummy.updateMatrix();
-        canopyTopInstRef.current.setMatrixAt(placed, dummy.matrix);
-
-        color.set(palette[placed % palette.length]);
-        canopyLowInstRef.current.setColorAt(placed, color);
-        color.offsetHSL(0.01, 0.04, 0.05);
-        canopyTopInstRef.current.setColorAt(placed, color);
-
-        placed++;
-      }
-      trunkInstRef.current.count = placed;
-      canopyLowInstRef.current.count = placed;
-      canopyTopInstRef.current.count = placed;
-      trunkInstRef.current.instanceMatrix.needsUpdate = true;
-      canopyLowInstRef.current.instanceMatrix.needsUpdate = true;
-      canopyTopInstRef.current.instanceMatrix.needsUpdate = true;
-      if (canopyLowInstRef.current.instanceColor) canopyLowInstRef.current.instanceColor.needsUpdate = true;
-      if (canopyTopInstRef.current.instanceColor) canopyTopInstRef.current.instanceColor.needsUpdate = true;
-      trunkInstRef.current.computeBoundingSphere();
-      canopyLowInstRef.current.computeBoundingSphere();
-      canopyTopInstRef.current.computeBoundingSphere();
+    const palette = ['#3d7a46', '#4a8a4b', '#336b42', '#5b964c', '#45804f'];
+    wild.forEach(({ x, y, z, s, yaw }, i) => {
+      dummy.position.set(x, y + 1.45 * s, z);
+      dummy.rotation.set(0, yaw, 0);
+      dummy.scale.set(s, s, s);
+      dummy.updateMatrix();
+      trunkInstRef.current?.setMatrixAt(i, dummy.matrix);
+      dummy.position.set(x, y + 3.4 * s, z);
+      dummy.scale.set(s * 1.15, s * 0.9, s * 1.15);
+      dummy.updateMatrix();
+      canopyLowInstRef.current?.setMatrixAt(i, dummy.matrix);
+      canopyLowInstRef.current?.setColorAt(i, color.set(palette[i % palette.length]));
+      dummy.position.set(x + 0.25 * s, y + 4.7 * s, z - 0.15 * s);
+      dummy.scale.set(s * 0.82, s * 0.82, s * 0.82);
+      dummy.updateMatrix();
+      canopyTopInstRef.current?.setMatrixAt(i, dummy.matrix);
+      canopyTopInstRef.current?.setColorAt(i, color.offsetHSL(0.01, 0.04, 0.05));
+    });
+    for (const mesh of [trunkInstRef.current, canopyLowInstRef.current, canopyTopInstRef.current]) {
+      if (!mesh) continue;
+      mesh.count = wild.length;
+      mesh.instanceMatrix.needsUpdate = true;
+      if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+      mesh.computeBoundingSphere();
     }
 
     if (rockInstRef.current) {
@@ -765,7 +745,7 @@ export const BasqueCityScene: React.FC<BasqueCitySceneProps> = ({
       while (placed < rockCount && guard < 800) {
         guard++;
         const angle = rand() * Math.PI * 2;
-        const r = 24 + rand() * 72;
+        const r = 30 + rand() * 110;
         const x = Math.cos(angle) * r;
         const z = Math.sin(angle) * r;
         if (!isClearOfStructures(x, z)) continue;
@@ -787,35 +767,7 @@ export const BasqueCityScene: React.FC<BasqueCitySceneProps> = ({
       rockInstRef.current.computeBoundingSphere();
     }
 
-    if (flowerInstRef.current) {
-      const flowerPalette = ['#fef08a', '#ffffff', '#fb7185', '#fde047', '#93c5fd'];
-      let placed = 0;
-      let guard = 0;
-      while (placed < flowerCount && guard < 1200) {
-        guard++;
-        const angle = rand() * Math.PI * 2;
-        const r = 17 + rand() * 52;
-        const x = Math.cos(angle) * r;
-        const z = Math.sin(angle) * r;
-        if (!isClearOfStructures(x, z)) continue;
-        const y = groundHeightAt(x, z, 'exterior');
-        if (y < -0.05 || y > 4) continue;
-        const s = 0.22 + rand() * 0.2;
-        dummy.position.set(x, y + s * 0.55, z);
-        dummy.rotation.set(0, rand() * Math.PI * 2, 0);
-        dummy.scale.set(s, s * 0.85, s);
-        dummy.updateMatrix();
-        flowerInstRef.current.setMatrixAt(placed, dummy.matrix);
-        color.set(flowerPalette[placed % flowerPalette.length]);
-        flowerInstRef.current.setColorAt(placed, color);
-        placed++;
-      }
-      flowerInstRef.current.count = placed;
-      flowerInstRef.current.instanceMatrix.needsUpdate = true;
-      if (flowerInstRef.current.instanceColor) flowerInstRef.current.instanceColor.needsUpdate = true;
-      flowerInstRef.current.computeBoundingSphere();
-    }
-  }, [treeCount, rockCount, flowerCount]);
+  }, [wild, rockCount, lush]);
 
   // Animate flowing river water, wind turbine, waterwheel + splashes, fountain droplets, forest breeze & beacon
   useFrame((state, rawDelta) => {
@@ -881,13 +833,6 @@ export const BasqueCityScene: React.FC<BasqueCitySceneProps> = ({
       beaconRef.current.rotation.y += dt * 1.4;
       beaconRef.current.position.y = 3.2 + Math.sin(t * 2.8) * 0.35;
     }
-    if (cloudsRef.current) {
-      const children = cloudsRef.current.children;
-      for (let i = 0; i < children.length; i++) {
-        children[i].position.x += dt * (0.42 + (i % 3) * 0.14);
-        if (children[i].position.x > 135) children[i].position.x = -135;
-      }
-    }
     if (storyBookRef.current) {
       storyBookRef.current.rotation.y += dt * 0.85;
       storyBookRef.current.position.y = 2.65 + Math.sin(t * 2.3) * 0.12;
@@ -895,22 +840,6 @@ export const BasqueCityScene: React.FC<BasqueCitySceneProps> = ({
     if (shopCrownRef.current) {
       shopCrownRef.current.rotation.y += dt * 1.5;
       shopCrownRef.current.position.y = 1.68 + Math.sin(t * 2.8) * 0.08;
-    }
-    if (butterfliesRef.current) {
-      const children = butterfliesRef.current.children;
-      for (let i = 0; i < children.length; i++) {
-        const b = children[i];
-        const baseA = (i / children.length) * Math.PI * 2 + t * (0.35 + (i % 3) * 0.08);
-        const rad = 8.2 + (i % 3) * 2.2 + Math.sin(t * 1.4 + i) * 0.9;
-        b.position.set(
-          Math.cos(baseA) * rad,
-          1.45 + Math.sin(t * 3.1 + i * 1.3) * 0.42,
-          Math.sin(baseA) * rad
-        );
-        b.rotation.y = -baseA;
-        const wingFlap = 0.45 + Math.abs(Math.sin(t * 11.5 + i)) * 0.75;
-        b.scale.set(wingFlap, 1, 1);
-      }
     }
   });
 
@@ -921,21 +850,25 @@ export const BasqueCityScene: React.FC<BasqueCitySceneProps> = ({
     return Array.from({ length: 14 }, (_, i) => {
       const angle = (i / 14) * Math.PI * 2;
       const x = Math.cos(angle) * 16.5;
-      const z = -52 + Math.sin(angle) * 14.5;
-      const isSouthOpening = z > -40 && Math.abs(x) < 6.5;
+      const z = arena.z + Math.sin(angle) * 14.5;
+      const isSouthOpening = z > arena.z + 12 && Math.abs(x) < 6.5;
       return { x, z, isSouthOpening, angle };
     });
   }, []);
 
   return (
     <group name="basque-city-exterior">
-      <Village quality={graphicsQuality} sky={skyPreset} stage={waterStage} shadow={textures.contactShadow} />
+      <Village leafy={lush > 0} quality={graphicsQuality} sky={skyPreset} stage={waterStage} shadow={textures.contactShadow} />
       <PlazaPaving />
       <FountainSong runtimeRef={runtimeRef} stage={waterStage} />
       {/* TERRAIN & BASQUE GREEN MOUNTAINS */}
-      <mesh geometry={terrainGeo} receiveShadow>
-        <meshStandardMaterial vertexColors map={textures.grass} roughness={0.92} metalness={0.02} />
-      </mesh>
+      <mesh geometry={terrainGeo} material={ground} receiveShadow />
+      <Peaks />
+      <WallShade map={textures.contactShadow} />
+      {lush > 0 && <Leaves list={canopy} density={graphicsQuality === 'high' ? 1 : 0.7} />}
+      {lush > 1 && <Grass rt={runtimeRef} count={graphicsQuality === 'high' ? 15000 : 6500} />}
+      <Flock rt={runtimeRef} />
+      <Sparks rt={runtimeRef} done={trailsDone} onTrail={onTrail} />
 
       {/* MEANDERING RIVER */}
       <mesh geometry={riverGeo} material={riverMat} />
@@ -953,65 +886,31 @@ export const BasqueCityScene: React.FC<BasqueCitySceneProps> = ({
           <ringGeometry args={[14.9, 15.6, 40]} />
         </mesh>
 
-        {/* Stone pathways connecting Kimu Plaza to all districts */}
-        {/* Path NW to Ku */}
-        <mesh
-          position={[-16, 0.025, -12]}
-          rotation={[0, Math.atan2(30, 24), 0]}
-          receiveShadow
-          material={mats.pathStone}
-        >
-          <boxGeometry args={[3.4, 0.04, 34]} />
-        </mesh>
-        {/* Path NE to Doinu */}
-        <mesh
-          position={[15, 0.025, -12]}
-          rotation={[0, -Math.atan2(28, 24), 0]}
-          receiveShadow
-          material={mats.pathStone}
-        >
-          <boxGeometry args={[3.4, 0.04, 33]} />
-        </mesh>
-        {/* Path SW to Bira */}
-        <mesh
-          position={[-15, 0.025, 13]}
-          rotation={[0, -Math.atan2(28, 26), 0]}
-          receiveShadow
-          material={mats.pathStone}
-        >
-          <boxGeometry args={[3.4, 0.04, 34]} />
-        </mesh>
-        {/* Path SE to Nire Etxea */}
-        <mesh
-          position={[13, 0.025, 13]}
-          rotation={[0, Math.atan2(24, 26), 0]}
-          receiveShadow
-          material={mats.pathStone}
-        >
-          <boxGeometry args={[3.0, 0.04, 30]} />
-        </mesh>
-        {/* Path North to IkasiGune Arena */}
-        <mesh position={[0, 0.025, -24]} receiveShadow material={mats.pathStone}>
-          <boxGeometry args={[3.8, 0.04, 28]} />
-        </mesh>
-        {/* Path South to Portal Natura & Portal Historia */}
-        <mesh position={[0, 0.025, 22]} receiveShadow material={mats.pathStone}>
-          <boxGeometry args={[3.6, 0.04, 19]} />
-        </mesh>
-        <mesh position={[0, 0.025, 44]} receiveShadow material={mats.pathStone}>
-          <boxGeometry args={[3.6, 0.04, 21]} />
-        </mesh>
-        {/* Path East to River Bridge & Zientzia Gunea */}
-        <mesh position={[26.5, 0.025, 0]} receiveShadow material={mats.pathStone}>
-          <boxGeometry args={[24, 0.04, 3.8]} />
-        </mesh>
-        <mesh position={[57, 0.025, 0]} receiveShadow material={mats.pathStone}>
-          <boxGeometry args={[12, 0.04, 3.8]} />
-        </mesh>
-        {/* Path West to Plaza Sonora & Portal Arcade */}
-        <mesh position={[-25, 0.025, 0]} receiveShadow material={mats.pathStone}>
-          <boxGeometry args={[20, 0.04, 3.2]} />
-        </mesh>
+        {/* Trails to the four quarters. Tiny height steps avoid flicker where they fork. */}
+        {trails.map((t, i) => {
+          const dx = t.to[0] - t.from[0],
+            dz = t.to[1] - t.from[1];
+          return (
+            <mesh
+              key={t.id}
+              position={[(t.from[0] + t.to[0]) / 2, 0.02 + i * 0.0015, (t.from[1] + t.to[1]) / 2]}
+              rotation={[0, Math.atan2(dx, dz), 0]}
+              receiveShadow
+              material={mats.pathStone}
+            >
+              <boxGeometry
+                args={[t.w, 0.04, Math.hypot(dx, dz)]}
+                onUpdate={(g) => {
+                  if (g.userData.tiled) return;
+                  g.userData.tiled = true;
+                  // One slab pattern per trail width instead of one stretched over the whole length
+                  const uv = g.attributes.uv as THREE.BufferAttribute;
+                  for (let k = 0; k < uv.count; k++) uv.setY(k, (uv.getY(k) * Math.hypot(dx, dz)) / t.w);
+                }}
+              />
+            </mesh>
+          );
+        })}
 
         {/* Central Sculpted Stone Fountain */}
         <group position={[0, 0, 0]}>
@@ -1045,12 +944,7 @@ export const BasqueCityScene: React.FC<BasqueCitySceneProps> = ({
         </group>
 
         {/* 4 Terraced Flower Gardens & Timber Benches around Kimu Plaza */}
-        {[
-          [-10.5, -10.5, Math.PI * 0.25],
-          [10.5, -10.5, -Math.PI * 0.25],
-          [-10.5, 10.5, Math.PI * 0.75],
-          [10.5, 10.5, -Math.PI * 0.75],
-        ].map(([bx, bz, rot], idx) => (
+        {square.benches.map(([bx, bz, rot], idx) => (
           <group key={idx} position={[bx, 0, bz]} rotation={[0, rot, 0]}>
             {/* Bench seat & backrest */}
             <mesh position={[0, 0.5, 0]} material={mats.timber} castShadow>
@@ -1081,7 +975,7 @@ export const BasqueCityScene: React.FC<BasqueCitySceneProps> = ({
         ))}
 
         {/* Mission Board */}
-        <group position={[-5.5, 0, 7.5]} rotation={[0, 0.38, 0]}>
+        <group position={square.board} rotation={[0, Math.PI / 2, 0]}>
           <mesh position={[-0.95, 1.35, 0]} material={mats.darkTimber} castShadow>
             <boxGeometry args={[0.18, 2.7, 0.18]} />
           </mesh>
@@ -1102,7 +996,7 @@ export const BasqueCityScene: React.FC<BasqueCitySceneProps> = ({
         </group>
 
         {/* Directional Signpost */}
-        <group position={[5.5, 0, 7.5]}>
+        <group position={square.sign} rotation={[0, -0.75, 0]}>
           <mesh position={[0, 1.45, 0]} material={mats.darkTimber} castShadow>
             <cylinderGeometry args={[0.13, 0.16, 2.9, 10]} />
           </mesh>
@@ -1177,16 +1071,16 @@ export const BasqueCityScene: React.FC<BasqueCitySceneProps> = ({
                   <boxGeometry args={[0.42, 1.05, 0.36]} />
                 </mesh>
               ))}
-            <mesh position={[45, 1.25, rz]} material={mats.darkTimber} castShadow>
+            <mesh position={[valley.river, 1.25, rz]} material={mats.darkTimber} castShadow>
               <boxGeometry args={[14.6, 0.16, 0.22]} />
             </mesh>
           </group>
         ))}
         {/* Stone bridge abutments */}
-        <mesh position={[37.8, 0.1, 0]} material={mats.limestone} castShadow>
+        <mesh position={[70.8, 0.1, 0]} material={mats.limestone} castShadow>
           <boxGeometry args={[1.4, 1.2, 6.6]} />
         </mesh>
-        <mesh position={[52.2, 0.1, 0]} material={mats.limestone} castShadow>
+        <mesh position={[85.2, 0.1, 0]} material={mats.limestone} castShadow>
           <boxGeometry args={[1.4, 1.2, 6.6]} />
         </mesh>
       </group>
@@ -1194,7 +1088,7 @@ export const BasqueCityScene: React.FC<BasqueCitySceneProps> = ({
       {/* ================================================================
           LIVING RIVER DETAILS: HYDRO WATERWHEEL (ERROTA) & BASQUE TXALUPA BOAT
          ================================================================ */}
-      <group name="river-hydro-waterwheel" position={[50.8, 0.2, 11.5]}>
+      <group name="river-hydro-waterwheel" position={[83.8, 0.2, 11.5]}>
         <mesh position={[0.9, 1.1, 0]} material={mats.limestone} castShadow>
           <boxGeometry args={[1.2, 2.4, 2.4]} />
         </mesh>
@@ -1239,7 +1133,7 @@ export const BasqueCityScene: React.FC<BasqueCitySceneProps> = ({
       <group
         ref={txalupaRef}
         name="basque-river-txalupa"
-        position={[46.8, -0.22, -13.5]}
+        position={[78, -0.22, -13.5]}
         rotation={[0, 0.18, 0]}
       >
         <mesh position={[0, 0.18, 0]} material={mats.darkTimber} castShadow>
@@ -1263,84 +1157,21 @@ export const BasqueCityScene: React.FC<BasqueCitySceneProps> = ({
       {/* ================================================================
           4 MONUMENTAL DIMENSIONAL PORTALS AROUND KIMU PLAZA
          ================================================================ */}
-      {/* 1. PORTAL DE KU — ARCHIPIÉLAGO GEOMÉTRICO (MATEMÁTICAS) */}
-      <PortalArch3D theme="ku" position={[-28, 0, -22]} rotationY={Math.PI * 0.25} signTexture={signs.ku} />
-
-      {/* 2. PORTAL DE DOINU — ISLAS SINFÓNICAS (MÚSICA) */}
-      <PortalArch3D
-        theme="doinu"
-        position={[26, 0, -22]}
-        rotationY={-Math.PI * 0.25}
-        signTexture={signs.doinu}
-      />
-
-      {/* 3. PORTAL DE BIRA — BOSQUE DE LAS LEYENDAS (EUSKERA) */}
-      <PortalArch3D
-        theme="bira"
-        position={[-26, 0, 24]}
-        rotationY={Math.PI * 0.75}
-        signTexture={signs.bira}
-      />
-
-      {/* 5. PORTAL DE NATURA — VALLE DE LA BIOSFERA (NATURALEZA, Sur de Kimu Plaza) */}
-      <PortalArch3D
-        theme="natura"
-        position={[0, 0, 32]}
-        rotationY={Math.PI}
-        scale={1.04}
-        signTexture={signs.natura}
-      />
-
-      {/* 6. PORTAL DE HISTORIA — CIUDADELA DEL TIEMPO (Sur Extendido) */}
-      <PortalArch3D
-        theme="historia"
-        position={[0, 0, 56]}
-        rotationY={Math.PI}
-        scale={1.06}
-        signTexture={signs.historia}
-      />
-
-      {/* 7. PORTAL ARCADE — SALÓN NEO-RETRO (Oeste de Plaza Sonora) */}
-      <PortalArch3D theme="english" position={[0,0,-22]} rotationY={0} signTexture={signs.english}/>
-      <PortalArch3D theme="arte" position={[20, 0, 0]} rotationY={-Math.PI / 2} signTexture={signs.arte} />
-      <PortalArch3D
-        theme="arcade"
-        position={[-36, 0, 0]}
-        rotationY={Math.PI / 2}
-        scale={1.06}
-        signTexture={signs.arcade}
-      />
-
-      {/* Animated Glowing Plaza Butterflies / Fireflies & Southern Lantern Posts */}
-      <group ref={butterfliesRef} name="plaza-butterflies">
-        {['#fde047', '#f472b6', '#38bdf8', '#a3e635', '#fb923c', '#c084fc'].map((col, idx) => (
-          <mesh key={idx}>
-            <octahedronGeometry args={[0.14, 0]} />
-            <meshStandardMaterial color={col} emissive={col} emissiveIntensity={1.15} roughness={0.25} />
-          </mesh>
-        ))}
-      </group>
-      {[
-        [-2.8, 39],
-        [2.8, 39],
-        [-2.8, 49],
-        [2.8, 49],
-      ].map(([lx, lz], idx) => (
-        <group key={`south-lantern-${idx}`} position={[lx, 0, lz]}>
-          <mesh position={[0, 1.35, 0]} material={mats.limestone} castShadow>
-            <cylinderGeometry args={[0.14, 0.22, 2.7, 8]} />
-          </mesh>
-          <mesh position={[0, 2.82, 0]}>
-            <octahedronGeometry args={[0.24, 0]} />
-            <meshStandardMaterial color="#fef08a" emissive="#f59e0b" emissiveIntensity={1.35} />
-          </mesh>
-        </group>
+      {placeIds.map((id) => (
+        <PortalArch3D
+          key={id}
+          theme={id}
+          position={[places[id].x, 0, places[id].z]}
+          rotationY={places[id].yaw}
+          signTexture={signs[id]}
+        />
       ))}
+      <Quarters sky={skyPreset} leafy={lush > 0} />
 
       {/* ================================================================
           3D SHOP KIOSK — IKASIGUNE DENDA (13.8, 0, 12.8)
          ================================================================ */}
-      <group name="shop-kiosk-denda" position={[13.8, 0, 12.8]} rotation={[0, -Math.PI * 0.75, 0]}>
+      <group name="shop-kiosk-denda" position={square.shop} rotation={[0, -Math.PI / 2, 0]}>
         {/* Limestone plinth */}
         <mesh position={[0, 0.1, 0]} material={mats.limestone} receiveShadow castShadow>
           <boxGeometry args={[4.1, 0.2, 3.1]} />
@@ -1393,7 +1224,7 @@ export const BasqueCityScene: React.FC<BasqueCitySceneProps> = ({
       {/* ================================================================
           3D STORY LANTERN TOTEM — CRÓNICAS DEL VALLE (-11.8, 0, 14.2)
          ================================================================ */}
-      <group name="story-lantern-totem" position={[-11.8, 0, 14.2]} rotation={[0, Math.PI * 0.75, 0]}>
+      <group name="story-lantern-totem" position={square.stories} rotation={[0, Math.PI / 2, 0]}>
         <mesh position={[0, 0.14, 0]} material={mats.limestone} castShadow receiveShadow>
           <cylinderGeometry args={[1.25, 1.42, 0.28, 12]} />
         </mesh>
@@ -1444,7 +1275,7 @@ export const BasqueCityScene: React.FC<BasqueCitySceneProps> = ({
       {/* ================================================================
           NIRE ETXEA (24, 0, 26) (Personal Basque Home — Faces North toward Plaza)
          ================================================================ */}
-      <group position={[24, 0, 26]} rotation={[0, Math.PI, 0]} name="nire-etxea">
+      <group position={[home.x, 0, home.z]} rotation={[0, Math.PI, 0]} name="nire-etxea">
         <mesh position={[0, 0.24, 0]} material={mats.limestone} receiveShadow castShadow>
           <boxGeometry args={[10.8, 0.48, 9.6]} />
         </mesh>
@@ -1497,22 +1328,12 @@ export const BasqueCityScene: React.FC<BasqueCitySceneProps> = ({
           4. PORTAL DE ZIENTZIA — OBSERVATORIO CÓSMICO (East across the river)
          ================================================================ */}
       <group name="zientzia-gunea">
-        {/* Stone terrace pad */}
-        <mesh position={[64, 0.04, 0]} receiveShadow material={mats.plazaStone}>
-          <boxGeometry args={[18, 0.08, 28]} />
+        <mesh position={[places.zientzia.x, 0.03, 0]} receiveShadow material={mats.plazaStone}>
+          <cylinderGeometry args={[7.4, 7.6, 0.06, 40]} />
         </mesh>
 
-        {/* Monumental Science Orbital Stargate Portal */}
-        <PortalArch3D
-          theme="zientzia"
-          position={[63, 0, 0]}
-          rotationY={-Math.PI / 2}
-          scale={1.08}
-          signTexture={signs.zientzia}
-        />
-
         {/* Clean Energy Solar Array Pavilion */}
-        <group position={[64.5, 0, 10.5]}>
+        <group position={[117.5, 0, 12.5]}>
           <mesh position={[-2.6, 1.2, 0]} material={mats.darkSteel} castShadow>
             <cylinderGeometry args={[0.14, 0.18, 2.4, 8]} />
           </mesh>
@@ -1525,7 +1346,7 @@ export const BasqueCityScene: React.FC<BasqueCitySceneProps> = ({
         </group>
 
         {/* Animated Wind Turbine */}
-        <group position={[69.5, 0, 12.5]}>
+        <group position={[122.5, 0, 14.5]}>
           <mesh position={[0, 7.5, 0]} material={mats.whiteTech} castShadow>
             <cylinderGeometry args={[0.32, 0.68, 15, 14]} />
           </mesh>
@@ -1552,15 +1373,15 @@ export const BasqueCityScene: React.FC<BasqueCitySceneProps> = ({
          ================================================================ */}
       <group name="ikasigune-arena">
         {/* Central competition court floor */}
-        <mesh position={[0, 0.04, -52]} receiveShadow material={mats.plazaStone}>
+        <mesh position={[0, 0.04, arena.z]} receiveShadow material={mats.plazaStone}>
           <cylinderGeometry args={[15.6, 16.0, 0.08, 36]} />
         </mesh>
         {/* Decorative geometric court ring */}
-        <mesh position={[0, 0.09, -52]} rotation={[-Math.PI / 2, 0, 0]}>
+        <mesh position={[0, 0.09, arena.z]} rotation={[-Math.PI / 2, 0, 0]}>
           <ringGeometry args={[5.8, 6.4, 36]} />
           <meshStandardMaterial color="#c9564a" roughness={0.6} />
         </mesh>
-        <mesh position={[0, 0.09, -52]} rotation={[-Math.PI / 2, 0, 0]}>
+        <mesh position={[0, 0.09, arena.z]} rotation={[-Math.PI / 2, 0, 0]}>
           <ringGeometry args={[11.4, 11.9, 36]} />
           <meshStandardMaterial color="#2b82d9" roughness={0.6} />
         </mesh>
@@ -1581,7 +1402,7 @@ export const BasqueCityScene: React.FC<BasqueCitySceneProps> = ({
 
         {/* Top ring canopy over Arena */}
         <mesh
-          position={[0, 7.1, -52]}
+          position={[0, 7.1, arena.z]}
           rotation={[Math.PI / 2, 0, 0]}
           scale={[1.12, 0.98, 1]}
           material={mats.timber}
@@ -1591,7 +1412,7 @@ export const BasqueCityScene: React.FC<BasqueCitySceneProps> = ({
         </mesh>
 
         {/* Entrance Archway Sign on South Side */}
-        <mesh position={[0, 5.9, -37.2]}>
+        <mesh position={[0, 5.9, -83.2]}>
           <planeGeometry args={[6.4, 1.85]} />
           <meshStandardMaterial map={signs.arena} roughness={0.35} />
         </mesh>
@@ -1609,6 +1430,8 @@ export const BasqueCityScene: React.FC<BasqueCitySceneProps> = ({
       >
         <cylinderGeometry args={[0.26, 0.44, 3.0, 7]} />
       </instancedMesh>
+      {lush === 0 && (
+        <>
       <instancedMesh
         ref={canopyLowInstRef}
         args={[undefined, undefined, treeCount]}
@@ -1626,6 +1449,8 @@ export const BasqueCityScene: React.FC<BasqueCitySceneProps> = ({
       >
         <dodecahedronGeometry args={[1.45, 1]} />
       </instancedMesh>
+        </>
+      )}
       <instancedMesh
         ref={rockInstRef}
         args={[undefined, undefined, rockCount]}
@@ -1635,25 +1460,12 @@ export const BasqueCityScene: React.FC<BasqueCitySceneProps> = ({
       >
         <dodecahedronGeometry args={[1.0, 0]} />
       </instancedMesh>
-      <instancedMesh ref={flowerInstRef} args={[undefined, undefined, flowerCount]} material={mats.foliage}>
-        <dodecahedronGeometry args={[0.9, 0]} />
-      </instancedMesh>
+<Blossoms count={flowerCount * 5} />
 
       {/* WARM BASQUE STONE & TIMBER PATH LANTERNS */}
       <group name="valley-lanterns">
-        {[
-          [-14.2, 0, -5.2],
-          [14.2, 0, -5.2],
-          [-14.2, 0, 5.2],
-          [14.2, 0, 5.2],
-          [35.2, 0, -3.4],
-          [35.2, 0, 3.4],
-          [54.6, 0, -3.4],
-          [54.6, 0, 3.4],
-          [-4.2, 0, -33.5],
-          [4.2, 0, -33.5],
-        ].map(([lx, ly, lz], idx) => (
-          <group key={idx} position={[lx, ly, lz]}>
+        {lamps.map(([lx, lz], idx) => (
+          <group key={idx} position={[lx, 0, lz]}>
             <mesh position={[0, 1.35, 0]} material={mats.darkTimber} castShadow>
               <cylinderGeometry args={[0.09, 0.13, 2.7, 8]} />
             </mesh>
@@ -1693,7 +1505,7 @@ export const BasqueCityScene: React.FC<BasqueCitySceneProps> = ({
               decay={2}
             />
             <pointLight
-              position={[45, 4.2, 0]}
+              position={[valley.river, 4.2, 0]}
               color="#ffcf80"
               intensity={isNight ? 16 : 8}
               distance={24}
@@ -1713,81 +1525,14 @@ export const BasqueCityScene: React.FC<BasqueCitySceneProps> = ({
       />
 
       {/* ================================================================
-          DISTANT LAYERED BASQUE MOUNTAIN SILHOUETTES (HORIZON FRAMING)
-         ================================================================ */}
-      <group name="distant-basque-peaks">
-        {[
-          { x: -135, z: -115, r: 44, h: 42, col: '#2f5d4e' },
-          { x: -72, z: -145, r: 52, h: 52, col: '#285249' },
-          { x: 12, z: -152, r: 58, h: 58, col: '#234945' },
-          { x: 96, z: -135, r: 48, h: 46, col: '#2c584c' },
-          { x: 148, z: -55, r: 50, h: 48, col: '#2d5a4b' },
-          { x: 142, z: 58, r: 52, h: 45, col: '#315f4e' },
-          { x: 78, z: 142, r: 54, h: 49, col: '#295146' },
-          { x: -15, z: 150, r: 56, h: 52, col: '#264d44' },
-          { x: -102, z: 132, r: 48, h: 46, col: '#2e594a' },
-          { x: -148, z: 32, r: 52, h: 50, col: '#2b5548' },
-          { x: -145, z: -45, r: 46, h: 44, col: '#315e4d' },
-        ].map((peak, idx) => (
-          <mesh key={idx} position={[peak.x, peak.h * 0.42 - 2, peak.z]} rotation={[0, idx * 0.6, 0]}>
-            <coneGeometry args={[peak.r, peak.h, 7]} />
-            <meshStandardMaterial color={peak.col} roughness={0.96} flatShading />
-          </mesh>
-        ))}
-      </group>
-
-      {/* SOFT DRIFTING BASQUE SKY CLOUDS */}
-      {!isNight && (
-        <group ref={cloudsRef} name="valley-sky-clouds">
-          {[
-            [-95, 42, -75, 1.3],
-            [-30, 48, -90, 1.1],
-            [45, 44, -65, 1.4],
-            [95, 50, 20, 1.2],
-            [-65, 45, 70, 1.25],
-            [20, 46, 85, 1.05],
-          ].map(([cx, cy, cz, sc], idx) => (
-            <group key={idx} position={[cx, cy, cz]} scale={sc}>
-              <mesh position={[0, 0, 0]}>
-                <dodecahedronGeometry args={[4.4, 1]} />
-                <meshStandardMaterial
-                  color={isEvening ? '#fde68a' : '#ffffff'}
-                  roughness={0.95}
-                  transparent
-                  opacity={0.78}
-                />
-              </mesh>
-              <mesh position={[3.6, -0.5, 0.8]}>
-                <dodecahedronGeometry args={[3.2, 1]} />
-                <meshStandardMaterial
-                  color={isEvening ? '#fdba74' : '#f8fafc'}
-                  roughness={0.95}
-                  transparent
-                  opacity={0.76}
-                />
-              </mesh>
-              <mesh position={[-3.5, -0.7, -0.6]}>
-                <dodecahedronGeometry args={[3.0, 1]} />
-                <meshStandardMaterial
-                  color={isEvening ? '#fed7aa' : '#f1f5f9'}
-                  roughness={0.95}
-                  transparent
-                  opacity={0.74}
-                />
-              </mesh>
-            </group>
-          ))}
-        </group>
-      )}
-
-      {/* ================================================================
           FESTIVE BASQUE VALLEY BUNTING ARCHES (PLAZA & ARENA GATEWAY)
          ================================================================ */}
       <group name="festive-valley-banners">
         {[
           { pos: [0, 0, -15.8] as [number, number, number], rotY: 0, width: 6.4 },
           { pos: [15.8, 0, 0] as [number, number, number], rotY: Math.PI / 2, width: 6.4 },
-          { pos: [0, 0, -37.2] as [number, number, number], rotY: 0, width: 7.4 },
+          { pos: [0, 0, 15.8] as [number, number, number], rotY: 0, width: 6.4 },
+          { pos: [-15.8, 0, 0] as [number, number, number], rotY: Math.PI / 2, width: 6.4 },
         ].map((arch, aIdx) => (
           <group key={aIdx} position={arch.pos} rotation={[0, arch.rotY, 0]}>
             <mesh position={[-arch.width / 2, 2.2, 0]} material={mats.darkTimber} castShadow>

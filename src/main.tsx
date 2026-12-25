@@ -12,6 +12,8 @@ import { translator } from './valley/puzzles';
 import type { Run } from './systems/Atlas';
 import { AtlasBook } from './ui/AtlasBook';
 import { applyPostalReward } from './postals/rewards';
+import { HeroPicker } from './hero/HeroPicker';
+import { chooseHero } from './systems/heroes';
 import './index.css';
 
 const Voyage = lazy(() => import('./voyage/Voyage'));
@@ -66,6 +68,7 @@ function Game({ session }: { session: Session | null }) {
   const [startStory, setStartStory] = useState(false);
   const [reviewLevel, setReviewLevel] = useState<number>();
   const [active, setActive] = useState<WorldId | 'daily' | null>(null);
+  const [picking, setPicking] = useState(false);
   const { language, soundEnabled, masterVolume } = game.preferences;
   const t = translator(language);
 
@@ -114,6 +117,7 @@ function Game({ session }: { session: Session | null }) {
               initialRun={entry}
               gameState={game}
               setGameState={setGame}
+              onPickHero={() => setPicking(true)}
               onMap={() => {
                 setEntry(null);
                 setDestination(null);
@@ -178,6 +182,7 @@ function Game({ session }: { session: Session | null }) {
             </Suspense>
           )}
           <ValleyMap
+            onPickHero={() => setPicking(true)}
             switchSlot={(n) => {
               const state = ProgressManager.switchSlot(n, game);
               if (state) {
@@ -327,6 +332,19 @@ function Game({ session }: { session: Session | null }) {
             }
           />
         </Suspense>
+      )}
+      {(picking || !game.narrative.heroId) && (
+        <HeroPicker
+          lang={language}
+          heroId={game.narrative.heroId}
+          playerName={game.narrative.playerName}
+          onLanguage={(next) => setGame((g) => ({ ...g, preferences: { ...g.preferences, language: next } }))}
+          onConfirm={(id, name) => {
+            setGame((g) => chooseHero(g, id, name));
+            setPicking(false);
+          }}
+          onClose={game.narrative.heroId ? () => setPicking(false) : undefined}
+        />
       )}
       {warning}
       {!saving && (

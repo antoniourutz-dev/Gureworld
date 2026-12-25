@@ -175,7 +175,7 @@ test('6 hidden Galtzagorris are navigable, distinct, and stay clear of the river
   const ids = new Set(GALTZAGORRI_HIDEOUTS.map((g) => g.id));
   assert.equal(ids.size, 6);
   for (const g of GALTZAGORRI_HIDEOUTS) {
-    assert.ok(Math.hypot(g.x, g.z) < 65, `${g.id} outside valley boundary`);
+    assert.ok(Math.hypot(g.x, g.z) < 130, `${g.id} outside valley boundary`);
     assert.ok(Math.abs(g.x - riverCenterX(g.z)) > 5, `${g.id} placed inside river`);
     for (const lang of ['es', 'eu', 'en'] as const) {
       assert.ok(g.name[lang].length > 3);

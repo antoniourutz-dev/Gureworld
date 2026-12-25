@@ -46,7 +46,9 @@ export type SkyPreset = 'morning' | 'noon' | 'sunset' | 'night';
 
 export type AvatarGender = 'chico' | 'chica';
 
-export type AvatarHairStyle = 'short' | 'bob' | 'ponytail' | 'curly' | 'braids';
+export type AvatarHairStyle = 'short' | 'bob' | 'ponytail' | 'curly' | 'braids' | 'long' | 'long_fringe';
+
+export type HeroId = 'rubia' | 'peque' | 'morena' | 'rubio';
 
 export type AvatarBackpackId =
   | 'classic'
@@ -76,6 +78,9 @@ export interface AvatarCustomization {
   jacketColor: string;
   scarfColor: string;
   hairColor: string;
+  /** Saves made before the character picker have neither of these. */
+  eyeColor?: string;
+  height?: number;
   hat: AvatarHatId;
   backpack: AvatarBackpackId;
   hoverboardSkin: HoverboardSkinId;
@@ -203,6 +208,12 @@ export interface DailyAdventureState {
 }
 
 export interface NarrativeProgress {
+  /** Chosen in the character picker. Missing until the player has picked. */
+  heroId?: HeroId;
+  playerName?: string;
+  vehicle?: 'patinete' | 'bici' | 'pottoka' | 'kotxe';
+  /** Trails already completed on this day. */
+  trailDay?: { dateKey: string; ids: string[] };
   scene: SceneId;
   playerPosition: Vec3Tuple;
   playerYaw: number;

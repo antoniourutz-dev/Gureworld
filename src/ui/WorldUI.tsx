@@ -82,6 +82,10 @@ import { MobileControls } from './MobileControls';
 import { PhotoPostcardModal, captureStorybookPostcard } from './PhotoPostcardModal';
 import { OnboardingGuide, type OnboardingProgress } from './OnboardingGuide';
 import { DailyAdventureModal } from './DailyAdventureModal';
+import { WorldGuide } from './WorldGuide';
+import { VehiclePicker, vehicleIcons } from './VehiclePicker';
+import { HeroFace } from '../hero/HeroFace';
+import type { VehicleId } from '../systems/vehicles';
 
 const AcademyMenu = React.lazy(() => import('./AcademyMenu').then(m => ({ default: m.AcademyMenu })));
 const WorldPlay = React.lazy(() => import('../play/Studio').then(m => ({ default: m.WorldPlay })));
@@ -171,10 +175,12 @@ interface WorldUIProps {
   isTransitioning: boolean;
   onInteract: () => void;
   onToggleHoverboard: () => void;
+  onPickVehicle: (id: VehicleId) => void;
   onEmote: () => void;
   onCancelArenaRace: () => void;
   onSelectActiveQuest: (questId: QuestId) => void;
   onToggleQuestPause: () => void;
+  onPickHero: () => void;
   onUpdateAvatar: (patch: Partial<AvatarCustomization>) => void;
   onBuyShopItem: (itemId: string) => void;
   onUpdateHomeTheme: (theme: HomeThemeId) => void;
@@ -279,10 +285,12 @@ export const WorldUI: React.FC<WorldUIProps> = ({
   isTransitioning,
   onInteract,
   onToggleHoverboard,
+  onPickVehicle,
   onEmote,
   onCancelArenaRace,
   onSelectActiveQuest,
   onToggleQuestPause,
+  onPickHero,
   onUpdateAvatar,
   onBuyShopItem,
   onUpdateHomeTheme,
@@ -300,6 +308,7 @@ export const WorldUI: React.FC<WorldUIProps> = ({
   onSkipOnboarding,
 }) => {
   const [moreDrawerOpen, setMoreDrawerOpen] = useState(false);
+  const [garageOpen, setGarageOpen] = useState(false);
   const [photoDataUrl, setPhotoDataUrl] = useState<string | null>(null);
   const ui = getUiCopy(language);
 
@@ -413,7 +422,7 @@ export const WorldUI: React.FC<WorldUIProps> = ({
       </div>
 
       {/* PLAYABLE 90-SECOND ONBOARDING GUIDE ("Tu primer día en el Valle") */}
-      {onboardingActive && !anyModalOpen && !isTransitioning && !hud.arenaRaceActive && (
+      {onboardingActive && gameState.narrative.scene === 'exterior' && !anyModalOpen && !isTransitioning && !hud.arenaRaceActive && (
         <OnboardingGuide
           language={language}
           progress={onboardingProgress}
@@ -427,72 +436,39 @@ export const WorldUI: React.FC<WorldUIProps> = ({
       {/* TOP-LEFT: Compact Storybook Tracker */}
       <div className="city-tracker fixed top-4 left-4 z-20 max-w-[278px] sm:max-w-[336px] pointer-events-auto">
         <div className="city-tracker-card px-3.5 py-2.5 space-y-1.5">
-          <div className="city-tracker-head flex items-center justify-between gap-2.5">
-            <span className="font-display text-sm font-bold tracking-tight text-[#fff8df] whitespace-nowrap">
-              IkasiGune World
-            </span>
-            <span className="text-[11px] font-semibold text-emerald-300 truncate">
-              {hud.zoneTitle}
-              {isIsland(gameState.narrative.scene)&&' · ✦ '+growth(gameState.pedagogical,gameState.narrative.scene)+'/3'}
-            </span>
-          </div>
-
-          <div className="city-tracker-stats space-y-1">
-            <div className="flex items-center justify-between gap-2 text-[11px] text-slate-200 font-mono-num">
-              <span className="truncate">
-                {ui.levelPrefix}
-                {levelInfo.level} · {levelTitle}
-              </span>
-              <span className="inline-flex items-center gap-2 shrink-0">
-                <span className="text-emerald-300">{levelInfo.currentXp} XP</span>
-                <span className="inline-flex items-center gap-0.5 text-amber-300">
-                  <Coins className="w-3 h-3 text-amber-300" />
-                  {gameState.pedagogical.coins ?? 0}
-                </span>
-                <span className="city-tracker-stars inline-flex items-center gap-0.5 text-amber-300">
-                  <Star className="w-3 h-3 fill-amber-400 text-amber-400" />
-                  {gameState.narrative.collectedStars.length}/{COLLECTIBLE_STARS.length}
-                </span>
-              </span>
+          <div className="city-hero">
+            <button type="button" onClick={() => onOpenMenu('style')} aria-label={ui.dockStyle}>
+              <HeroFace avatar={gameState.narrative.avatar} />
+              <b>{levelInfo.level}</b>
+            </button>
+            <div>
+              <strong>{gameState.narrative.playerName ?? 'IkasiGune'}</strong>
+              <span>{hud.zoneTitle}</span>
+              <i>
+                <i style={{ width: `${Math.max(6, levelInfo.progressPct)}%` }} />
+              </i>
             </div>
-            <div className="h-1.5 w-full rounded-full bg-slate-900/70 overflow-hidden">
-              <div
-                className="h-full rounded-full bg-gradient-to-r from-emerald-400 to-amber-300 transition-all duration-500"
-                style={{ width: `${Math.max(6, levelInfo.progressPct)}%` }}
-              />
+            <div className="city-hero-loot">
+              <span title={ui.menuShop}>
+                <Coins className="w-4 h-4" />
+                {gameState.pedagogical.coins ?? 0}
+              </span>
+              <span>
+                <Star className="w-4 h-4 fill-amber-400" />
+                {gameState.narrative.collectedStars.length}/{COLLECTIBLE_STARS.length}
+              </span>
             </div>
           </div>
 
           {gameState.narrative.scene===world && !anyModalOpen && !isTransitioning && (
-            <>
-            <button className="adv-city" onClick={()=>onAdventure(world)}>
-              <Lantern lit={gameState.pedagogical.lanterns[world] !== undefined}/>
-              {storyFor(world,language).title}
-              <span>{lights(gameState.pedagogical.journey,world)}/3</span>
-            </button>
-            <button className="adv-stations-open" onClick={()=>onAdventure('studio')}>
-              <Gamepad2 size={18}/>{studioInfo(language)[world][0]}
-            </button>
-            <button className="lab-door" onClick={()=>hub.open(world)}><FlaskConical size={16}/>{labName(language)} · {stars(gameState.pedagogical.labs,world)}/3</button>
-            <div className="be-city">
-            <button className="adv-stations-open" onClick={()=>onAdventure('beacon')}>
-              <PackageOpen size={17}/>{translator(language)('Cofre','Kutxa','Chest')} {fragments(gameState.pedagogical.beacon,world)}/3
-            </button>
-            {world==='arte' ? (
-              <button
-                className="adv-stations-open"
-                data-testid="hud-open-postal-studio"
-                onClick={() => onOpenPostalStudio()}
-              >
-                <Mail size={17} />
-                {translator(language)('Postales', 'Postalak', 'Postcards')}
-              </button>
-            ) : (
-              <button className="adv-stations-open" onClick={()=>onAdventure('stations')}>
-                <Gamepad2 size={18}/>{translator(language)('Actividades','Jarduerak','Activities')}
-              </button>
-            )}</div>
-            </>
+            <WorldGuide
+              id={world}
+              lang={language}
+              p={gameState.pedagogical}
+              onStep={(step) => (step === 'lab' ? hub.open(world) : onAdventure(step === 'story' ? world : step === 'chest' ? 'beacon' : 'studio'))}
+              onStations={() => onAdventure('stations')}
+              onPostals={() => onOpenPostalStudio()}
+            />
           )}
           {gameState.narrative.scene === 'english' && !anyModalOpen && (
             <details className="lab-harbour">
@@ -516,7 +492,7 @@ export const WorldUI: React.FC<WorldUIProps> = ({
               </div>
             </details>
           )}
-          {!guide&&gameState.narrative.scene!=='english'&&gameState.narrative.scene!==world&&(<button
+          {!guide&&!onboardingActive&&gameState.narrative.scene!=='english'&&gameState.narrative.scene!==world&&(<button
             type="button"
             onClick={() => onOpenMenu('missions')}
             className="w-full text-left pt-1.5 border-t border-amber-100/20 group"
@@ -535,7 +511,7 @@ export const WorldUI: React.FC<WorldUIProps> = ({
               {activeQuest.isPaused ? ui.pauseMissionNotice : activeQuest.currentStepHint}
             </p>
           </button>)}
-          {showGuide && <SongTracker lang={language} song={song} near={guideDistance<=3.9}
+          {showGuide && !onboardingActive && <SongTracker lang={language} song={song} near={guideDistance<=3.9}
              distance={Math.round(guideDistance)} onVisit={onVisitSong} onToggle={onToggleSong}/>}
         </div>
       </div>
@@ -546,7 +522,6 @@ export const WorldUI: React.FC<WorldUIProps> = ({
         </button>
       )}
 
-      {!anyModalOpen&&!isTransitioning&&!hud.arenaRaceActive&&<button className="a-launch" onClick={onAtlas}><Footprints/>Atlas</button>}
       {/* TOP-RIGHT: Dynamic Circular Minimap */}
       <div className="city-radar fixed top-4 right-4 z-20 pointer-events-auto">
         <Minimap
@@ -638,7 +613,7 @@ export const WorldUI: React.FC<WorldUIProps> = ({
         const { color, Icon } = getInteractAccent(hud.nearestTarget.type);
         return (
           <div
-            className={`city-prompt ${moreDrawerOpen ? 'bottom-36' : 'dock-closed bottom-24'} fixed left-1/2 -translate-x-1/2 z-20 pointer-events-auto transition-[bottom] duration-150`}
+            className={`city-prompt ${moreDrawerOpen || garageOpen ? 'bottom-52' : 'dock-closed bottom-24'} fixed left-1/2 -translate-x-1/2 z-20 pointer-events-auto transition-[bottom] duration-150`}
           >
             <button
               type="button"
@@ -725,7 +700,7 @@ export const WorldUI: React.FC<WorldUIProps> = ({
           runtimeRef={runtimeRef}
           hasInteractable={Boolean(hud.nearestTarget)}
           onInteract={onInteract}
-          canHover={gameState.narrative.scene !== 'etxea'}
+          canHover={false}
           hoverboardActive={hud.hoverboardActive}
           onToggleHoverboard={onToggleHoverboard}
           onEmote={onEmote}
@@ -829,6 +804,25 @@ export const WorldUI: React.FC<WorldUIProps> = ({
 
               <button
                 type="button"
+                onClick={() => {
+                  setMoreDrawerOpen(false);
+                  onAtlas();
+                }}
+                className="city-dock-pill text-emerald-200 hover:bg-white/10"
+              >
+                <Footprints className="w-3.5 h-3.5 text-emerald-300" />
+                Atlas
+              </button>
+
+              {gameState.narrative.scene === 'exterior' && (
+                <button type="button" onClick={cycleSkyPreset} className="city-dock-pill text-amber-200 hover:bg-white/10">
+                  {gameState.preferences.skyPreset === 'night' ? <Moon className="w-3.5 h-3.5" /> : <Sun className="w-3.5 h-3.5" />}
+                  {ui.skyTitle}
+                </button>
+              )}
+
+              <button
+                type="button"
                 onClick={onCycleLanguage}
                 title={ui.languageTitle}
                 className="city-dock-pill text-emerald-200 bg-emerald-500/15 border border-emerald-400/35 hover:bg-emerald-500/25 font-mono-num"
@@ -864,6 +858,22 @@ export const WorldUI: React.FC<WorldUIProps> = ({
                 {ui.dockPause}
               </button>
             </div>
+          )}
+
+          {garageOpen && gameState.narrative.scene === 'exterior' && (
+            <VehiclePicker
+              lang={language}
+              state={gameState}
+              riding={hud.hoverboardActive}
+              onPick={(id) => {
+                onPickVehicle(id);
+                setGarageOpen(false);
+              }}
+              onWalk={() => {
+                if (hud.hoverboardActive) onToggleHoverboard();
+                setGarageOpen(false);
+              }}
+            />
           )}
 
           <div className="city-dock-bar flex items-center gap-1 px-2 py-1.5 max-w-full">
@@ -910,16 +920,18 @@ export const WorldUI: React.FC<WorldUIProps> = ({
             {gameState.narrative.scene !== 'etxea' && (
               <button
                 type="button"
-                onClick={onToggleHoverboard}
+                data-testid="hud-vehicle"
+                aria-expanded={garageOpen}
+                onClick={() => {
+                  setMoreDrawerOpen(false);
+                  if (gameState.narrative.scene === 'exterior') setGarageOpen((v) => !v);
+                  else onToggleHoverboard();
+                }}
                 title="V"
-                className={`city-dock-pill ${
-                  hud.hoverboardActive
-                    ? 'bg-cyan-400 text-slate-950 shadow-sm'
-                    : 'text-cyan-200 hover:bg-white/10'
-                }`}
+                className={`city-dock-pill ${hud.hoverboardActive || garageOpen ? 'bg-cyan-300 text-slate-950' : 'text-cyan-200 hover:bg-white/10'}`}
               >
-                <Wind className="w-3.5 h-3.5" />
-                <span className="hidden sm:inline">{ui.dockHover}</span>
+                {React.createElement(vehicleIcons[gameState.narrative.scene === 'exterior' ? gameState.narrative.vehicle ?? 'patinete' : 'patinete'], { className: 'w-4 h-4' })}
+                <span>{language === 'eu' ? 'Ibilgailua' : language === 'en' ? 'Ride' : 'Vehículo'}</span>
               </button>
             )}
 
@@ -941,26 +953,14 @@ export const WorldUI: React.FC<WorldUIProps> = ({
               </span>
             </button>
 
-            {gameState.narrative.scene === 'exterior' && (
-              <button
-                type="button"
-                onClick={cycleSkyPreset}
-                title={ui.skyTitle}
-                className="city-dock-pill text-amber-200 hover:bg-white/10"
-              >
-                {gameState.preferences.skyPreset === 'night' ? (
-                  <Moon className="w-3.5 h-3.5 text-sky-300" />
-                ) : (
-                  <Sun className="w-3.5 h-3.5 text-amber-300" />
-                )}
-              </button>
-            )}
-
             <button
               type="button"
               data-testid="hud-more-toggle"
               aria-expanded={moreDrawerOpen}
-              onClick={() => setMoreDrawerOpen((v) => !v)}
+              onClick={() => {
+                setGarageOpen(false);
+                setMoreDrawerOpen((v) => !v);
+              }}
               className={`city-dock-pill ${
                 moreDrawerOpen
                   ? 'bg-amber-300/20 text-amber-200 border border-amber-300/40'
@@ -997,6 +997,7 @@ export const WorldUI: React.FC<WorldUIProps> = ({
               onOpenMenu(null);
               onOpenDailyBlitz();
             }}
+            onPickHero={onPickHero}
             onUpdateAvatar={onUpdateAvatar}
             onBuyShopItem={onBuyShopItem}
             onUpdateHomeTheme={onUpdateHomeTheme}

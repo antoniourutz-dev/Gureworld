@@ -15,6 +15,7 @@ import {
   UserPreferences,
 } from '../types/world';
 import { InventorySystem } from './InventorySystem';
+import { cleanName, heroById } from './heroes';
 import { restoreJourney } from '../valley/learning';
 export const WELCOME_QUEST_ID = 'ikasigune_ongietorri';
 
@@ -213,6 +214,16 @@ export class ProgressManager {
     } catch { return fallback; }
   }
 
+  /** Names for the save picker. Null marks a save nobody has started. */
+  static slotName(n: number): string | null {
+    try {
+      const raw = window.localStorage.getItem(keyFor(n));
+      return raw ? cleanName(JSON.parse(raw)?.narrative?.playerName) || null : null;
+    } catch {
+      return null;
+    }
+  }
+
   static cloud = false;
   static restore(raw: string): SavedGameState {
     const fallback = createInitialGameState();
@@ -229,6 +240,9 @@ export class ProgressManager {
         narrative: {
           ...fallback.narrative,
           ...(parsed.narrative ?? {}),
+          heroId: heroById(parsed.narrative?.heroId)?.id,
+          playerName: cleanName(parsed.narrative?.playerName) || undefined,
+          trailDay: Array.isArray(parsed.narrative?.trailDay?.ids) ? parsed.narrative.trailDay : undefined,
           playerPosition: {
             ...fallback.narrative.playerPosition,
             ...(parsed.narrative?.playerPosition ?? {}),

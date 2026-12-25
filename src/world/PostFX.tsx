@@ -1,0 +1,45 @@
+import { useEffect, useMemo } from 'react';
+import { useFrame, useThree } from '@react-three/fiber';
+import * as T from 'three';
+import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
+import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
+
+const grade = {
+  uniforms: { tDiffuse: { value: null } },
+  vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+  fragmentShader: `uniform sampler2D tDiffuse; varying vec2 vUv;
+    void main(){
+      vec4 c = texture2D(tDiffuse, vUv);
+      float l = dot(c.rgb, vec3(0.2126, 0.7152, 0.0722));
+      c.rgb = mix(vec3(l), c.rgb, 1.1);
+      c.rgb = mix(c.rgb, c.rgb * c.rgb * (3.0 - 2.0 * c.rgb), 0.16);
+      vec2 q = vUv - 0.5;
+      c.rgb *= 1.0 - dot(q, q) * 0.34;
+      gl_FragColor = c;
+    }`,
+};
+
+/** Glow, a light colour grade and multisampled edges. Used at high quality only. */
+export function PostFX() {
+  const { gl, scene, camera, size, viewport } = useThree();
+  const composer = useMemo(() => {
+    const target = new T.WebGLRenderTarget(1, 1, { type: T.HalfFloatType, samples: 4 });
+    const c = new EffectComposer(gl, target);
+    c.addPass(new RenderPass(scene, camera));
+    c.addPass(new UnrealBloomPass(new T.Vector2(256, 256), 0.2, 0.35, 1.05));
+    c.addPass(new OutputPass());
+    c.addPass(new ShaderPass(grade));
+    return c;
+  }, [gl, scene, camera]);
+  useEffect(() => {
+    composer.setPixelRatio(viewport.dpr);
+    composer.setSize(size.width, size.height);
+  }, [composer, size, viewport.dpr]);
+  useEffect(() => () => composer.dispose(), [composer]);
+  // A positive priority hands the final draw to the composer.
+  useFrame((_, dt) => composer.render(dt), 1);
+  return null;
+}
