@@ -1,0 +1,49 @@
+/**
+ * Physics bridge between the big games and the character controller.
+ * A big game is played on its own platform high above the island, so nothing in the world is in the way.
+ */
+export const stageY = 24;
+export interface Stage {
+  on: boolean;
+  /** Walkers cannot leave this radius. Zero lets them fall off. */
+  rim: number;
+  /** Solid ground at a point. Without it the whole platform is solid. */
+  solid: ((x: number, z: number) => boolean) | null;
+  posts: { x: number; z: number; r: number }[];
+  spawn: [number, number];
+  /** How much of the player's movement the camera follows, so the whole board stays in view. */
+  follow: number;
+  /** How far above the player to look. Higher moves the board down, clear of the question panel. */
+  lift: number;
+  /** Counts falls, so a game can react to one. */
+  falls: number;
+}
+export const stage: Stage = { on: false, rim: 12, solid: null, posts: [], spawn: [0, 4], follow: 0.68, lift: 1.2, falls: 0 };
+
+export function openStage(patch: Partial<Stage> = {}) {
+  Object.assign(stage, { on: true, rim: 12, solid: null, posts: [], spawn: [0, 4], follow: 0.68, lift: 1.2 }, patch);
+}
+export function closeStage() {
+  Object.assign(stage, { on: false, solid: null, posts: [] });
+}
+/** Someone already falling past the edge does not pop back up onto it. */
+export const stageGround = (x: number, z: number, y = stageY) =>
+  y > stageY - 0.7 && (!stage.solid || stage.solid(x, z)) ? stageY : -200;
+export function stageWalls(x: number, z: number, radius: number) {
+  for (const p of stage.posts) {
+    const dx = x - p.x,
+      dz = z - p.z,
+      d = Math.hypot(dx, dz) || 0.001,
+      min = p.r + radius;
+    if (d < min) {
+      x = p.x + (dx / d) * min;
+      z = p.z + (dz / d) * min;
+    }
+  }
+  const d = Math.hypot(x, z);
+  if (stage.rim && d > stage.rim) {
+    x *= stage.rim / d;
+    z *= stage.rim / d;
+  }
+  return { x, z };
+}

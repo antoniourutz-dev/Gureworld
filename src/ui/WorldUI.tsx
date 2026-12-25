@@ -8,7 +8,9 @@ import { studioInfo } from '../play/model';
 import { Lantern } from '../valley/Lantern';
 import { storyFor } from '../valley/stories';
 import { lights } from '../valley/learning';
-import { Footprints } from 'lucide-react';
+import { ChevronRight, Footprints, Trophy } from 'lucide-react';
+import type { GrandId } from '../grand/progress';
+import { postTitle, titles as grandTitles } from '../grand/titles';
 import { SongTracker } from './SongPanel';
 import { route } from '../systems/WaterSong';
 import React, { useState } from 'react';
@@ -160,6 +162,7 @@ interface WorldUIProps {
   onCompleteStory: (storyId: string) => void;
   challenge: WorldId | 'daily' | 'stations' | 'beacon' | 'studio' | null;
   onSelectStation: (target: InteractableTarget) => void;
+  onGrand: (id: GrandId | 'post') => void;
   onAdventure: (id: WorldId | 'stations' | 'beacon' | 'studio') => void;
   onOpenDailyBlitz: () => void;
   onCloseChallenge: () => void;
@@ -270,7 +273,7 @@ export const WorldUI: React.FC<WorldUIProps> = ({
   onOpenStorybook,
   onCloseStorybook,
   onCompleteStory,
-  challenge, onAdventure, onSelectStation,
+  challenge, onGrand, onAdventure, onSelectStation,
   onOpenDailyBlitz,
   onCloseChallenge,
   onUpdateChallenge,
@@ -465,10 +468,20 @@ export const WorldUI: React.FC<WorldUIProps> = ({
               id={world}
               lang={language}
               p={gameState.pedagogical}
-              onStep={(step) => (step === 'lab' ? hub.open(world) : onAdventure(step === 'story' ? world : step === 'chest' ? 'beacon' : 'studio'))}
+              onStep={(step) => step === 'grand' ? onGrand(world) : (step === 'lab' ? hub.open(world) : onAdventure(step === 'story' ? world : step === 'chest' ? 'beacon' : 'studio'))}
               onStations={() => onAdventure('stations')}
               onPostals={() => onOpenPostalStudio()}
             />
+          )}
+          {(gameState.narrative.scene === 'english' || (gameState.narrative.scene === 'exterior' && !onboardingActive)) && !anyModalOpen && !isTransitioning && (
+            <button className="world-guide-next" data-testid="grand-open" onClick={() => onGrand(gameState.narrative.scene === 'english' ? 'english' : 'post')}>
+              {gameState.narrative.scene === 'english' ? <Trophy size={24} /> : <Mail size={24} />}
+              <span>
+                <small>{translator(language)('Gran juego', 'Joko handia', 'Big game')}</small>
+                {gameState.narrative.scene === 'english' ? grandTitles.english[language] : postTitle[language]}
+              </span>
+              <ChevronRight size={20} />
+            </button>
           )}
           {gameState.narrative.scene === 'english' && !anyModalOpen && (
             <details className="lab-harbour">

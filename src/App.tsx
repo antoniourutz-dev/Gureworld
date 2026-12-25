@@ -1,3 +1,6 @@
+import { hand } from './grand/store';
+import { stage, stageY } from './grand/stage';
+import { scoreGrand, scorePost, type GrandId } from './grand/progress';
 /**
  * @license
  * SPDX-License-Identifier: Apache-2.0
@@ -9,7 +12,7 @@ import {useLabs} from './labs/Hub';
 import type {LabId} from './labs/progress';
 import {openCache} from './beacon/cacheReward';
 import {Cache} from './beacon/Cache';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   AcademyId,
   AppLanguage,
@@ -163,6 +166,8 @@ function getLocalizedSignDialogue(key: string, lang: AppLanguage): DialogueSessi
   return null;
 }
 
+const GrandPlay=lazy(()=>import('./grand/GrandPlay').then(m=>({default:m.GrandPlay})));
+const PostPlay=lazy(()=>import('./grand/PostPlay').then(m=>({default:m.PostPlay})));
 export default function App({ gameState, setGameState, onMap,onPickHero,initialRun,initialWorld }: {
   onPickHero: () => void;
   initialWorld: WorldId | 'english' | null;
@@ -174,6 +179,9 @@ export default function App({ gameState, setGameState, onMap,onPickHero,initialR
   const [atlasOpen,setAtlasOpen]=useState(false);
   const [run,setRun]=useState<Run|null>(initialRun);
   const [atlasLocked,setAtlasLocked]=useState(false);
+  /** A big game or the valley post. It owns the screen and the keys while it is open. */
+  const [grand,setGrand]=useState<GrandId|'post'|null>(null);
+  const leaveGrand=useCallback(()=>setGrand(null),[]);
   const atlas=gameState.pedagogical.atlas;
   const reunion=run?.n===11&&run.day===null&&atlas.results.length===12;
   const expeditionScene=run?(reunion?'exterior':worlds[indexOfRun(run)]):null;
@@ -410,7 +418,7 @@ export default function App({ gameState, setGameState, onMap,onPickHero,initialR
   // Trigger joyful celebration banner automatically when explorer levels up
   useEffect(() => {
     const info = InventorySystem.getExplorerLevel(gameState.pedagogical.totalPoints);
-    if (info.level > prevLevelRef.current && songIndex===null && !run) {
+    if (info.level > prevLevelRef.current && songIndex===null && !run && !grand) {
       const ui = getUiCopy(language);
       const rankTitle = getExplorerLevelTitle(info.level, language);
       AudioManager.playSuccess();
@@ -587,7 +595,7 @@ export default function App({ gameState, setGameState, onMap,onPickHero,initialR
   },[]);
   const savePosition = useCallback(() => {
     const rt = runtimeRef.current;
-    if (rt.teleportQueue) return;
+    if (rt.teleportQueue || stage.on) return;
     const { x, y, z } = rt.playerPos;
     const yaw = rt.playerYaw;
     setGameState(prev => {
@@ -2676,9 +2684,10 @@ export default function App({ gameState, setGameState, onMap,onPickHero,initialR
         skyPreset={reunion?'morning':dedication!==null?'sunset':gameState.preferences.skyPreset}
         cameraSensitivity={gameState.preferences.cameraSensitivity}
         runtimeRef={runtimeRef}
+        grand={grand}
         waterStage={waterStage} atlas={atlas} run={isTransitioning?null:run}
         questTargetPos={
-          !run && gameState.narrative.scene === 'exterior' && songIndex===null && dedication===null ?
+          !run && !grand && gameState.narrative.scene === 'exterior' && songIndex===null && dedication===null ?
             guide ? [guide.x,0,guide.z] : activeQuest.targetPosition : null
         }
         nearestTargetId={hud.nearestTarget?.id ?? null}
@@ -2714,18 +2723,18 @@ export default function App({ gameState, setGameState, onMap,onPickHero,initialR
         zientziaCompleted={gameState.pedagogical.activities.zientzia.completed}
         avatar={gameState.narrative.avatar}
         homeTheme={gameState.narrative.homeTheme}
-        onClickInteractable={run?()=>{}:handleClickInteractable}
-        onInteractKey={run?()=>{}:handleInteract}
-        onPauseKey={atlasOpen?()=>setAtlasOpen(false):run?()=>setAtlasOpen(true):handlePauseKey}
-        onRespawnKey={run?()=>setRun({...run}):handleRespawn}
-        onHoverToggleKey={handleToggleHoverboard}
+        onClickInteractable={run||grand?()=>{}:handleClickInteractable}
+        onInteractKey={grand?()=>hand.act?.():run?()=>{}:handleInteract}
+        onPauseKey={grand?()=>hand.pause?.():atlasOpen?()=>setAtlasOpen(false):run?()=>setAtlasOpen(true):handlePauseKey}
+        onRespawnKey={grand?()=>{if(stage.on)runtimeRef.current.teleportQueue={x:stage.spawn[0],y:stageY,z:stage.spawn[1],yaw:Math.PI}}:run?()=>setRun({...run}):handleRespawn}
+        onHoverToggleKey={grand&&grand!=='post'?()=>{}:handleToggleHoverboard}
         onEmoteKey={handleEmote}
         onCollectStar={handleCollectStar60Hz}
         onCollectRelic={handleCollectRelic60Hz}
         onFindGaltzagorri={handleFindGaltzagorri60Hz}
         onArenaRingPass={handleArenaRingPass60Hz}
         onMelodySolved={handleMelodySolved60Hz}
-        onPortalEnter={handlePortalEnter60Hz}
+        onPortalEnter={grand?()=>{}:handlePortalEnter60Hz}
         onPortalReturn={handlePortalReturn60Hz}
         onBiomeToySolved={handleBiomeToySolved}
         onBiomeToyToast={handleBiomeToyToast}
@@ -2736,7 +2745,14 @@ export default function App({ gameState, setGameState, onMap,onPickHero,initialR
       {atlasOpen&&<AtlasBook lang={language} atlas={atlas} close={()=>setAtlasOpen(false)}
         equip={equipped=>setGameState(g=>({...g,pedagogical:{...g.pedagogical,atlas:{...g.pedagogical.atlas,equipped}}}))}
         launch={r=>{setAtlasOpen(false);setRun(r)}}/>}
-      {run?(!isTransitioning&&gameState.narrative.scene===expeditionScene&&
+      {grand?<Suspense fallback={null}>{grand==='post'?
+        <PostPlay grand={gameState.pedagogical.grand} lang={language} rt={runtimeRef} touch={gameState.preferences.showTouchControls}
+          lock={setAtlasLocked} leave={leaveGrand}
+          score={r=>{const out=scorePost(gameStateRef.current.pedagogical,r);setGameState(g=>({...g,pedagogical:scorePost(g.pedagogical,r).next}));creditDailyGoal('explore');return out;}}/>
+        :<GrandPlay id={grand} grand={gameState.pedagogical.grand} lang={language} rt={runtimeRef} touch={gameState.preferences.showTouchControls}
+          lock={setAtlasLocked} leave={leaveGrand}
+          score={r=>{const out=scoreGrand(gameStateRef.current.pedagogical,r);setGameState(g=>({...g,pedagogical:scoreGrand(g.pedagogical,r).next}));creditDailyGoal('study');return out;}}/>}
+      </Suspense>:run?(!isTransitioning&&gameState.narrative.scene===expeditionScene&&
       <AtlasPlay key={run.n+'-'+run.day} rt={runtimeRef} run={run} atlas={atlas} lang={language}
         lock={setAtlasLocked} book={()=>setAtlasOpen(true)} leave={()=>{setRun(null);setCelebration(null)}}
         travel={setRun} touch={gameState.preferences.showTouchControls}
@@ -2752,6 +2768,7 @@ export default function App({ gameState, setGameState, onMap,onPickHero,initialR
         }}
       /> : dedication!==null?<Festival lang={language} choice={dedication} onExit={endFestival}/>:
       <WorldUI
+        onGrand={setGrand}
         onAtlas={()=>setAtlasOpen(true)} onVisitSong={visitSong}
         onToggleSong={()=>setGameState(prev=>({...prev,pedagogical:{...prev.pedagogical,waterSong:{...prev.pedagogical.waterSong,tracking:!prev.pedagogical.waterSong.tracking}}}))}
         gameState={gameState}

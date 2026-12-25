@@ -1,3 +1,4 @@
+import { stage, stageGround, stageWalls } from '../grand/stage';
 import { footprints, home, landmarkSpots, park, valley, placeIds, propSpots, sonora, square } from '../world/villagePlan';
 import * as THREE from 'three';
 import { SceneId } from '../types/world';
@@ -279,6 +280,7 @@ export function groundHeightAt(
   scene: SceneId = 'exterior',
   currentY?: number
 ): number {
+  if (stage.on) return stageGround(x, z, currentY);
   if (scene !== 'exterior') {
     return 0;
   }
@@ -462,6 +464,7 @@ export class CollisionSystem {
     radius: number,
     scene: SceneId
   ): { x: number; z: number } {
+    if (stage.on) return stageWalls(x, z, radius);
     let rx = x;
     let rz = z;
 
@@ -549,6 +552,7 @@ export class CollisionSystem {
     out: THREE.Vector3
   ): THREE.Vector3 {
     out.copy(desired);
+    if (stage.on) return out;
 
     const boxes = this.getBoxes(scene);
     const cylinders = this.getCylinders(scene);

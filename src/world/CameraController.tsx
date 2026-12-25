@@ -2,6 +2,7 @@ import React, { useEffect, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { CollisionSystem } from '../systems/CollisionSystem';
+import { stage } from '../grand/stage';
 import { WorldRuntimeState } from './RuntimeBridge';
 
 interface CameraControllerProps {
@@ -173,7 +174,9 @@ export const CameraController: React.FC<CameraControllerProps> = ({
     const isOpenAir = rt.scene !== 'etxea';
     const maxAllowedDist = isOpenAir ? MAX_DIST : 6.8;
     const hoverDistBoost = rt.hoverboardActive && isOpenAir ? 0.85 : 0;
-    const dist = Math.min(rt.cameraDistance + hoverDistBoost, maxAllowedDist);
+    // A narrow screen steps back to keep the sides of a game board in view.
+    const step = stage.on && camera instanceof THREE.PerspectiveCamera ? THREE.MathUtils.clamp(1.1 / camera.aspect, 1, 1.4) : 1;
+    const dist = Math.min(rt.cameraDistance + hoverDistBoost, maxAllowedDist) * step;
 
     // Subtle velocity look-ahead so you always see more of the path ahead
     const targetLeadX = THREE.MathUtils.clamp(rt.playerVel.x * 0.075, -0.85, 0.85);
@@ -188,6 +191,12 @@ export const CameraController: React.FC<CameraControllerProps> = ({
       rt.playerPos.z + lookAhead.current.y
     );
 
+    // On a game board, frame the board: follow less, and look higher so the question panel covers only sky.
+    if (stage.on) {
+      _target.x *= stage.follow;
+      _target.z *= stage.follow;
+      _target.y += stage.lift;
+    }
     // Compute desired spherical position behind player
     const horizDist = Math.cos(rt.cameraPitch) * dist;
     const vertDist = Math.sin(rt.cameraPitch) * dist;

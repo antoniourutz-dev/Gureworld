@@ -14,6 +14,7 @@ import { HeroBody, useHeroMats, useHeroRig } from './HeroBody';
 import { vehicleById } from '../systems/vehicles';
 import { onTrail } from './villagePlan';
 import { VehicleModels } from './VehicleModels';
+import { stage, stageY } from '../grand/stage';
 import { WorldRuntimeState } from './RuntimeBridge';
 
 const HOVER_TRAIL_COUNT = 10;
@@ -110,7 +111,7 @@ export const CharacterController: React.FC<CharacterControllerProps> = ({
     }
 
     // Automatically stow hoverboard only inside Nire Etxea (allowed in all open-air portal worlds!)
-    if (rt.scene === 'etxea' && rt.hoverboardActive) {
+    if ((rt.scene === 'etxea' || stage.on) && rt.hoverboardActive) {
       rt.hoverboardActive = false;
     }
 
@@ -342,6 +343,10 @@ export const CharacterController: React.FC<CharacterControllerProps> = ({
       lastStoneId.current = standingStone;
     }
 
+    if (stage.on && rt.playerPos.y < stageY - 9) {
+      stage.falls++;
+      rt.teleportQueue = { x: stage.spawn[0], y: stageY, z: stage.spawn[1], yaw: Math.PI };
+    }
     if (rt.playerPos.y < -8) {
       rt.playerPos.set(0, 0.2, rt.scene === 'exterior' ? 9.2 : 5.5);
       rt.playerVel.set(0, 0, 0);

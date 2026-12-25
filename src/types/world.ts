@@ -251,6 +251,7 @@ export interface NarrativeProgress {
 }
 
 export interface PedagogicalProgress {
+  grand: import('../grand/progress').Grand;
   voyage: import('../voyage/progress').Voyage;
   labs: import('../labs/progress').LabBook;
   beacon: import('../beacon/progress').Beacon;

@@ -1,3 +1,4 @@
+import type { GrandId } from '../grand/progress';
 import { Growth } from './Growth';
 import type { Voyage } from '../voyage/progress';
 import type { LabBook } from '../labs/progress';
@@ -40,6 +41,8 @@ import { LivingWorld } from './LivingWorld';
 import { TrailScene } from './TrailScene';
 import { WorldRuntimeState } from './RuntimeBridge';
 
+const GrandScene = React.lazy(() => import('../grand/GrandScene').then((m) => ({ default: m.GrandScene })));
+const PostScene = React.lazy(() => import('../grand/PostScene').then((m) => ({ default: m.PostScene })));
 const PostFX = React.lazy(() => import('./PostFX').then((m) => ({ default: m.PostFX })));
 
 const Harbour = React.lazy(() => import('./Harbour').then((m) => ({ default: m.Harbour })));
@@ -55,6 +58,7 @@ const ThemedWorldsScene = React.lazy(() =>
   import('./ThemedWorldsScene').then((m) => ({ default: m.ThemedWorldsScene })),
 );
 interface WorldEngineProps {
+  grand: GrandId | 'post' | null;
   trailsDone: string[];
   onTrail: (id: string) => void;
   paused: boolean;
@@ -199,6 +203,7 @@ const EnvironmentAndLightingRig: React.FC<{
 
 const SceneContents: React.FC<{
   lush: 0 | 1 | 2;
+  grand: GrandId | 'post' | null;
   trailsDone: string[];
   onTrail: (id: string) => void;
   sceneId: SceneId;
@@ -244,6 +249,7 @@ const SceneContents: React.FC<{
   onBiomeToyToast?: (title: string, message: string) => void;
 }> = ({
   lush,
+  grand,
   trailsDone,
   onTrail,
   sceneId,
@@ -300,8 +306,27 @@ const SceneContents: React.FC<{
     };
   }, [textures]);
 
+  // A big game takes the whole stage: the island and its triggers rest until it closes.
+  if (grand && grand !== 'post')
+    return (
+      <>
+        <CharacterController runtimeRef={runtimeRef} contactShadowTex={textures.contactShadow} avatar={avatar} />
+        <CameraController runtimeRef={runtimeRef} sensitivity={cameraSensitivity} />
+        <KimuCompanion runtimeRef={runtimeRef} crystals={crystals} />
+        <JuiceFX3D runtimeRef={runtimeRef} />
+        <React.Suspense fallback={null}>
+          <GrandScene id={grand} rt={runtimeRef} lang={language} shadows={!isSoftwareGl && graphicsQuality !== 'low'} />
+        </React.Suspense>
+      </>
+    );
+
   return (
     <>
+      {grand === 'post' && (
+        <React.Suspense fallback={null}>
+          <PostScene rt={runtimeRef} />
+        </React.Suspense>
+      )}
       <EnvironmentAndLightingRig
         sceneId={sceneId}
         graphicsQuality={graphicsQuality}
@@ -431,6 +456,7 @@ const SceneContents: React.FC<{
 };
 
 export const WorldEngine: React.FC<WorldEngineProps> = ({
+  grand,
   trailsDone,
   onTrail,
   sceneId,
@@ -720,6 +746,7 @@ export const WorldEngine: React.FC<WorldEngineProps> = ({
         )}
         <SceneContents
           lush={lush}
+          grand={grand}
           trailsDone={trailsDone}
           onTrail={onTrail}
           sceneId={sceneId}

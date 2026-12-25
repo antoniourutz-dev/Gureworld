@@ -48,3 +48,12 @@ La aplicación funciona sin cuentas. El filtro de origen y el límite en memoria
 En Mi cuaderno → Mi cuenta se puede iniciar sesión con Supabase Auth de Lexikoa. Crear una cuenta también crea un perfil de Lexikoa por el disparador existente del proyecto. Se envía un alias aleatorio para evitar usar el correo como nombre. Si se pide confirmación, abre el correo y vuelve al juego para entrar. Los cuatro perfiles locales permanecen separados. En la primera conexión se puede copiar el perfil activo o empezar de cero. Cada cuenta tiene una partida en la nube. Cierra sesión al terminar en un equipo compartido. Recargar requiere volver a entrar.
 
 La migración de supabase/migrations ya está aplicada en Lexikoa. La clave publicable del cliente solo identifica el proyecto. El acceso a las filas requiere sesión y está limitado por RLS. El juego espera confirmación del servidor antes de indicar que está sincronizado. Si dos dispositivos parten de la misma revisión, solo se acepta el primer guardado. No se combinan partidas. Si hay un conflicto, salir descartará los cambios pendientes tras pedir confirmación. Ante un error de red, reintenta antes de salir.
+
+## Grandes juegos (`src/grand`)
+
+Cada mundo tiene un juego 3D con tres niveles, y el valle tiene el Correo.
+
+- `logic/`: reglas y contenidos, sin gráficos. `tests/grand.test.ts` comprueba que cada partida se puede ganar y que ninguna trampa es en realidad correcta.
+- `games/`: una escena por juego. `Kit.tsx` reúne cielo, plataforma, etiquetas y efectos; `models.ts`, los modelos.
+- `stage.ts`: suelo, paredes y cámara de la plataforma. Mientras está activa sustituye a las colisiones del mundo.
+- `progress.ts`: estrellas, premios y fallos recientes. Los fallos vuelven a salir al empezar la siguiente partida.

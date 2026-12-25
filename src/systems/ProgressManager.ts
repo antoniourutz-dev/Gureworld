@@ -1,3 +1,4 @@
+import { restoreGrand } from '../grand/progress';
 import {restoreVoyage} from '../voyage/progress';
 import {readLabs} from '../labs/progress';
 import { restoreBeacon } from '../beacon/progress';
@@ -105,6 +106,7 @@ export function createInitialGameState(): SavedGameState {
       homeTheme: 'bosque',
     },
     pedagogical: {
+      grand: restoreGrand(),
       gallery: {},
       lanterns: {},
       activities: {
@@ -342,6 +344,7 @@ export class ProgressManager {
         pedagogical: {
           ...fallback.pedagogical,
           ...(parsed.pedagogical ?? {}),
+          grand: restoreGrand(parsed.pedagogical?.grand),
           waterSong: restoreSong(parsed.pedagogical?.waterSong),
           atlas: restoreAtlas(parsed.pedagogical?.atlas),
           studio,

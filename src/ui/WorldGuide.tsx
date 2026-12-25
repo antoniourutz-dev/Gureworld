@@ -1,27 +1,30 @@
 import { useState } from 'react';
-import { ChevronDown, ChevronRight, FlaskConical, Gamepad2, Mail, PackageOpen, Sparkles, Star } from 'lucide-react';
+import { ChevronDown, ChevronRight, FlaskConical, Gamepad2, Mail, PackageOpen, Sparkles, Star, Trophy } from 'lucide-react';
 import type { AppLanguage, SavedGameState, WorldId } from '../types/world';
 import { studioInfo } from '../play/model';
 import { lights } from '../valley/learning';
 import { storyFor } from '../valley/stories';
 import { labName, stars } from '../labs/progress';
 import { fragments } from '../beacon/progress';
+import { starsOf } from '../grand/progress';
+import { titles } from '../grand/titles';
 import { translator } from '../valley/puzzles';
 
-type Step = 'studio' | 'story' | 'lab' | 'chest';
+type Step = 'grand' | 'studio' | 'story' | 'lab' | 'chest';
 
-/** Play first, then the story, then the experiment, and the chest that mixes them all. */
+/** The big game opens each world. Then a smaller game, the story, the experiment and the chest that mixes them all. */
 export function worldSteps(id: WorldId, p: SavedGameState['pedagogical'], lang: AppLanguage) {
   const t = translator(lang);
   const badges = p.studio.badges[id] ?? 0;
   return [
+    { id: 'grand' as Step, verb: t('Gran juego', 'Joko handia', 'Big game'), title: titles[id][lang], done: starsOf(p.grand, id).filter(Boolean).length },
     { id: 'studio' as Step, verb: t('Juega', 'Jolastu', 'Play'), title: studioInfo(lang)[id][0], done: [1, 2, 4].filter((b) => badges & b).length },
     { id: 'story' as Step, verb: t('Vive la aventura', 'Bizi abentura', 'Live the story'), title: storyFor(id, lang).title, done: lights(p.journey, id) },
     { id: 'lab' as Step, verb: t('Experimenta', 'Esperimentatu', 'Experiment'), title: labName(lang), done: stars(p.labs, id) },
     { id: 'chest' as Step, verb: t('Abre el cofre', 'Ireki kutxa', 'Open the chest'), title: t('Cofre del faro', 'Itsasargiko kutxa', 'Lighthouse chest'), done: fragments(p.beacon, id) },
   ];
 }
-const icons = { studio: Gamepad2, story: Star, lab: FlaskConical, chest: PackageOpen };
+const icons = { grand: Trophy, studio: Gamepad2, story: Star, lab: FlaskConical, chest: PackageOpen };
 
 export function WorldGuide({
   id,
@@ -42,15 +45,17 @@ export function WorldGuide({
   const t = translator(lang);
   const steps = worldSteps(id, p, lang);
   const total = steps.reduce((n, s) => n + s.done, 0);
-  const next = steps.find((s) => s.done < 3);
+  // The least advanced step comes next, so games, stories and experiments take turns.
+  const least = Math.min(...steps.map((s) => s.done));
+  const next = steps.find((s) => s.done < 3 && s.done === least);
   const Icon = next ? icons[next.id] : Sparkles;
   return (
     <div className="world-guide">
-      <div className="world-guide-bar" role="img" aria-label={total + '/12'}>
+      <div className="world-guide-bar" role="img" aria-label={total + '/15'}>
         {steps.map((s) => (
           <i key={s.id} style={{ '--fill': (s.done / 3) * 100 + '%' } as React.CSSProperties} />
         ))}
-        <b>{total}/12</b>
+        <b>{total}/15</b>
       </div>
       <button className="world-guide-next" data-testid="world-next" onClick={() => (next ? onStep(next.id) : onStations())}>
         <Icon size={24} />

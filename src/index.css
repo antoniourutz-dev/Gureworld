@@ -396,7 +396,7 @@ button:not(:disabled) { cursor: pointer; }
   }
   .world-guide-bar {
     display: grid;
-    grid-template-columns: repeat(4, 1fr) auto;
+    grid-template-columns: repeat(5, 1fr) auto;
     align-items: center;
     gap: 5px;
     font: 900 13px/1 Nunito, sans-serif;
