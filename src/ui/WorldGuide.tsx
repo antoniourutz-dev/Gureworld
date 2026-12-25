@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ChevronDown, ChevronRight, FlaskConical, Footprints, Gamepad2, Lock, Mail, PackageOpen, Palette, Plane, Sparkles, Star, Trophy } from 'lucide-react';
+import { ChevronDown, ChevronRight, FlaskConical, Footprints, Gamepad2, Lock, Mail, PackageOpen, Palette, Plane, Sparkles, Star, Telescope, Trophy } from 'lucide-react';
 import type { AppLanguage, SavedGameState, WorldId } from '../types/world';
 import { studioInfo } from '../play/model';
 import { lights } from '../valley/learning';
@@ -8,6 +8,9 @@ import { labName, stars } from '../labs/progress';
 import { fragments } from '../beacon/progress';
 import { starSum, starsOf, tripNeeds, tripOpen, type GrandId } from '../grand/progress';
 import { titles } from '../grand/titles';
+import { isleNames } from '../sky/names';
+import type { InsideId } from '../sky/plan';
+import { solvedAt } from '../sky/progress';
 import { translator } from '../valley/puzzles';
 
 type Step = 'grand' | 'jump' | 'studio' | 'story' | 'lab' | 'chest';
@@ -42,7 +45,7 @@ export function WorldGuide({
   onStep: (step: Step) => void;
   onStations: () => void;
   onPostals: () => void;
-  onGrand: (id: GrandId) => void;
+  onGrand: (id: GrandId | InsideId) => void;
 }) {
   const [open, setOpen] = useState(false);
   const t = translator(lang);
@@ -83,6 +86,13 @@ export function WorldGuide({
           </span>
         </button>
       )}
+      <button className="world-guide-trip" data-testid="world-saber" onClick={() => onGrand(`saber_${id}`)}>
+        <Telescope size={22} />
+        <span>
+          {isleNames[id][lang]}
+          <small>{t(`Aprende más · ${solvedAt(p.sky, id)}/12`, `Ikasi gehiago · ${solvedAt(p.sky, id)}/12`, `Learn more · ${solvedAt(p.sky, id)}/12`)}</small>
+        </span>
+      </button>
       <button className="world-guide-more" aria-expanded={open} onClick={() => setOpen(!open)}>
         {t('Elegir otra cosa', 'Beste zerbait aukeratu', 'Choose something else')}
         <ChevronDown size={16} style={{ rotate: open ? '180deg' : '0deg' }} />

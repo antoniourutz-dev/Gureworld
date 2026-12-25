@@ -42,6 +42,7 @@ import {
   Star,
   Sun,
   Timer,
+  Telescope,
   Volume2,
   VolumeX,
   Wind,
@@ -87,6 +88,9 @@ import { PhotoPostcardModal, captureStorybookPostcard } from './PhotoPostcardMod
 import { OnboardingGuide, type OnboardingProgress } from './OnboardingGuide';
 import { DailyAdventureModal } from './DailyAdventureModal';
 import { WorldGuide } from './WorldGuide';
+import { isleNames } from '../sky/names';
+import type { InsideId } from '../sky/plan';
+import { solvedAt } from '../sky/progress';
 import { ArcadeGuide } from './ArcadeGuide';
 import { VehiclePicker, vehicleIcons } from './VehiclePicker';
 import { HeroFace } from '../hero/HeroFace';
@@ -166,7 +170,7 @@ interface WorldUIProps {
   onCompleteStory: (storyId: string) => void;
   challenge: WorldId | 'daily' | 'stations' | 'beacon' | 'studio' | null;
   onSelectStation: (target: InteractableTarget) => void;
-  onGrand: (id: GrandId | 'post') => void;
+  onGrand: (id: GrandId | 'post' | InsideId) => void;
   onFun: (id: FunId) => void;
   onFunPay: (id: FunId) => boolean;
   onFunRefund: () => void;
@@ -498,6 +502,15 @@ export const WorldUI: React.FC<WorldUIProps> = ({
               <span>
                 {grandTitles.jauzi_english[language]}
                 <small>{starSum(gameState.pedagogical.grand, 'jauzi_english')}/9 ★</small>
+              </span>
+            </button>
+          )}
+          {gameState.narrative.scene === 'english' && !anyModalOpen && !isTransitioning && (
+            <button className="world-guide-trip" data-testid="world-saber" onClick={() => onGrand('saber_english')}>
+              <Telescope size={22} />
+              <span>
+                {isleNames.english[language]}
+                <small>Learn more · {solvedAt(gameState.pedagogical.sky, 'english')}/12</small>
               </span>
             </button>
           )}

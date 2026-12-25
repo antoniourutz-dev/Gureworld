@@ -44,6 +44,7 @@ export const CameraController: React.FC<CameraControllerProps> = ({
   const smoothedCamPos = useRef(new THREE.Vector3(0, 4.2, 16.5));
   const lookAhead = useRef(new THREE.Vector2(0, 0));
   const initialized = useRef(false);
+  const wide = useRef(0);
   const sensRef = useRef(sensitivity);
   sensRef.current = sensitivity;
 
@@ -165,7 +166,7 @@ export const CameraController: React.FC<CameraControllerProps> = ({
       const yawDiff = shortestAngleDelta(rt.cameraYaw, desiredYaw);
       const absDiff = Math.abs(yawDiff);
       if (absDiff > 0.08 && absDiff < 1.35) {
-        const alignStrength = rt.hoverboardActive ? 1.15 : 0.65;
+        const alignStrength = rt.flying ? 1.7 : rt.hoverboardActive ? 1.15 : 0.65;
         rt.cameraYaw += yawDiff * Math.min(1, alignStrength * dt);
       }
     }
@@ -173,10 +174,14 @@ export const CameraController: React.FC<CameraControllerProps> = ({
     // Clamp distance only inside Nire Etxea; keep full open-air view in Valley & 4 Portal Worlds
     const isOpenAir = rt.scene !== 'etxea';
     const maxAllowedDist = isOpenAir ? MAX_DIST : 6.8;
-    const hoverDistBoost = rt.hoverboardActive && isOpenAir ? 0.85 : 0;
+    const hoverDistBoost = rt.flying ? (rt.vehicle === 'herensuge' ? 5.4 : 3.2) : rt.chute ? 3 : rt.hoverboardActive && isOpenAir ? 0.85 : 0;
+    wide.current = THREE.MathUtils.damp(wide.current, hoverDistBoost, 2.4, dt);
     // A narrow screen steps back to keep the sides of a game board in view.
     const step = stage.on && camera instanceof THREE.PerspectiveCamera ? THREE.MathUtils.clamp(1.1 / camera.aspect, 1, 1.4) : 1;
-    const dist = Math.min(rt.cameraDistance + hoverDistBoost, maxAllowedDist) * step;
+    const shot = stage.on ? stage.look : null;
+    const dist = shot ? shot.d * step : Math.min(rt.cameraDistance + wide.current, maxAllowedDist + 4) * step;
+    const yaw = shot ? shot.yaw : rt.cameraYaw,
+      pitch = shot ? shot.pitch + (step > 1.2 && !shot.centre ? 0.12 : 0) : rt.cameraPitch;
 
     // Subtle velocity look-ahead so you always see more of the path ahead
     const targetLeadX = THREE.MathUtils.clamp(rt.playerVel.x * 0.075, -0.85, 0.85);
@@ -187,7 +192,7 @@ export const CameraController: React.FC<CameraControllerProps> = ({
     // Look target just above player's shoulders with smooth look-ahead
     _target.set(
       rt.playerPos.x + lookAhead.current.x,
-      rt.playerPos.y + (rt.expedition ? 2.22 : rt.hoverboardActive ? 1.72 : 1.55),
+      rt.playerPos.y + (rt.expedition ? 2.22 : rt.hoverboardActive ? 1.72 : 1.55) + (rt.flying ? 0.9 : 0),
       rt.playerPos.z + lookAhead.current.y
     );
 
@@ -197,15 +202,29 @@ export const CameraController: React.FC<CameraControllerProps> = ({
       _target.z *= stage.follow;
       _target.y += stage.lift;
     }
+    if (shot) {
+      // Leave room for the controls: at the right on a wide screen, below on a tall one.
+      const tall = camera instanceof THREE.PerspectiveCamera && camera.aspect < 1.1,
+        side = tall || shot.centre ? 0 : dist * 0.2;
+      _target.set(shot.x + Math.cos(yaw) * side, shot.y - (tall ? dist * (shot.centre ? 0.07 : 0.24) : 0), shot.z - Math.sin(yaw) * side);
+    }
     // Compute desired spherical position behind player
-    const horizDist = Math.cos(rt.cameraPitch) * dist;
-    const vertDist = Math.sin(rt.cameraPitch) * dist;
+    const horizDist = Math.cos(pitch) * dist;
+    const vertDist = Math.sin(pitch) * dist;
     _desiredPos.set(
-      _target.x + Math.sin(rt.cameraYaw) * horizDist,
+      _target.x + Math.sin(yaw) * horizDist,
       _target.y + vertDist,
-      _target.z + Math.cos(rt.cameraYaw) * horizDist
+      _target.z + Math.cos(yaw) * horizDist
     );
 
+    if (stage.on && !shot && stage.rim > 20) {
+      // On the big islands the camera stays inside the ring of trees.
+      const out = Math.hypot(_desiredPos.x, _desiredPos.z);
+      if (out > 23) {
+        _desiredPos.x *= 23 / out;
+        _desiredPos.z *= 23 / out;
+      }
+    }
     if (rt.pose) {
       const portrait = camera instanceof THREE.PerspectiveCamera && camera.aspect < 1;
       const groupShot = rt.scene === 'exterior';
@@ -272,7 +291,9 @@ export const CameraController: React.FC<CameraControllerProps> = ({
     if (camera instanceof THREE.PerspectiveCamera) {
       const baseFov = rt.hoverboardActive
         ? rt.isRunning
-          ? 63
+          ? rt.flying
+            ? 72
+            : 63
           : 58.5
         : rt.isRunning
           ? 57.5

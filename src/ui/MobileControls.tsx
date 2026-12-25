@@ -1,3 +1,4 @@
+import { vehicleById } from '../systems/vehicles';
 import React, { useEffect, useRef, useState } from 'react';
 import { Compass, Hand, Wind } from 'lucide-react';
 import { AppLanguage } from '../types/world';
@@ -33,6 +34,7 @@ export const MobileControls: React.FC<MobileControlsProps> = ({
 }) => {
   const ui = getUiCopy(language);
   const [knobOffset, setKnobOffset] = useState({ x: 0, y: 0 });
+  const flying = !!vehicleById(runtimeRef.current.vehicle).climb && hoverboardActive;
   const [sprintLocked, setSprintLocked] = useState(false);
 
   const joyTouchId = useRef<number | null>(null);
@@ -116,7 +118,7 @@ export const MobileControls: React.FC<MobileControlsProps> = ({
         onPointerMove={onJoyMove}
         onPointerUp={onJoyEnd}
         onPointerCancel={onJoyEnd}
-        className="fixed bottom-20 left-5 z-20 w-28 h-28 rounded-full border-2 border-[#fff0cf]/30 flex items-center justify-center touch-none pointer-events-auto shadow-lg"
+        className="touch-stick fixed bottom-20 left-5 z-20 w-28 h-28 rounded-full border-2 border-[#fff0cf]/30 flex items-center justify-center touch-none pointer-events-auto shadow-lg"
         style={{ backgroundColor: 'rgba(19, 31, 41, 0.62)' }}
         aria-label="Joystick"
       >
@@ -129,7 +131,7 @@ export const MobileControls: React.FC<MobileControlsProps> = ({
       {/* Bottom-right Action Buttons */}
       <div className="fixed bottom-20 right-5 z-20 flex flex-col items-end gap-2.5 pointer-events-auto">
         {/* Utility row: Camera Recenter, Emote & Hoverboard */}
-        <div className="flex items-center gap-2">
+        <div className="touch-tools flex items-center gap-2">
           <button
             type="button"
             onClick={() => {
@@ -189,7 +191,7 @@ export const MobileControls: React.FC<MobileControlsProps> = ({
           <button
             type="button"
             onClick={toggleSprint}
-            className={`px-4 h-12 rounded-full text-xs font-bold border-2 transition-colors shadow-md ${
+            className={`px-4 h-12 rounded-full text-[14px] font-bold border-2 transition-colors shadow-md ${
               sprintLocked
                 ? 'bg-amber-400 text-slate-950 border-amber-200'
                 : 'text-[#fff8df] border-[#fff0cf]/25'
@@ -198,15 +200,34 @@ export const MobileControls: React.FC<MobileControlsProps> = ({
           >
             {ui.mobileRun}
           </button>
+          {flying && (
+            <button
+              type="button"
+              data-testid="touch-down"
+              onPointerDown={() => void (runtimeRef.current.input.down = true)}
+              onPointerUp={() => void (runtimeRef.current.input.down = false)}
+              onPointerLeave={() => void (runtimeRef.current.input.down = false)}
+              onPointerCancel={() => void (runtimeRef.current.input.down = false)}
+              className="w-[60px] h-[60px] rounded-full text-[#fff8df] font-bold text-[14px] border-2 border-[#fff0cf]/30 active:scale-95 transition-transform shadow-md touch-none"
+              style={{ backgroundColor: 'rgba(19, 31, 41, 0.85)' }}
+            >
+              {language === 'eu' ? 'Jaitsi' : language === 'en' ? 'Down' : 'Bajar'}
+            </button>
+          )}
           <button
             type="button"
+            data-testid="touch-up"
             onPointerDown={() => {
               runtimeRef.current.input.jumpPressed = true;
+              runtimeRef.current.input.up = true;
             }}
-            className="w-14 h-14 rounded-full text-[#fff8df] font-bold text-xs border-2 border-[#fff0cf]/30 active:scale-95 transition-transform shadow-md"
+            onPointerUp={() => void (runtimeRef.current.input.up = false)}
+            onPointerLeave={() => void (runtimeRef.current.input.up = false)}
+            onPointerCancel={() => void (runtimeRef.current.input.up = false)}
+            className="w-[60px] h-[60px] rounded-full text-[#fff8df] font-bold text-[14px] border-2 border-[#fff0cf]/30 active:scale-95 transition-transform shadow-md touch-none"
             style={{ backgroundColor: 'rgba(19, 31, 41, 0.85)' }}
           >
-            {ui.mobileJump}
+            {flying ? (language === 'eu' ? 'Igo' : language === 'en' ? 'Up' : 'Subir') : ui.mobileJump}
           </button>
         </div>
       </div>

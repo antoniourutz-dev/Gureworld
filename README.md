@@ -64,6 +64,17 @@ Tres familias amplían los ocho grandes juegos y comparten su base:
 - **Viajes** (`games/Bidaia.tsx`, `logic/journeys.ts`): Egipto, la ciudad de las máquinas y el jardín de la vida. Se abren con dos niveles del gran juego de su mundo. Otro destino es otra entrada de datos con siete lugares, dos tandas de preguntas y tres procesos que ordenar.
 - **¿Quién lo pintó?** (`games/Artistak.tsx`, `paintings.ts`): cuadros originales que imitan la forma de trabajar de cada artista. No hay reproducciones.
 
+## El cielo, las islas del saber y Txingar (`src/sky`, `src/saber`, `src/ball`)
+
+- **Volar.** Los vehículos con `climb` en `systems/vehicles.ts` vuelan: Espacio sube, Q baja y al soltar se mantiene la altura (`sky/flight.ts`). Caer desde lo alto abre un paracaídas. La avioneta está abierta desde el principio y el dragón se gana.
+- **Plano del cielo.** `sky/plan.ts` coloca las nueve islas y los tres circuitos de aros. Lo leen las colisiones, el dibujo y las pruebas.
+- **Islas del saber.** Una por materia, con cuatro máquinas. El contenido (mandos, tres explicaciones y tres retos por máquina) está en `saber/logic/<materia>.ts` y el dibujo en `saber/scenes/<materia>.tsx`, en el mismo orden. Cada reto lleva una solución de ejemplo en `key`: las pruebas comprueban que funciona, que la máquina no empieza resuelta y que no se acierta al azar.
+- **Historia.** `sky/story.ts` tiene los ocho guardianes, sus decisiones y el final. Las dos opciones son siempre válidas y cambian el carácter de Txingar.
+- **Pelotas y globo.** En cada mundo hay una portería con pelotas-respuesta (`ball/quiz.ts`) y un globo que sube a su isla. `ball/field.ts` reserva el sitio.
+- **Progreso.** Todo se guarda en `pedagogical.sky` y se sanea en `restoreSky`.
+
+El escenario de los juegos (`grand/stage.ts`) cambia el suelo que miden las colisiones. Hay que cerrarlo antes de que el valle vuelva a montarse, porque el terreno mide su altura al crearse.
+
 ## Recreativa y premios
 
 `src/fun` tiene cuatro juegos solo para divertirse. Cada uno se abre al superar 2, 4, 7 y 10 niveles, y cada partida cuesta una ficha. Superar un nivel da dos fichas.

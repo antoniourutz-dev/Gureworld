@@ -1,6 +1,7 @@
 import { useLayoutEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as T from 'three';
+import { onField } from '../ball/field';
 import type { SceneId } from '../types/world';
 import { friends } from '../systems/Atlas';
 type Shape = 'block' | 'stone' | 'spire' | 'drum' | 'glint' | 'ring' | 'shadow';
@@ -62,6 +63,7 @@ function landscape(id: SceneId, low: boolean, count: number) {
   const leaves = green ? garden : ['#10283a', '#124244', '#1f755a', '#328362', '#43ad8b'];
   const blossom = green ? ['#ffd462', '#ff8288', '#fff5db', '#e39beb'] : ['#ffc55d', '#79ebd3', '#ffe782'];
   function bush(x: number, z: number, r: number) {
+    if (id !== 'etxea' && onField(id, x, z, 0.6)) return;
     shade(x, z, r * 3.1);
     for (let j = 0; j < 6; j++) {
       const a = (j * TAU) / 6;
@@ -193,7 +195,7 @@ function landscape(id: SceneId, low: boolean, count: number) {
         r = 17 + random() * 4,
         x = Math.sin(a) * r,
         z = Math.cos(a) * r;
-      if (Math.abs(x) < 4 && z > 0) continue;
+      if ((Math.abs(x) < 4 && z > 0) || onField(id, x, z, 1.4)) continue;
       const h = 4 + random() * 6;
       if (j % 2) pine(x, z, h);
       else {
@@ -403,6 +405,8 @@ const mound = (detail: number) => {
 const lump = mound(5);
 /** The same shape with fewer faces, for crowns and flower beds on modest devices. */
 export const softLump = mound(3);
+/** The same lump with a quarter of the triangles, for devices that need them. */
+export const lightLump = mound(1);
 function Layer({ shape, items, shadow }: { shape: Shape; items: Part[]; shadow: T.Texture }) {
   const ref = useRef<T.InstancedMesh>(null);
   useLayoutEffect(() => {

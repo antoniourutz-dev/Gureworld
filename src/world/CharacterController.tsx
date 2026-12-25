@@ -14,7 +14,10 @@ import { animate, type Act } from '../figure/rig';
 import { HeroBody, useHeroMats, useHeroRig } from './HeroBody';
 import { vehicleById } from '../systems/vehicles';
 import { onTrail } from './villagePlan';
+import { Flyers } from './Flyers';
+import { type DragonTone } from '../figure/Dragon';
 import { VehicleModels } from './VehicleModels';
+import { airSpeed, chuteAt, chuteFall, climbRate } from '../sky/flight';
 import { stage, stageY } from '../grand/stage';
 import { WorldRuntimeState } from './RuntimeBridge';
 
@@ -33,6 +36,7 @@ interface CharacterControllerProps {
   runtimeRef: React.MutableRefObject<WorldRuntimeState>;
   contactShadowTex: THREE.CanvasTexture;
   avatar: AvatarCustomization;
+  dragonTone: DragonTone;
 }
 
 const _moveDir = new THREE.Vector3();
@@ -59,11 +63,13 @@ export const CharacterController: React.FC<CharacterControllerProps> = ({
   runtimeRef,
   contactShadowTex,
   avatar,
+  dragonTone,
 }) => {
   const rootRef = useRef<THREE.Group>(null);
   const rig = useHeroRig();
   const liftRef = useRef<THREE.Group>(null);
   const idleFor = useRef(0);
+  const leanRef = useRef({ x: 0, z: 0 });
   const shadowRef = useRef<THREE.Mesh>(null);
   const dustRef = useRef<THREE.Group>(null);
   const hoverboardRef = useRef<THREE.Group>(null);
@@ -135,6 +141,11 @@ export const CharacterController: React.FC<CharacterControllerProps> = ({
     const ridingBoard = rt.hoverboardActive && rt.scene !== 'etxea';
     const ride = vehicleById(rt.scene === 'exterior' ? rt.vehicle : 'patinete');
     const seated = ridingBoard && ride.id !== 'patinete';
+    const flyer = ridingBoard && ride.climb ? { cruise: ride.cruise, boost: ride.boost, climb: ride.climb } : null;
+    const below = groundHeightAt(rt.playerPos.x, rt.playerPos.z, rt.scene, rt.playerPos.y);
+    const over = Math.max(0, rt.playerPos.y - below);
+    if (!flyer) rt.flying = false;
+    const ask = { lift: rt.controlsLocked ? 0 : (input.up ? 1 : 0) - (input.down ? 1 : 0), fast: input.sprint, over, y: rt.playerPos.y };
     // The small worlds are 40 m across, so vehicles hold back there.
     const pace3 = rt.scene === 'exterior' ? (onTrail(rt.playerPos.x, rt.playerPos.z) ? 1.18 : 1) : 0.8;
 
@@ -153,7 +164,9 @@ export const CharacterController: React.FC<CharacterControllerProps> = ({
 
     const inputMag = Math.min(1, Math.hypot(moveX, moveZ));
     const wantsRun = !rt.controlsLocked && input.sprint && inputMag > 0.2;
-    const baseSpeed = ridingBoard
+    const baseSpeed = flyer
+      ? airSpeed(flyer, ask)
+      : ridingBoard
       ? wantsRun
         ? ride.boost * pace3
         : ride.cruise * pace3
@@ -203,7 +216,15 @@ export const CharacterController: React.FC<CharacterControllerProps> = ({
       coyoteTimer.current = Math.max(0, coyoteTimer.current - dt);
     }
 
-    if (jumpBuffer.current > 0 && coyoteTimer.current > 0) {
+    if (flyer) {
+      // Space climbs, Q dives, and letting go keeps the height.
+      if (rt.isGrounded && ask.lift > 0) {
+        rt.isGrounded = false;
+        rt.hasMovedOrJumped = true;
+        AudioManager.playJump();
+      }
+      jumpBuffer.current = 0;
+    } else if (jumpBuffer.current > 0 && coyoteTimer.current > 0) {
       rt.playerVel.y = ridingBoard ? ride.jump : JUMP_VELOCITY;
       rt.isGrounded = false;
       rt.hasMovedOrJumped = true;
@@ -236,7 +257,11 @@ export const CharacterController: React.FC<CharacterControllerProps> = ({
       airJumpsLeft.current = 1;
     }
 
-    rt.playerVel.y += GRAVITY * dt;
+    if (flyer && !rt.isGrounded) rt.playerVel.y = THREE.MathUtils.damp(rt.playerVel.y, climbRate(flyer, ask), 3.4, dt);
+    else rt.playerVel.y += GRAVITY * dt;
+    // Stepping off high up opens a parachute.
+    rt.chute = !ridingBoard && !stage.on && rt.scene === 'exterior' && !rt.isGrounded && over > (rt.chute ? 1.2 : chuteAt) && rt.playerVel.y < 0.5;
+    if (rt.chute) rt.playerVel.y = Math.max(rt.playerVel.y, -chuteFall);
 
     const nextX = rt.playerPos.x + rt.playerVel.x * dt;
     const nextZ = rt.playerPos.z + rt.playerVel.z * dt;
@@ -285,6 +310,7 @@ export const CharacterController: React.FC<CharacterControllerProps> = ({
     } else {
       rt.isGrounded = false;
     }
+    rt.flying = !!flyer && !rt.isGrounded;
     wasGrounded.current = rt.isGrounded;
 
     // Exterior interactive physics toys: Bounce Pads & Musical Stepping Stones!
@@ -384,6 +410,11 @@ export const CharacterController: React.FC<CharacterControllerProps> = ({
     if (rootRef.current) {
       rootRef.current.position.copy(rt.playerPos);
       rootRef.current.rotation.y = rt.playerYaw;
+      // The rider leans with whatever is flying.
+      const tilt = rt.flying ? 1 : 0;
+      leanRef.current.x = THREE.MathUtils.damp(leanRef.current.x, tilt * THREE.MathUtils.clamp(-rt.playerVel.y * 0.04, -0.5, 0.5), 5, dt);
+      leanRef.current.z = THREE.MathUtils.damp(leanRef.current.z, tilt * -turnBank.current * 0.62, 5, dt);
+      if (liftRef.current) liftRef.current.rotation.z = leanRef.current.z * 0.9;
     }
 
     // Body language. What the hands do depends on what is happening.
@@ -411,7 +442,7 @@ export const CharacterController: React.FC<CharacterControllerProps> = ({
     rt.lookAt = null;
     const steps = animate(
       rig,
-      { speed, grounded: rt.isGrounded, vy: rt.playerVel.y, turn: turnBank.current, land: landingSquash.current, push: brake.current, act, lookY, lookX, vx: rt.playerVel.x, vz: rt.playerVel.z, yaw: rt.playerYaw, ride: ridingBoard ? ride.id : null },
+      { speed, grounded: rt.isGrounded || rt.flying, vy: rt.playerVel.y, turn: turnBank.current, land: landingSquash.current, push: brake.current, act, lookY, lookX, vx: rt.playerVel.x, vz: rt.playerVel.z, yaw: rt.playerYaw, ride: ridingBoard ? ride.id : null },
       dt,
       t,
     );
@@ -419,7 +450,7 @@ export const CharacterController: React.FC<CharacterControllerProps> = ({
     if (seated) stridePhase.current += speed * dt * 0.8;
     if (liftRef.current) {
       const canter = ride.id === 'pottoka' ? Math.abs(Math.sin(stridePhase.current * 1.19)) * 0.13 * Math.min(1, speed / 6) : 0;
-      liftRef.current.position.y = seated ? (ride.seat + canter) / (avatar.height ?? 1) + (1 / (avatar.height ?? 1) - 1) * 0.72 : ridingBoard ? 0.34 + Math.sin(t * 5.2) * 0.05 : 0;
+      liftRef.current.position.y = seated ? (ride.seat + canter + (rt.flying ? Math.sin(t * 1.7) * 0.03 : 0)) / (avatar.height ?? 1) + (1 / (avatar.height ?? 1) - 1) * 0.72 : ridingBoard ? 0.34 + Math.sin(t * 5.2) * 0.05 : 0;
       liftRef.current.rotation.y = airSpinTimer.current > 0 ? (1 - airSpinTimer.current / 0.38) * Math.PI * 2 : 0;
     }
 
@@ -551,6 +582,7 @@ export const CharacterController: React.FC<CharacterControllerProps> = ({
         <meshBasicMaterial map={contactShadowTex} transparent depthWrite={false} opacity={0.7} />
       </mesh>
 
+      <Flyers rt={runtimeRef} color={avatar.jacketColor} trim={avatar.scarfColor} tone={dragonTone} />
       <VehicleModels rt={runtimeRef} color={avatar.jacketColor} trim={avatar.scarfColor} />
       {/* Eco-Patinete Volador (3D Hoverboard from Zientzia Gunea) */}
       <group ref={hoverboardRef} visible={false} name="eco-patinete-hoverboard">

@@ -1,6 +1,7 @@
+import { scales } from '../sky/progress';
 import type { AppLanguage, SavedGameState } from '../types/world';
 
-export type VehicleId = 'patinete' | 'bici' | 'pottoka' | 'kotxe';
+export type VehicleId = 'patinete' | 'bici' | 'pottoka' | 'kotxe' | 'hegazkina' | 'herensuge';
 export interface Vehicle {
   id: VehicleId;
   name: Record<AppLanguage, string>;
@@ -10,7 +11,9 @@ export interface Vehicle {
   jump: number;
   /** How far the rider sits above the ground. */
   seat: number;
-  need?: { count: number; kind: 'stars' | 'worlds' };
+  /** Metres per second of climb. Only the ones that fly have it. */
+  climb?: number;
+  need?: { count: number; kind: 'stars' | 'worlds' | 'scales' };
 }
 
 export const vehicles: Vehicle[] = [
@@ -34,11 +37,23 @@ export const vehicles: Vehicle[] = [
     seat: -0.02,
     need: { count: 3, kind: 'worlds' },
   },
+  { id: 'hegazkina', name: { es: 'Avioneta', eu: 'Hegazkintxoa', en: 'Little plane' }, cruise: 21, boost: 32, jump: 7, seat: 0.3, climb: 9 },
+  {
+    id: 'herensuge',
+    name: { es: 'Dragón', eu: 'Herensugea', en: 'Dragon' },
+    cruise: 24,
+    boost: 38,
+    jump: 9,
+    seat: 1.06,
+    climb: 13,
+    need: { count: 8, kind: 'scales' },
+  },
 ];
+/** Vehicles that fly need open sky, so inside the worlds the hoverboard takes over. */
 export const vehicleById = (id?: string) => vehicles.find((v) => v.id === id) ?? vehicles[0];
 
 export function vehicleProgress(v: Vehicle, state: SavedGameState) {
   if (!v.need) return { open: true, have: 0 };
-  const have = v.need.kind === 'stars' ? state.narrative.collectedStars.length : state.narrative.visitedWorlds.length;
+  const have = v.need.kind === 'stars' ? state.narrative.collectedStars.length : v.need.kind === 'worlds' ? state.narrative.visitedWorlds.length : state.pedagogical.sky.dragon.crowned ? v.need.count : Math.min(v.need.count - 1, scales(state.pedagogical.sky));
   return { open: have >= v.need.count, have };
 }

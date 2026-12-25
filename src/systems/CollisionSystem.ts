@@ -1,3 +1,4 @@
+import { isleGround, isleWalls } from '../sky/plan';
 import { stage, stageGround, stageWalls } from '../grand/stage';
 import { footprints, home, landmarkSpots, park, valley, placeIds, propSpots, sonora, square } from '../world/villagePlan';
 import * as THREE from 'three';
@@ -316,6 +317,9 @@ export function groundHeightAt(
     baseHeight = hill + riverDip;
   }
 
+  // Islands of the sky, for whoever is up there
+  if (typeof currentY === 'number' && currentY > 20) baseHeight = Math.max(baseHeight, isleGround(x, z, currentY));
+
   // Check elevated parkour sky-platforms when player is at or above platform top
   if (typeof currentY === 'number') {
     for (let i = 0; i < PARKOUR_PLATFORMS.length; i++) {
@@ -518,7 +522,8 @@ export class CollisionSystem {
     }
 
     if (scene === 'exterior') {
-      if (!isOnBridge(rx, rz)) {
+      if (y > 20) ({ x: rx, z: rz } = isleWalls(rx, rz, y, radius));
+      if (y < 1.6 && !isOnBridge(rx, rz)) {
         const rcx = riverCenterX(rz);
         const dx = rx - rcx;
         const riverHalfW = 4.1 + radius;
@@ -606,7 +611,7 @@ export class CollisionSystem {
       }
     }
 
-    const groundY = groundHeightAt(out.x, out.z, scene) + 0.55;
+    const groundY = groundHeightAt(out.x, out.z, scene, target.y) + 0.55;
     if (out.y < groundY) {
       out.y = groundY;
     }

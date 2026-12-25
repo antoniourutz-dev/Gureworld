@@ -54,7 +54,7 @@ export interface Motion {
   vx: number;
   vz: number;
   yaw: number;
-  ride?: 'patinete' | 'bici' | 'pottoka' | 'kotxe' | null;
+  ride?: 'patinete' | 'bici' | 'pottoka' | 'kotxe' | 'hegazkina' | 'herensuge' | null;
   /** Offsets each person so a crowd never moves in step. */
   seed?: number;
 }
@@ -138,7 +138,7 @@ export function animate(rig: Rig, k: Motion, raw: number, t: number) {
     if (seated) {
       const turnPedal = m.phase * 1.25 + (s > 0 ? Math.PI : 0);
       if (k.ride === 'bici') pose(side, -0.98 + Math.sin(turnPedal) * 0.38, 1.08 + Math.cos(turnPedal) * 0.42, -0.1, s * 0.05);
-      else if (k.ride === 'pottoka') pose(side, -0.78, 0.98, -0.1, s * 0.62);
+      else if (k.ride === 'pottoka' || k.ride === 'herensuge') pose(side, -0.78, 0.98, -0.1, s * 0.62);
       else pose(side, -1.42, 0.62, 0.2, s * 0.08);
     } else if (riding) pose(side, s < 0 ? -0.32 : 0.16, 0.42, -0.1, s * 0.12);
     else {

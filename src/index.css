@@ -595,6 +595,57 @@ button:not(:disabled) { cursor: pointer; }
   min-height: 40px;
 }
 
+@media (max-width: 640px) {
+  .vehicle-picker {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    width: min(94vw, 360px);
+  }
+  .vehicle-picker button {
+    width: auto;
+  }
+}
+@media (max-height: 540px) and (orientation: landscape) {
+  .touch-stick {
+    left: 12px;
+    bottom: 10px;
+    width: 100px;
+    height: 100px;
+  }
+  .touch-tools {
+    position: absolute;
+    right: 70px;
+    bottom: 80px;
+  }
+  .city-tracker {
+    top: 8px;
+    left: 8px;
+    max-width: 262px;
+    zoom: 0.86;
+  }
+  .world-guide-next,
+  .world-guide-trip {
+    min-height: 38px;
+    padding-block: 3px;
+  }
+  .world-guide-trip small {
+    display: none;
+  }
+  .vehicle-picker {
+    flex-wrap: nowrap;
+    gap: 5px;
+    padding: 7px;
+    margin-bottom: 6px;
+  }
+  .vehicle-picker button {
+    width: 84px;
+    min-height: 66px;
+    padding: 5px 3px;
+  }
+  .vehicle-picker strong {
+    font-size: 13px;
+  }
+}
 /* Phones held sideways: keep the panel clear of the bottom bar. */
 @media (max-height: 460px) {
   /* The machines are in sight there. */

@@ -145,7 +145,9 @@ export interface InteractableTarget {
     | 'lantern'
     | 'story'
     | 'arcade_game'
-    | 'postal_studio';
+    | 'postal_studio'
+    | 'saber'
+    | 'nest';
   label: string;
   sublabel?: string;
   position: [number, number, number];
@@ -215,7 +217,7 @@ export interface NarrativeProgress {
   /** Chosen in the character picker. Missing until the player has picked. */
   heroId?: HeroId;
   playerName?: string;
-  vehicle?: 'patinete' | 'bici' | 'pottoka' | 'kotxe';
+  vehicle?: import('../systems/vehicles').VehicleId;
   /** Trails already completed on this day. */
   trailDay?: { dateKey: string; ids: string[] };
   scene: SceneId;
@@ -256,6 +258,7 @@ export interface NarrativeProgress {
 
 export interface PedagogicalProgress {
   grand: import('../grand/progress').Grand;
+  sky: import('../sky/progress').Sky;
   voyage: import('../voyage/progress').Voyage;
   labs: import('../labs/progress').LabBook;
   beacon: import('../beacon/progress').Beacon;
@@ -325,6 +328,9 @@ export interface PlayerInputState {
   right: boolean;
   sprint: boolean;
   jumpPressed: boolean;
+  /** Held keys that make a flying vehicle climb or dive. */
+  up: boolean;
+  down: boolean;
   joystickX: number;
   joystickY: number;
   cameraDeltaYaw: number;

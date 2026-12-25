@@ -15,16 +15,18 @@ export interface Stage {
   follow: number;
   /** How far above the player to look. Higher moves the board down, clear of the question panel. */
   lift: number;
+  /** A fixed shot: what to look at, from how far and from which side. */
+  look: { x: number; y: number; z: number; d: number; yaw: number; pitch: number; centre?: boolean } | null;
   /** Counts falls, so a game can react to one. */
   falls: number;
 }
-export const stage: Stage = { on: false, rim: 12, solid: null, posts: [], spawn: [0, 4], follow: 0.68, lift: 1.2, falls: 0 };
+export const stage: Stage = { on: false, rim: 12, solid: null, posts: [], spawn: [0, 4], follow: 0.68, lift: 1.2, look: null, falls: 0 };
 
 export function openStage(patch: Partial<Stage> = {}) {
-  Object.assign(stage, { on: true, rim: 12, solid: null, posts: [], spawn: [0, 4], follow: 0.68, lift: 1.2 }, patch);
+  Object.assign(stage, { on: true, rim: 12, solid: null, posts: [], spawn: [0, 4], follow: 0.68, lift: 1.2, look: null }, patch);
 }
 export function closeStage() {
-  Object.assign(stage, { on: false, solid: null, posts: [] });
+  Object.assign(stage, { on: false, solid: null, posts: [], look: null });
 }
 /** Someone already falling past the edge does not pop back up onto it. */
 export const stageGround = (x: number, z: number, y = stageY) =>

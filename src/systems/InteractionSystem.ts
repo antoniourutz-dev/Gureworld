@@ -1,3 +1,7 @@
+import { fieldOf } from '../ball/field';
+import { isleDoor, isles, skyIds, type SkyId } from '../sky/plan';
+import { isleNames } from '../sky/names';
+import { translator } from '../valley/puzzles';
 import { titles as grandTitles } from '../grand/titles';
 import { festivalName, storyFor } from '../valley/stories';
 import { subjects } from '../valley/learning';
@@ -317,7 +321,7 @@ const STATIC_INTERACTABLES: InteractableTarget[] = [
     label: 'Leer Acertijo Musical',
     sublabel: 'Plaza Sonora · Melodía secreta de 4 piedras',
     position: [sonora.x + 3.4, 0, -2.6],
-    radius: 3.1,
+    radius: 4.4,
     payload: 'plaza_sonora_clue',
   },
   ...TREASURE_CHESTS.map<InteractableTarget>((chest) => ({
@@ -327,7 +331,7 @@ const STATIC_INTERACTABLES: InteractableTarget[] = [
     label: `Abrir ${chest.label.es}`,
     sublabel: `Cofre del tesoro · +${chest.coins} monedas · +${chest.xp} XP`,
     position: chest.position,
-    radius: 3.1,
+    radius: 4.4,
     payload: chest.id,
   })),
 
@@ -750,6 +754,26 @@ const STATIC_INTERACTABLES: InteractableTarget[] = [
     radius: 2.7,
     payload: id,
   })),
+  ...skyIds.map<InteractableTarget>((id) => ({
+    id: 'balloon_' + id,
+    scene: id,
+    type: 'saber',
+    label: isleNames[id].es,
+    sublabel: 'Máquinas para entenderlo todo',
+    position: fieldOf(id).balloon,
+    radius: 4.4,
+    payload: id,
+  })),
+  ...isles.map<InteractableTarget>((i) => ({
+    id: 'isle_' + i.id,
+    scene: 'exterior',
+    type: i.id === 'habia' ? 'nest' : 'saber',
+    label: isleNames[i.id].es,
+    sublabel: i.id === 'habia' ? 'El nido del dragón' : 'Máquinas para entenderlo todo',
+    position: isleDoor(i),
+    radius: 3.6,
+    payload: i.id,
+  })),
   ...WORLD_NPCS.map<InteractableTarget>((npc) => ({
     id: `talk_${npc.id}`,
     scene: npc.scene,
@@ -1033,6 +1057,12 @@ export function localizeInteractable(
       sublabel: role,
     };
   }
+  if (target.type === 'saber' || target.type === 'nest')
+    return {
+      ...target,
+      label: isleNames[target.payload as SkyId | 'habia'][lang],
+      sublabel: target.type === 'nest' ? translator(lang)('El nido del dragón', 'Herensugearen habia', 'The dragon’s nest') : translator(lang)('Máquinas para entenderlo todo', 'Dena ulertzeko makinak', 'Machines to understand it all'),
+    };
   if (lang === 'es') return target;
   if (target.type === 'workbench') {
     return {
@@ -1087,7 +1117,8 @@ export class InteractionSystem {
     playerX: number,
     playerZ: number,
     kimuPosition: { x: number; y: number; z: number },
-    npcPositions?: Record<string, { x: number; y: number; z: number }>
+    npcPositions?: Record<string, { x: number; y: number; z: number }>,
+    playerY = 0
   ): InteractableTarget | null {
     let best: InteractableTarget | null = null;
     let bestDistSq = Infinity;
@@ -1104,6 +1135,7 @@ export class InteractionSystem {
         ty = live.y;
         tz = live.z;
       }
+      if (Math.abs(playerY - ty) > 9) continue;
       const dx = playerX - tx;
       const dz = playerZ - tz;
       const distSq = dx * dx + dz * dz;

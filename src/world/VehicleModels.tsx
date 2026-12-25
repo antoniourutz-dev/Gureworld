@@ -37,7 +37,7 @@ export function VehicleModels({ rt, color, trim }: { rt: RefObject<WorldRuntimeS
     const dt = Math.min(raw, 0.05),
       t = clock.elapsedTime;
     const kind = r.scene === 'exterior' ? r.vehicle : 'patinete';
-    root.current.visible = r.hoverboardActive && kind !== 'patinete';
+    root.current.visible = r.hoverboardActive && kind !== 'patinete' && kind !== 'hegazkina' && kind !== 'herensuge';
     bike.current!.visible = kind === 'bici';
     pony.current!.visible = kind === 'pottoka';
     car.current!.visible = kind === 'kotxe';

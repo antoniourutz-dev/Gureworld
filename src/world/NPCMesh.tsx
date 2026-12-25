@@ -44,15 +44,17 @@ export interface NeighbourProps {
   height?: number;
   scarf?: boolean;
   floor?: number;
+  /** Height of the ground they stand on. */
+  base?: number;
   children?: React.ReactNode;
 }
 /** A person with a body, a routine and manners. */
-export function Neighbour({ id, look, person, runtimeRef, shadow, height = 1.06, scarf = true, floor = 0.03, children }: NeighbourProps) {
+export function Neighbour({ id, look, person, runtimeRef, shadow, height = 1.06, scarf = true, floor = 0.03, base = 0, children }: NeighbourProps) {
   const mats = useHeroMats(look);
   const rig = useHeroRig();
   const root = useRef<THREE.Group>(null);
   const mind = useMemo(() => newMind(person), [person]);
-  const eye = useMemo(() => ({ x: 0, y: 1.62 * height, z: 0, d: 0 }), [height]);
+  const eye = useMemo(() => ({ x: 0, y: base + 1.62 * height, z: 0, d: 0 }), [height, base]);
   const [words, setWords] = useState('');
   const mood = useRef(mind.mood);
   const skip = useRef(0);

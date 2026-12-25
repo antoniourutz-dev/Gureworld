@@ -1,3 +1,5 @@
+import { skyIds } from '../src/sky/plan';
+import { crown, decide } from '../src/sky/progress';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { chooseHero, cleanName, heroes, nameLimit } from '../src/systems/heroes';
@@ -45,11 +47,15 @@ test('names accept accents and refuse markup or broken saves', () => {
   assert.equal(s.narrative.playerName, undefined);
 });
 
-test('two vehicles are ready from the start and two are earned by exploring', () => {
+test('three vehicles are ready from the start and three are earned by exploring', () => {
   const s = createInitialGameState();
   const open = () => vehicles.filter((v) => vehicleProgress(v, s).open).map((v) => v.id);
-  assert.deepEqual(open(), ['patinete', 'bici']);
+  assert.deepEqual(open(), ['patinete', 'bici', 'hegazkina']);
   s.narrative.collectedStars = ['a', 'b', 'c'];
   s.narrative.visitedWorlds = ['ku', 'arte', 'english'];
-  assert.equal(open().length, 4);
+  assert.equal(open().length, 5);
+  for (const id of skyIds) s.pedagogical = decide(s.pedagogical, id, 1);
+  assert.equal(open().length, 5, 'eight scales are not enough: the dragon has to grow');
+  s.pedagogical = crown(s.pedagogical);
+  assert.equal(open().length, 6);
 });

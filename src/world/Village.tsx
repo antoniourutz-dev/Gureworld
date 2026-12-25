@@ -4,7 +4,7 @@ import * as T from 'three';
 import type { WorldRuntimeState } from './RuntimeBridge';
 import { concert, beatMs } from '../systems/WaterSong';
 import { houses, lamps, trees } from './villagePlan';
-import { softLump } from './LivingWorld';
+import { lightLump, softLump } from './LivingWorld';
 import type { GraphicsQuality, SkyPreset } from '../types/world';
 
 type Part = { matrix: T.Matrix4; color: string };
@@ -231,7 +231,10 @@ function Batch({
   shadow,
   evening,
   festival,
+  light,
 }: {
+  /** Fewer triangles. */
+  light: boolean;
   kind: Shape;
   parts: Part[];
   shadow: T.Texture;
@@ -265,15 +268,15 @@ function Batch({
         return new T.CylinderGeometry(1, 1, 1, 14);
       case 'leaves':
       case 'garden':
-        return softLump.clone();
+        return (light ? lightLump : softLump).clone();
       case 'blooms':
-        return new T.SphereGeometry(1, 9, 7);
+        return light ? new T.SphereGeometry(1, 6, 4) : new T.SphereGeometry(1, 9, 7);
       case 'shade':
         return new T.PlaneGeometry().rotateX(-PI / 2);
       default:
         return new T.BoxGeometry();
     }
-  }, [kind]);
+  }, [kind, light]);
   useLayoutEffect(() => () => geom.dispose(), [geom]);
   return (
     <instancedMesh
@@ -319,6 +322,7 @@ export function Village({
           <Batch
             key={k}
             kind={k}
+            light={!leafy}
             parts={parts[k]}
             shadow={shadow}
             evening={sky === 'night' || sky === 'sunset'}

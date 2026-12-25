@@ -1,3 +1,11 @@
+import { closeStage, stage } from '../grand/stage';
+import { tones } from '../figure/Dragon';
+import { Balloon } from '../ball/Balloon';
+import { BallGame } from '../ball/BallGame';
+import { insideOf, skyIds, type Course, type InsideId, type SkyId } from '../sky/plan';
+import type { Sky } from '../sky/progress';
+import { traitOf } from '../sky/story';
+import { Follower, SkyIsles } from '../sky/SkyIsles';
 import type { GrandId } from '../grand/progress';
 import { Growth } from './Growth';
 import type { Voyage } from '../voyage/progress';
@@ -41,6 +49,7 @@ import { LivingWorld } from './LivingWorld';
 import { TrailScene } from './TrailScene';
 import { WorldRuntimeState } from './RuntimeBridge';
 
+const SaberScene = React.lazy(() => import('../saber/SaberScene').then((m) => ({ default: m.SaberScene })));
 const GrandScene = React.lazy(() => import('../grand/GrandScene').then((m) => ({ default: m.GrandScene })));
 const PostScene = React.lazy(() => import('../grand/PostScene').then((m) => ({ default: m.PostScene })));
 const PostFX = React.lazy(() => import('./PostFX').then((m) => ({ default: m.PostFX })));
@@ -58,7 +67,10 @@ const ThemedWorldsScene = React.lazy(() =>
   import('./ThemedWorldsScene').then((m) => ({ default: m.ThemedWorldsScene })),
 );
 interface WorldEngineProps {
-  grand: GrandId | 'post' | null;
+  grand: GrandId | 'post' | InsideId | null;
+  sky: Sky;
+  onCourse: (c: Course, seconds: number) => void;
+  onBall: () => void;
   trailsDone: string[];
   onTrail: (id: string) => void;
   paused: boolean;
@@ -203,7 +215,10 @@ const EnvironmentAndLightingRig: React.FC<{
 
 const SceneContents: React.FC<{
   lush: 0 | 1 | 2;
-  grand: GrandId | 'post' | null;
+  grand: GrandId | 'post' | InsideId | null;
+  sky: Sky;
+  onCourse: (c: Course, seconds: number) => void;
+  onBall: () => void;
   trailsDone: string[];
   onTrail: (id: string) => void;
   sceneId: SceneId;
@@ -291,10 +306,14 @@ const SceneContents: React.FC<{
   onMelodySolved,
   onPortalEnter,
   onPortalReturn,
+  sky,
+  onCourse,
+  onBall,
   onBiomeToySolved,
   onBiomeToyToast,
 }) => {
   const { gl } = useThree();
+  const dragonTone = tones[traitOf(sky)];
   const textures = useMemo(() => {
     const maxAniso = isSoftwareGl ? 1 : gl.capabilities.getMaxAnisotropy();
     return createProceduralTextureSet(maxAniso);
@@ -306,16 +325,23 @@ const SceneContents: React.FC<{
     };
   }, [textures]);
 
+  const inside = insideOf(grand);
+  // The valley measures its ground while it mounts, so the platform has to be gone by then.
+  if (stage.on && (!grand || grand === 'post')) closeStage();
   // A big game takes the whole stage: the island and its triggers rest until it closes.
   if (grand && grand !== 'post')
     return (
       <>
-        <CharacterController runtimeRef={runtimeRef} contactShadowTex={textures.contactShadow} avatar={avatar} />
+        <CharacterController runtimeRef={runtimeRef} contactShadowTex={textures.contactShadow} avatar={avatar} dragonTone={dragonTone} />
         <CameraController runtimeRef={runtimeRef} sensitivity={cameraSensitivity} />
         <KimuCompanion runtimeRef={runtimeRef} crystals={crystals} />
         <JuiceFX3D runtimeRef={runtimeRef} />
         <React.Suspense fallback={null}>
-          <GrandScene id={grand} rt={runtimeRef} lang={language} shadows={!isSoftwareGl && graphicsQuality !== 'low'} />
+          {inside ? (
+            <SaberScene id={inside} rt={runtimeRef} lang={language} sky={sky} low={isSoftwareGl || graphicsQuality === 'low'} />
+          ) : (
+            <GrandScene id={grand as GrandId} rt={runtimeRef} lang={language} shadows={!isSoftwareGl && graphicsQuality !== 'low'} />
+          )}
         </React.Suspense>
       </>
     );
@@ -338,6 +364,7 @@ const SceneContents: React.FC<{
         runtimeRef={runtimeRef}
         contactShadowTex={textures.contactShadow}
         avatar={avatar}
+        dragonTone={dragonTone}
       />
       <CameraController runtimeRef={runtimeRef} sensitivity={cameraSensitivity} />
       <KimuCompanion runtimeRef={runtimeRef} crystals={crystals} />
@@ -387,6 +414,15 @@ const SceneContents: React.FC<{
           onClickInteractable={onClickInteractable}
         />
       )}
+
+      <Follower rt={runtimeRef} sky={sky} />
+      {!run && (skyIds as readonly string[]).includes(sceneId) && (
+        <React.Fragment key={'play-' + sceneId}>
+          <Balloon id={sceneId as SkyId} lang={language} />
+          <BallGame id={sceneId as SkyId} rt={runtimeRef} lang={language} scored={sky.goals[sceneId as SkyId] ?? 0} onGoal={onBall} />
+        </React.Fragment>
+      )}
+      {sceneId === 'exterior' && grand !== 'post' && <SkyIsles rt={runtimeRef} sky={sky} lang={language} low={isSoftwareGl || graphicsQuality === 'low'} finish={onCourse} />}
 
       <React.Suspense fallback={null}>
         {sceneId === 'exterior' ? (
@@ -456,6 +492,9 @@ const SceneContents: React.FC<{
 };
 
 export const WorldEngine: React.FC<WorldEngineProps> = ({
+  sky,
+  onCourse,
+  onBall,
   grand,
   trailsDone,
   onTrail,
@@ -536,6 +575,7 @@ export const WorldEngine: React.FC<WorldEngineProps> = ({
       input.right = false;
       input.sprint = false;
       input.jumpPressed = false;
+      input.up = input.down = false;
     };
 
     const blurFocusedButton = () => {
@@ -612,9 +652,12 @@ export const WorldEngine: React.FC<WorldEngineProps> = ({
       } else if (code === 'Space' || key === ' ') {
         e.preventDefault();
         blurFocusedButton();
+        input.up = true;
         if (!e.repeat) {
           input.jumpPressed = true;
         }
+      } else if (code === 'KeyQ' || key === 'q') {
+        input.down = true;
       } else if (code === 'KeyR' || key === 'r') {
         if (!e.repeat) {
           blurFocusedButton();
@@ -653,6 +696,10 @@ export const WorldEngine: React.FC<WorldEngineProps> = ({
         input.right = false;
       } else if (code === 'ShiftLeft' || code === 'ShiftRight' || key === 'shift') {
         input.sprint = false;
+      } else if (code === 'Space' || key === ' ') {
+        input.up = false;
+      } else if (code === 'KeyQ' || key === 'q') {
+        input.down = false;
       }
     };
 
@@ -747,6 +794,9 @@ export const WorldEngine: React.FC<WorldEngineProps> = ({
         <SceneContents
           lush={lush}
           grand={grand}
+          sky={sky}
+          onCourse={onCourse}
+          onBall={onBall}
           trailsDone={trailsDone}
           onTrail={onTrail}
           sceneId={sceneId}

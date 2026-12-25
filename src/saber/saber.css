@@ -1,0 +1,92 @@
+.saber { position: absolute; inset: 0; z-index: 40; pointer-events: none; font-family: Nunito, system-ui, sans-serif; color: #17324b; }
+.saber button, .saber-panel, .saber-talk { pointer-events: auto; }
+.saber button:focus-visible, .saber input:focus-visible { outline: 4px solid #2f9fd6; outline-offset: 2px; }
+.saber-top { position: absolute; inset: max(12px, env(safe-area-inset-top)) auto auto 12px; display: flex; align-items: center; gap: 12px; color: #fffaf0; }
+.saber-round { display: grid; place-items: center; flex: none; width: 48px; height: 48px; border-radius: 50%; background: #10283dea; color: #fff; border: 2px solid #ffffff38; }
+.saber-name { padding: 8px 18px 9px; border-radius: 22px; background: #10283de6; font: 700 20px/1.1 Fredoka, Nunito, sans-serif; }
+.saber-dots { display: flex; gap: 5px; margin-top: 6px; }
+.saber-dots i { width: 14px; height: 7px; border-radius: 4px; background: #ffffff2e; }
+.saber-dots i:nth-child(3n):not(:last-child) { margin-right: 6px; }
+.saber-dots .on { background: #ffd23e; }
+.saber-act { position: absolute; left: 50%; bottom: 30px; translate: -50% 0; display: flex; align-items: center; gap: 11px; min-height: 56px; padding: 0 24px; border-radius: 28px; font: 700 19px/1.1 Fredoka, Nunito, sans-serif; color: #45270d; background: linear-gradient(#ffe676, #ffb21a); box-shadow: 0 4px #8a4d12; max-width: 92vw; }
+.saber-act kbd { padding: 3px 9px; border-radius: 8px; background: #fffaf0; font: 800 14px/1.3 Nunito, sans-serif; }
+.saber-tip { position: absolute; left: 50%; bottom: 32px; translate: -50% 0; padding: 10px 20px; border-radius: 20px; background: #10283de0; color: #fffaf0; font-weight: 700; font-size: 16px; text-align: center; max-width: 88vw; }
+.saber-panel { position: absolute; right: 14px; top: 50%; translate: 0 -50%; display: grid; gap: 14px; width: min(404px, 40vw); max-height: calc(100dvh - 28px); overflow: auto; padding: 20px; border-radius: 28px; background: #fffaf0; box-shadow: 0 14px 46px #06141f66; scrollbar-width: thin; }
+.saber-panel h2 { margin: 0 50px 0 0; font: 700 25px/1.08 Fredoka, Nunito, sans-serif; }
+.saber-close { position: absolute; top: 14px; right: 14px; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: #e8eef2; }
+.saber-goal { display: grid; gap: 8px; padding: 13px 15px; border-radius: 20px; background: #e4f1f8; }
+.saber-goal p { margin: 0; font: 600 19px/1.25 Fredoka, Nunito, sans-serif; text-wrap: pretty; }
+.saber-tabs { display: flex; gap: 7px; }
+.saber-tabs button { display: grid; place-items: center; min-width: 44px; height: 36px; padding: 0 10px; border-radius: 18px; background: #cfe0ea; font: 700 15px/1 Fredoka, Nunito, sans-serif; color: #35516a; }
+.saber-tabs [aria-pressed='true'] { background: #17324b; color: #fff; }
+.saber-tabs .done { background: #ffd968; color: #5a3b00; }
+.saber-tabs .done[aria-pressed='true'] { background: #c98a12; color: #fff; }
+.saber-dial { display: grid; gap: 5px; }
+.saber-dial > span { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font-weight: 800; font-size: 15px; }
+.saber-dial output { font: 700 19px/1.15 Fredoka, Nunito, sans-serif; text-align: right; }
+.saber-dial div { display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; gap: 9px; }
+.saber-dial div button { height: 44px; border-radius: 50%; background: #dbe7ee; font: 700 24px/1 Fredoka, sans-serif; }
+.saber-dial div button:active { background: #b9cfdc; }
+.saber-dial div button:disabled { opacity: 0.35; }
+.saber-dial input { width: 100%; height: 32px; margin: 0; appearance: none; background: none; cursor: grab; }
+.saber-dial input::-webkit-slider-runnable-track { height: 12px; border-radius: 6px; background: linear-gradient(90deg, var(--c) var(--k), #d5e0e6 var(--k)); }
+.saber-dial input::-moz-range-track { height: 12px; border-radius: 6px; background: linear-gradient(90deg, var(--c) var(--k), #d5e0e6 var(--k)); }
+.saber-dial input::-webkit-slider-thumb { appearance: none; width: 32px; height: 32px; margin-top: -10px; border-radius: 50%; background: #fff; border: 5px solid var(--c); box-shadow: 0 2px 7px #0004; }
+.saber-dial input::-moz-range-thumb { width: 22px; height: 22px; border-radius: 50%; background: #fff; border: 5px solid var(--c); box-shadow: 0 2px 7px #0004; }
+.saber-go { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 54px; border-radius: 27px; font: 700 20px/1 Fredoka, Nunito, sans-serif; color: #45270d; background: linear-gradient(#ffe676, #ffb21a); box-shadow: 0 4px #c9821d; }
+.saber-go:active { translate: 0 2px; box-shadow: 0 2px #c9821d; }
+.saber-go:disabled { filter: grayscale(0.7); opacity: 0.7; }
+.saber-note { display: flex; gap: 10px; align-items: center; padding: 10px 14px; border-radius: 16px; font-weight: 800; font-size: 16px; line-height: 1.3; background: #ffefc7; color: #4b2f06; animation: saber-in 0.3s ease-out; }
+.saber-note.good { background: #d6f8d2; color: #14401f; }
+.saber-note svg { flex: none; }
+@keyframes saber-in { from { opacity: 0; scale: 0.94; } }
+.saber-learn { display: grid; gap: 9px; }
+.saber-learn > div { display: grid; grid-template-columns: repeat(3, 1fr) 44px; gap: 6px; }
+.saber-learn > div button { min-height: 40px; border-radius: 14px; background: #eef2f0; font: 700 14px/1.1 Nunito, sans-serif; color: #4b6072; display: grid; place-items: center; }
+.saber-learn [aria-pressed='true'] { background: color-mix(in oklab, var(--c) 22%, #fffaf0); color: #17324b; box-shadow: inset 0 -3px var(--c); }
+.saber-learn p { margin: 0; min-height: 4.4em; font-size: 17px; font-weight: 700; line-height: 1.45; text-wrap: pretty; }
+.saber-talk { position: absolute; left: 50%; bottom: 24px; translate: -50% 0; display: grid; gap: 13px; width: min(680px, calc(100vw - 24px)); max-height: calc(100dvh - 90px); overflow: auto; padding: 22px 24px; border-radius: 28px; background: #fffaf0; box-shadow: 0 14px 46px #06141f66; }
+.saber-talk h2 { margin: 0 48px 0 0; font: 700 22px/1.1 Fredoka, Nunito, sans-serif; }
+.saber-talk p { margin: 0; font-size: 18px; font-weight: 700; line-height: 1.45; text-wrap: pretty; }
+.saber-ways { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.saber-ways button { min-height: 66px; padding: 10px 16px; border-radius: 22px; background: #dff0fa; border: 3px solid #9fd0ea; font: 700 18px/1.15 Fredoka, Nunito, sans-serif; }
+.saber-ways button:hover { background: #cde7f6; }
+.saber-won { display: flex; align-items: center; gap: 14px; }
+.saber-won svg { flex: none; }
+@media (max-width: 760px), (max-aspect-ratio: 1.1) {
+  .saber-panel { inset: auto 8px 8px; top: auto; translate: none; width: auto; max-height: 53dvh; padding: 15px; gap: 11px; border-radius: 24px; }
+  .saber-panel h2 { font-size: 20px; }
+  .saber-go { position: sticky; bottom: -5px; z-index: 1; min-height: 50px; }
+  .saber-panel { gap: 9px; }
+  .saber-goal { padding: 9px 13px; gap: 6px; }
+  .saber-dial { gap: 0; }
+  .saber-goal p { font-size: 17px; }
+  .saber-learn p { font-size: 15.5px; min-height: 0; }
+  .saber-name { font-size: 17px; }
+  .saber-ways { grid-template-columns: 1fr; }
+  .saber-ways button { min-height: 54px; }
+  .saber-talk { padding: 17px; bottom: 10px; }
+  .saber-talk p { font-size: 16px; }
+  .saber-act.touch { bottom: 190px; }
+  .saber-tip { bottom: 200px; font-size: 14.5px; }
+}
+@media (max-height: 540px) and (orientation: landscape) {
+  .saber-panel { width: min(360px, 47vw); max-height: calc(100dvh - 16px); right: 8px; padding: 13px 15px; gap: 8px; border-radius: 22px; }
+  .saber-panel h2 { font-size: 19px; }
+  .saber-goal { padding: 8px 12px; gap: 5px; border-radius: 16px; }
+  .saber-goal p { font-size: 16px; }
+  .saber-tabs button { height: 30px; }
+  .saber-dial { gap: 0; }
+  .saber-dial div button { height: 38px; }
+  .saber-dial div { grid-template-columns: 38px 1fr 38px; }
+  .saber-go { position: sticky; bottom: -4px; z-index: 1; min-height: 46px; }
+  .saber-learn p { font-size: 15px; min-height: 0; line-height: 1.35; }
+  .saber-act.touch { bottom: 20px; min-height: 50px; }
+  .saber-tip { bottom: 20px; font-size: 14px; max-width: 46vw; }
+  .saber-talk { padding: 14px 18px; gap: 9px; bottom: 8px; max-height: 62dvh; }
+  .saber-talk h2 { font-size: 18px; }
+  .saber-talk p { font-size: 15.5px; line-height: 1.35; }
+  .saber-close + p { padding-right: 44px; }
+  .saber-ways button { min-height: 48px; font-size: 16px; }
+}
+@media (prefers-reduced-motion: reduce) { .saber-note { animation: none; } }

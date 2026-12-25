@@ -25,6 +25,10 @@ export interface WorldRuntimeState {
   /** Riding any vehicle. The name predates the other three. */
   hoverboardActive: boolean;
   vehicle: VehicleId;
+  /** Off the ground on something that flies. */
+  flying: boolean;
+  /** Hanging from the parachute. */
+  chute: boolean;
   /** Smoothed turn, -1 to 1, so wheels and frames can lean. */
   steer: number;
   /** Something worth turning the head for. */
@@ -87,6 +91,8 @@ export function createWorldRuntimeState(
     hoverboardActive: false,
     vehicle: 'patinete',
     steer: 0,
+    flying: false,
+    chute: false,
     emoteTimer: 0,
     interactAnimTimer: 0,
     cameraYaw: yaw - Math.PI,
@@ -106,6 +112,8 @@ export function createWorldRuntimeState(
       right: false,
       sprint: false,
       jumpPressed: false,
+      up: false,
+      down: false,
       joystickX: 0,
       joystickY: 0,
       cameraDeltaYaw: 0,

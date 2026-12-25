@@ -1,9 +1,9 @@
-import { Bike, Car, Footprints, Lock, PawPrint, Wind } from 'lucide-react';
+import { Bike, Car, Flame, Footprints, Lock, PawPrint, Plane, Wind } from 'lucide-react';
 import type { AppLanguage, SavedGameState } from '../types/world';
 import { vehicleProgress, vehicles, type VehicleId } from '../systems/vehicles';
 import { translator } from '../valley/puzzles';
 
-export const vehicleIcons = { patinete: Wind, bici: Bike, pottoka: PawPrint, kotxe: Car };
+export const vehicleIcons = { patinete: Wind, bici: Bike, pottoka: PawPrint, kotxe: Car, hegazkina: Plane, herensuge: Flame };
 
 export function VehiclePicker({
   lang,
@@ -34,7 +34,9 @@ export function VehiclePicker({
                 <Lock size={11} />
                 {v.need!.kind === 'stars'
                   ? t(`${have}/${v.need!.count} estrellas`, `${have}/${v.need!.count} izar`, `${have}/${v.need!.count} stars`)
-                  : t(`${have}/${v.need!.count} mundos`, `${have}/${v.need!.count} mundu`, `${have}/${v.need!.count} worlds`)}
+                  : v.need!.kind === 'scales'
+                    ? t(`${have}/${v.need!.count} escamas`, `${have}/${v.need!.count} ezkata`, `${have}/${v.need!.count} scales`)
+                    : t(`${have}/${v.need!.count} mundos`, `${have}/${v.need!.count} mundu`, `${have}/${v.need!.count} worlds`)}
               </small>
             )}
           </button>

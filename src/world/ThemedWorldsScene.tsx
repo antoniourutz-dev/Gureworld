@@ -1,4 +1,5 @@
 import { IslandGround, SurfaceClock, Turf, skyMaterial, wet, type Paving, type SkyLook } from './Finish';
+import { onField } from '../ball/field';
 import { Leaves, type Crown } from './Nature';
 import React, { useEffect, useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
@@ -288,7 +289,7 @@ const skies: Record<AcademyId, Pick<SkyLook, 'sun' | 'glow' | 'cloud' | 'shade' 
 };
 const paving: Record<AcademyId, Paving> = { ku: 'marble', doinu: 'parquet', bira: 'forest', zientzia: 'tech', natura: 'meadow', historia: 'flags' };
 /** Toys, lantern, chest and stations stay clear of tall grass. */
-const mown = [[-3.4, 10.4, 1.6], [4.4, 10.2, 1.9], [0, -12.2, 3.1], [12.2, -2.5, 2.9], [-12.2, -2.5, 2.9], [0, 15.8, 3]] as const;
+const mown = [[-3.4, 10.4, 1.6], [4.4, 10.2, 1.9], [0, -12.2, 3.1], [12.2, -2.5, 2.9], [-12.2, -2.5, 2.9], [0, 15.8, 3], [15.2, 11.2, 3.4], [10, 7, 3], [-15, 11.4, 2.6]] as const;
 const scenes = {
   ku: React.lazy(() => import('./islands/ku')),
   doinu: React.lazy(() => import('./islands/doinu')),
@@ -704,7 +705,7 @@ function useLandscape({
           scale: 0.92 + (i % 4) * 0.18,
           hasLantern: i % 2 === 0,
         };
-      }).filter((tree) => !(tree.z > 13 && Math.abs(tree.x) < 7)),
+      }).filter((tree) => !(tree.z > 13 && Math.abs(tree.x) < 7) && !onField('bira', tree.x, tree.z, 1.6)),
     [],
   );
 
