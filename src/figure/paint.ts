@@ -27,6 +27,48 @@ export function dress<T extends THREE.MeshStandardMaterial>(m: T, { rim = 0.34, 
   m.customProgramCacheKey = () => `figure-${rim}-${weave}`;
   return m;
 }
+const prints = ['none', 'stripes', 'dots', 'stars', 'checks', 'waves', 'rainbow'];
+/** Patterns printed on the cloth. `u` goes around the body or the sleeve and `v` goes up, both in metres. */
+export function printed<T extends THREE.MeshStandardMaterial>(m: T) {
+  const kind = { value: 0 },
+    ink = { value: new THREE.Color('#fff') },
+    base = m.onBeforeCompile;
+  m.onBeforeCompile = (s, r) => {
+    base.call(m, s, r);
+    s.uniforms.uPrint = kind;
+    s.uniforms.uInk = ink;
+    s.fragmentShader = s.fragmentShader
+      .replace('#include <common>', `#include <common>
+uniform float uPrint; uniform vec3 uInk;
+float starInk(vec2 p, float r) { float a = atan(p.x, p.y); float k = 1.2566; a = mod(a + k * .5, k) - k * .5; p = length(p) * vec2(sin(abs(a)), cos(a));
+  vec2 tip = vec2(0., r), dent = r * .45 * vec2(sin(k * .5), cos(k * .5)); vec2 e = dent - tip; float d = e.x * (p.y - tip.y) - e.y * (p.x - tip.x); return smoothstep(-.00002, .00002, d); }`)
+      .replace('#include <color_fragment>', `#include <color_fragment>
+      if (uPrint > .5) {
+        float arm = step(.94, vRest.y) * step(.2, abs(vRest.x));
+        float u = mix(atan(vRest.x, vRest.z) * .19, atan(vRest.x - sign(vRest.x) * .262, vRest.z) * .08, arm), v = vRest.y;
+        vec3 ink = uInk; float k = 0.; float aa = fwidth(v) * 1.2 + .0006;
+        if (uPrint < 1.5) k = smoothstep(-aa, aa, abs(fract(v / .09) - .5) * .09 - .0225);
+        else if (uPrint < 3.5) {
+          float n = mix(12., 5., arm), w = 6.28318 * mix(.19, .08, arm) / n; vec2 c = vec2(u / w, v / .1); float row = floor(c.y); c.x += .5 * mod(row, 2.);
+          vec2 q = (fract(c) - .5) * vec2(w, .1);
+          k = uPrint < 2.5 ? 1. - smoothstep(-aa, aa, length(q) - .021) : starInk(q, .036);
+        } else if (uPrint < 4.5) { float n = mix(8., 4., arm), w = 6.28318 * mix(.19, .08, arm) / n; float a = smoothstep(-aa, aa, abs(fract(u / w) - .5) * w - w * .25), b = smoothstep(-aa, aa, abs(fract(v / .12) - .5) * .12 - .03); k = (a + b) * .42; }
+        else if (uPrint < 5.5) { float y = v + sin(u * 6.28318 / mix(.1492, .1005, arm)) * .014; k = smoothstep(-aa, aa, abs(fract(y / .08) - .5) * .08 - .026); }
+        else { float b = clamp(floor((1.36 - v) / .082), 0., 6.); ink = b < .5 ? vec3(.8, .05, .06) : b < 1.5 ? vec3(.95, .25, .03) : b < 2.5 ? vec3(.95, .62, .04) : b < 3.5 ? vec3(.1, .5, .12) : b < 4.5 ? vec3(.05, .42, .75) : b < 5.5 ? vec3(.09, .14, .6) : vec3(.35, .1, .55); k = 1.; }
+        diffuseColor.rgb = mix(diffuseColor.rgb, ink, clamp(k, 0., 1.));
+      }`);
+  };
+  const key = m.customProgramCacheKey();
+  m.customProgramCacheKey = () => key + '-print';
+  m.userData.print = (id: string, color: THREE.ColorRepresentation) => {
+    kind.value = Math.max(0, prints.indexOf(id));
+    ink.value.set(color);
+    // Ink that would vanish on the cloth turns white or navy
+    const c = m.color;
+    if (Math.abs(c.r - ink.value.r) + Math.abs(c.g - ink.value.g) + Math.abs(c.b - ink.value.b) < 0.35) ink.value.set(c.r + c.g + c.b > 1.2 ? '#1d3350' : '#fff6e2');
+  };
+  return m;
+}
 /** Hair that swings: the further below the scalp, the more it follows `sway`. */
 export function hairPaint(color: THREE.ColorRepresentation) {
   const m = new THREE.MeshStandardMaterial({ color, vertexColors: true, roughness: 0.4, metalness: 0.04, side: THREE.DoubleSide });

@@ -1,23 +1,18 @@
+import { ModePicker } from '../aventura/ModePicker';
 import { usePhone } from './usePhone';
 import { howTo, owned, prizes } from '../systems/wardrobe';
-import { HeroFace } from '../hero/HeroFace';
 import React from 'react';
 import {
   Award,
   Backpack,
-  CheckCircle2,
-  Coins,
   Compass,
   Globe,
-  Lock,
   MapPin,
-  Palette,
   RotateCcw,
   Settings,
-  ShoppingBag,
+  Shirt,
   Star,
   Sun,
-  User,
   Volume2,
   VolumeX,
   X,
@@ -25,10 +20,8 @@ import {
 } from 'lucide-react';
 import {
   AppLanguage,
-  AvatarCustomization,
   DistrictId,
   GraphicsQuality,
-  HomeThemeId,
   QuestId,
   SavedGameState,
   SkyPreset,
@@ -39,21 +32,9 @@ import { COLLECTIBLE_STARS } from '../systems/CollisionSystem';
 import { PIONEER_NPC_IDS } from '../systems/NPCSystem';
 import { WORLD_RELICS } from '../systems/InteractionSystem';
 import {
-  AVATAR_BACKPACKS,
-  AVATAR_HAIR_STYLES,
-  AVATAR_HAIR_SWATCHES,
-  AVATAR_HATS,
-  AVATAR_JACKET_SWATCHES,
-  AVATAR_SCARF_SWATCHES,
   getLocalizedBadge,
-  getLocalizedHat,
-  getLocalizedHomeThemeName,
   getLocalizedItem,
-  HOME_THEME_CATALOG,
-  HOVERBOARD_SKINS,
   InventorySystem,
-  SHOP_CATALOG,
-  ShopItemDef,
 } from '../systems/InventorySystem';
 import { QuestViewState } from '../systems/QuestEngine';
 import {
@@ -78,10 +59,7 @@ interface MenusOverlayProps {
   onSelectActiveQuest: (questId: QuestId) => void;
   onToggleQuestPause: () => void;
   onOpenDailyBlitz: () => void;
-  onPickHero: () => void;
-  onUpdateAvatar: (patch: Partial<AvatarCustomization>) => void;
-  onBuyShopItem: (itemId: string) => void;
-  onUpdateHomeTheme: (theme: HomeThemeId) => void;
+  onState: (f: (s: SavedGameState) => SavedGameState) => void;
   onFastTravel: (districtId: DistrictId, enterInterior?: boolean) => void;
   onUpdatePreferences: (patch: Partial<UserPreferences>) => void;
   onRespawn: () => void;
@@ -100,16 +78,12 @@ export const MenusOverlay: React.FC<MenusOverlayProps> = ({
   onSelectActiveQuest,
   onToggleQuestPause,
   onOpenDailyBlitz,
-  onPickHero,
-  onUpdateAvatar,
-  onBuyShopItem,
-  onUpdateHomeTheme,
+  onState,
   onFastTravel,
   onUpdatePreferences,
   onRespawn,
   onResetProgress,
 }) => {
-  const [shopCategory, setShopCategory] = React.useState<'all' | ShopItemDef['category']>('all');
   const [confirmingReset, setConfirmingReset] = React.useState(false);
   React.useEffect(() => {
     setConfirmingReset(false);
@@ -133,8 +107,7 @@ export const MenusOverlay: React.FC<MenusOverlayProps> = ({
   const tabs: { id: ActiveMenuTab; label: string; icon: React.ReactNode }[] = [
     { id: 'missions', label: ui.menuMissions, icon: <Compass className="w-4 h-4" /> },
     { id: 'inventory', label: ui.menuProgress, icon: <Backpack className="w-4 h-4" /> },
-    { id: 'style', label: ui.menuStyle, icon: <Palette className="w-4 h-4" /> },
-    { id: 'shop', label: ui.menuShop, icon: <ShoppingBag className="w-4 h-4" /> },
+    { id: 'style', label: ui.dockStyle, icon: <Shirt className="w-4 h-4" /> },
     { id: 'travel', label: ui.menuMap, icon: <MapPin className="w-4 h-4" /> },
     { id: 'settings', label: ui.menuSettings, icon: <Settings className="w-4 h-4" /> },
   ];
@@ -559,579 +532,6 @@ export const MenusOverlay: React.FC<MenusOverlayProps> = ({
             </div>
           )}
 
-          {/* ==================== STYLE & HOME CUSTOMIZER TAB ==================== */}
-          {activeTab === 'style' && (
-            <div className="space-y-6">
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <div className="menus-head">
-                  <h2 className="text-xl font-bold text-[#10283d]">{ui.menuTitleStyle}</h2>
-                  <p className="text-[16px] text-[#536575] mt-0.5">{ui.menuSubtitleStyle}</p>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => onSelectTab('shop')}
-                  className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-amber-100 border border-amber-600/60 text-amber-800 hover:bg-amber-100 text-[14px] font-bold transition-colors"
-                >
-                  <ShoppingBag className="w-4 h-4 text-amber-800" />
-                  {ui.menuShop} · {coins}
-                </button>
-              </div>
-
-              {/* Character Silhouette (Chico / Chica) & Hair Style */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <label className="text-[14px] font-semibold uppercase tracking-wider text-[#35495c] flex items-center gap-1.5">
-                    <User className="w-3.5 h-3.5 text-emerald-800" />
-                    {language === 'eu' ? 'Pertsonaia' : language === 'en' ? 'Character' : 'Personaje'}
-                  </label>
-                  <button
-                    type="button"
-                    onClick={onPickHero}
-                    className="w-full flex items-center gap-3 px-3 py-2 rounded-xl border border-emerald-400 bg-emerald-100 text-[#10283d] text-[16px] font-bold text-left hover:bg-emerald-100"
-                  >
-                    <HeroFace avatar={narrative.avatar} className="w-11 h-11 shrink-0" />
-                    <span>
-                      {narrative.playerName}
-                      <small className="block text-[14px] font-semibold text-emerald-800">
-                        {language === 'eu'
-                          ? 'Aldatu pertsonaia edo izena'
-                          : language === 'en'
-                            ? 'Change character or name'
-                            : 'Cambiar personaje o nombre'}
-                      </small>
-                    </span>
-                  </button>
-                </div>
-
-                <div className="space-y-2">
-                  <label className="text-[14px] font-semibold uppercase tracking-wider text-[#35495c]">
-                    {language === 'eu' ? 'Orrazkera' : language === 'en' ? 'Hairstyle' : 'Tipo de Pelo'}
-                  </label>
-                  <div className="flex flex-wrap gap-1.5">
-                    {AVATAR_HAIR_STYLES.map((hs) => {
-                      const selected = (narrative.avatar.hairStyle ?? 'short') === hs.id;
-                      return (
-                        <button
-                          key={hs.id}
-                          type="button"
-                          onClick={() => onUpdateAvatar({ hairStyle: hs.id })}
-                          className={`px-2.5 py-1.5 rounded-lg border text-[14px] font-semibold transition-colors ${
-                            selected
-                              ? 'border-emerald-400 bg-emerald-100 text-[#10283d]'
-                              : 'border-[#10283d]/15 bg-[#fbf1da] text-[#35495c] hover:border-[#10283d]/30'
-                          }`}
-                        >
-                          {hs.label[language]}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-              </div>
-
-              {/* Souvenirs of what has been learnt */}
-              <div className="space-y-2">
-                <label className="text-[14px] font-semibold uppercase tracking-wider text-[#35495c]">
-                  {language === 'eu' ? 'Ikasiz irabazitakoak' : language === 'en' ? 'Earned by learning' : 'Premios por aprender'} · {prizes.filter((p) => owned(pedagogical.grand, p)).length}/{prizes.length}
-                </label>
-                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2" data-testid="wardrobe-prizes">
-                  {prizes.map((p) => {
-                    const have = owned(pedagogical.grand, p);
-                    const slot = p.wear.extra ? 'extra' : 'hairStyle';
-                    const on = narrative.avatar[slot] === p.wear[slot];
-                    return (
-                      <button
-                        key={p.id}
-                        type="button"
-                        disabled={!have}
-                        aria-pressed={on}
-                        onClick={() => onUpdateAvatar(slot === 'extra' && on ? { extra: 'none' } : p.wear)}
-                        className={`px-3 py-2 rounded-xl border text-left text-[16px] font-bold ${on ? 'border-emerald-400 bg-emerald-100 text-[#10283d]' : have ? 'border-amber-600/60 bg-amber-100 text-[#10283d] hover:border-amber-200' : 'border-[#10283d]/15 bg-[#fbf1da] text-[#35495c]'}`}
-                      >
-                        {p.name[language]}
-                        <small className="block text-[14px] font-semibold text-[#35495c]">{have ? (on ? (language === 'eu' ? 'Jantzita' : language === 'en' ? 'Wearing it' : 'Puesto') : language === 'eu' ? 'Jantzi' : language === 'en' ? 'Put it on' : 'Ponérselo') : howTo(p, language)}</small>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              {/* Jacket Swatches */}
-              <div className="space-y-2">
-                <label className="text-[14px] font-semibold uppercase tracking-wider text-[#35495c]">
-                  {ui.jacketColor}
-                </label>
-                <div className="flex flex-wrap gap-2">
-                  {AVATAR_JACKET_SWATCHES.map((sw) => {
-                    const selected = narrative.avatar.jacketColor === sw.color;
-                    return (
-                      <button
-                        key={sw.color}
-                        type="button"
-                        onClick={() => onUpdateAvatar({ jacketColor: sw.color })}
-                        className={`inline-flex items-center gap-2 px-3 py-2 rounded-xl border text-[14px] font-semibold transition-colors ${
-                          selected
-                            ? 'border-emerald-400 bg-emerald-100 text-[#10283d]'
-                            : 'border-[#10283d]/15 bg-[#fbf1da] text-[#35495c] hover:border-[#10283d]/30'
-                        }`}
-                      >
-                        <span
-                          className="w-4 h-4 rounded-full border border-[#10283d]/30"
-                          style={{ backgroundColor: sw.color }}
-                        />
-                        {sw.label[language]}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              {/* Scarf & Hair Swatches */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <label className="text-[14px] font-semibold uppercase tracking-wider text-[#35495c]">
-                    {language === 'eu' ? 'Bufanda' : language === 'en' ? 'Scarf' : 'Bufanda'}
-                  </label>
-                  <div className="flex flex-wrap gap-2">
-                    {AVATAR_SCARF_SWATCHES.map((sw) => {
-                      const selected = narrative.avatar.scarfColor === sw.color;
-                      return (
-                        <button
-                          key={sw.color}
-                          type="button"
-                          onClick={() => onUpdateAvatar({ scarfColor: sw.color })}
-                          className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-[14px] font-medium ${
-                            selected
-                              ? 'border-emerald-400 bg-emerald-100 text-[#10283d]'
-                              : 'border-[#10283d]/15 bg-[#fbf1da] text-[#35495c]'
-                          }`}
-                        >
-                          <span
-                            className="w-3.5 h-3.5 rounded-full border border-[#10283d]/30"
-                            style={{ backgroundColor: sw.color }}
-                          />
-                          {sw.label[language]}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-
-                <div className="space-y-2">
-                  <label className="text-[14px] font-semibold uppercase tracking-wider text-[#35495c]">
-                    {language === 'eu' ? 'Ilearen Kolorea' : language === 'en' ? 'Hair Color' : 'Color de Pelo'}
-                  </label>
-                  <div className="flex flex-wrap gap-2">
-                    {AVATAR_HAIR_SWATCHES.map((sw) => {
-                      const selected = narrative.avatar.hairColor === sw.color;
-                      return (
-                        <button
-                          key={sw.color}
-                          type="button"
-                          onClick={() => onUpdateAvatar({ hairColor: sw.color })}
-                          className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-[14px] font-medium ${
-                            selected
-                              ? 'border-emerald-400 bg-emerald-100 text-[#10283d]'
-                              : 'border-[#10283d]/15 bg-[#fbf1da] text-[#35495c]'
-                          }`}
-                        >
-                          <span
-                            className="w-3.5 h-3.5 rounded-full border border-[#10283d]/30"
-                            style={{ backgroundColor: sw.color }}
-                          />
-                          {sw.label[language]}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-              </div>
-
-              {/* Hats & Unlockables */}
-              <div className="space-y-2">
-                <label className="text-[14px] font-semibold uppercase tracking-wider text-[#35495c]">
-                  {language === 'eu'
-                    ? 'Txapelak eta 3D Osagarriak'
-                    : language === 'en'
-                      ? 'Hats & 3D Headgear'
-                      : 'Sombreros y Accesorios'}
-                </label>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                  {AVATAR_HATS.map((hat) => {
-                    const hasBadge =
-                      Boolean(hat.requiredBadge) &&
-                      pedagogical.earnedBadges.includes(hat.requiredBadge!);
-                    const ownsFromShop =
-                      Boolean(hat.shopItemId) && ownedShopIds.includes(hat.shopItemId!);
-                    const isStarter = !hat.requiredBadge && !hat.shopItemId;
-                    const locked = !(isStarter || hasBadge || ownsFromShop);
-                    const selected = narrative.avatar.hat === hat.id;
-                    const hatCopy = getLocalizedHat(hat, language);
-                    return (
-                      <button
-                        key={hat.id}
-                        type="button"
-                        onClick={() => (locked ? onSelectTab('shop') : onUpdateAvatar({ hat: hat.id }))}
-                        className={`p-3 rounded-xl border text-left flex items-center justify-between gap-3 transition-colors ${
-                          locked
-                            ? 'bg-[#fbf1da] border-[#10283d]/15 opacity-70 hover:border-amber-600/60'
-                            : selected
-                              ? 'bg-emerald-100 border-emerald-400 text-[#10283d]'
-                              : 'bg-[#fbf1da] border-[#10283d]/15 hover:border-[#10283d]/30 text-[#35495c]'
-                        }`}
-                      >
-                        <div>
-                          <div className="text-[16px] font-semibold">{hatCopy.label}</div>
-                          <div className="text-[13px] text-[#536575]">{hatCopy.hint}</div>
-                        </div>
-                        {locked ? (
-                          <Lock className="w-4 h-4 text-amber-800 shrink-0" />
-                        ) : selected ? (
-                          <CheckCircle2 className="w-4 h-4 text-emerald-800 shrink-0" />
-                        ) : null}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              {/* 3D Backpacks & Wings + Hoverboard Skins */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-[#10283d]/15">
-                <div className="space-y-2">
-                  <label className="text-[14px] font-semibold uppercase tracking-wider text-[#35495c]">
-                    {language === 'eu' ? '3D Motxila eta Hegoak' : language === 'en' ? '3D Backpacks & Wings' : 'Mochilas y Alas 3D'}
-                  </label>
-                  <div className="space-y-1.5">
-                    {AVATAR_BACKPACKS.map((pack) => {
-                      const unlocked = !pack.shopItemId || ownedShopIds.includes(pack.shopItemId);
-                      const selected = (narrative.avatar.backpack ?? 'classic') === pack.id;
-                      return (
-                        <button
-                          key={pack.id}
-                          type="button"
-                          onClick={() =>
-                            unlocked
-                              ? onUpdateAvatar({ backpack: pack.id })
-                              : onSelectTab('shop')
-                          }
-                          className={`w-full px-3 py-2 rounded-lg border text-[14px] font-semibold flex items-center justify-between transition-colors ${
-                            !unlocked
-                              ? 'bg-[#fbf1da] border-[#10283d]/15 text-[#536575] hover:border-amber-600/60'
-                              : selected
-                                ? 'bg-emerald-100 border-emerald-400 text-[#10283d]'
-                                : 'bg-[#fbf1da] border-[#10283d]/15 text-[#35495c] hover:border-[#10283d]/30'
-                          }`}
-                        >
-                          <span className="flex items-center gap-2">
-                            <span
-                              className="w-2.5 h-2.5 rounded-full"
-                              style={{ backgroundColor: pack.accentColor }}
-                            />
-                            {pack.label[language]}
-                          </span>
-                          {!unlocked ? (
-                            <Lock className="w-3.5 h-3.5 text-amber-800" />
-                          ) : selected ? (
-                            <CheckCircle2 className="w-3.5 h-3.5 text-emerald-800" />
-                          ) : null}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-
-                <div className="space-y-2">
-                  <label className="text-[14px] font-semibold uppercase tracking-wider text-[#35495c]">
-                    {language === 'eu' ? 'Patinete Diseinua' : language === 'en' ? 'Hoverboard Skin' : 'Diseño de Patinete'}
-                  </label>
-                  <div className="space-y-1.5">
-                    {HOVERBOARD_SKINS.map((skin) => {
-                      const unlocked = !skin.shopItemId || ownedShopIds.includes(skin.shopItemId);
-                      const selected = (narrative.avatar.hoverboardSkin ?? 'cyan') === skin.id;
-                      return (
-                        <button
-                          key={skin.id}
-                          type="button"
-                          onClick={() =>
-                            unlocked
-                              ? onUpdateAvatar({ hoverboardSkin: skin.id })
-                              : onSelectTab('shop')
-                          }
-                          className={`w-full px-3 py-2 rounded-lg border text-[14px] font-semibold flex items-center justify-between transition-colors ${
-                            !unlocked
-                              ? 'bg-[#fbf1da] border-[#10283d]/15 text-[#536575] hover:border-amber-600/60'
-                              : selected
-                                ? 'bg-cyan-100 border-cyan-400 text-[#10283d]'
-                                : 'bg-[#fbf1da] border-[#10283d]/15 text-[#35495c] hover:border-[#10283d]/30'
-                          }`}
-                        >
-                          <span className="flex items-center gap-2">
-                            <span
-                              className="w-2.5 h-2.5 rounded-full"
-                              style={{ backgroundColor: skin.glowColor }}
-                            />
-                            {skin.label[language]}
-                          </span>
-                          {!unlocked ? (
-                            <Lock className="w-3.5 h-3.5 text-amber-800" />
-                          ) : selected ? (
-                            <CheckCircle2 className="w-3.5 h-3.5 text-cyan-800" />
-                          ) : null}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-              </div>
-
-              {/* Nire Etxea Room Theme */}
-              <div className="space-y-2 pt-2 border-t border-[#10283d]/15">
-                <label className="text-[14px] font-semibold uppercase tracking-wider text-[#35495c]">
-                  {ui.homeThemeTitle}
-                </label>
-                <div className="grid grid-cols-3 gap-2.5">
-                  {(Object.values(HOME_THEME_CATALOG) as (typeof HOME_THEME_CATALOG)[HomeThemeId][]).map(
-                    (theme) => {
-                      const selected = narrative.homeTheme === theme.id;
-                      return (
-                        <button
-                          key={theme.id}
-                          type="button"
-                          onClick={() => onUpdateHomeTheme(theme.id)}
-                          className={`p-3 rounded-xl border text-left transition-colors ${
-                            selected
-                              ? 'bg-emerald-100 border-emerald-400 text-[#10283d]'
-                              : 'bg-[#fbf1da] border-[#10283d]/15 text-[#35495c] hover:border-[#10283d]/30'
-                          }`}
-                        >
-                          <div className="flex items-center gap-1.5 mb-1.5">
-                            <span
-                              className="w-4 h-4 rounded-md border border-[#10283d]/30"
-                              style={{ backgroundColor: theme.rugColor }}
-                            />
-                            <span
-                              className="w-4 h-4 rounded-md border border-[#10283d]/30"
-                              style={{ backgroundColor: theme.sofaColor }}
-                            />
-                          </div>
-                          <div className="text-[14px] font-semibold">
-                            {getLocalizedHomeThemeName(theme.id, language)}
-                          </div>
-                        </button>
-                      );
-                    }
-                  )}
-                </div>
-              </div>
-            </div>
-          )}
-
-          {/* ==================== IKASIGUNE DENDA (SHOP TAB) ==================== */}
-          {activeTab === 'shop' && (
-            <div className="space-y-5">
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <div>
-                  <h2 className="text-xl font-bold text-[#10283d]">IkasiGune Denda</h2>
-                  <p className="text-[14px] text-[#536575] mt-0.5">
-                    {language === 'eu'
-                      ? 'Desblokeatu jantziak, 3D hegoak eta patineteak zure altxor, misio eta txanponekin.'
-                      : language === 'en'
-                        ? 'Unlock outfits, 3D wings, hats, and hoverboards with your coins, treasures & missions.'
-                        : 'Desbloquea trajes, alas 3D, sombreros y patinetes con tus monedas, tesoros y misiones.'}
-                  </p>
-                </div>
-                <div className="flex items-center gap-2 text-[14px] font-bold">
-                  <div className="px-3 py-1.5 rounded-xl bg-amber-100 border border-amber-600/60 text-amber-800 flex items-center gap-1.5 font-mono-num">
-                    <Coins className="w-4 h-4" />
-                    {coins}
-                  </div>
-                  <div className="px-3 py-1.5 rounded-xl bg-emerald-100 border border-emerald-600/60 text-emerald-800 font-mono-num">
-                    {language === 'eu'
-                      ? `${totalTreasures} altxor`
-                      : language === 'en'
-                        ? `${totalTreasures} treasures`
-                        : `${totalTreasures} tesoros`}
-                  </div>
-                  <div className="px-3 py-1.5 rounded-xl bg-sky-100 border border-sky-600/60 text-sky-800 font-mono-num">
-                    {completedQuestsCount}/{allQuests.length}
-                  </div>
-                </div>
-              </div>
-
-              {/* Category Filter */}
-              <div className="flex flex-wrap gap-2">
-                {(
-                  [
-                    { id: 'all', es: 'Todo', eu: 'Guztia', en: 'All' },
-                    { id: 'home', es: 'Nire Etxea 3D', eu: 'Nire Etxea 3D', en: 'Nire Etxea 3D' },
-                    { id: 'outfit', es: 'Trajes', eu: 'Jantziak', en: 'Outfits' },
-                    { id: 'hat', es: 'Sombreros', eu: 'Txapelak', en: 'Hats' },
-                    { id: 'backpack', es: 'Mochilas y Alas 3D', eu: 'Motxilak eta Hegoak', en: '3D Packs & Wings' },
-                    { id: 'hoverboard', es: 'Patinetes', eu: 'Patineteak', en: 'Hoverboards' },
-                  ] as const
-                ).map((cat) => (
-                  <button
-                    key={cat.id}
-                    type="button"
-                    onClick={() => setShopCategory(cat.id)}
-                    className={`px-3 py-1.5 rounded-lg text-[14px] font-semibold border transition-colors ${
-                      shopCategory === cat.id
-                        ? 'bg-[#2ea873] border-[#2ea873] text-slate-950'
-                        : 'bg-[#fbf1da] border-[#10283d]/15 text-[#35495c] hover:border-[#10283d]/30'
-                    }`}
-                  >
-                    {cat[language]}
-                  </button>
-                ))}
-              </div>
-
-              {/* Shop Item Grid */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                {SHOP_CATALOG.filter(
-                  (item) => shopCategory === 'all' || item.category === shopCategory
-                ).map((item) => {
-                  const owned = ownedShopIds.includes(item.id);
-                  const isHomeDecor = item.category === 'home';
-                  const equipped =
-                    !isHomeDecor &&
-                    (!item.applyPatch.jacketColor ||
-                      narrative.avatar.jacketColor === item.applyPatch.jacketColor) &&
-                    (!item.applyPatch.hat || narrative.avatar.hat === item.applyPatch.hat) &&
-                    (!item.applyPatch.backpack ||
-                      narrative.avatar.backpack === item.applyPatch.backpack) &&
-                    (!item.applyPatch.hoverboardSkin ||
-                      narrative.avatar.hoverboardSkin === item.applyPatch.hoverboardSkin);
-
-                  const missingTreasures =
-                    item.requiredTreasures !== undefined &&
-                    totalTreasures < item.requiredTreasures;
-                  const missingQuests =
-                    item.requiredQuests !== undefined &&
-                    completedQuestsCount < item.requiredQuests;
-                  const meetsGates = !missingTreasures && !missingQuests;
-                  const canAfford = coins >= item.price;
-
-                  return (
-                    <div
-                      key={item.id}
-                      className={`p-4 rounded-xl border flex flex-col justify-between gap-3 ${
-                        owned
-                          ? 'bg-white border-emerald-600/60'
-                          : 'bg-[#fbf1da] border-[#10283d]/15'
-                      }`}
-                    >
-                      <div className="space-y-1.5">
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="inline-flex items-center gap-2 text-[16px] font-bold text-[#10283d]">
-                            <span
-                              className="w-3 h-3 rounded-full"
-                              style={{ backgroundColor: item.accentColor }}
-                            />
-                            {item.name[language]}
-                          </span>
-                          <span className="inline-flex items-center gap-1 text-[14px] font-bold font-mono-num text-amber-800">
-                            <Coins className="w-3.5 h-3.5" />
-                            {item.price}
-                          </span>
-                        </div>
-                        <p className="text-[14px] text-[#536575] leading-relaxed">
-                          {item.description[language]}
-                        </p>
-                        {(item.requiredTreasures || item.requiredQuests) && (
-                          <div className="text-[13px] font-medium text-sky-800">
-                            {item.requiredTreasures
-                              ? language === 'eu'
-                                ? `Beharrezkoa: ${item.requiredTreasures} altxor (${totalTreasures}/${item.requiredTreasures})`
-                                : language === 'en'
-                                  ? `Requires ${item.requiredTreasures} treasures (${totalTreasures}/${item.requiredTreasures})`
-                                  : `Requiere ${item.requiredTreasures} tesoros (${totalTreasures}/${item.requiredTreasures})`
-                              : language === 'eu'
-                                ? `Beharrezkoa: ${item.requiredQuests} misio osatuta`
-                                : language === 'en'
-                                  ? `Requires ${item.requiredQuests} completed quest(s)`
-                                  : `Requiere ${item.requiredQuests} misión completada`}
-                          </div>
-                        )}
-                      </div>
-
-                      <div className="pt-1">
-                        {owned ? (
-                          isHomeDecor ? (
-                            <button
-                              type="button"
-                              onClick={() => onFastTravel('nire_etxea', true)}
-                              className="w-full py-2 rounded-lg text-[14px] font-bold flex items-center justify-center gap-1.5 transition-colors bg-emerald-100 hover:bg-emerald-100 text-emerald-800 border border-emerald-600/60"
-                            >
-                              <CheckCircle2 className="w-3.5 h-3.5" />
-                              {language === 'eu'
-                                ? 'Nire Etxean jarrita · Ikusi'
-                                : language === 'en'
-                                  ? 'Placed in Nire Etxea · Visit'
-                                  : 'Colocado en Nire Etxea · Ver'}
-                            </button>
-                          ) : (
-                            <button
-                              type="button"
-                              onClick={() => onUpdateAvatar(item.applyPatch)}
-                              className={`w-full py-2 rounded-lg text-[14px] font-bold flex items-center justify-center gap-1.5 transition-colors ${
-                                equipped
-                                  ? 'bg-emerald-100 text-emerald-800 border border-emerald-600/60'
-                                  : 'bg-[#10283d]/10 hover:bg-[#10283d]/10 text-[#10283d]'
-                              }`}
-                            >
-                              <CheckCircle2 className="w-3.5 h-3.5" />
-                              {equipped
-                                ? language === 'eu'
-                                  ? 'Jantzita'
-                                  : language === 'en'
-                                    ? 'Equipped'
-                                    : 'Equipado'
-                                : language === 'eu'
-                                  ? 'Jantzi'
-                                  : language === 'en'
-                                    ? 'Equip'
-                                    : 'Equipar'}
-                            </button>
-                          )
-                        ) : (
-                          <button
-                            type="button"
-                            disabled={!meetsGates || !canAfford}
-                            onClick={() => onBuyShopItem(item.id)}
-                            className={`w-full py-2 rounded-lg text-[14px] font-bold flex items-center justify-center gap-1.5 transition-colors ${
-                              meetsGates && canAfford
-                                ? 'bg-amber-400 hover:bg-amber-300 text-slate-950'
-                                : 'bg-[#10283d]/5 text-[#536575] cursor-not-allowed'
-                            }`}
-                          >
-                            {!meetsGates && <Lock className="w-3.5 h-3.5" />}
-                            {!meetsGates
-                              ? language === 'eu'
-                                ? 'Blokeatuta'
-                                : language === 'en'
-                                  ? 'Locked'
-                                  : 'Bloqueado'
-                              : canAfford
-                                ? language === 'eu'
-                                  ? `Erosi (${item.price})`
-                                  : language === 'en'
-                                    ? `Buy (${item.price})`
-                                    : `Comprar (${item.price})`
-                                : language === 'eu'
-                                  ? `${item.price} txanpon behar`
-                                  : language === 'en'
-                                    ? `Need ${item.price} coins`
-                                    : `Faltan monedas (${item.price})`}
-                          </button>
-                        )}
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-          )}
-
           {/* ==================== FAST TRAVEL TAB ==================== */}
           {activeTab === 'travel' && (
             phone ? (
@@ -1237,6 +637,8 @@ export const MenusOverlay: React.FC<MenusOverlayProps> = ({
                   })}
                 </div>
               </div>
+
+              <ModePicker p={pedagogical} lang={language} set={(patch) => onState((g) => ({ ...g, pedagogical: { ...g.pedagogical, aventura: { ...g.pedagogical.aventura, ...patch } } }))} />
 
               <div className="space-y-2">
                 <label className="text-[16px] font-semibold text-[#10283d] flex items-center gap-2">

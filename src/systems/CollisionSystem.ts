@@ -2,7 +2,7 @@ import { isleGround, isleWalls } from '../sky/plan';
 import { placeBoxes } from '../french/plan';
 import { keepOn } from '../quarter/plan';
 import { stage, stageGround, stageWalls } from '../grand/stage';
-import { footprints, home, landmarkSpots, park, valley, placeIds, propSpots, sonora, square } from '../world/villagePlan';
+import { cablePosts, footprints, ovenAt, schoolAt, home, landmarkSpots, park, valley, placeIds, propSpots, sonora, square } from '../world/villagePlan';
 import * as THREE from 'three';
 import { SceneId } from '../types/world';
 
@@ -368,6 +368,8 @@ const EXTERIOR_CYLINDERS: CylinderCollider[] = [
   { id: 'story_totem', x: square.stories[0], z: square.stories[2], radius: 1.15, minY: 0, maxY: 3.2, blocksCamera: false },
   ...placeIds.filter((id) => id !== 'bira').map((id) => ({ id: 'landmark_' + id, x: landmarkSpots[id].x, z: landmarkSpots[id].z, radius: landmarkSpots[id].r, minY: 0, maxY: 14, blocksCamera: true })),
   ...propSpots.map((p, i) => ({ id: 'prop_' + i, x: p.at[0], z: p.at[2], radius: 1.35, minY: 0, maxY: 1.7, blocksCamera: false })),
+  ...[ovenAt, schoolAt].map(([x, z], i) => ({ id: 'south_' + i, x, z, radius: 1.45, minY: 0, maxY: 3.4, blocksCamera: false })),
+  ...cablePosts.map(([x, z], i) => ({ id: 'cable_' + i, x, z, radius: 0.24, minY: 0, maxY: 3.4, blocksCamera: false })),
   { id: 'wind_turbine', x: 122.5, z: 14.5, radius: 1.1, minY: 0, maxY: 20, blocksCamera: true },
   ...Array.from({ length: 14 }, (_, i) => {
     const angle = (i / 14) * Math.PI * 2;

@@ -9,7 +9,7 @@ import { studioInfo } from '../play/model';
 import { Lantern } from '../valley/Lantern';
 import { storyFor } from '../valley/stories';
 import { lights } from '../valley/learning';
-import { ChevronRight, Signpost, Egg, Footprints, Hand, Trophy } from 'lucide-react';
+import { ChevronRight, Lamp, Shirt, Signpost, Egg, Footprints, Hand, Trophy } from 'lucide-react';
 import { funIds, starSum, type GrandId } from '../grand/progress';
 import type { FunId } from '../types/world';
 import { postTitle, titles as grandTitles } from '../grand/titles';
@@ -35,7 +35,6 @@ import {
   Moon,
   MoreHorizontal,
   PackageOpen,
-  Palette,
   Pause,
   ShoppingBag,
   Sparkles,
@@ -104,6 +103,7 @@ import type { VehicleId } from '../systems/vehicles';
 const AcademyMenu = React.lazy(() => import('./AcademyMenu').then(m => ({ default: m.AcademyMenu })));
 const WorldPlay = React.lazy(() => import('../play/Studio').then(m => ({ default: m.WorldPlay })));
 const DailyBlitzModal = React.lazy(() => import('./DailyBlitzModal').then(m => ({ default: m.DailyBlitzModal })));
+const Closet = React.lazy(() => import('./Closet').then(m => ({ default: m.Closet })));
 const MenusOverlay = React.lazy(() => import('./MenusOverlay').then(m => ({ default: m.MenusOverlay })));
 const ActivityModal = React.lazy(() => import('./ActivityModal').then(m => ({ default: m.ActivityModal })));
 const InteractiveExplainerModal = React.lazy(() => import('./InteractiveExplainerModal').then(m => ({ default: m.InteractiveExplainerModal })));
@@ -202,7 +202,7 @@ interface WorldUIProps {
   onSelectActiveQuest: (questId: QuestId) => void;
   onToggleQuestPause: () => void;
   onPickHero: () => void;
-  onUpdateAvatar: (patch: Partial<AvatarCustomization>) => void;
+  onState: (f: (s: SavedGameState) => SavedGameState) => void;
   onBuyShopItem: (itemId: string) => void;
   onUpdateHomeTheme: (theme: HomeThemeId) => void;
   onFastTravel: (districtId: DistrictId, enterInterior?: boolean) => void;
@@ -238,6 +238,8 @@ function getInteractAccent(type: InteractableTarget['type']) {
       return { color: '#f43f5e', Icon: Mail };
     case 'shop':
       return { color: '#fbbf24', Icon: ShoppingBag };
+    case 'lamps':
+      return { color: '#ffd561', Icon: Lamp };
     case 'beacon':
     case 'chest':
       return { color: '#f59e0b', Icon: PackageOpen };
@@ -313,7 +315,7 @@ export const WorldUI: React.FC<WorldUIProps> = ({
   onSelectActiveQuest,
   onToggleQuestPause,
   onPickHero,
-  onUpdateAvatar,
+  onState,
   onBuyShopItem,
   onUpdateHomeTheme,
   onFastTravel,
@@ -374,8 +376,10 @@ export const WorldUI: React.FC<WorldUIProps> = ({
   })();
 
   // Kimu proximity radar: senses nearby uncollected Knowledge Stars or hidden Galtzagorris (< 16m)
+  /** While the story is being told, its own line says what to do. */
+  const telling = gameState.pedagogical.aventura.mode === 'story';
   const nearbySense = (() => {
-    if (gameState.narrative.scene !== 'exterior' || anyModalOpen || hud.arenaRaceActive || kimuToast || onboardingActive) {
+    if (gameState.narrative.scene !== 'exterior' || anyModalOpen || hud.arenaRaceActive || kimuToast || onboardingActive || telling) {
       return null;
     }
     let best: { kind: 'star' | 'galtzagorri'; dist: number } | null = null;
@@ -507,7 +511,7 @@ export const WorldUI: React.FC<WorldUIProps> = ({
               onPostals={() => onOpenPostalStudio()}
             />
           )}
-          {(tongue || (gameState.narrative.scene === 'exterior' && (phone || !onboardingActive))) && !anyModalOpen && !isTransitioning && (
+          {(tongue || (gameState.narrative.scene === 'exterior' && !telling && (phone || !onboardingActive))) && !anyModalOpen && !isTransitioning && (
             <button className="world-guide-next" data-testid="grand-open" onClick={() => onGrand(tongue ?? 'post')}>
               {tongue ? <Trophy size={24} /> : <Mail size={24} />}
               <span>
@@ -570,7 +574,7 @@ export const WorldUI: React.FC<WorldUIProps> = ({
             </details>
           )}
           {gameState.narrative.scene === 'arcade' && !anyModalOpen && !isTransitioning && <ArcadeGuide grand={gameState.pedagogical.grand} lang={language} onOpen={onFun} />}
-          {!guide&&(phone||!onboardingActive)&&gameState.narrative.scene!=='arcade'&&!tongue&&gameState.narrative.scene!==world&&(<button
+          {!guide&&!telling&&(phone||!onboardingActive)&&gameState.narrative.scene!=='arcade'&&!tongue&&gameState.narrative.scene!==world&&(<button
             type="button"
             onClick={() => onOpenMenu('missions')}
             className="w-full text-left pt-1.5 border-t border-amber-100/20 group"
@@ -589,7 +593,7 @@ export const WorldUI: React.FC<WorldUIProps> = ({
               {activeQuest.isPaused ? ui.pauseMissionNotice : activeQuest.currentStepHint}
             </p>
           </button>)}
-          {showGuide && !onboardingActive && <SongTracker lang={language} song={song} near={guideDistance<=3.9}
+          {showGuide && !telling && !onboardingActive && <SongTracker lang={language} song={song} near={guideDistance<=3.9}
              distance={Math.round(guideDistance)} onVisit={onVisitSong} onToggle={onToggleSong}/>}
     </>
   );
@@ -610,11 +614,10 @@ export const WorldUI: React.FC<WorldUIProps> = ({
     { id: 'missions', main: true, icon: <Backpack />, label: tr('Misiones', 'Misioak', 'Missions'), go: () => onOpenMenu('missions') },
     { id: 'travel', main: true, icon: <MapPin />, label: tr('Viajar', 'Bidaiatu', 'Travel'), go: () => onOpenMenu('travel') },
     { id: 'valley', icon: <MapIcon />, label: tr('Mapa del valle', 'Haraneko mapa', 'Valley map'), go: onMap },
-    { id: 'style', main: true, icon: <Palette />, label: ui.dockStyle, go: () => onOpenMenu('style') },
+    { id: 'style', main: true, icon: <Shirt />, label: ui.dockStyle, go: () => onOpenMenu('style') },
     { id: 'settings', main: true, icon: <Pause />, label: tr('Ajustes', 'Ezarpenak', 'Settings'), go: () => onOpenMenu('settings') },
     { id: 'photo', icon: <Camera />, label: tr('Foto', 'Argazkia', 'Photo'), go: handleCapturePostcard },
     { id: 'kimu', icon: <MessageCircle />, label: 'Kimu', go: onKimu },
-    { id: 'shop', icon: <ShoppingBag />, label: ui.dockShop, go: () => onOpenMenu('shop') },
     { id: 'badges', icon: <Award />, label: tr('Insignias', 'Intsigniak', 'Badges'), go: () => onOpenMenu('inventory') },
     { id: 'stories', icon: <BookOpen />, label: ui.dockStories, go: onOpenStorybook },
     { id: 'blitz', icon: <Zap />, label: ui.dockBlitz, go: onOpenDailyBlitz },
@@ -915,20 +918,8 @@ export const WorldUI: React.FC<WorldUIProps> = ({
                 }}
                 className="city-dock-pill text-slate-100 hover:bg-white/10"
               >
-                <Palette className="w-3.5 h-3.5 text-purple-300" />
+                <Shirt className="w-3.5 h-3.5 text-amber-300" />
                 {ui.dockStyle}
-              </button>
-
-              <button
-                type="button"
-                onClick={() => {
-                  setMoreDrawerOpen(false);
-                  onOpenMenu('shop');
-                }}
-                className="city-dock-pill text-amber-200 hover:bg-white/10"
-              >
-                <ShoppingBag className="w-3.5 h-3.5 text-amber-400" />
-                {ui.dockShop}
               </button>
 
               <button
@@ -1120,8 +1111,26 @@ export const WorldUI: React.FC<WorldUIProps> = ({
           <span className="text-xl">{language === 'eu' ? 'Kargatzen…' : language === 'en' ? 'Loading…' : 'Cargando…'}</span>
         </div>
       }>
+      {/* DRESSING ROOM: try, buy and change */}
+      {(activeMenu === 'style' || activeMenu === 'shop') && (
+        <div className="pointer-events-auto">
+          <Closet
+            state={gameState}
+            lang={language}
+            onChange={onState}
+            onBuyHome={onBuyShopItem}
+            onTheme={onUpdateHomeTheme}
+            onPickHero={onPickHero}
+            onHome={() => {
+              onOpenMenu(null);
+              onFastTravel('nire_etxea', true);
+            }}
+            onClose={() => onOpenMenu(null)}
+          />
+        </div>
+      )}
       {/* MENUS OVERLAY */}
-      {activeMenu && (
+      {activeMenu && activeMenu !== 'style' && activeMenu !== 'shop' && (
         <div className="pointer-events-auto">
           <MenusOverlay
             activeTab={activeMenu}
@@ -1138,10 +1147,7 @@ export const WorldUI: React.FC<WorldUIProps> = ({
               onOpenMenu(null);
               onOpenDailyBlitz();
             }}
-            onPickHero={onPickHero}
-            onUpdateAvatar={onUpdateAvatar}
-            onBuyShopItem={onBuyShopItem}
-            onUpdateHomeTheme={onUpdateHomeTheme}
+            onState={onState}
             onFastTravel={onFastTravel}
             onUpdatePreferences={onUpdatePreferences}
             onRespawn={onRespawn}

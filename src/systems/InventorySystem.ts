@@ -918,7 +918,7 @@ const LEVEL_TIERS = Array.from({ length: 30 }, (_, idx) => {
   return { xp, title: LEVEL_RANK_NAMES[rankIdx] };
 });
 
-const HAT_I18N: Record<AvatarHatId, Record<AppLanguage, { label: string; hint: string }>> = {
+const HAT_I18N: Partial<Record<AvatarHatId, Record<AppLanguage, { label: string; hint: string }>>> = {
   none: {
     es: { label: 'Sin sombrero', hint: 'Estilo clásico de aventura' },
     eu: { label: 'Txapelik gabe', hint: 'Abentura estilo klasikoa' },

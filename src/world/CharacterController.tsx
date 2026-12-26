@@ -16,6 +16,7 @@ import { vehicleById } from '../systems/vehicles';
 import { onTrail } from './villagePlan';
 import { Flyers } from './Flyers';
 import { type DragonTone } from '../figure/Dragon';
+import { StepTrail } from './StepTrail';
 import { VehicleModels } from './VehicleModels';
 import { airSpeed, chuteAt, chuteFall, climbRate } from '../sky/flight';
 import { stage, stageY } from '../grand/stage';
@@ -42,6 +43,7 @@ interface CharacterControllerProps {
 const _moveDir = new THREE.Vector3();
 const _camForward = new THREE.Vector3();
 const _camRight = new THREE.Vector3();
+const _guide = new THREE.Vector3();
 
 const WALK_SPEED = 6.4;
 const RUN_SPEED = 10.8;
@@ -65,6 +67,7 @@ export const CharacterController: React.FC<CharacterControllerProps> = ({
   avatar,
   dragonTone,
 }) => {
+  const hasTrail = !!avatar.trail && avatar.trail !== 'none';
   const rootRef = useRef<THREE.Group>(null);
   const rig = useHeroRig();
   const liftRef = useRef<THREE.Group>(null);
@@ -89,6 +92,7 @@ export const CharacterController: React.FC<CharacterControllerProps> = ({
   const brake = useRef(0),
     lastSpeed = useRef(0);
   const landingSquash = useRef(0);
+  const stuck = useRef(0);
   const wasGrounded = useRef(true);
   const lastStoneId = useRef<string | null>(null);
   const bounceCooldown = useRef(0);
@@ -162,8 +166,30 @@ export const CharacterController: React.FC<CharacterControllerProps> = ({
       }
     }
 
-    const inputMag = Math.min(1, Math.hypot(moveX, moveZ));
-    const wantsRun = !rt.controlsLocked && input.sprint && inputMag > 0.2;
+    let inputMag = Math.min(1, Math.hypot(moveX, moveZ));
+    if (rt.auto && (inputMag > 0.2 || rt.scene !== 'exterior' || stage.on)) rt.auto = null;
+    const guided = rt.controlsLocked ? null : rt.auto?.[0];
+    if (guided) {
+      const gx = guided[0] - rt.playerPos.x,
+        gz = guided[1] - rt.playerPos.z,
+        gap = Math.hypot(gx, gz);
+      // Blocked by something: better to stop than to push against it.
+      stuck.current = Math.hypot(rt.playerVel.x, rt.playerVel.z) > 1 && rt.isMoving ? 0 : stuck.current + dt;
+      if (gap < (rt.auto!.length > 1 ? 1.6 : 1)) {
+        rt.auto = rt.auto!.length > 1 ? rt.auto!.slice(1) : null;
+        stuck.current = 0;
+      } else if (stuck.current > 1.6) {
+        rt.auto = null;
+        stuck.current = 0;
+      } else {
+        inputMag = 1;
+        _guide.set(gx / gap, 0, gz / gap);
+        const want = Math.atan2(-gx, -gz);
+        rt.cameraYaw += Math.atan2(Math.sin(want - rt.cameraYaw), Math.cos(want - rt.cameraYaw)) * Math.min(1, dt * 1.9);
+      }
+    }
+    const led = !!guided && !!rt.auto;
+    const wantsRun = !rt.controlsLocked && inputMag > 0.2 && (input.sprint || led);
     const baseSpeed = flyer
       ? airSpeed(flyer, ask)
       : ridingBoard
@@ -178,7 +204,8 @@ export const CharacterController: React.FC<CharacterControllerProps> = ({
     _camForward.set(-Math.sin(rt.cameraYaw), 0, -Math.cos(rt.cameraYaw));
     _camRight.set(Math.cos(rt.cameraYaw), 0, -Math.sin(rt.cameraYaw));
     _moveDir.set(0, 0, 0);
-    if (inputMag > 0.05) {
+    if (led) _moveDir.copy(_guide);
+    else if (inputMag > 0.05) {
       _moveDir
         .addScaledVector(_camForward, moveZ)
         .addScaledVector(_camRight, moveX)
@@ -549,7 +576,7 @@ export const CharacterController: React.FC<CharacterControllerProps> = ({
     }
 
     if (dustRef.current) {
-      const showDust = rt.isGrounded && rt.isRunning && !ridingBoard;
+      const showDust = rt.isGrounded && rt.isRunning && !ridingBoard && !hasTrail;
       dustRef.current.visible = showDust;
       if (showDust) {
         dustRef.current.children.forEach((puff, idx) => {
@@ -638,6 +665,7 @@ export const CharacterController: React.FC<CharacterControllerProps> = ({
       </group>
     </group>
 
+    {avatar.trail && avatar.trail !== 'none' && <StepTrail key={avatar.trail} rt={runtimeRef} id={avatar.trail} />}
     {/* World-space Eco-Patinete glowing energy ribbon trail */}
     <group ref={hoverTrailRef} visible={false} name="hoverboard-world-trail">
       {Array.from({ length: HOVER_TRAIL_COUNT }, (_, idx) => (

@@ -95,6 +95,21 @@ Al norte de cada mundo hay un puente y otra plaza. `plan.ts` guarda la forma y l
 - **Naturaleza**: doce huertas que crecen en tiempo real, compost y cocina (`logic/natura.ts`).
 - **Música**: diez instrumentos grabados y trece piezas para escuchar y mezclar (`music/`).
 
+## Aventura y vestidor (`src/aventura`, `src/systems/closet.ts`)
+
+Hay dos formas de jugar y se cambia de una a otra en el mapa o en Ajustes: **Aventura** (`mode: 'story'`), con una línea arriba que dice qué toca y un botón «Seguir» que lleva hasta allí, y **modo libre** (`mode: 'free'`), todo el valle sin guía. El progreso es el mismo.
+
+- `chapter1.ts`: los pasos del capítulo. Cada paso tiene quién habla, dónde, sus frases, una máquina (`Machines.tsx`) y la idea que se aprende. `people.ts` tiene las cámaras de cada escena.
+- `machines.ts`: la lógica de las máquinas para tres niveles, sin nada de pantalla. Los tests comprueban que todas tienen solución.
+- `lamps.ts` y `progress.ts`: las luces. Cada idea aprendida enciende una; se atenúa a los 1, 3, 7, 30 y 60 días y se despierta con una pregunta en la fuente. Sin fallos espera más; con dos fallos vuelve al día siguiente. Fallar nunca quita nada. Jugar en libre también enciende luces (`gather`).
+- El curso elegido da el nivel de partida. Tres aciertos seguidos lo suben y dos fallos seguidos lo bajan, asignatura por asignatura.
+- `walk.ts`: el camino por los senderos cuando se pulsa «Seguir». Mover la palanca o las teclas lo detiene.
+- `StoryScene.tsx`: cable, molino, niebla, faroles y señales en el valle. Lo que muestra viene de `store.ts`.
+
+Para añadir un capítulo: otra lista de pasos como la de `chapter1.ts`, sus ideas en `lamps.ts` y sus cámaras en `people.ts`.
+
+El vestidor (`src/ui/Closet.tsx`) reúne lo que antes eran Estilo y Tienda. Todo sale de la lista `closet`; se prueba en el espejo antes de comprar y las monedas solo se ganan jugando y aprendiendo. Los modelos están en `src/figure/Wear.tsx`. Las miniaturas de `public/wear` se dibujan con `wear.html` (solo en desarrollo): si se añade una prenda, hay que añadir su imagen; un test avisa si falta.
+
 ## Francés y pantalla de móvil
 
 - **Place des Amis** (`src/french/`): plaza francesa con café, metro y mercado. Nueve conversaciones de tres frases (27 en total) en `talks.ts`; se responden montando la frase o hablando, si el navegador reconoce la voz. El progreso está en `progress.ts`.

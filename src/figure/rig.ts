@@ -27,6 +27,8 @@ export function useRig() {
     wings: useRef<THREE.Group>(null),
     notes: useRef<THREE.Group>(null),
     sway: useRef<THREE.Vector3>(null),
+    /** Something in the right hand: the forearm stays up. */
+    hold: useRef(false),
     /** Animation memory. One per person. */
     m: useRef({ phase: 0, move: 0, run: 0, crouch: 0, air: 0, lookY: 0, lookX: 0, blink: 2, shut: 0, idle: 4, act: 0, sx: 0, sz: 0, vx: 0, vz: 0, px: 0, pz: 0, mouth: 0, roll: 0, step: 0 }),
   };
@@ -183,7 +185,12 @@ export function animate(rig: Rig, k: Motion, raw: number, t: number) {
       z = s * (0.72 + Math.sin(T * 2.2 + s) * 0.07);
       el = -0.3;
     }
-    switch (k.act) {
+    if (rig.hold.current && s > 0 && !seated) {
+      x = lerp(-0.14, x * 0.35 - 0.12, move);
+      z = 0.16;
+      el = -1.18 + Math.sin(T * 1.6) * 0.03 + bounce * 1.4;
+    }
+    switch (rig.hold.current && s > 0 && (k.act === 'wave' || k.act === 'think' || k.act === 'stretch') ? 'none' : k.act) {
       case 'wave':
         if (s > 0) [x, z, el, q] = [-0.25, 2.55 + Math.sin(T * 8.5) * 0.12, -0.5 + Math.sin(T * 8.5 + 0.5) * 0.35, 15];
         break;

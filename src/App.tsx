@@ -1,4 +1,9 @@
 import { hand } from './grand/store';
+import { stepIndex, steps } from './aventura/chapter1';
+import { dim, gather, today } from './aventura/progress';
+import { StoryHud } from './aventura/StoryHud';
+import { tellStory, useStory } from './aventura/store';
+import { usePhone } from './ui/usePhone';
 import { insideOf, isle, isleBack, type Course, type InsideId, type SkyId } from './sky/plan';
 import { crown as crownDragon, decide, finishCourse, scoreBall, solveExhibit, startDragon } from './sky/progress';
 import { SkyPlay } from './sky/SkyPlay';
@@ -10,7 +15,7 @@ import { tellQuarter, usePlaying } from './quarter/store';
 import { spots, type SpotId } from './french/talks';
 import { QuarterPlay } from './quarter/QuarterPlay';
 import { stage, stageY } from './grand/stage';
-import { onHead } from './systems/wardrobe';
+import { dressWith } from './systems/closet';
 import { keepBest, payFun, scoreGrand, scorePost, type GrandId } from './grand/progress';
 /**
  * @license
@@ -180,6 +185,8 @@ function getLocalizedSignDialogue(key: string, lang: AppLanguage): DialogueSessi
 const GrandPlay=lazy(()=>import('./grand/GrandPlay').then(m=>({default:m.GrandPlay})));
 const SaberPlay=lazy(()=>import('./saber/SaberPlay').then(m=>({default:m.SaberPlay})));
 const TalkPlay=lazy(()=>import('./french/TalkPlay').then(m=>({default:m.TalkPlay})));
+const StoryPlay=lazy(()=>import('./aventura/StoryPlay').then(m=>({default:m.StoryPlay})));
+const LampPlay=lazy(()=>import('./aventura/StoryPlay').then(m=>({default:m.LampPlay})));
 const PostPlay=lazy(()=>import('./grand/PostPlay').then(m=>({default:m.PostPlay})));
 export default function App({ gameState, setGameState, onMap,onPickHero,initialRun,initialWorld }: {
   onPickHero: () => void;
@@ -196,8 +203,26 @@ export default function App({ gameState, setGameState, onMap,onPickHero,initialR
   /** A big game or the valley post. It owns the screen and the keys while it is open. */
   const [grand,setGrand]=useState<GrandId|'post'|InsideId|null>(null);
   const inside=insideOf(grand);
-  const [stand,setStand]=useState<{id:QuarterId|'talk';i:number}|null>(null);
+  const [stand,setStand]=useState<{id:QuarterId|'talk'|'story'|'lamps';i:number}|null>(null);
   const leaveQuarterStand=useCallback(()=>setStand(null),[]);
+  const tale=gameState.pedagogical.aventura;
+  const storyLit=useStory().lit;
+  const phone=usePhone();
+  // The valley shows the point of the story where the pupil is.
+  useEffect(()=>{
+    const on=tale.mode==='story'||tale.chapter>0;
+    tellStory({on,chapter:tale.chapter,step:tale.step,litres:0,lit:!on||tale.chapter>0||tale.step>stepIndex('lights'),
+      loads:tale.step>stepIndex('share')?(tale.choices.share==='oven'?['oven','fountain']:['school','fountain']):[]});
+  },[tale.mode,tale.chapter,tale.step]);
+  // Lanterns wait at the fountain while something is about to be forgotten.
+  useEffect(()=>{
+    if(stand?.id!=='lamps')tellStory({lanterns:dim(tale,today()).length,back:0});
+  },[tale.lamps,stand]);
+  // Whatever is learnt playing freely lights its lamp too.
+  useEffect(()=>{
+    if(gather(gameState.pedagogical,today())===tale)return;
+    setGameState(g=>({...g,pedagogical:{...g.pedagogical,aventura:gather(g.pedagogical,today())}}));
+  },[gameState.pedagogical.grand,gameState.pedagogical.french]);
   const [nest,setNest]=useState(false);
   const closeNest=useCallback(()=>setNest(false),[]);
   const leaveGrand=useCallback(()=>setGrand(null),[]);
@@ -269,7 +294,7 @@ export default function App({ gameState, setGameState, onMap,onPickHero,initialR
   const language: AppLanguage = gameState.preferences.language ?? 'es';
 
   const onboardingActive = Boolean(
-    !gameState.narrative.onboardingCompleted && !run && songIndex === null && dedication === null
+    !gameState.narrative.onboardingCompleted && gameState.pedagogical.aventura.mode !== 'story' && !run && songIndex === null && dedication === null
   );
   const onboardingProgress: OnboardingProgress = useMemo(
     () => ({
@@ -1624,6 +1649,9 @@ export default function App({ gameState, setGameState, onMap,onPickHero,initialR
         case 'talk':
           setStand({ id: 'talk', i: spots.indexOf(target.payload as SpotId) });
           break;
+        case 'lamps':
+          setStand({ id: 'lamps', i: 0 });
+          break;
         case 'nest':
           setNest(true);
           break;
@@ -1683,7 +1711,8 @@ export default function App({ gameState, setGameState, onMap,onPickHero,initialR
           const curState = gameStateRef.current;
           const curLang: AppLanguage = curState.preferences.language ?? 'es';
           const song=curState.pedagogical.waterSong;
-          if(song.tracking && route[song.results.length]?.id===npcId && !runtimeRef.current.arenaRaceActive){
+          const tale=curState.pedagogical.aventura;
+          if((tale.mode!=='story'||tale.chapter>0) && song.tracking && route[song.results.length]?.id===npcId && !runtimeRef.current.arenaRaceActive){
             setSongIndex(song.results.length);
             break;
           }
@@ -1733,6 +1762,11 @@ export default function App({ gameState, setGameState, onMap,onPickHero,initialR
           break;
         }
         case 'kimu': {
+          const a = gameStateRef.current.pedagogical.aventura;
+          if (a.mode === 'story' && a.chapter === 0 && !steps[a.step]?.at) {
+            setStand({ id: 'story', i: 0 });
+            break;
+          }
           openKimuDialogue();
           break;
         }
@@ -2003,12 +2037,7 @@ export default function App({ gameState, setGameState, onMap,onPickHero,initialR
       narrative: {
         ...prev.narrative,
         customizedStyleOnce: true,
-        avatar: {
-          ...prev.narrative.avatar,
-          ...patch,
-          // One thing on the head at a time
-          ...(patch.hat && patch.hat !== 'none' && onHead.includes(prev.narrative.avatar.extra) ? { extra: 'none' as const } : {}),
-        },
+        avatar: dressWith(prev.narrative.avatar, patch),
       },
     }));
   }, []);
@@ -2778,6 +2807,7 @@ export default function App({ gameState, setGameState, onMap,onPickHero,initialR
             atlasOpen
   );
 
+  const storyProps={p:gameState.pedagogical,name:gameState.narrative.playerName??'',lang:language,rt:runtimeRef,commit:commitLearning,close:leaveQuarterStand,wear:handleUpdateAvatar};
   return (
     <main className="w-screen h-screen overflow-hidden relative bg-[#0e171f]">
       <Soundtrack
@@ -2792,7 +2822,7 @@ export default function App({ gameState, setGameState, onMap,onPickHero,initialR
         sceneId={gameState.narrative.scene}
         language={language}
         graphicsQuality={gameState.preferences.graphicsQuality}
-        skyPreset={reunion?'morning':dedication!==null?'sunset':gameState.preferences.skyPreset}
+        skyPreset={reunion?'morning':dedication!==null?'sunset':tale.mode==='story'&&tale.chapter===0?'night':gameState.preferences.skyPreset}
         cameraSensitivity={gameState.preferences.cameraSensitivity}
         runtimeRef={runtimeRef}
         grand={grand}
@@ -2800,7 +2830,7 @@ export default function App({ gameState, setGameState, onMap,onPickHero,initialR
         sky={gameState.pedagogical.sky} onCourse={handleCourse} onBall={handleBall}
         waterStage={waterStage} atlas={atlas} run={isTransitioning?null:run}
         questTargetPos={
-          !run && !grand && gameState.narrative.scene === 'exterior' && songIndex===null && dedication===null ?
+          tale.mode !== 'story' && !run && !grand && gameState.narrative.scene === 'exterior' && songIndex===null && dedication===null ?
             guide ? [guide.x,0,guide.z] : activeQuest.targetPosition : null
         }
         nearestTargetId={hud.nearestTarget?.id ?? null}
@@ -2841,6 +2871,9 @@ export default function App({ gameState, setGameState, onMap,onPickHero,initialR
         onBiomeToyToast={handleBiomeToyToast}
       />
 
+      {tale.mode==='story'&&!grand&&!run&&songIndex===null&&dedication===null&&<StoryHud p={gameState.pedagogical} scene={gameState.narrative.scene} lang={language} rt={runtimeRef} phone={phone}
+        hidden={overlayOpen||isTransitioning||!!stand||!!dialogue||skyLocked||hud.arenaRaceActive||!!celebration} open={id=>setStand({id,i:0})}
+        home={()=>{const s=gameState.narrative.scene;if(s==='exterior'||s==='etxea')handleRespawn();else handlePortalReturn60Hz(s);}}/>}
       {onStage && !stand && !overlayOpen && <NowPlaying lang={language} id={onStage} />}
       {cache!==-1&&<Cache index={cache} lang={language} onClose={()=>setCache(-1)}
         bonus={gameState.narrative.collectedChests.length>=2&&!gameState.pedagogical.earnedBadges.includes('treasure_finder')} onOpen={v=>{runtimeRef.current.kimuCelebrateTimer=2;setGameState(prev=>openCache(prev,cache,v));creditDailyGoal('explore');}}/>}
@@ -2862,7 +2895,7 @@ export default function App({ gameState, setGameState, onMap,onPickHero,initialR
         :<GrandPlay id={grand as GrandId} grand={gameState.pedagogical.grand} lang={language} rt={runtimeRef} touch={gameState.preferences.showTouchControls}
           lock={setAtlasLocked} leave={leaveGrand}
           score={r=>{const out=scoreGrand(gameStateRef.current.pedagogical,r);setGameState(g=>({...g,pedagogical:scoreGrand(g.pedagogical,r).next}));creditDailyGoal('study');return out;}} wear={handleUpdateAvatar}/>}
-      </Suspense>:stand?.id==='talk'?<Suspense fallback={null}><TalkPlay i={stand.i} p={gameState.pedagogical} lang={language} rt={runtimeRef} commit={commitLearning} close={leaveQuarterStand}/></Suspense>:stand?<QuarterPlay id={stand.id} stand={stand.i} p={gameState.pedagogical} lang={language} rt={runtimeRef} close={leaveQuarterStand} solve={handleSolve} commit={commitLearning}/>
+      </Suspense>:stand?.id==='talk'?<Suspense fallback={null}><TalkPlay i={stand.i} p={gameState.pedagogical} lang={language} rt={runtimeRef} commit={commitLearning} close={leaveQuarterStand}/></Suspense>:stand?.id==='story'||stand?.id==='lamps'?<Suspense fallback={null}>{stand.id==='story'?<StoryPlay {...storyProps}/>:<LampPlay {...storyProps}/>}</Suspense>:stand?<QuarterPlay id={stand.id} stand={stand.i} p={gameState.pedagogical} lang={language} rt={runtimeRef} close={leaveQuarterStand} solve={handleSolve} commit={commitLearning}/>
       :run?(!isTransitioning&&gameState.narrative.scene===expeditionScene&&
       <AtlasPlay key={run.n+'-'+run.day} rt={runtimeRef} run={run} atlas={atlas} lang={language}
         lock={setAtlasLocked} book={()=>setAtlasOpen(true)} leave={()=>{setRun(null);setCelebration(null)}}
@@ -2968,7 +3001,7 @@ export default function App({ gameState, setGameState, onMap,onPickHero,initialR
         }}
         onSelectActiveQuest={handleSelectActiveQuest}
         onToggleQuestPause={handleToggleQuestPause}
-        onUpdateAvatar={handleUpdateAvatar}
+        onState={setGameState}
         onPickHero={() => {
           setActiveMenu(null);
           onPickHero();

@@ -1,10 +1,12 @@
+import { GradeButtons } from '../aventura/ModePicker';
+import { dim, today, type Grade } from '../aventura/progress';
 import { CloudPanel } from '../Cloud';
 import { ProgressManager } from '../systems/ProgressManager';
 import { Sprite } from '../voyage/Sprite';
 import { islands, spoken } from '../voyage/progress';
 import { useLabs } from '../labs/Hub';
 import { portStars, labName, plan, ports } from '../labs/progress';
-import { Headphones, Mic, FlaskConical } from 'lucide-react';
+import { Sparkles, Headphones, Mic, FlaskConical } from 'lucide-react';
 import { itinerary, treasures, fragments } from '../beacon/progress';
 import { Compass, ChartNoAxesColumn } from 'lucide-react';
 import { studioInfo } from '../play/model';
@@ -147,6 +149,7 @@ export function ValleyMap({
   state,
   onPlay,
   onEnter,
+  onAdventure,
   onPrefs,
   onProgress,
   switchSlot,
@@ -170,9 +173,12 @@ export function ValleyMap({
     mode?: 'mission' | 'log',
   ) => void;
   onEnter: (story?: boolean) => void;
+  onAdventure: (grade: Grade) => void;
   onPrefs: (prefs: Partial<UserPreferences>) => void;
 }) {
   const [recall, setRecall] = useState<{ n: number; variant: number } | null>(null);
+  const [grading, setGrading] = useState(false);
+  const dimmed = dim(state.pedagogical.aventura, today()).length;
   const [guide, setGuide] = useState(false);
   const [night, setNight] = useState<boolean | null>(null);
   const [slotError, warnSlot] = useState(false);
@@ -446,10 +452,27 @@ export function ValleyMap({
               {t('Expediciones', 'Espedizioak', 'Expeditions')} · {p.voyage.chapter}/8
             </span>
           </button>
-          <button className="v-play" onClick={() => onEnter()}>
-            <Play fill="currentColor" />
-            {t('Explorar en 3D', 'Esploratu 3Dn', 'Explore in 3D')}
-          </button>
+          <div className="v-starts">
+            <button className="v-play" data-testid="play-story" onClick={() => (p.aventura.grade ? onAdventure(p.aventura.grade) : setGrading(true))}>
+              <Sparkles fill="currentColor" />
+              <span>
+                {t('Aventura', 'Abentura', 'Adventure')}
+                <small>
+                  {p.aventura.chapter === 0
+                    ? p.aventura.step
+                      ? t('Sigue el capítulo 1', 'Jarraitu 1. kapituluarekin', 'Carry on with chapter 1')
+                      : t('La plaza a oscuras', 'Plaza ilunpetan', 'The square goes dark')
+                    : dimmed
+                      ? t(`${dimmed} ${dimmed === 1 ? 'luz te espera' : 'luces te esperan'}`, `${dimmed} argi zain`, `${dimmed} ${dimmed === 1 ? 'light is' : 'lights are'} waiting`)
+                      : t('Enciende luces nuevas', 'Piztu argi berriak', 'Light new lanterns')}
+                </small>
+              </span>
+            </button>
+            <button className="v-free" data-testid="play-free" onClick={() => onEnter()}>
+              <Play fill="currentColor" />
+              {t('Explorar en 3D', 'Esploratu 3Dn', 'Explore in 3D')}
+            </button>
+          </div>
           <button className="v-daily" onClick={() => onPlay('daily')}>
             {daily.results.length === dailySize ? <Check /> : <Zap fill="currentColor" />}
             <span>
@@ -461,6 +484,18 @@ export function ValleyMap({
             <ChevronRight />
           </button>
         </footer>
+        {grading && (
+          <Sheet title={t('¿En qué curso estás?', 'Zein mailatan zaude?', 'How old are you?')} lang={lang} onClose={() => setGrading(false)} className="av-start">
+            <div className="av-ask-grade">
+              <Kimu />
+              <div>
+                <h2>{t('¿En qué curso estás?', 'Zein mailatan zaude?', 'How old are you?')}</h2>
+                <p>{t('Así los retos serán de tu nivel. Luego se ajustan solos.', 'Horrela erronkak zure mailakoak izango dira. Gero bakarrik egokitzen dira.', 'So the challenges are right for you. Then they adjust by themselves.')}</p>
+              </div>
+            </div>
+            <GradeButtons value={null} lang={lang} pick={(g) => (setGrading(false), onAdventure(g))} />
+          </Sheet>
+        )}
         {guide && (
           <Sheet title={festival} lang={lang} onClose={() => setGuide(false)} className="v-stories">
             <div className="v-head">

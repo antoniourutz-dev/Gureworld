@@ -1,3 +1,5 @@
+import { stepIndex } from '../aventura/chapter1';
+import { story as storyNow, useStory } from '../aventura/store';
 import { Villagers } from './Villagers';
 import { Village, FountainSong, PlazaPaving } from './Village';
 import { softLump } from './LivingWorld';
@@ -195,6 +197,8 @@ export const BasqueCityScene: React.FC<BasqueCitySceneProps> = ({
   const wheelSplashRef = useRef<THREE.Group>(null);
   const beaconRef = useRef<THREE.Group>(null);
   const waterwheelRef = useRef<THREE.Group>(null);
+  const wheelSpeed = useRef(0);
+  const story = useStory();
   const txalupaRef = useRef<THREE.Group>(null);
   const storyBookRef = useRef<THREE.Group>(null);
   const shopCrownRef = useRef<THREE.Mesh>(null);
@@ -780,6 +784,7 @@ export const BasqueCityScene: React.FC<BasqueCitySceneProps> = ({
 
   }, [wild, rockCount, lush]);
 
+  const millStep = stepIndex('mill');
   // Animate flowing river water, wind turbine, waterwheel + splashes, fountain droplets, forest breeze & beacon
   useFrame((state, rawDelta) => {
     const dt = Math.min(rawDelta, 0.05);
@@ -787,6 +792,7 @@ export const BasqueCityScene: React.FC<BasqueCitySceneProps> = ({
 
     // Flowing Basque river shader, fountain ripple drift & per-tree vertex wind
     riverMat.uniforms.uTime.value = t;
+    const tale = storyNow;
     if (mats.foliage.userData.windTime) {
       mats.foliage.userData.windTime.value = t;
     }
@@ -798,9 +804,9 @@ export const BasqueCityScene: React.FC<BasqueCitySceneProps> = ({
     if (windBladesRef.current) {
       windBladesRef.current.rotation.z -= dt * (zientziaCompleted ? 2.65 : 1.35);
     }
-    if (waterwheelRef.current && waterStage >= 3) {
-      waterwheelRef.current.rotation.x += dt * (zientziaCompleted ? 1.85 : 0.95);
-    }
+    const pushed = !tale.on ? waterStage >= 3 : tale.chapter > 0 || tale.step > millStep || tale.litres > 0;
+    wheelSpeed.current += ((pushed ? (tale.on && tale.chapter === 0 && tale.step <= millStep ? Math.min(2.6, (tale.litres / 100) * (tale.high ? 0.8 : 0.4)) : zientziaCompleted ? 1.85 : 0.95) : 0) - wheelSpeed.current) * Math.min(1, dt * 1.6);
+    if (waterwheelRef.current) waterwheelRef.current.rotation.x += dt * wheelSpeed.current;
     if (wheelSplashRef.current) {
       const children = wheelSplashRef.current.children;
       for (let i = 0; i < children.length; i++) {
@@ -869,9 +875,9 @@ export const BasqueCityScene: React.FC<BasqueCitySceneProps> = ({
 
   return (
     <group name="basque-city-exterior">
-      <Village leafy={lush > 0} quality={graphicsQuality} sky={skyPreset} stage={waterStage} shadow={textures.contactShadow} />
+      <Village leafy={lush > 0} quality={graphicsQuality} sky={skyPreset} stage={waterStage} shadow={textures.contactShadow} out={!story.lit} />
       <PlazaPaving />
-      <FountainSong runtimeRef={runtimeRef} stage={waterStage} />
+      {(story.lit || story.loads.includes('fountain')) && <FountainSong runtimeRef={runtimeRef} stage={waterStage} />}
       {/* TERRAIN & BASQUE GREEN MOUNTAINS */}
       <mesh geometry={terrainGeo} material={ground} receiveShadow />
       <Peaks />
@@ -1483,13 +1489,13 @@ export const BasqueCityScene: React.FC<BasqueCitySceneProps> = ({
             <mesh position={[0, 2.8, 0]}>
               <octahedronGeometry args={[0.24, 0]} />
               <meshStandardMaterial
-                color="#fef08a"
+                color={story.lit ? '#fef08a' : '#5b6673'}
                 emissive="#f59e0b"
-                emissiveIntensity={isNight ? 2.4 : isEvening ? 1.75 : 1.05}
+                emissiveIntensity={!story.lit ? 0 : isNight ? 2.4 : isEvening ? 1.75 : 1.05}
                 roughness={0.22}
               />
             </mesh>
-            {isEvening && (
+            {isEvening && story.lit && (
               <mesh position={[0, 2.8, 0]}>
                 <sphereGeometry args={[0.56, 10, 10]} />
                 <meshBasicMaterial

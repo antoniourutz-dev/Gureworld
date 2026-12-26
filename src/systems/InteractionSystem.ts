@@ -139,6 +139,7 @@ export const portStops=[
  {id:'radio',name:'Radio Pip',p:[7,0,2.4]}
 ] as const;
 const STATIC_INTERACTABLES: InteractableTarget[] = [
+  { id: 'fountain_lamps', scene: 'exterior', type: 'lamps', label: 'Tus luces', sublabel: 'Lo que has aprendido', position: [0, 0, 4.6], radius: 2.3 },
   { id: 'door_french', scene: 'exterior', type: 'door_enter', label: 'Place des Amis', sublabel: 'Habla con Colette', position: SCHOOL_REGISTRY.french.doorPosition!, radius: 3.65, payload: 'french' },
   { id: 'exit_french', scene: 'french', type: 'door_exit', label: 'Volver al valle', position: [0, 0, 15.8], radius: 3.04, payload: 'french' },
   ...spots.map((id): InteractableTarget => ({ id: 'talk_' + id, scene: 'french', type: 'talk', label: spotNames[id].es, sublabel: spotHints[id].es, position: [spotAt[id].you[0], 0, spotAt[id].you[1]], radius: 3.6, payload: id })),
@@ -1083,6 +1084,7 @@ export function localizeInteractable(
       label: isleNames[target.payload as SkyId | 'habia'][lang],
       sublabel: target.type === 'nest' ? translator(lang)('El nido del dragón', 'Herensugearen habia', 'The dragon’s nest') : translator(lang)('Máquinas para entenderlo todo', 'Dena ulertzeko makinak', 'Machines to understand it all'),
     };
+  if (target.type === 'lamps') return { ...target, label: translator(lang)('Tus luces', 'Zure argiak', 'Your lights'), sublabel: translator(lang)('Lo que has aprendido', 'Ikasi duzuna', 'What you have learnt') };
   if (target.type === 'quarter') {
     const [id, i] = target.payload!.split(':');
     return { ...target, label: standName(id as QuarterId, +i)[lang] };

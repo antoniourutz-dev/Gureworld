@@ -206,7 +206,18 @@ function Game({ session }: { session: Session | null }) {
               AudioManager.playUiClick();
               setActive(id);
             }}
+            onAdventure={(grade) => {
+              setGame((g) => ({
+                ...g,
+                // The first chapter starts in the square.
+                narrative: g.pedagogical.aventura.chapter || g.pedagogical.aventura.step ? g.narrative : { ...g.narrative, scene: 'exterior', playerPosition: { x: 0, y: 0, z: 9.2 }, playerYaw: Math.PI },
+                pedagogical: { ...g.pedagogical, aventura: { ...g.pedagogical.aventura, mode: 'story', grade } },
+              }));
+              AudioManager.playDiscovery();
+              setCity(true);
+            }}
             onEnter={(story) => {
+              setGame((g) => ({ ...g, pedagogical: { ...g.pedagogical, aventura: { ...g.pedagogical.aventura, mode: 'free' } } }));
               if (story) {
                 setGame((g) => ({
                   ...g,

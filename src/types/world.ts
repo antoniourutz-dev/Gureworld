@@ -60,7 +60,13 @@ export type AvatarBackpackId =
   | 'nature_pack'
   | 'astro_pack'
   | 'music_lute'
-  | 'scroll_pack';
+  | 'scroll_pack'
+  | 'turtle'
+  | 'guitar'
+  | 'fairy'
+  | 'basket'
+  | 'rocket'
+  | 'kite';
 
 export type HoverboardSkinId = 'cyan' | 'gold' | 'emerald' | 'neon';
 
@@ -72,7 +78,24 @@ export type AvatarHatId =
   | 'star_crown'
   | 'arcade_headphones'
   | 'beret_artist'
-  | 'laurel_crown';
+  | 'laurel_crown'
+  | 'beanie'
+  | 'straw'
+  | 'helmet'
+  | 'miner'
+  | 'cat'
+  | 'bunny'
+  | 'pirate'
+  | 'wizard'
+  | 'chef'
+  | 'space'
+  | 'dragon'
+  | 'party';
+export type FaceId = 'none' | 'sun' | 'heart' | 'star' | 'patch' | 'moustache' | 'clown' | 'mask';
+export type HandId = 'none' | 'lantern' | 'balloon' | 'wand' | 'flag' | 'bouquet' | 'lens';
+export type ShoesId = 'none' | 'red' | 'wellies' | 'light' | 'winged' | 'gold';
+export type PrintId = 'none' | 'stripes' | 'dots' | 'stars' | 'checks' | 'waves' | 'rainbow';
+export type TrailId = 'none' | 'stars' | 'leaves' | 'bubbles' | 'notes' | 'hearts' | 'sparks';
 
 export type HomeThemeId = 'bosque' | 'costa' | 'atardecer';
 
@@ -90,6 +113,12 @@ export interface AvatarCustomization {
   extra?: ExtraId;
   backpack: AvatarBackpackId;
   hoverboardSkin: HoverboardSkinId;
+  /** Bought in the dressing room. See systems/closet. */
+  face?: FaceId;
+  hand?: HandId;
+  shoes?: ShoesId;
+  print?: PrintId;
+  trail?: TrailId;
 }
 
 export type QuestId =
@@ -151,6 +180,7 @@ export interface InteractableTarget {
     | 'saber'
     | 'quarter'
     | 'talk'
+    | 'lamps'
     | 'nest';
   label: string;
   sublabel?: string;
@@ -264,6 +294,7 @@ export interface PedagogicalProgress {
   grand: import('../grand/progress').Grand;
   sky: import('../sky/progress').Sky;
   french: import('../french/progress').French;
+  aventura: import('../aventura/progress').Aventura;
   quarters: import('../quarter/progress').Quarters;
   voyage: import('../voyage/progress').Voyage;
   labs: import('../labs/progress').LabBook;

@@ -36,6 +36,10 @@ export interface WorldRuntimeState {
   /** Name of the person speaking, while a dialogue is open. */
   talking?: string | null;
   carrying?: boolean;
+  /** During a scene of the story, the only person who stays near the camera. */
+  only?: string | null;
+  /** Places still to walk through when the game guides the explorer. Touching the controls stops it. */
+  auto?: [number, number][] | null;
   emoteTimer: number;
   interactAnimTimer: number;
   cameraYaw: number;

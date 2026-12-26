@@ -1,3 +1,4 @@
+import { memories } from '../aventura/chapter1';
 import { cast } from './WaterSong';
 import { translator } from '../valley/puzzles';
 import {
@@ -349,6 +350,12 @@ export class NPCSystem {
     onOpenShop?: () => void
   ): DialogueSession {
     const t=translator(language);
+    // The neighbours remember what was decided the night the square went dark.
+    const kept=pedagogical.aventura.choices.share as keyof typeof memories|undefined;
+    if(pedagogical.aventura.chapter>0){
+      if(npcId===cast.ane.id&&kept&&memories[kept])return {speaker:'Ane',role:'Kimu Plaza',accentColor:'#ffd561',lines:[memories[kept][language]]};
+      if(npcId===cast.leire.id)return {speaker:'Leire',role:t('El molino','Errota','The mill'),accentColor:'#ffd561',lines:[t('La rueda no para desde aquella noche. ¡Vaya compuerta abriste!','Gurpila ez da gelditu gau hartatik. Hura uhatea ireki zenuena!','The wheel has not stopped since that night. You sure opened that gate!')]};
+    }
     switch (npcId) {
       case 'npc_leire_mill':
       case 'npc_lur_music':

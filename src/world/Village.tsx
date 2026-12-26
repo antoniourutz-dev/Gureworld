@@ -232,6 +232,7 @@ function Batch({
   evening,
   festival,
   light,
+  out,
 }: {
   /** Fewer triangles. */
   light: boolean;
@@ -240,6 +241,7 @@ function Batch({
   shadow: T.Texture;
   evening: boolean;
   festival: boolean;
+  out: boolean;
 }) {
   const ref = useRef<T.InstancedMesh>(null);
   useLayoutEffect(() => {
@@ -289,9 +291,9 @@ function Batch({
         <meshBasicMaterial transparent map={shadow} opacity={0.88} depthWrite={false} />
       ) : kind === 'glow' ? (
         <meshStandardMaterial
-          color={evening || festival ? '#ffcd79' : '#47627d'}
+          color={!out && (evening || festival) ? '#ffcd79' : '#47627d'}
           emissive="#ff9e38"
-          emissiveIntensity={evening || festival ? 1.9 : 0.065}
+          emissiveIntensity={!out && (evening || festival) ? 1.9 : 0.03}
         />
       ) : (
         <meshStandardMaterial roughness={0.89} flatShading={!soft} vertexColors={kind === 'leaves' || kind === 'garden'} />
@@ -306,7 +308,10 @@ export function Village({
   sky,
   stage,
   shadow,
+  out = false,
 }: {
+  /** No electricity: the lamps stay dark at night. */
+  out?: boolean;
   /** Leaf cards draw the crowns, so skip the solid ones. */
   leafy: boolean;
   quality: GraphicsQuality;
@@ -327,6 +332,7 @@ export function Village({
             shadow={shadow}
             evening={sky === 'night' || sky === 'sunset'}
             festival={stage === 6}
+            out={out}
           />
         ),
       )}

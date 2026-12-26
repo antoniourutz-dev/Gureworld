@@ -4,7 +4,8 @@ import type { AvatarCustomization } from '../types/world';
 import { HOVERBOARD_SKINS } from '../systems/InventorySystem';
 import { bodyGeometry, inverses, jointNames, joints, type Cut, type Joint } from '../figure/mesh';
 import { browGeometry, eyeGeometry, eyeMaterial, hairGeometry, headGeometry, mouthGeometry, mouthMaterial, type Hair } from '../figure/head';
-import { dress, hairPaint } from '../figure/paint';
+import { dress, hairPaint, printed } from '../figure/paint';
+import { airy, Ankle, Backwear, Facewear, Handheld, Headwear, shoeLook } from '../figure/Wear';
 import { useRig, type Rig } from '../figure/rig';
 
 // Heroes, neighbours and the character picker all draw this one body.
@@ -70,7 +71,8 @@ export function useHeroMats(avatar: Look) {
     () => ({
       boots: dress(new THREE.MeshStandardMaterial({ color: '#6b4630', roughness: 0.52, metalness: 0.05 }), { rim: 0.25 }),
       trousers: dress(new THREE.MeshStandardMaterial({ color: '#34495f', roughness: 0.86 }), { weave: 0.07 }),
-      jacket: dress(new THREE.MeshStandardMaterial({ color: avatar.jacketColor, roughness: 0.7 }), { weave: 0.05 }),
+      shoe: dress(new THREE.MeshStandardMaterial({ color: '#6b4630', roughness: 0.52, metalness: 0.05 }), { rim: 0.25 }),
+      jacket: printed(dress(new THREE.MeshStandardMaterial({ color: avatar.jacketColor, roughness: 0.7 }), { weave: 0.05 })),
       shirtTrim: dress(new THREE.MeshStandardMaterial({ color: '#f1ebdd', roughness: 0.75 }), { weave: 0.05 }),
       scarf: dress(new THREE.MeshStandardMaterial({ color: avatar.scarfColor, roughness: 0.82 }), { weave: 0.1 }),
       pack: new THREE.MeshStandardMaterial({ color: '#8f5d38', roughness: 0.78, metalness: 0.06 }),
@@ -86,6 +88,7 @@ export function useHeroMats(avatar: Look) {
       txapela: new THREE.MeshStandardMaterial({ color: '#19212e', roughness: 0.88, metalness: 0.02 }),
       cap: new THREE.MeshStandardMaterial({ color: '#2b82d9', roughness: 0.62, metalness: 0.06 }),
       visorCyan: new THREE.MeshStandardMaterial({
+        side: THREE.DoubleSide,
         color: '#22d3ee',
         emissive: '#0891b2',
         emissiveIntensity: 1.05,
@@ -150,13 +153,20 @@ export function useHeroMats(avatar: Look) {
   useEffect(() => {
     mats.jacket.color.set(avatar.jacketColor);
     mats.scarf.color.set(avatar.scarfColor);
+    mats.jacket.userData.print(avatar.print ?? 'none', avatar.scarfColor);
+    const [leather, rough, metal, glow] = shoeLook[avatar.shoes ?? 'none'];
+    mats.shoe.color.set(leather);
+    mats.shoe.roughness = rough;
+    mats.shoe.metalness = metal;
+    mats.shoe.emissive.set(leather);
+    mats.shoe.emissiveIntensity = glow;
     mats.hair.color.set(avatar.hairColor);
     mats.brow.color.set(avatar.hairColor).multiplyScalar(0.62);
     const skin = HOVERBOARD_SKINS.find((s) => s.id === (avatar.hoverboardSkin ?? 'cyan')) ?? HOVERBOARD_SKINS[0];
     mats.boardDeck.color.set(skin.primaryColor);
     mats.boardGlow.color.set(skin.glowColor);
     mats.boardGlow.emissive.set(skin.glowColor);
-  }, [avatar.jacketColor, avatar.scarfColor, avatar.hairColor, avatar.hoverboardSkin, avatar.eyeColor, mats]);
+  }, [avatar.jacketColor, avatar.scarfColor, avatar.hairColor, avatar.hoverboardSkin, avatar.eyeColor, avatar.print, avatar.shoes, mats]);
 
   useEffect(() => {
     return () => {
@@ -256,12 +266,12 @@ export function HeroBody({ avatar, mats, rig, scarf = true, gear = true }: { ava
   const extra = avatar.extra ?? 'none';
   const hat = avatar.hat ?? 'none';
   // Tall hair is pressed down when a hat goes on top
-  const under = hat !== 'none' && ['spiky', 'crest', 'afro', 'bun'].includes(style) ? 'short' : style;
+  const under = hat !== 'none' && !airy(hat) && ['spiky', 'crest', 'afro', 'bun'].includes(style) ? 'short' : style;
   const bare = hat === 'none' && !['nemes', 'flowers', 'goggles'].includes(extra);
   const eye = eyeMaterial(avatar.eyeColor ?? '#4a2f22', avatar.lashes ?? avatar.gender === 'chica');
   const bones: Record<Joint, React.RefObject<THREE.Bone | null>> = rig;
   const mesh = useMemo(() => {
-    const m = new THREE.SkinnedMesh(geometry, [mats.jacket, mats.trousers, mats.boots, mats.skin, mats.shirtTrim, mats.pack]);
+    const m = new THREE.SkinnedMesh(geometry, [mats.jacket, mats.trousers, mats.shoe, mats.skin, mats.shirtTrim, mats.pack]);
     m.castShadow = m.receiveShadow = true;
     m.frustumCulled = false;
     // Nothing to draw until the bones exist.
@@ -278,11 +288,15 @@ export function HeroBody({ avatar, mats, rig, scarf = true, gear = true }: { ava
     };
   }, [mesh]);
   (rig.sway as { current: THREE.Vector3 }).current = mats.hair.userData.sway;
+  const hand = avatar.hand ?? 'none';
+  rig.hold.current = gear && hand !== 'none';
   const limb = (s: 'L' | 'R') => (
     <React.Fragment key={s}>
       <bone ref={bones[`leg${s}`]} position={at(`leg${s}`)}>
         <bone ref={bones[`knee${s}`]} position={at(`knee${s}`, `leg${s}`)}>
-          <bone ref={bones[`foot${s}`]} position={at(`foot${s}`, `knee${s}`)} />
+          <bone ref={bones[`foot${s}`]} position={at(`foot${s}`, `knee${s}`)}>
+            <Ankle id={avatar.shoes ?? 'none'} side={s === 'L' ? -1 : 1} />
+          </bone>
         </bone>
       </bone>
     </React.Fragment>
@@ -296,7 +310,9 @@ export function HeroBody({ avatar, mats, rig, scarf = true, gear = true }: { ava
         <bone ref={rig.chest}>
           {(['L', 'R'] as const).map((s) => (
             <bone key={s} ref={bones[`arm${s}`]} position={at(`arm${s}`)}>
-              <bone ref={bones[`elbow${s}`]} position={at(`elbow${s}`, `arm${s}`)} />
+              <bone ref={bones[`elbow${s}`]} position={at(`elbow${s}`, `arm${s}`)}>
+                {gear && s === 'R' && <Handheld id={hand} />}
+              </bone>
             </bone>
           ))}
           {/* Belt */}
@@ -328,6 +344,7 @@ export function HeroBody({ avatar, mats, rig, scarf = true, gear = true }: { ava
             ))}
         {gear && <>
         {/* CUSTOMIZABLE 3D BACKPACKS & EQUIPABLE SHOP GEAR */}
+        <Backwear id={avatar.backpack ?? 'classic'} tint={avatar.scarfColor} />
         {(avatar.backpack ?? 'classic') === 'classic' && (
           <group ref={rig.pack} position={[0,1.0,-.262]} scale={.86}>
             <RoundedBox castShadow material={mats.pack} args={[.46,.51,.245]} smoothness={2} radius={.085}/>
@@ -354,18 +371,21 @@ export function HeroBody({ avatar, mats, rig, scarf = true, gear = true }: { ava
         )}
 
         {avatar.backpack === 'nature_pack' && (
-          <group position={[0, 1.06, -0.24]}>
-            <mesh material={mats.leafGreen} castShadow>
-              <boxGeometry args={[0.35, 0.42, 0.2]} />
+          <group position={[0, 1.02, -0.25]}>
+            <RoundedBox castShadow material={mats.leafGreen} args={[0.42, 0.46, 0.22]} radius={0.09} smoothness={3} />
+            <RoundedBox material={mats.pack} args={[0.43, 0.06, 0.225]} radius={0.02} position={[0, 0.07, 0]} />
+            <RoundedBox material={mats.pack} args={[0.26, 0.16, 0.07]} radius={0.03} position={[0, -0.1, -0.12]} />
+            {/* A seedling grows out of the top */}
+            <mesh position={[0, 0.31, -0.02]} material={mats.leafGreen}>
+              <cylinderGeometry args={[0.012, 0.016, 0.2, 8]} />
             </mesh>
-            <mesh position={[0, 0.26, -0.02]} material={mats.visorCyan}>
-              <sphereGeometry args={[0.13, 12, 12]} />
-            </mesh>
-            <mesh position={[0, 0.34, -0.02]} material={mats.leafGreen}>
-              <dodecahedronGeometry args={[0.12, 0]} />
-            </mesh>
-            <mesh position={[0.1, 0.4, -0.05]} rotation={[0, 0, -0.5]} material={mats.leafGreen}>
-              <boxGeometry args={[0.14, 0.05, 0.07]} />
+            {[-1, 1].map((k) => (
+              <mesh key={k} position={[k * 0.085, 0.4 + k * 0.02, -0.02]} rotation-z={k * 0.6} scale={[0.1, 0.026, 0.055]} material={mats.leafGreen} castShadow>
+                <sphereGeometry args={[1, 16, 10]} />
+              </mesh>
+            ))}
+            <mesh position={[0, -0.1, -0.165]} rotation-z={0.5} scale={[0.06, 0.03, 0.01]} material={mats.leafGreen}>
+              <sphereGeometry args={[1, 14, 10]} />
             </mesh>
           </group>
         )}
@@ -658,7 +678,9 @@ export function HeroBody({ avatar, mats, rig, scarf = true, gear = true }: { ava
                 </mesh>
               </group>
             )}
+          <Facewear id={avatar.face ?? 'none'} />
           {/* CUSTOMIZABLE 3D HATS & ACCESSORIES */}
+          <Headwear id={hat} tint={avatar.scarfColor} />
           {avatar.hat === 'txapela' && (
             <group position={[0.02, 0.21, -0.01]} rotation={[0.08, 0, -0.14]}>
               <mesh material={mats.txapela} castShadow>
@@ -708,8 +730,8 @@ export function HeroBody({ avatar, mats, rig, scarf = true, gear = true }: { ava
 
           {avatar.hat === 'zientzia_visor' && (
             <group position={[0, 0.04, 0.04]}>
-              <mesh position={[0, 0, 0.17]} material={mats.visorCyan}>
-                <boxGeometry args={[0.34, 0.09, 0.08]} />
+              <mesh position={[0, -0.01, -0.04]} material={mats.visorCyan}>
+                <cylinderGeometry args={[0.262, 0.25, 0.1, 30, 1, true, -1, 2]} />
               </mesh>
               <mesh position={[0, 0.03, -0.04]} rotation={[Math.PI / 2, 0, 0]} material={mats.boardDeck}>
                 <torusGeometry args={[0.225, 0.025, 8, 20]} />

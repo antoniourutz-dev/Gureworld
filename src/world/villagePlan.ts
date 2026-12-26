@@ -150,6 +150,14 @@ export const lamps: [number, number][] = [
   ),
 ];
 
+/** The line that brings electricity from the mill, along the east trail and over the river. */
+export const cableZ = 3.7;
+export const cablePosts: [number, number][] = [17, 25, 33, 41, 49, 57, 63.4, 71, 86.2].map((x) => [x, cableZ]);
+
+/** The bakery and the school, two small houses by the south gate. */
+export const ovenAt: [number, number] = [-5.3, 19.6];
+export const schoolAt: [number, number] = [5.3, 19.6];
+
 /** Shade trees flank the diagonals, then thin out towards the quarters. x, z, size, autumn. */
 const planted: [number, number, number, boolean?][] = [
   ...(['ku', 'doinu', 'bira', 'home'] as const).flatMap((id): [number, number, number, boolean?][] => {
@@ -211,7 +219,7 @@ export function clearance(x: number, z: number, ignore: string[] = []) {
   return d;
 }
 
-export const trees = planted.filter(([x, z], i) => clearance(x, z) > 1 && Math.abs(x - valley.river) > 14 && !planted.slice(0, i).some((t) => Math.hypot(t[0] - x, t[1] - z) < 4));
+export const trees = planted.filter(([x, z], i) => clearance(x, z) > 1 && [ovenAt, schoolAt].every((o) => Math.hypot(o[0] - x, o[1] - z) > 3.4) && Math.abs(x - valley.river) > 14 && !planted.slice(0, i).some((t) => Math.hypot(t[0] - x, t[1] - z) < 4));
 
 /** Riding along a trail is faster than cutting across the grass. */
 export const onTrail = (x: number, z: number) => trails.some((t) => distToTrail(x, z, t) < 0.4);

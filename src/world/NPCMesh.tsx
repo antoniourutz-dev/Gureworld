@@ -71,7 +71,7 @@ export function Neighbour({ id, look, person, runtimeRef, shadow, height = 1.06,
     const d = Math.hypot(p.x - mind.x, p.z - mind.z);
     const g = root.current!;
     // Far away, nobody can tell a blink. Beyond the haze they are not drawn at all.
-    g.visible = d < 62 && !(rt.closeUp && d > 12);
+    g.visible = d < 62 && !(rt.closeUp && d > 12) && !(rt.only && rt.only !== id && rt.shot && d < 14);
     let friend: { x: number; z: number } | null = null;
     if (mind.chatted === 0)
       for (const k in all) {
@@ -115,7 +115,7 @@ export function Neighbour({ id, look, person, runtimeRef, shadow, height = 1.06,
       <group scale={height}>
         <HeroBody avatar={look} mats={mats} rig={rig} scarf={scarf} gear={false} />
       </group>
-      {words && <Label text={words} position-y={2.55 * height} size={0.42} bg="#fffaf0" fg="#17324b" />}
+      {words && !runtimeRef.current.shot && <Label text={words} position-y={2.55 * height} size={0.42} bg="#fffaf0" fg="#17324b" />}
       {children}
     </group>
   );

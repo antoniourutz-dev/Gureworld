@@ -1371,3 +1371,26 @@
     font-size: 14px;
   }
 }
+
+/* Two ways to play: the story first, and the whole valley next to it. */
+.v-starts{display:flex;align-items:center;gap:18px}
+.valley .v-starts .v-play{padding:.42em 1.2em .5em 1em;text-align:left}
+.v-starts .v-play small{display:block;margin-top:.22em;font:800 .5em/1 Nunito,sans-serif}
+.valley .v-free{display:flex;align-items:center;gap:.5em;min-height:46px;padding:0 1.2em;border-radius:3em;background:#17384bf2;border:3px solid #fff1a7;color:#fff8df;font:600 clamp(16px,1.25vw,22px)/1 Fredoka,sans-serif}
+.v-free svg{width:.9em;height:.9em}
+@media(max-aspect-ratio:1/1){
+ .v-starts{display:contents}
+ .valley footer{grid-template-columns:auto 1fr 1fr;align-items:center}
+ .valley .v-guide.atlas-trigger.vo-trigger{grid-column:1;justify-self:start;padding:0;gap:0}
+ .valley .vo-trigger span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);padding:0;border:0;margin:0}
+ .valley .vo-trigger .vo-friend{width:58px}
+ .valley .v-free{grid-column:1/3}
+ .valley .v-daily{justify-self:stretch;justify-content:center}
+ .valley .v-starts .v-play{grid-column:span 2;justify-content:center;font-size:clamp(20px,5.6vw,32px)}
+ .valley .v-free{justify-content:center;font-size:clamp(15px,3.9vw,22px);min-height:50px}
+}
+@media(max-height:540px) and (min-aspect-ratio:1/1){
+ .v-starts{gap:12px}
+ .valley .v-starts .v-play{font-size:20px;padding:.35em 1em .4em .8em}
+ .valley .v-free{font-size:15px;min-height:44px}
+}

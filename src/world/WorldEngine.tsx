@@ -1,3 +1,4 @@
+import { StoryScene } from '../aventura/StoryScene';
 import { closeStage, stage } from '../grand/stage';
 import { tones } from '../figure/Dragon';
 import { Balloon } from '../ball/Balloon';
@@ -432,6 +433,7 @@ const SceneContents: React.FC<{
           <BallGame id={sceneId as SkyId} rt={runtimeRef} lang={language} scored={sky.goals[sceneId as SkyId] ?? 0} onGoal={onBall} />
         </React.Fragment>
       )}
+      {sceneId === 'exterior' && <StoryScene rt={runtimeRef} lang={language} low={isSoftwareGl || graphicsQuality === 'low'} shadow={textures.contactShadow} />}
       {sceneId === 'exterior' && grand !== 'post' && <SkyIsles rt={runtimeRef} sky={sky} lang={language} low={isSoftwareGl || graphicsQuality === 'low'} finish={onCourse} />}
 
       <React.Suspense fallback={null}>

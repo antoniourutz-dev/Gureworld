@@ -247,7 +247,7 @@ export const InteractableMarkers3D: React.FC<InteractableMarkers3DProps> = ({
 }) => {
   const targets = useMemo(() => {
     return InteractionSystem.getInteractablesForScene(sceneId).filter(
-      (t) => t.type !== 'quarter' && !(t.type === 'chest' && collectedChests.includes(t.id))
+      (t) => t.type !== 'quarter' && t.type !== 'lamps' && !(t.type === 'chest' && collectedChests.includes(t.id))
     );
   }, [sceneId, collectedChests]);
 
