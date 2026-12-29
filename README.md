@@ -118,3 +118,20 @@ El vestidor (`src/ui/Closet.tsx`) reúne lo que antes eran Estilo y Tienda. Todo
 - La música de la plaza es un vals propio, hecho con las grabaciones que se citan en `public/instruments/LICENSE.txt`.
 - **Móvil** (`src/ui/PhoneHud.tsx` y `phone.css`): cara, mapa, menú y mandos. Todo lo demás se abre al tocar. Se activa por debajo de 640 px de ancho o 540 px de alto.
 
+
+## Haizealde: volar, conducir y hacer recados (`src/viaje`)
+
+Región aparte, a la que solo se llega en avión desde la pista del valle (al norte de la plaza) o desde «Viajar». Tiene su propia escena: mientras se juega aquí, el valle no se dibuja. Tres islas, cuatro pueblos (Portuzar, Sagardi, Elurtza y Suharri), 2 km de carretera y tres pistas.
+
+- `land.ts`: relieve, carreteras y caminos entre pueblos. `towns.ts`: casas, árboles, colisiones y lugares de la historia. `motion.ts`: coche, avión y paseo. Ninguno dibuja nada; `tests/viaje.test.ts` conduce entre todos los pueblos y vuela todas las rutas con el mando en cualquier posición.
+- `story.ts`: los 18 pasos de «Los nombres que se llevó la niebla» y los recados sin fin (`errand(n)`). Cada paso dice quién habla, dónde y qué trabajo hay. `jobs.ts` prepara esos trabajos según el nivel del alumno: cargar cajas, dar el cambio, pesar, elegir carretera y unir palabras.
+- En vuelo, cada puerta tiene tres aros y cada aro es una respuesta. Con el mando suelto el avión sigue su rumbo y siempre aterriza.
+- `scene/`: `Land.tsx` (tierra, mar, bosque, cielo), `buildings.ts` y `kit.ts` (cada pueblo es una sola pieza con un solo material dibujado por la tarjeta gráfica, sin imágenes), `Models.tsx` (coche y avión) y `Life.tsx` (vecinos, carteles, niebla, aros).
+- Se aprende: rumbos, distancia y tiempo, precios, cargas, volcanes y palabras que se unen. Cada tema enciende su luz (`src/aventura/travels.ts`).
+
+En desarrollo, `/trip.html?step=5&grade=6&lang=eu` abre la historia en ese paso y `/viaje.html` enseña solo el paisaje.
+
+## Motor gráfico (`src/engine`)
+
+- `Batcher.tsx` junta solo las piezas que comparten material en unas pocas órdenes de dibujo. En la plaza pasó de unas 900 a unas 430 por imagen.
+- `Pace.tsx` y `judge.ts` miden la fluidez y ajustan la resolución a cada aparato. Primero bajan los píxeles y solo después quitan efectos; cuando sobra tiempo, los devuelven.

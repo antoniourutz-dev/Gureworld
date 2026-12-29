@@ -102,7 +102,7 @@ function make() {
     basket: lathe([[0, -0.2], [0.14, -0.2], [0.17, -0.1], [0.2, 0.06], [0.215, 0.1], [0.19, 0.1], [0.17, 0.02]], 28),
   };
 }
-const wearable: AvatarHatId[] = ['beanie', 'straw', 'helmet', 'miner', 'cat', 'bunny', 'pirate', 'wizard', 'chef', 'space', 'dragon', 'party'];
+const wearable: AvatarHatId[] = ['beanie', 'pilot', 'straw', 'helmet', 'miner', 'cat', 'bunny', 'pirate', 'wizard', 'chef', 'space', 'dragon', 'party'];
 /** Hats that leave the hair as it is. */
 export const airy = (h: string) => h === 'cat' || h === 'bunny' || h === 'space' || h === 'party';
 
@@ -136,6 +136,22 @@ export function Headwear({ id, tint }: { id: AvatarHatId; tint: string }) {
             <M key={x} g={k.box} m={paint('#26303c', 0.5)} p={[x, 0.2 - Math.abs(x) * 0.36, 0.03]} r={[0, 0, -x * 2]} s={[0.032, 0.05, 0.3]} />
           ))}
           <M g={k.ring} m={paint('#fff8ea', 0.4)} p={[0, 0.008, 0]} r={[Math.PI / 2, 0, 0]} s={[0.268, 0.296, 0.2]} />
+        </group>
+      );
+    case 'pilot':
+      return (
+        <group position={[0, 0.075, -0.012]} rotation-x={-0.1}>
+          <M g={k.wool} m={paint('#7a4a2a', 0.6)} s={[1.05, 1, 1.06]} />
+          <M g={k.ring} m={paint('#f0dfc0', 0.95)} p={[0, 0.02, 0]} r={[Math.PI / 2, 0, 0]} s={[0.27, 0.27, 0.22]} />
+          {/* Flaps over the ears, and the goggles up on the forehead */}
+          {[-1, 1].map((s) => (
+            <group key={s}>
+              <M g={k.ball} m={paint('#7a4a2a', 0.6)} p={[s * 0.262, -0.075, 0]} r={[0, 0, s * 0.12]} s={[0.035, 0.12, 0.085]} />
+              <M g={k.rod} m={paint('#d9a92e', 0.3, 0.8)} p={[s * 0.087, 0.118, 0.262]} r={[Math.PI / 2 - 0.42, 0, s * -0.22]} s={[0.075, 0.04, 0.068]} />
+              <M g={k.ball} m={paint('#8fd8ee', 0.08, 0.1, 0.25)} p={[s * 0.09, 0.124, 0.278]} r={[-0.42, s * 0.22, 0]} s={[0.062, 0.056, 0.022]} />
+            </group>
+          ))}
+          <M g={k.ring} m={paint('#3a2a1e', 0.8)} p={[0, 0.105, -0.005]} r={[Math.PI / 2 - 0.12, 0, 0]} s={[0.262, 0.27, 0.42]} />
         </group>
       );
     case 'miner':
@@ -227,7 +243,9 @@ export function Headwear({ id, tint }: { id: AvatarHatId; tint: string }) {
               <M g={k.spike} m={paint('#fff0cc', 0.5)} p={[s * 0.16, 0.285, 0.05]} r={[0.1, 0, s * -0.35]} s={[0.032, 0.12, 0.032]} />
               <M g={k.ball} m={paint('#fffdf3', 0.3)} p={[s * 0.098, 0.236, 0.172]} s={0.046} />
               <M g={k.ball} m={paint('#1d2b22', 0.2)} p={[s * 0.1, 0.246, 0.206]} s={0.022} />
-              <M g={k.earCat} m={paint('#2f8f49', 0.8)} p={[s * 0.27, 0.12, -0.02]} r={[0, 0, s * -1.2]} />
+              {[0, 1, 2].map((i) => (
+                <M key={i} g={k.spike} m={paint(i % 2 ? '#ffb52e' : '#2f8f49', 0.75)} p={[s * (0.3 - i * 0.012), 0.13 - i * 0.055, -0.03 - i * 0.02]} r={[-0.35 - i * 0.2, 0, s * (-1.05 - i * 0.28)]} s={[0.055, 0.17 - i * 0.025, 0.026]} />
+              ))}
             </group>
           ))}
         </group>

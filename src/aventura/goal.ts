@@ -2,7 +2,8 @@ import { useMemo } from 'react';
 import { jauziWorlds } from '../grand/logic/jauzi';
 import { tx, type Text } from '../grand/logic/util';
 import type { SavedGameState } from '../types/world';
-import { places } from '../world/villagePlan';
+import { over } from '../viaje/progress';
+import { airfield, places } from '../world/villagePlan';
 import { steps } from './chapter1';
 import { lampNames } from './lamps';
 import { dim, levelOf, today } from './progress';
@@ -29,6 +30,12 @@ export function goalOf(p: SavedGameState['pedagogical'], scene: string, day: num
       text: due.length === 1 ? tx('Una luz se apaga: despiértala', 'Argi bat itzaltzen ari da: esnatu', 'One light is fading: wake it') : tx(`${due.length} luces se apagan: despiértalas`, `${due.length} argi itzaltzen ari dira: esnatu`, `${due.length} lights are fading: wake them`),
       at: fountainFront,
       open: 'lamps',
+    };
+  if (!over(p.viaje))
+    return {
+      key: 'haizealde',
+      text: p.viaje.step ? tx('Sigue el viaje a Haizealde', 'Jarraitu Haizealderako bidaia', 'Carry on with the trip to Haizealde') : tx('Una niebla ha borrado los nombres de Haizealde: ve al avión', 'Laino batek Haizealdeko izenak ezabatu ditu: joan hegazkinera', 'A fog has wiped out the names of Haizealde: go to the plane'),
+      at: [airfield.x + 6.5, airfield.z + 6],
     };
   // The next new light: the subject that is lowest, in the order of the valley.
   const fresh = jauziWorlds.filter((id) => !a.lamps[id]).sort((x, y) => levelOf(a, x) - levelOf(a, y))[0];

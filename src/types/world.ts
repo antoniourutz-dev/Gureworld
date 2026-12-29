@@ -80,6 +80,7 @@ export type AvatarHatId =
   | 'beret_artist'
   | 'laurel_crown'
   | 'beanie'
+  | 'pilot'
   | 'straw'
   | 'helmet'
   | 'miner'
@@ -181,7 +182,8 @@ export interface InteractableTarget {
     | 'quarter'
     | 'talk'
     | 'lamps'
-    | 'nest';
+    | 'nest'
+    | 'flight';
   label: string;
   sublabel?: string;
   position: [number, number, number];
@@ -295,6 +297,7 @@ export interface PedagogicalProgress {
   sky: import('../sky/progress').Sky;
   french: import('../french/progress').French;
   aventura: import('../aventura/progress').Aventura;
+  viaje: import('../viaje/progress').Viaje;
   quarters: import('../quarter/progress').Quarters;
   voyage: import('../voyage/progress').Voyage;
   labs: import('../labs/progress').LabBook;

@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { GraphicsQuality, SkyPreset } from '../types/world';
 import { WorldRuntimeState } from './RuntimeBridge';
 
@@ -27,7 +28,7 @@ interface SkyTheme {
   isNight: boolean;
 }
 
-const SKY_THEMES: Record<SkyPreset, SkyTheme> = {
+export const SKY_THEMES: Record<SkyPreset, SkyTheme> = {
   morning: {
     topColor: '#4888cb',
     midColor: '#9bcceb',
@@ -127,6 +128,20 @@ function createMountainRidgeGeometry(
   return geo;
 }
 
+let puffs: THREE.BufferGeometry | null = null;
+/** One cloud, drawn in a single go. */
+const cloudGeometry = () =>
+  (puffs ??= mergeGeometries(
+    [
+      [0, 0.5, 0, 3.3],
+      [-3, -0.2, 0.5, 2.4],
+      [3.1, -0.1, -0.3, 2.6],
+      [-1.4, 1.7, -0.5, 2.3],
+      [1.6, 1.9, 0.4, 2],
+      [-5.2, -0.9, 0, 1.5],
+      [5.4, -0.8, 0.2, 1.7],
+    ].map(([x, y, z, r]) => new THREE.SphereGeometry(r, 18, 12).scale(1.1, 0.78, 1).translate(x, y, z)),
+  )!);
 const SHADOW_FRUSTUM_HALF = 38;
 
 /**
@@ -578,20 +593,9 @@ export const SkyAndAtmosphere: React.FC<SkyAndAtmosphereProps> = ({
       <group ref={cloudsGroupRef}>
         {clouds.map((c, idx) => (
           <group key={idx} position={[c.x, c.y, c.z]} scale={c.scale}>
-            {[
-              [0, 0.5, 0, 3.3],
-              [-3, -0.2, 0.5, 2.4],
-              [3.1, -0.1, -0.3, 2.6],
-              [-1.4, 1.7, -0.5, 2.3],
-              [1.6, 1.9, 0.4, 2],
-              [-5.2, -0.9, 0, 1.5],
-              [5.4, -0.8, 0.2, 1.7],
-            ].map(([x, y, z, r], j) => (
-              <mesh key={j} position={[x, y, z]} scale={[1.1, 0.78, 1]}>
-                <sphereGeometry args={[r, 18, 12]} />
-                <meshLambertMaterial color={theme.cloudColor} emissive={theme.cloudColor} emissiveIntensity={0.28} fog={false} />
-              </mesh>
-            ))}
+            <mesh geometry={cloudGeometry()} dispose={null}>
+              <meshLambertMaterial color={theme.cloudColor} emissive={theme.cloudColor} emissiveIntensity={0.28} fog={false} />
+            </mesh>
           </group>
         ))}
       </group>

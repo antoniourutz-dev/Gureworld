@@ -15,6 +15,7 @@ import { tellQuarter, usePlaying } from './quarter/store';
 import { spots, type SpotId } from './french/talks';
 import { QuarterPlay } from './quarter/QuarterPlay';
 import { stage, stageY } from './grand/stage';
+import { airfield } from './world/villagePlan';
 import { dressWith } from './systems/closet';
 import { keepBest, payFun, scoreGrand, scorePost, type GrandId } from './grand/progress';
 /**
@@ -182,6 +183,7 @@ function getLocalizedSignDialogue(key: string, lang: AppLanguage): DialogueSessi
   return null;
 }
 
+const Viaje=lazy(()=>import('./viaje/Viaje'));
 const GrandPlay=lazy(()=>import('./grand/GrandPlay').then(m=>({default:m.GrandPlay})));
 const SaberPlay=lazy(()=>import('./saber/SaberPlay').then(m=>({default:m.SaberPlay})));
 const TalkPlay=lazy(()=>import('./french/TalkPlay').then(m=>({default:m.TalkPlay})));
@@ -202,6 +204,8 @@ export default function App({ gameState, setGameState, onMap,onPickHero,initialR
   const [skyLocked,setSkyLocked]=useState(false);
   /** A big game or the valley post. It owns the screen and the keys while it is open. */
   const [grand,setGrand]=useState<GrandId|'post'|InsideId|null>(null);
+  /** Away in Haizealde. The valley rests until the pupil comes back. */
+  const [viaje,setViaje]=useState(false);
   const inside=insideOf(grand);
   const [stand,setStand]=useState<{id:QuarterId|'talk'|'story'|'lamps';i:number}|null>(null);
   const leaveQuarterStand=useCallback(()=>setStand(null),[]);
@@ -1649,6 +1653,10 @@ export default function App({ gameState, setGameState, onMap,onPickHero,initialR
         case 'talk':
           setStand({ id: 'talk', i: spots.indexOf(target.payload as SpotId) });
           break;
+        case 'flight':
+          setActiveMenu(null);
+          setViaje(true);
+          break;
         case 'lamps':
           setStand({ id: 'lamps', i: 0 });
           break;
@@ -2808,6 +2816,15 @@ export default function App({ gameState, setGameState, onMap,onPickHero,initialR
   );
 
   const storyProps={p:gameState.pedagogical,name:gameState.narrative.playerName??'',lang:language,rt:runtimeRef,commit:commitLearning,close:leaveQuarterStand,wear:handleUpdateAvatar};
+  if(viaje)return (
+    <main className="w-screen h-screen overflow-hidden relative bg-[#17496b]">
+      <Soundtrack scene="exterior" volume={gameState.preferences.masterVolume} active={!!gameState.preferences.musicEnabled && ambienceActive} ducked={false}/>
+      <Suspense fallback={null}>
+        <Viaje p={gameState.pedagogical} lang={language} avatar={gameState.narrative.avatar} quality={gameState.preferences.graphicsQuality} volume={gameState.preferences.masterVolume} commit={commitLearning}
+          close={()=>{runtimeRef.current.teleportQueue={x:airfield.x+6.5,y:.4,z:airfield.z+9,yaw:.4};setViaje(false);}}/>
+      </Suspense>
+    </main>
+  );
   return (
     <main className="w-screen h-screen overflow-hidden relative bg-[#0e171f]">
       <Soundtrack
@@ -3009,6 +3026,7 @@ export default function App({ gameState, setGameState, onMap,onPickHero,initialR
         onBuyShopItem={handleBuyShopItem}
         onUpdateHomeTheme={handleUpdateHomeTheme}
         onFastTravel={handleFastTravel}
+        onFly={()=>{setActiveMenu(null);setViaje(true)}}
         onUpdatePreferences={handleUpdatePreferences}
         onRespawn={handleRespawn}
         onResetProgress={handleResetProgress}

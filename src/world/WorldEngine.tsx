@@ -1,4 +1,5 @@
 import { StoryScene } from '../aventura/StoryScene';
+const ValleyAirfield = React.lazy(() => import('./ValleyAirfield'));
 import { closeStage, stage } from '../grand/stage';
 import { tones } from '../figure/Dragon';
 import { Balloon } from '../ball/Balloon';
@@ -39,9 +40,11 @@ import { createProceduralTextureSet } from './ProceduralTextures';
 import { CharacterController } from './CharacterController';
 import { CameraController } from './CameraController';
 import { KimuCompanion } from './KimuCompanion';
-import { SkyAndAtmosphere } from './SkyAndAtmosphere';
+import { SKY_THEMES, SkyAndAtmosphere } from './SkyAndAtmosphere';
+import { skyMaterial } from './Finish';
 import { JuiceFX3D } from './JuiceFX3D';
-import { Guard } from './Guard';
+import { Batcher } from '../engine/Batcher';
+import { Pace } from '../engine/Pace';
 import { WorldTriggers60Hz } from './WorldTriggers60Hz';
 
 import { InteractableMarkers3D } from './InteractableMarkers3D';
@@ -155,20 +158,34 @@ const EnvironmentAndLightingRig: React.FC<{
   // Procedural RoomEnvironment IBL on every device for crisp PBR metals & glass
   useEffect(() => {
     const pmrem = new THREE.PMREMGenerator(gl);
-    const roomEnv = new RoomEnvironment();
-    const envTarget = pmrem.fromScene(roomEnv, 0.04);
-    roomEnv.dispose();
+    let envTarget: THREE.WebGLRenderTarget;
+    if (sceneId === 'exterior' && !isSoftwareGl) {
+      // Outdoors, glass, water and metal mirror the sky that is really there.
+      const k = SKY_THEMES[skyPreset],
+        sky = skyMaterial({ top: k.topColor, mid: k.midColor, horizon: k.horizonColor, sun: k.sunPos as [number, number, number], glow: k.sunColor, cloud: k.cloudColor, shade: k.ridgeFar, cover: 0.42 }),
+        ball = new THREE.Mesh(new THREE.SphereGeometry(40, 32, 20), sky),
+        floor = new THREE.Mesh(new THREE.CircleGeometry(39, 24).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: k.hemiGround })),
+        s = new THREE.Scene();
+      floor.position.y = -3;
+      s.add(ball, floor);
+      envTarget = pmrem.fromScene(s, 0.02, 0.1, 100);
+      [ball, floor].forEach((m) => (m.geometry.dispose(), (m.material as THREE.Material).dispose()));
+    } else {
+      const roomEnv = new RoomEnvironment();
+      envTarget = pmrem.fromScene(roomEnv, 0.04);
+      roomEnv.dispose();
+    }
     scene.environment = envTarget.texture;
     return () => {
       scene.environment = null;
       envTarget.dispose();
       pmrem.dispose();
     };
-  }, [gl, scene]);
+  }, [gl, scene, sceneId === 'exterior', skyPreset, isSoftwareGl]);
 
   useEffect(() => {
     scene.environmentIntensity =
-      sceneId === 'exterior' ? (skyPreset === 'night' ? 0.09 : 0.32) : sceneId === 'etxea' ? 0.82 : 0.27;
+      sceneId === 'exterior' ? (isSoftwareGl ? (skyPreset === 'night' ? 0.09 : 0.32) : skyPreset === 'night' ? 0.5 : 0.62) : sceneId === 'etxea' ? 0.82 : 0.27;
   }, [scene, sceneId, skyPreset]);
 
   // Indoor background & fog only when inside Nire Etxea (themed worlds own their sky & fog)
@@ -433,6 +450,11 @@ const SceneContents: React.FC<{
           <BallGame id={sceneId as SkyId} rt={runtimeRef} lang={language} scored={sky.goals[sceneId as SkyId] ?? 0} onGoal={onBall} />
         </React.Fragment>
       )}
+      {sceneId === 'exterior' && (
+        <React.Suspense fallback={null}>
+          <ValleyAirfield />
+        </React.Suspense>
+      )}
       {sceneId === 'exterior' && <StoryScene rt={runtimeRef} lang={language} low={isSoftwareGl || graphicsQuality === 'low'} shadow={textures.contactShadow} />}
       {sceneId === 'exterior' && grand !== 'post' && <SkyIsles rt={runtimeRef} sky={sky} lang={language} low={isSoftwareGl || graphicsQuality === 'low'} finish={onCourse} />}
 
@@ -566,6 +588,7 @@ export const WorldEngine: React.FC<WorldEngineProps> = ({
   );
   // Each step trades one effect for speed: glow, then grass, then leaves and resolution.
   const [slow, setSlow] = useState(0);
+  const [res, setRes] = useState(1);
   if (isSoftwareGl === null) throw new Error('WebGL 2 unavailable');
   const [contextLost, setContextLost] = useState(false);
 
@@ -735,13 +758,10 @@ export const WorldEngine: React.FC<WorldEngineProps> = ({
   }, [runtimeRef]);
 
   // Keep UI text at native resolution while limiting the software renderer's pixel load.
-  const dpr: number | [number, number] = isSoftwareGl
+  const screen = window.devicePixelRatio || 1;
+  const dpr = isSoftwareGl
     ? Math.max(0.55, Math.min(1, Math.sqrt(420000 / (window.innerWidth * window.innerHeight))))
-    : graphicsQuality === 'low'
-      ? [0.75, 1]
-      : graphicsQuality === 'medium'
-        ? [1, 1.5]
-        : [1, 2];
+    : Math.max(0.7, Math.min(screen, graphicsQuality === 'low' ? 1 : graphicsQuality === 'medium' ? 1.6 : 2) * res);
 
   const lush = isSoftwareGl || graphicsQuality === 'low' || slow > 2 ? 0 : slow > 1 ? 1 : 2;
   const farPlane = graphicsQuality === 'low' ? 380 : 480;
@@ -779,12 +799,11 @@ export const WorldEngine: React.FC<WorldEngineProps> = ({
       <Canvas
         frameloop={paused ? 'never' : 'always'}
         shadows={!isSoftwareGl && graphicsQuality !== 'low'}
-        dpr={slow > 2 ? 1 : dpr}
+        dpr={dpr}
         camera={{ fov: 52, near: 0.2, far: farPlane, position: [0, 4.5, 16] }}
         gl={{
           antialias: !isSoftwareGl && graphicsQuality !== 'low',
           powerPreference: 'high-performance',
-          preserveDrawingBuffer: true,
           toneMapping: THREE.NeutralToneMapping,
           toneMappingExposure: 0.92,
           outputColorSpace: THREE.SRGBColorSpace,
@@ -800,7 +819,8 @@ export const WorldEngine: React.FC<WorldEngineProps> = ({
           });
         }}
       >
-        {!isSoftwareGl && !import.meta.env.DEV && <Guard key={sceneId} onSlow={() => setSlow((n) => Math.min(3, n + 1))} />}
+        {!isSoftwareGl && !import.meta.env.DEV && <Pace key={sceneId} res={res} setRes={setRes} onSlow={() => setSlow((n) => Math.min(3, n + 1))} />}
+        <Batcher key={'batch-' + sceneId + (grand ?? '')} />
         {!isSoftwareGl && graphicsQuality === 'high' && slow === 0 && (
           <React.Suspense fallback={null}>
             <PostFX />

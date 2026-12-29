@@ -97,7 +97,9 @@ test('the chapter moves forward one step at a time and pays once', () => {
   const end = finish(p, 1);
   assert.ok(end.fresh && end.next.aventura.chapter === 1);
   assert.equal(finish(end.next, 1).coins, 0);
-  assert.match(goalOf(end.next, 'exterior', 1)!.key, /^new-/);
+  // After the chapter comes the flight to Haizealde, and then the worlds.
+  assert.equal(goalOf(end.next, 'exterior', 1)!.key, 'haizealde');
+  assert.match(goalOf({ ...end.next, viaje: { ...end.next.viaje, step: 99 } }, 'exterior', 1)!.key, /^new-/);
   assert.equal(goalOf(begin(end.next, 'free').next, 'exterior', 1), null);
   for (const s of steps) for (const l of langs) assert.ok(s.goal[l] && s.lines.every((x) => x[l].length > 4 && x[l].length < 150), s.id + l);
   for (const s of steps) if (s.idea) assert.ok(s.learnt && subjectOf(s.idea));

@@ -1,7 +1,7 @@
 import { jauziWorlds } from '../grand/logic/jauzi';
 import { tx, type Text } from '../grand/logic/util';
 import type { SavedGameState } from '../types/world';
-import { ideas, subjectOf, type LampId, type Subject } from './lamps';
+import { ideas, travels, subjectOf, type LampId, type Subject } from './lamps';
 
 export type Mode = 'story' | 'free' | null;
 /** 3 to 6 are years of primary school and 7 is the first of secondary. */
@@ -37,7 +37,7 @@ export interface Aventura {
   skill: Partial<Record<Subject, Skill>>;
 }
 type P = SavedGameState['pedagogical'];
-export const lampIds: LampId[] = [...ideas, ...jauziWorlds];
+export const lampIds: LampId[] = [...ideas, ...travels, ...jauziWorlds];
 /** Days between one memory and the next. */
 export const waits = [1, 3, 7, 30, 60];
 export const maxLights = 4;

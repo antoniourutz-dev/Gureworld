@@ -13,7 +13,7 @@ import { WorldId, AcademyId, AppLanguage, InteractableTarget, SceneId } from '..
 import { TREASURE_CHESTS } from './CollisionSystem';
 import { NPCSystem, WORLD_NPCS } from './NPCSystem';
 import { SCHOOL_REGISTRY } from './SchoolRegistry';
-import { sonora, square } from '../world/villagePlan';
+import { sonora, square, airfield } from '../world/villagePlan';
 
 export interface WorldRelicDefinition {
   id: string;
@@ -281,6 +281,15 @@ const STATIC_INTERACTABLES: InteractableTarget[] = [
     position: [square.shop[0] - 2.4, 0, square.shop[2]],
     radius: 3.5,
     payload: 'shop',
+  },
+  {
+    id: 'valley_airfield',
+    scene: 'exterior',
+    type: 'flight',
+    label: 'Volar a Haizealde',
+    sublabel: 'Avión, pueblos, coche y recados',
+    position: [airfield.x + 5.6, 0, airfield.z + 5],
+    radius: 5,
   },
   {
     id: 'plaza_story_totem',
@@ -1084,6 +1093,7 @@ export function localizeInteractable(
       label: isleNames[target.payload as SkyId | 'habia'][lang],
       sublabel: target.type === 'nest' ? translator(lang)('El nido del dragón', 'Herensugearen habia', 'The dragon’s nest') : translator(lang)('Máquinas para entenderlo todo', 'Dena ulertzeko makinak', 'Machines to understand it all'),
     };
+  if (target.type === 'flight') return { ...target, label: translator(lang)('Volar a Haizealde', 'Haizealdera hegan', 'Fly to Haizealde'), sublabel: translator(lang)('Avión, pueblos, coche y recados', 'Hegazkina, herriak, autoa eta mandatuak', 'A plane, villages, a car and errands') };
   if (target.type === 'lamps') return { ...target, label: translator(lang)('Tus luces', 'Zure argiak', 'Your lights'), sublabel: translator(lang)('Lo que has aprendido', 'Ikasi duzuna', 'What you have learnt') };
   if (target.type === 'quarter') {
     const [id, i] = target.payload!.split(':');

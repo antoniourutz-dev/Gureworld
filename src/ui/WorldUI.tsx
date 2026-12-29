@@ -2,6 +2,7 @@ import {useLabs} from '../labs/Hub';
 import {spoken,voiceStart,growth,isIsland} from '../voyage/progress';
 import {labName,stars,ports,titles} from '../labs/progress';
 import {FlaskConical,Headphones,
+  Plane,
 } from 'lucide-react';
 import {fragments} from '../beacon/progress';
 import { translator } from '../valley/puzzles';
@@ -92,6 +93,7 @@ import { quarterDone } from '../quarter/progress';
 import { phrases } from '../french/progress';
 import { PhoneHud, type PhoneItem } from './PhoneHud';
 import { usePhone } from './usePhone';
+import { afterFrame } from '../engine/shutter';
 import { isleNames } from '../sky/names';
 import type { InsideId } from '../sky/plan';
 import { solvedAt } from '../sky/progress';
@@ -206,6 +208,7 @@ interface WorldUIProps {
   onBuyShopItem: (itemId: string) => void;
   onUpdateHomeTheme: (theme: HomeThemeId) => void;
   onFastTravel: (districtId: DistrictId, enterInterior?: boolean) => void;
+  onFly?: () => void;
   onUpdatePreferences: (patch: Partial<UserPreferences>) => void;
   onRespawn: () => void;
   onResetProgress: () => void;
@@ -240,6 +243,8 @@ function getInteractAccent(type: InteractableTarget['type']) {
       return { color: '#fbbf24', Icon: ShoppingBag };
     case 'lamps':
       return { color: '#ffd561', Icon: Lamp };
+    case 'flight':
+      return { color: '#ff7a5c', Icon: Plane };
     case 'beacon':
     case 'chest':
       return { color: '#f59e0b', Icon: PackageOpen };
@@ -319,6 +324,7 @@ export const WorldUI: React.FC<WorldUIProps> = ({
   onBuyShopItem,
   onUpdateHomeTheme,
   onFastTravel,
+  onFly,
   onUpdatePreferences,
   onRespawn,
   onResetProgress,
@@ -397,9 +403,9 @@ export const WorldUI: React.FC<WorldUIProps> = ({
     return best;
   })();
 
-  const handleCapturePostcard = () => {
+  const handleCapturePostcard = async () => {
     setMoreDrawerOpen(false);
-    const img = captureStorybookPostcard(hud.zoneTitle, levelInfo.level, levelTitle);
+    const img = await afterFrame(() => captureStorybookPostcard(hud.zoneTitle, levelInfo.level, levelTitle));
     if (!img) return;
     AudioManager.playKimuChirp();
     setPhotoDataUrl(img);
@@ -1149,6 +1155,7 @@ export const WorldUI: React.FC<WorldUIProps> = ({
             }}
             onState={onState}
             onFastTravel={onFastTravel}
+            onFly={onFly}
             onUpdatePreferences={onUpdatePreferences}
             onRespawn={onRespawn}
             onResetProgress={onResetProgress}

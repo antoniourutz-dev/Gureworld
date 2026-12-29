@@ -2,7 +2,7 @@ import { isQuarter, square, standsOf } from '../quarter/plan';
 import React from 'react';
 import { AppLanguage, DistrictId, SceneId } from '../types/world';
 import { riverCenterX } from '../systems/CollisionSystem';
-import { trails, valley } from '../world/villagePlan';
+import { airfield, trails, valley } from '../world/villagePlan';
 import { ALL_DISTRICTS } from '../systems/SchoolRegistry';
 import { getUiCopy } from '../systems/i18n';
 
@@ -104,6 +104,12 @@ export const Minimap: React.FC<MinimapProps> = ({
                 {trails.map((t) => (
                   <line key={t.id} x1={toMapCoord(t.from[0])} y1={toMapCoord(t.from[1])} x2={toMapCoord(t.to[0])} y2={toMapCoord(t.to[1])} stroke={t.color} />
                 ))}
+              </g>
+
+              {/* The plane to Haizealde */}
+              <g transform={`translate(${toMapCoord(airfield.x)} ${toMapCoord(airfield.z)})`}>
+                <rect x="-2.2" y="-7.5" width="4.4" height="15" rx="1.4" fill="#cfe3a0" stroke="#0e171f" strokeWidth=".8" />
+                <path d="M0 -4L1 -1L4.6 .6V1.8L1 1L.7 3L1.8 4V4.8L0 4.3L-1.8 4.8V4L-.7 3L-1 1L-4.6 1.8V.6L-1 -1Z" fill="#d63a2a" />
               </g>
 
               {/* Kimu Plaza ring */}

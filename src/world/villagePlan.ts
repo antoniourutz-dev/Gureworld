@@ -67,6 +67,8 @@ export const home = { x: 50, z: 66, door: [50, 0, 60.4] as Vec3, back: [50, 0, 5
 export const garden = { x: 20, z: 46, w: 6.2, d: 4.8 };
 export const arena = { x: 0, z: -98, r: 17.5 };
 export const sonora = { x: -46, z: 0, r: 7 };
+/** A mown strip where the plane for Haizealde waits. */
+export const airfield = { x: -17, z: -56, r: 6.2, half: 17 };
 export const park = { x: -76, z: -30, r: 9.2 };
 /** Eight even slots on the square leave its four avenues and four diagonals open. */
 export const square = {
@@ -200,6 +202,7 @@ export const zones: { id: string; x: number; z: number; r: number }[] = [
   { id: 'home', x: home.x, z: home.z, r: 6.4 },
   { id: 'garden', x: garden.x, z: garden.z, r: 3.9 },
   { id: 'park', ...park },
+  { id: 'airfield', x: airfield.x, z: airfield.z, r: airfield.r },
   ...placeIds.map((id) => ({ id, x: places[id].x, z: places[id].z, r: 5.2 })),
   ...placeIds.map((id) => ({ id: id + '-landmark', ...landmarkSpots[id] })),
 ];
@@ -216,10 +219,11 @@ export function clearance(x: number, z: number, ignore: string[] = []) {
     d = Math.min(d, dx || dz ? Math.hypot(dx, dz) : -1);
   }
   for (const p of propSpots) d = Math.min(d, Math.hypot(x - p.at[0], z - p.at[2]) - 1.6);
+  if (!ignore.includes('airfield')) d = Math.min(d, Math.max(Math.abs(x - airfield.x) - 5.8, Math.abs(z - airfield.z) - airfield.half - 0.8));
   return d;
 }
 
-export const trees = planted.filter(([x, z], i) => clearance(x, z) > 1 && [ovenAt, schoolAt].every((o) => Math.hypot(o[0] - x, o[1] - z) > 3.4) && Math.abs(x - valley.river) > 14 && !planted.slice(0, i).some((t) => Math.hypot(t[0] - x, t[1] - z) < 4));
+export const trees = planted.filter(([x, z], i) => clearance(x, z) > 1 && !(Math.abs(x - airfield.x) < 7.5 && Math.abs(z - airfield.z) < airfield.half + 3) && [ovenAt, schoolAt].every((o) => Math.hypot(o[0] - x, o[1] - z) > 3.4) && Math.abs(x - valley.river) > 14 && !planted.slice(0, i).some((t) => Math.hypot(t[0] - x, t[1] - z) < 4));
 
 /** Riding along a trail is faster than cutting across the grass. */
 export const onTrail = (x: number, z: number) => trails.some((t) => distToTrail(x, z, t) < 0.4);

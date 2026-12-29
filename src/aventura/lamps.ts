@@ -1,10 +1,14 @@
 import { jauziHops, type JauziWorld } from '../grand/logic/jauzi';
 import { pick, shuffle, tx, type Rng, type Text } from '../grand/logic/util';
+import { travelBanks } from './travels';
 
 /** One lamp is one thing the pupil has learnt. It dims when some days go by and shines again when it is remembered. */
 export const ideas = ['eroale', 'zati', 'errota', 'watt', 'goiztiri'] as const;
 export type Idea = (typeof ideas)[number];
-export type LampId = Idea | JauziWorld;
+/** Learnt flying and driving through Haizealde. */
+export const travels = ['norabide', 'denbora', 'prezio', 'zama', 'sumendi', 'izen'] as const;
+export type Travel = (typeof travels)[number];
+export type LampId = Idea | Travel | JauziWorld;
 export type Subject = JauziWorld;
 export interface Ask {
   text: Text;
@@ -23,6 +27,12 @@ export const lampNames: Record<LampId, Text> = {
   errota: tx('La energía del agua', 'Uraren energia', 'Energy from water'),
   watt: tx('Repartir la potencia', 'Potentzia banatu', 'Sharing power'),
   goiztiri: tx('Palabras que despiertan', 'Esnatzen diren hitzak', 'Words that wake up'),
+  norabide: tx('Rumbos', 'Norabideak', 'Headings'),
+  denbora: tx('Distancia y tiempo', 'Distantzia eta denbora', 'Distance and time'),
+  prezio: tx('Precios y cambio', 'Prezioak eta bueltak', 'Prices and change'),
+  zama: tx('Cajas y cargas', 'Kaxak eta zamak', 'Boxes and loads'),
+  sumendi: tx('Volcanes', 'Sumendiak', 'Volcanoes'),
+  izen: tx('Palabras que se unen', 'Elkartzen diren hitzak', 'Words that join'),
   ku: tx('Matemáticas', 'Matematika', 'Maths'),
   doinu: tx('Música', 'Musika', 'Music'),
   bira: tx('Euskera', 'Euskara', 'Basque'),
@@ -33,16 +43,16 @@ export const lampNames: Record<LampId, Text> = {
   english: tx('Inglés', 'Ingelesa', 'English'),
   french: tx('Francés', 'Frantsesa', 'French'),
 };
-export const subjectOf = (id: LampId): Subject => (id === 'eroale' || id === 'errota' ? 'zientzia' : id === 'zati' || id === 'watt' ? 'ku' : id === 'goiztiri' ? 'bira' : id);
+export const subjectOf = (id: LampId): Subject => ({ eroale: 'zientzia', errota: 'zientzia', sumendi: 'zientzia', zati: 'ku', watt: 'ku', norabide: 'ku', denbora: 'ku', prezio: 'ku', zama: 'ku', goiztiri: 'bira', izen: 'bira' } as Partial<Record<LampId, Subject>>)[id] ?? (id as Subject);
 
-const same = (s: string | number) => tx(String(s), String(s), String(s));
+export const same = (s: string | number) => tx(String(s), String(s), String(s));
 /** Decimal comma, except in English. */
 export const num = (n: number): Text => {
   const s = String(Math.round(n * 100) / 100);
   return tx(s.replace('.', ','), s.replace('.', ','), s);
 };
 const unit = (n: number, u: string): Text => ({ es: num(n).es + ' ' + u, eu: num(n).eu + ' ' + u, en: num(n).en + ' ' + u });
-function make(r: Rng, text: Text, good: Text, bad: Text[], hint: Text, steps: Text[]): Ask {
+export function make(r: Rng, text: Text, good: Text, bad: Text[], hint: Text, steps: Text[]): Ask {
   const options = shuffle(r, [good, ...bad.slice(0, 2)]);
   return { text, options, right: options.indexOf(good), hint, steps };
 }
@@ -121,10 +131,14 @@ const banks: Record<Idea, ((r: Rng) => Ask)[][]> = {
   ],
 };
 const isIdea = (id: LampId): id is Idea => (ideas as readonly string[]).includes(id);
+const isWorld = (id: LampId): id is JauziWorld => !isIdea(id) && !isTravel(id);
+const isTravel = (id: LampId): id is Travel => (travels as readonly string[]).includes(id);
 /** A question that brings one lamp back, for this level. */
 export function askFor(id: LampId, level: number, r: Rng): Ask {
   const l = Math.max(0, Math.min(2, Math.round(level)));
   if (isIdea(id)) return pick(r, banks[id][l])(r);
+  if (isTravel(id)) return pick(r, travelBanks[id][l])(r);
+  if (!isWorld(id)) throw new Error(id);
   const h = jauziHops(id, l, [], r)[0];
   const listen = tx('Escúchalo otra vez, sin prisa.', 'Entzun berriro, presarik gabe.', 'Listen again, no rush.'),
     think = tx('Quita primero la que seguro que no es.', 'Kendu lehenik seguru ez dena.', 'First rule out the one it cannot be.');

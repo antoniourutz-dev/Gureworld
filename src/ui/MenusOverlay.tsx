@@ -17,6 +17,7 @@ import {
   VolumeX,
   X,
   Zap,
+  Plane,
 } from 'lucide-react';
 import {
   AppLanguage,
@@ -61,6 +62,7 @@ interface MenusOverlayProps {
   onOpenDailyBlitz: () => void;
   onState: (f: (s: SavedGameState) => SavedGameState) => void;
   onFastTravel: (districtId: DistrictId, enterInterior?: boolean) => void;
+  onFly?: () => void;
   onUpdatePreferences: (patch: Partial<UserPreferences>) => void;
   onRespawn: () => void;
   onResetProgress: () => void;
@@ -80,6 +82,7 @@ export const MenusOverlay: React.FC<MenusOverlayProps> = ({
   onOpenDailyBlitz,
   onState,
   onFastTravel,
+  onFly,
   onUpdatePreferences,
   onRespawn,
   onResetProgress,
@@ -536,6 +539,9 @@ export const MenusOverlay: React.FC<MenusOverlayProps> = ({
           {activeTab === 'travel' && (
             phone ? (
               <div className="menus-trips">
+                <button type="button" data-testid="trip-haizealde" style={{ '--c': '#d63a2a' } as React.CSSProperties} onClick={onFly}>
+                  Haizealde ✈
+                </button>
                 {ALL_DISTRICTS.map((d) => (
                   <button key={d.id} type="button" data-testid={'trip-' + d.id} style={{ '--c': d.accentColor } as React.CSSProperties} onClick={() => onFastTravel(d.id, d.hasInterior)}>
                     {['english', 'french', 'arte'].includes(d.id) ? getDistrictCopy(d.id, language).subtitle : getDistrictCopy(d.id, language).name.split('—').pop()!.trim()}
@@ -548,6 +554,13 @@ export const MenusOverlay: React.FC<MenusOverlayProps> = ({
                 <h2 className="text-xl font-bold text-[#10283d]">{ui.menuTitleMap}</h2>
                 <p className="text-[16px] text-[#536575] mt-0.5">{ui.menuSubtitleMap}</p>
               </div>
+              <button type="button" data-testid="trip-haizealde" onClick={onFly} className="w-full p-4 rounded-xl text-left flex items-center gap-4 bg-[#17496b] text-[#fff8df]">
+                <Plane className="w-9 h-9 shrink-0" />
+                <span>
+                  <b className="block text-[19px]">Haizealde</b>
+                  <span className="text-[15px]">{language === 'eu' ? 'Hegazkinez bakarrik iristen den eskualdea: herriak, autoa eta mandatuak' : language === 'en' ? 'A region you can only reach by plane: villages, a car and errands' : 'La región a la que solo se llega en avión: pueblos, coche y recados'}</span>
+                </span>
+              </button>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {ALL_DISTRICTS.map((district) => {
                   const dCopy = getDistrictCopy(district.id, language);
