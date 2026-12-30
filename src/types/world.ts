@@ -96,7 +96,7 @@ export type AvatarHatId =
   | 'rescue'
   | 'sprout';
 export type FaceId = 'none' | 'sun' | 'heart' | 'star' | 'patch' | 'moustache' | 'clown' | 'mask';
-export type HandId = 'none' | 'lantern' | 'balloon' | 'wand' | 'flag' | 'bouquet' | 'lens';
+export type HandId = 'none' | 'lantern' | 'balloon' | 'wand' | 'flag' | 'bouquet' | 'lens' | 'watch' | 'spyglass';
 export type ShoesId = 'none' | 'red' | 'wellies' | 'light' | 'winged' | 'gold';
 export type PrintId = 'none' | 'stripes' | 'dots' | 'stars' | 'checks' | 'waves' | 'rainbow';
 export type TrailId = 'none' | 'stars' | 'leaves' | 'bubbles' | 'notes' | 'hearts' | 'sparks';
@@ -187,6 +187,7 @@ export interface InteractableTarget {
     | 'lamps'
     | 'nest'
     | 'toy'
+    | 'time'
     | 'seat'
     | 'flight';
   label: string;

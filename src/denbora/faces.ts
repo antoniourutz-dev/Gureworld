@@ -1,0 +1,12 @@
+import type { Look } from '../world/HeroBody';
+import type { EraId } from './plan';
+
+/** How the people of each time look. Also used for their portraits. */
+export const faces: Record<EraId, Look> = {
+  ekain: { gender: 'chica', hairStyle: 'long', hairColor: '#2a1a12', jacketColor: '#7d5836', scarfColor: '#c39a68', skinColor: '#b77f58', eyeColor: '#3a2417', headScale: 1.26 },
+  victoria: { gender: 'chico', hairStyle: 'short', hairColor: '#3b281b', jacketColor: '#7a2b2a', scarfColor: '#e0b865', cut: 'coat', beard: true, hat: 'txapela', skinColor: '#e0ab86', eyeColor: '#4a2f1e', headScale: 1.16 },
+  galileo: { gender: 'chico', hairStyle: 'short', hairColor: '#8a5a38', jacketColor: '#3a2f45', scarfColor: '#e8dcc2', cut: 'gown', beard: true, eyeColor: '#4a3524', headScale: 1.16 },
+  ada: { gender: 'chica', hairStyle: 'bun', hairColor: '#2c1d17', jacketColor: '#6d3f94', scarfColor: '#f1dcff', cut: 'gown', eyeColor: '#3b2a20', headScale: 1.18 },
+  curie: { gender: 'chica', hairStyle: 'bun', hairColor: '#8b6b48', jacketColor: '#2c3440', scarfColor: '#4c5a6a', cut: 'gown', eyeColor: '#6d8ba0', headScale: 1.16 },
+};
+export const eneritz: Look = { gender: 'chica', hairStyle: 'bun', hairColor: '#d8d2cb', jacketColor: '#3f6f78', scarfColor: '#e8b04a', cut: 'dress', glasses: true, headScale: 1.2, eyeColor: '#4a6a3a', extra: 'goggles' };

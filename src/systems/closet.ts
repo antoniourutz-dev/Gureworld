@@ -127,6 +127,8 @@ export const closet: Garment[] = [
   { id: 'story_rescue', shelf: 'hat', name: tx('Casco de rescate', 'Erreskate-kaskoa', 'Rescue helmet'), wear: { hat: 'rescue' }, how: tx('Termina «Alerta en la cumbre»', 'Amaitu «Alerta gailurrean»', 'Finish “Alert at the summit”'), open: (p) => told(p.viaje, 'summit') },
   { id: 'story_sprout', shelf: 'hat', name: tx('Brote de Kimu', 'Kimuren kimua', 'Kimu’s sprout'), wear: { hat: 'sprout' }, how: tx('Descubre 12 cosas con Kimu en Haizealde', 'Aurkitu 12 gauza Kimurekin Haizealden', 'Discover 12 things with Kimu in Haizealde'), open: (p) => p.viaje.finds.length >= 12 },
   { id: 'story_lantern', shelf: 'hand', name: tx('Farol del molinero', 'Errotariaren farola', 'The miller’s lantern'), wear: { hand: 'lantern' }, how: tx('Termina el capítulo 1 de la aventura', 'Amaitu abenturaren 1. kapitulua', 'Finish chapter 1 of the adventure'), open: (p) => p.aventura.chapter > 0 },
+  { id: 'story_clock', shelf: 'hand', name: tx('Reloj de Eneritz', 'Eneritzen erlojua', 'Eneritz’s watch'), wear: { hand: 'watch' }, how: tx('Haz andar el reloj de la máquina del tiempo', 'Jarri martxan denboraren makinako erlojua', 'Get the clock of the time machine running'), open: (p) => p.denbora.mine !== null },
+  { id: 'story_spyglass', shelf: 'hand', name: tx('Catalejo de los siglos', 'Mendeetako kataloxa', 'Spyglass of the centuries'), wear: { hand: 'spyglass' }, how: tx('Encuentra 12 descubrimientos en el pasado', 'Aurkitu 12 gauza iraganean', 'Make 12 discoveries in the past'), open: (p) => p.denbora.finds.length >= 12 },
   ...novelties,
   ...SHOP_CATALOG.filter((s) => s.category !== 'home' && !s.id.startsWith('w_')).map((s): Garment => ({
     id: s.id,

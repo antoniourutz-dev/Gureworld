@@ -9,7 +9,7 @@ export const num = (n: number): Text => {
   const s = String(Math.round(n * 100) / 100);
   return tx(s.replace('.', ','), s.replace('.', ','), s);
 };
-const unit = (u: string): Show => (v) => ({ es: `${num(v).es} ${u}`, eu: `${num(v).eu} ${u}`, en: `${num(v).en} ${u}` });
+const unit = (u: string): Show => (v) => { const n = num(v), g = u === '°' ? '' : ' '; return { es: n.es + g + u, eu: n.eu + g + u, en: n.en + g + u }; };
 const what = tx('¿Qué es?', 'Zer da?', 'What is it?');
 
 // ------------------------------------------------------------------ Ekain

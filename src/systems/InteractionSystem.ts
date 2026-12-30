@@ -14,7 +14,7 @@ import { WorldId, AcademyId, AppLanguage, InteractableTarget, SceneId } from '..
 import { TREASURE_CHESTS } from './CollisionSystem';
 import { NPCSystem, WORLD_NPCS } from './NPCSystem';
 import { SCHOOL_REGISTRY } from './SchoolRegistry';
-import { sonora, square, airfield } from '../world/villagePlan';
+import { sonora, square, airfield, byClock } from '../world/villagePlan';
 
 export interface WorldRelicDefinition {
   id: string;
@@ -145,6 +145,7 @@ const STATIC_INTERACTABLES: InteractableTarget[] = [
     const [x, z] = inPark(...toySpots[id].you);
     return { id: 'toy_' + id, scene: 'exterior', type: 'toy', label: toyNames[id].es, sublabel: toyHints[id].es, position: [x, 0, z], radius: 1.9, payload: id };
   }),
+  { id: 'time_machine', scene: 'exterior', type: 'time', label: 'La máquina del tiempo', sublabel: 'Viaja al pasado con Eneritz', position: [byClock(-1.4, 4.5)[0], 0, byClock(-1.4, 4.5)[1]], radius: 2.6 },
   { id: 'fountain_lamps', scene: 'exterior', type: 'lamps', label: 'Tus luces', sublabel: 'Lo que has aprendido', position: [0, 0, 4.6], radius: 2.3 },
   { id: 'door_french', scene: 'exterior', type: 'door_enter', label: 'Place des Amis', sublabel: 'Habla con Colette', position: SCHOOL_REGISTRY.french.doorPosition!, radius: 3.65, payload: 'french' },
   { id: 'exit_french', scene: 'french', type: 'door_exit', label: 'Volver al valle', position: [0, 0, 15.8], radius: 3.04, payload: 'french' },
@@ -1101,6 +1102,7 @@ export function localizeInteractable(
     };
   if (target.type === 'seat') return { ...target, label: { es: 'El banco de las curiosidades', eu: 'Bitxikerien eserlekua', en: 'The curiosity bench' }[lang], sublabel: { es: 'Siéntate y Kimu te cuenta una', eu: 'Eseri eta Kimuk bat kontatuko dizu', en: 'Sit down and Kimu tells you one' }[lang] };
   if (target.type === 'toy') return { ...target, label: toyNames[target.payload as ToyId][lang], sublabel: toyHints[target.payload as ToyId][lang] };
+  if (target.type === 'time') return { ...target, label: translator(lang)('La máquina del tiempo', 'Denboraren makina', 'The time machine'), sublabel: translator(lang)('Viaja al pasado con Eneritz', 'Bidaiatu iraganera Eneritzekin', 'Travel to the past with Eneritz') };
   if (target.type === 'flight') return { ...target, label: translator(lang)('Volar a Haizealde', 'Haizealdera hegan', 'Fly to Haizealde'), sublabel: translator(lang)('Avión, pueblos, coche y recados', 'Hegazkina, herriak, autoa eta mandatuak', 'A plane, villages, a car and errands') };
   if (target.type === 'lamps') return { ...target, label: translator(lang)('Tus luces', 'Zure argiak', 'Your lights'), sublabel: translator(lang)('Lo que has aprendido', 'Ikasi duzuna', 'What you have learnt') };
   if (target.type === 'quarter') {

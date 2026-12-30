@@ -11,6 +11,8 @@ import { toys, type ToyId } from './parkea/plan';
 import { StoryHud } from './aventura/StoryHud';
 import { tellStory, useStory } from './aventura/store';
 import { usePhone } from './ui/usePhone';
+import { eraOf, eras, type EraId } from './denbora/plan';
+import { showClock } from './denbora/store';
 import { insideOf, isle, isleBack, type Course, type InsideId, type SkyId } from './sky/plan';
 import { crown as crownDragon, decide, finishCourse, scoreBall, solveExhibit, startDragon } from './sky/progress';
 import { SkyPlay } from './sky/SkyPlay';
@@ -201,6 +203,9 @@ const SaberPlay=lazy(()=>import('./saber/SaberPlay').then(m=>({default:m.SaberPl
 const TalkPlay=lazy(()=>import('./french/TalkPlay').then(m=>({default:m.TalkPlay})));
 const StoryPlay=lazy(()=>import('./aventura/StoryPlay').then(m=>({default:m.StoryPlay})));
 const LampPlay=lazy(()=>import('./aventura/StoryPlay').then(m=>({default:m.LampPlay})));
+const TimeDesk=lazy(()=>import('./denbora/TimeDesk').then(m=>({default:m.TimeDesk})));
+const PastPlay=lazy(()=>import('./denbora/PastPlay').then(m=>({default:m.PastPlay})));
+const Tunnel=lazy(()=>import('./denbora/Tunnel').then(m=>({default:m.Tunnel})));
 const ParkPlay=lazy(()=>import('./parkea/ParkPlay').then(m=>({default:m.ParkPlay})));
 const PostPlay=lazy(()=>import('./grand/PostPlay').then(m=>({default:m.PostPlay})));
 /** A few bars for each dance: frequency and when. */
@@ -227,12 +232,16 @@ export default function App({ gameState, setGameState, onMap,onPickHero,initialR
   const [atlasLocked,setAtlasLocked]=useState(false);
   const [skyLocked,setSkyLocked]=useState(false);
   /** A big game or the valley post. It owns the screen and the keys while it is open. */
-  const [grand,setGrand]=useState<GrandId|'post'|InsideId|null>(null);
+  const [grand,setGrand]=useState<GrandId|'post'|InsideId|`past_${EraId}`|null>(null);
   /** Away in Haizealde. The valley rests until the pupil comes back. */
   const [viaje,setViaje]=useState(false);
   const kimuOpen=useKimu().open;
   const inside=insideOf(grand);
-  const [stand,setStand]=useState<{id:QuarterId|'talk'|'story'|'lamps'|'park';i:number}|null>(null);
+  const era=eraOf(grand);
+  // Going to another time, or coming back (null).
+  const [trip,setTrip]=useState<{to:EraId|null;from:EraId|null}|null>(null);
+  const yearNow=new Date().getFullYear();
+  const [stand,setStand]=useState<{id:QuarterId|'talk'|'story'|'lamps'|'park'|'time';i:number}|null>(null);
   const leaveQuarterStand=useCallback(()=>setStand(null),[]);
   const tale=gameState.pedagogical.aventura;
   const storyLit=useStory().lit;
@@ -253,6 +262,7 @@ export default function App({ gameState, setGameState, onMap,onPickHero,initialR
     setGameState(g=>({...g,pedagogical:{...g.pedagogical,aventura:gather(g.pedagogical,today())}}));
   },[gameState.pedagogical.grand,gameState.pedagogical.french]);
   const [nest,setNest]=useState(false);
+  useEffect(()=>showClock(gameState.pedagogical.denbora),[gameState.pedagogical.denbora]);
   const closeNest=useCallback(()=>setNest(false),[]);
   const leaveGrand=useCallback(()=>setGrand(null),[]);
   const atlas=gameState.pedagogical.atlas;
@@ -305,6 +315,7 @@ export default function App({ gameState, setGameState, onMap,onPickHero,initialR
   );
 
   if (import.meta.env.DEV) (window as unknown as { __rt: unknown }).__rt = runtimeRef.current;
+  if (import.meta.env.DEV) (window as unknown as { __go: unknown }).__go = setGrand;
 
   const [hud, setHud] = useState<HudSnapshot>({
     x: gameState.narrative.playerPosition.x,
@@ -454,7 +465,7 @@ export default function App({ gameState, setGameState, onMap,onPickHero,initialR
     runtimeRef.current.talking = dialogue ? (WORLD_NPCS.find((n) => n.name === dialogue.speaker)?.id ?? 'kimu') : null;
     runtimeRef.current.expedition=!!run;
     runtimeRef.current.pose=posing;
-    runtimeRef.current.controlsLocked = Boolean(kimuOpen || atlasOpen || atlasLocked || skyLocked || stand ||
+    runtimeRef.current.controlsLocked = Boolean(kimuOpen || atlasOpen || atlasLocked || trip || skyLocked || stand ||
       songIndex!==null || dedication!==null ||
       activeMenu ||
         activeActivity ||
@@ -480,7 +491,7 @@ export default function App({ gameState, setGameState, onMap,onPickHero,initialR
       inp.up = inp.down = false;
     }
   }, [
-    kimuOpen,stand,songIndex,waterStage,dedication,activeMenu,atlasOpen,atlasLocked,skyLocked,run,posing,
+    kimuOpen,stand,songIndex,waterStage,dedication,activeMenu,atlasOpen,atlasLocked,trip,skyLocked,run,posing,
     activeActivity,
     activeExplainer,
     activeMiniGame,
@@ -1701,6 +1712,10 @@ export default function App({ gameState, setGameState, onMap,onPickHero,initialR
         }
         case 'toy':
           setStand({ id: 'park', i: toys.indexOf(target.payload as ToyId) });
+          break;
+        case 'time':
+          AudioManager.playUiClick();
+          setStand({ id: 'time', i: 0 });
           break;
         case 'flight':
           setActiveMenu(null);
@@ -2967,7 +2982,11 @@ export default function App({ gameState, setGameState, onMap,onPickHero,initialR
         hidden={overlayOpen||isTransitioning||!!stand} outdoors={gameState.narrative.scene==='exterior'} nest={nest} closeNest={closeNest} lock={setSkyLocked}
         begin={()=>setGameState(g=>({...g,pedagogical:startDragon(g.pedagogical)}))} crown={()=>setGameState(g=>({...g,pedagogical:crownDragon(g.pedagogical)}))}
         travel={skyTravel} fly={()=>handlePickVehicle(gameState.pedagogical.sky.dragon.crowned?'herensuge':'hegazkina')} riding={hud.hoverboardActive?runtimeRef.current.vehicle:null}/>}
-      {inside?<Suspense fallback={null}><SaberPlay id={inside} sky={gameState.pedagogical.sky} lang={language} rt={runtimeRef} touch={gameState.preferences.showTouchControls}
+      {trip&&<Suspense fallback={null}><Tunnel key={trip.to??'back'} lang={language} from={trip.from?eras[trip.from].year:yearNow} to={trip.to?eras[trip.to].year:yearNow}
+          middle={()=>{setStand(null);setGrand(trip.to?`past_${trip.to}`:null)}} end={()=>setTrip(null)}/></Suspense>}
+      {era?<Suspense fallback={null}><PastPlay id={era} p={gameState.pedagogical} lang={language} rt={runtimeRef} touch={gameState.preferences.showTouchControls}
+          lock={setAtlasLocked} leave={()=>setTrip(t=>t??{from:era,to:null})} commit={commitLearning}/></Suspense>
+      :inside?<Suspense fallback={null}><SaberPlay id={inside} sky={gameState.pedagogical.sky} lang={language} rt={runtimeRef} touch={gameState.preferences.showTouchControls}
           lock={setAtlasLocked} leave={leaveGrand}
           solve={handleSolve}
           decide={choice=>setGameState(g=>({...g,pedagogical:decide(g.pedagogical,inside,choice)}))}/></Suspense>
@@ -2978,7 +2997,7 @@ export default function App({ gameState, setGameState, onMap,onPickHero,initialR
         :<GrandPlay id={grand as GrandId} grand={gameState.pedagogical.grand} lang={language} rt={runtimeRef} touch={gameState.preferences.showTouchControls}
           lock={setAtlasLocked} leave={leaveGrand}
           score={r=>{const out=scoreGrand(gameStateRef.current.pedagogical,r);setGameState(g=>({...g,pedagogical:scoreGrand(g.pedagogical,r).next}));creditDailyGoal('study');return out;}} wear={handleUpdateAvatar}/>}
-      </Suspense>:stand?.id==='talk'?<Suspense fallback={null}><TalkPlay i={stand.i} p={gameState.pedagogical} lang={language} rt={runtimeRef} commit={commitLearning} close={leaveQuarterStand}/></Suspense>:stand?.id==='park'?<Suspense fallback={null}><ParkPlay key={stand.i} i={stand.i} p={gameState.pedagogical} lang={language} rt={runtimeRef} commit={commitLearning} close={leaveQuarterStand}/></Suspense>:stand?.id==='story'||stand?.id==='lamps'?<Suspense fallback={null}>{stand.id==='story'?<StoryPlay {...storyProps}/>:<LampPlay {...storyProps}/>}</Suspense>:stand?<QuarterPlay id={stand.id} stand={stand.i} p={gameState.pedagogical} lang={language} rt={runtimeRef} close={leaveQuarterStand} solve={handleSolve} commit={commitLearning}/>
+      </Suspense>:stand?.id==='talk'?<Suspense fallback={null}><TalkPlay i={stand.i} p={gameState.pedagogical} lang={language} rt={runtimeRef} commit={commitLearning} close={leaveQuarterStand}/></Suspense>:stand?.id==='time'?<Suspense fallback={null}><TimeDesk p={gameState.pedagogical} lang={language} rt={runtimeRef} commit={commitLearning} close={leaveQuarterStand} travel={id=>setTrip({from:null,to:id})}/></Suspense>:stand?.id==='park'?<Suspense fallback={null}><ParkPlay key={stand.i} i={stand.i} p={gameState.pedagogical} lang={language} rt={runtimeRef} commit={commitLearning} close={leaveQuarterStand}/></Suspense>:stand?.id==='story'||stand?.id==='lamps'?<Suspense fallback={null}>{stand.id==='story'?<StoryPlay {...storyProps}/>:<LampPlay {...storyProps}/>}</Suspense>:stand?<QuarterPlay id={stand.id} stand={stand.i} p={gameState.pedagogical} lang={language} rt={runtimeRef} close={leaveQuarterStand} solve={handleSolve} commit={commitLearning}/>
       :run?(!isTransitioning&&gameState.narrative.scene===expeditionScene&&
       <AtlasPlay key={run.n+'-'+run.day} rt={runtimeRef} run={run} atlas={atlas} lang={language}
         lock={setAtlasLocked} book={()=>setAtlasOpen(true)} leave={()=>{setRun(null);setCelebration(null)}}

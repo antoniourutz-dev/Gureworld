@@ -71,7 +71,13 @@ export const sonora = { x: -46, z: 0, r: 7 };
 export const airfield = { x: -17, z: -56, r: 6.2, half: 17 };
 /** Swings, seesaw, pump and apple tree: see src/parkea. */
 /** The time machine and its clockmaker: see src/denbora. */
-export const clockSpot = { x: -34, z: -11, r: 6.2, yaw: Math.PI / 2 };
+export const clockSpot = { x: -34, z: -11, r: 6.2, yaw: 0.72 };
+/** A point beside the machine: metres to its right and in front of it. */
+export const byClock = (right: number, front: number): [number, number] => {
+  const c = Math.cos(clockSpot.yaw),
+    s = Math.sin(clockSpot.yaw);
+  return [clockSpot.x + right * c + front * s, clockSpot.z - right * s + front * c];
+};
 export const machines = { x: 31, z: -21, r: 7.4 };
 export const park = { x: -76, z: -30, r: 9.2 };
 /** Eight even slots on the square leave its four avenues and four diagonals open. */

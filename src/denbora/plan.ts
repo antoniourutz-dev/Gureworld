@@ -32,7 +32,7 @@ export interface Stand {
   /** Where the player stands to use it, and turned which way. */
   you: V2;
   yaw: number;
-  shot: { y: number; d: number; yaw: number; pitch: number };
+  shot: { y: number; d: number; yaw: number; pitch: number; /** How far to the side of the centre. */ x?: number };
 }
 const stand = (x: number, z: number, r: number, shot: Partial<Stand['shot']> = {}, you: V2 = [-r - 0.42, 0.62], yaw = 2.1): Stand => ({ at: [x, z], r, you: [x + you[0], z + you[1]], yaw, shot: { y: 1.35, d: 5.4, yaw: 0, pitch: 0.17, ...shot } });
 
@@ -45,7 +45,7 @@ export const eras: Record<EraId, Era> = {
     name: tx('La cueva de los caballos', 'Zaldien kobazuloa', 'The cave of horses'),
     hue: '#c8612a',
     room: [7.4, 5.6],
-    stands: [stand(-4.6, -4.1, 1.15, { y: 1.5, d: 5.6 }), stand(4.9, -2.6, 1.0, { y: 0.8, d: 4.4, pitch: 0.34 }), stand(0.3, -4.6, 1.0, { y: 1.55, d: 5.4 }, [-1.75, 1.0], 2.6)],
+    stands: [stand(-4.6, -4.1, 1.15, { y: 1.45, d: 5.0 }), stand(4.9, -2.6, 1.0, { y: 0.8, d: 4.4, pitch: 0.34 }), stand(0.3, -4.6, 1.0, { y: 1.55, d: 5.4 }, [-1.75, 1.0], 2.6)],
     person: { at: [2.4, -0.3], yaw: -0.5 },
     door: [0, 4.7],
     finds: [
@@ -63,7 +63,7 @@ export const eras: Record<EraId, Era> = {
     name: tx('La primera vuelta al mundo', 'Munduari lehen bira', 'The first trip round the world'),
     hue: '#2f7fb8',
     room: [7.6, 4.6],
-    stands: [stand(-5.0, -2.5, 0.85, { y: 1.5, d: 4.6, pitch: 0.06 }), stand(4.9, -2.4, 0.95, { y: 1.35, d: 4.6 }), stand(0, -1.1, 0.75, { y: 3.4, d: 10.5, yaw: 0.2, pitch: 0.14 }, [-1.3, 0.9], 2.3)],
+    stands: [stand(-5.0, -2.5, 0.85, { y: 1.5, d: 4.6, pitch: 0.06 }), stand(4.9, -2.4, 0.95, { y: 1.35, d: 4.6 }), stand(0, -1.1, 0.75, { y: 3.5, d: 9.6, yaw: -1.12, pitch: 0.16, x: 0.8 }, [-1.5, 0.75], 1.9)],
     person: { at: [2.5, 0.9], yaw: -0.5 },
     door: [0, 3.9],
     finds: [
@@ -81,7 +81,7 @@ export const eras: Record<EraId, Era> = {
     name: tx('La noche de las cuatro lunas', 'Lau ilargien gaua', 'The night of the four moons'),
     hue: '#4a56b8',
     room: [7.4, 5.2],
-    stands: [stand(-4.6, -2.8, 1.0, { y: 1.45, d: 4.8, pitch: 0.12 }), stand(0.4, -3.7, 0.9, { y: 1.75, d: 5.0, pitch: 0.06 }), stand(4.9, -2.3, 1.55, { y: 1.05, d: 6.2, pitch: 0.24 })],
+    stands: [stand(-4.6, -2.8, 1.0, { y: 1.45, d: 4.8, pitch: 0.12 }), stand(0.4, -3.7, 0.9, { y: 1.75, d: 5.0, pitch: 0.06 }), stand(4.9, -2.3, 1.55, { y: 1.2, d: 5.7, pitch: 0.2, x: 0.25 })],
     person: { at: [1.9, -0.4], yaw: -0.5 },
     door: [0, 4.4],
     finds: [
@@ -99,7 +99,7 @@ export const eras: Record<EraId, Era> = {
     name: tx('La máquina que teje números', 'Zenbakiak ehuntzen dituen makina', 'The machine that weaves numbers'),
     hue: '#8a4fb0',
     room: [7.4, 5.4],
-    stands: [stand(-4.7, -3.2, 1.35, { y: 1.45, d: 5.4 }), stand(0.4, -3.7, 1.45, { y: 1.5, d: 5.6 }), stand(5.0, -3.0, 1.15, { y: 1.35, d: 4.9 })],
+    stands: [stand(-4.7, -3.2, 1.35, { y: 1.45, d: 5.4 }), stand(0.4, -3.7, 1.45, { y: 1.4, d: 5.1, x: 0.15 }), stand(5.0, -3.0, 1.15, { y: 1.35, d: 4.9 })],
     person: { at: [2.7, 0.2], yaw: -0.5 },
     door: [0, 4.5],
     finds: [
@@ -117,7 +117,7 @@ export const eras: Record<EraId, Era> = {
     name: tx('El brillo escondido', 'Ezkutuko distira', 'The hidden glow'),
     hue: '#2f9a86',
     room: [7.4, 5.4],
-    stands: [stand(-4.6, -3.3, 1.3, { y: 1.4, d: 5.2 }), stand(0.4, -3.5, 1.15, { y: 1.15, d: 5.0, pitch: 0.24 }), stand(4.9, -3.4, 1.25, { y: 1.45, d: 5.0 })],
+    stands: [stand(-4.6, -3.3, 1.3, { y: 1.4, d: 5.2 }), stand(0.4, -3.5, 1.15, { y: 1.15, d: 5.4, pitch: 0.24, x: 0.75 }), stand(4.9, -3.4, 1.25, { y: 1.45, d: 5.0 })],
     person: { at: [2.6, 0.1], yaw: -0.5 },
     door: [0, 4.5],
     finds: [
@@ -130,4 +130,4 @@ export const eras: Record<EraId, Era> = {
 };
 export const findIds = eraIds.flatMap((e) => eras[e].finds.map((f) => f.id));
 /** The machine in the valley, and the place to stand in front of it. */
-export { clockSpot } from '../world/villagePlan';
+export { byClock, clockSpot } from '../world/villagePlan';

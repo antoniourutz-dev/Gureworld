@@ -1,4 +1,5 @@
 import { SquareBench } from './SquareBench';
+import { Clock } from '../denbora/scene/Clock';
 import { Park } from '../parkea/Park';
 import { stepIndex } from '../aventura/chapter1';
 import { story as storyNow, useStory } from '../aventura/store';
@@ -888,6 +889,7 @@ export const BasqueCityScene: React.FC<BasqueCitySceneProps> = ({
       {lush > 1 && <Grass rt={runtimeRef} count={graphicsQuality === 'high' ? 15000 : 6500} />}
       <Flock rt={runtimeRef} />
       <Park rt={runtimeRef} leafy={lush > 0} />
+      <Clock rt={runtimeRef} />
       <Sparks rt={runtimeRef} done={trailsDone} onTrail={onTrail} />
 
       {/* MEANDERING RIVER */}

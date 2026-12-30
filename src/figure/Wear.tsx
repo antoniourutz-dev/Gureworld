@@ -453,7 +453,7 @@ export function Handheld({ id }: { id: HandId }) {
   useFrame(({ clock }) => {
     const t = clock.elapsedTime;
     if (a.current) {
-      if (id === 'lantern') a.current.rotation.x = Math.sin(t * 2.4) * 0.14;
+      if (id === 'lantern' || id === 'watch') a.current.rotation.x = Math.sin(t * 2.4) * 0.14;
       if (id === 'balloon') a.current.rotation.set(Math.sin(t * 1.3) * 0.1 + 0.12, 0, Math.sin(t * 1.7) * 0.08 - 0.3);
       if (id === 'wand') a.current.rotation.z = t * 0.9;
     }
@@ -481,6 +481,34 @@ export function Handheld({ id }: { id: HandId }) {
               {[0, 1, 2, 3].map((i) => <M key={i} g={k.box} m={paint('#c98f35', 0.35, 0.8)} p={[Math.sin(i * 1.571 + 0.78) * 0.064, -0.21, Math.cos(i * 1.571 + 0.78) * 0.064]} s={[0.011, 0.13, 0.011]} />)}
               <M g={k.rod} m={paint('#c98f35', 0.35, 0.8)} p={[0, -0.284, 0]} s={[0.075, 0.022, 0.075]} />
             </group>
+          </group>
+        );
+      case 'watch': {
+        const gold = paint('#e3ae44', 0.25, 0.85);
+        return (
+          <group>
+            <M g={k.thin} m={gold} p={[0, 0, 0.03]} r={[Math.PI / 2, 0, 0]} s={0.03} />
+            <group ref={a} position={[0, -0.02, 0.05]}>
+              {Array.from({ length: 9 }, (_, i) => <M key={i} g={k.thin} m={gold} p={[0, -0.012 - i * 0.017, 0]} r={[0, i % 2 ? Math.PI / 2 : 0, 0]} s={0.011} />)}
+              <M g={k.thin} m={gold} p={[0, -0.178, 0]} s={0.02} />
+              <group position={[0, -0.262, 0]} rotation-x={Math.PI / 2}>
+                <M g={k.rod} m={gold} s={[0.076, 0.032, 0.076]} />
+                <M g={k.rod} m={paint('#fff8e6', 0.4)} p={[0, 0.004, 0]} s={[0.064, 0.032, 0.064]} />
+                {Array.from({ length: 12 }, (_, i) => <M key={i} g={k.box} m={paint('#2a2f3a', 0.6)} p={[Math.sin(i * 0.5236) * 0.052, 0.021, Math.cos(i * 0.5236) * 0.052]} r={[0, i * 0.5236, 0]} s={[0.005, 0.002, i % 3 ? 0.009 : 0.016]} />)}
+                <M g={k.box} m={paint('#2a2f3a', 0.6)} p={[0.011, 0.023, -0.014]} r={[0, -0.66, 0]} s={[0.006, 0.002, 0.036]} />
+                <M g={k.box} m={paint('#c0392b', 0.6)} p={[-0.014, 0.024, -0.016]} r={[0, 0.72, 0]} s={[0.0045, 0.002, 0.046]} />
+              </group>
+            </group>
+          </group>
+        );
+      }
+      case 'spyglass':
+        return (
+          <group rotation={[0.35, 0, 0]}>
+            <M g={k.rod} m={paint('#8a2f2a', 0.6)} p={[0, 0.02, 0.1]} r={[Math.PI / 2, 0, 0]} s={[0.034, 0.2, 0.034]} />
+            <M g={k.rod} m={paint('#5a3424', 0.5)} p={[0, 0.02, -0.06]} r={[Math.PI / 2, 0, 0]} s={[0.026, 0.14, 0.026]} />
+            {[[-0.13, 0.031], [0.005, 0.037], [0.1, 0.037], [0.2, 0.041]].map(([z, r]) => <M key={z} g={k.rod} m={paint('#e3ae44', 0.25, 0.85)} p={[0, 0.02, z]} r={[Math.PI / 2, 0, 0]} s={[r, 0.018, r]} />)}
+            <M g={k.rod} m={paint('#9fd6ee', 0.08, 0.1)} p={[0, 0.02, 0.207]} r={[Math.PI / 2, 0, 0]} s={[0.034, 0.008, 0.034]} />
           </group>
         );
       case 'balloon':

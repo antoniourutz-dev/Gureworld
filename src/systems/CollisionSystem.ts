@@ -2,7 +2,7 @@ import { isleGround, isleWalls } from '../sky/plan';
 import { placeBoxes } from '../french/plan';
 import { keepOn } from '../quarter/plan';
 import { stage, stageGround, stageWalls } from '../grand/stage';
-import { cablePosts, footprints, ovenAt, schoolAt, home, landmarkSpots, park, valley, placeIds, propSpots, sonora, square, machines } from '../world/villagePlan';
+import { byClock, cablePosts, clockSpot, footprints, ovenAt, schoolAt, home, landmarkSpots, park, valley, placeIds, propSpots, sonora, square, machines } from '../world/villagePlan';
 import * as THREE from 'three';
 import { SceneId } from '../types/world';
 
@@ -365,6 +365,8 @@ const EXTERIOR_BOXES: BoxCollider[] = [
 const EXTERIOR_CYLINDERS: CylinderCollider[] = [
   { id: 'plaza_fountain', x: 0, z: 0, radius: 3.05, minY: 0, maxY: 2.8, blocksCamera: true },
   { id: 'plaza_signpost', x: square.sign[0], z: square.sign[2], radius: 0.45, minY: 0, maxY: 3.0, blocksCamera: false },
+  { id: 'time_machine', x: clockSpot.x, z: clockSpot.z, radius: 3.0, minY: 0, maxY: 6.4, blocksCamera: true },
+  { id: 'time_keeper', x: byClock(-3.3, 2.6)[0], z: byClock(-3.3, 2.6)[1], radius: 0.42, minY: 0, maxY: 1.9, blocksCamera: false },
   { id: 'story_totem', x: square.stories[0], z: square.stories[2], radius: 1.15, minY: 0, maxY: 3.2, blocksCamera: false },
   ...placeIds.filter((id) => id !== 'bira').map((id) => ({ id: 'landmark_' + id, x: landmarkSpots[id].x, z: landmarkSpots[id].z, radius: landmarkSpots[id].r, minY: 0, maxY: 14, blocksCamera: true })),
   ...propSpots.map((p, i) => ({ id: 'prop_' + i, x: p.at[0], z: p.at[2], radius: 1.35, minY: 0, maxY: 1.7, blocksCamera: false })),

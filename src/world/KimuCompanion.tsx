@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
+import { stage } from '../grand/stage';
 import { WorldRuntimeState } from './RuntimeBridge';
 
 interface KimuCompanionProps {
@@ -73,7 +74,9 @@ export const KimuCompanion: React.FC<KimuCompanionProps> = ({ runtimeRef, crysta
     const rt = runtimeRef.current;
 
     // Position comfortably off the player's right-back shoulder so center view stays 100% clear
-    const sideAngle = rt.playerYaw - 2.1;
+    // In a fixed shot inside a room it waits behind, never between the player and the camera.
+    const shot = stage.on ? (stage.box ? stage.look : null) : rt.talking ? (rt.shot ?? null) : null;
+    const sideAngle = shot ? shot.yaw + Math.PI + (stage.on ? 0.95 : -1.1) : rt.playerYaw - 2.1;
     const followDist = rt.scene === 'exterior'||rt.expedition?1.65:1.26;
     const hoverBob = Math.sin(t * 2.8) * 0.14;
 

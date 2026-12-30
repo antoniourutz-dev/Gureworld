@@ -9,6 +9,8 @@ export interface Stage {
   rim: number;
   /** Solid ground at a point. Without it the whole platform is solid. */
   solid: ((x: number, z: number) => boolean) | null;
+  /** Half width and half depth of a room with straight walls. */
+  box: [number, number] | null;
   posts: { x: number; z: number; r: number }[];
   spawn: [number, number];
   /** How much of the player's movement the camera follows, so the whole board stays in view. */
@@ -20,13 +22,13 @@ export interface Stage {
   /** Counts falls, so a game can react to one. */
   falls: number;
 }
-export const stage: Stage = { on: false, rim: 12, solid: null, posts: [], spawn: [0, 4], follow: 0.68, lift: 1.2, look: null, falls: 0 };
+export const stage: Stage = { on: false, rim: 12, solid: null, box: null, posts: [], spawn: [0, 4], follow: 0.68, lift: 1.2, look: null, falls: 0 };
 
 export function openStage(patch: Partial<Stage> = {}) {
-  Object.assign(stage, { on: true, rim: 12, solid: null, posts: [], spawn: [0, 4], follow: 0.68, lift: 1.2, look: null }, patch);
+  Object.assign(stage, { on: true, rim: 12, solid: null, box: null, posts: [], spawn: [0, 4], follow: 0.68, lift: 1.2, look: null }, patch);
 }
 export function closeStage() {
-  Object.assign(stage, { on: false, solid: null, posts: [], look: null });
+  Object.assign(stage, { on: false, solid: null, box: null, posts: [], look: null });
 }
 /** Someone already falling past the edge does not pop back up onto it. */
 export const stageGround = (x: number, z: number, y = stageY) =>
@@ -41,6 +43,10 @@ export function stageWalls(x: number, z: number, radius: number) {
       x = p.x + (dx / d) * min;
       z = p.z + (dz / d) * min;
     }
+  }
+  if (stage.box) {
+    x = Math.max(-stage.box[0], Math.min(stage.box[0], x));
+    z = Math.max(-stage.box[1], Math.min(stage.box[1], z));
   }
   const d = Math.hypot(x, z);
   if (stage.rim && d > stage.rim) {
