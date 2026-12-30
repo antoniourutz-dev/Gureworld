@@ -285,6 +285,8 @@ export default function App({ gameState, setGameState, onMap,onPickHero,initialR
     )
   );
 
+  if (import.meta.env.DEV) (window as unknown as { __rt: unknown }).__rt = runtimeRef.current;
+
   const [hud, setHud] = useState<HudSnapshot>({
     x: gameState.narrative.playerPosition.x,
     z: gameState.narrative.playerPosition.z,

@@ -9,7 +9,7 @@ import { HeroBody, useHeroMats, useHeroRig } from '../../world/HeroBody';
 import { fastest } from '../craft';
 import type { Play } from '../store';
 import { Kit, stuffMaterial } from './kit';
-import { shell } from './Models';
+import { shell } from '../../world/shapes';
 
 type G = RefObject<Play>;
 const { damp, clamp, smoothstep } = T.MathUtils;

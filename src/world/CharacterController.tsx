@@ -12,7 +12,9 @@ import {
 import { AudioManager, FootstepSurface } from '../systems/AudioManager';
 import { animate, type Act } from '../figure/rig';
 import { HeroBody, useHeroMats, useHeroRig } from './HeroBody';
+import { HOVERBOARD_SKINS } from '../systems/InventorySystem';
 import { vehicleById } from '../systems/vehicles';
+import { forRider, seatOf } from './rides';
 import { onTrail } from './villagePlan';
 import { Flyers } from './Flyers';
 import { type DragonTone } from '../figure/Dragon';
@@ -75,8 +77,6 @@ export const CharacterController: React.FC<CharacterControllerProps> = ({
   const leanRef = useRef({ x: 0, z: 0 });
   const shadowRef = useRef<THREE.Mesh>(null);
   const dustRef = useRef<THREE.Group>(null);
-  const hoverboardRef = useRef<THREE.Group>(null);
-  const hoverRingRef = useRef<THREE.Mesh>(null);
   const hoverTrailRef = useRef<THREE.Group>(null);
   const doubleJumpRingRef = useRef<THREE.Mesh>(null);
   const landingRingRef = useRef<THREE.Mesh>(null);
@@ -88,7 +88,6 @@ export const CharacterController: React.FC<CharacterControllerProps> = ({
   const airSpinTimer = useRef(0);
   const landingRingTimer = useRef(0);
   const turnBank = useRef(0);
-  const stridePhase = useRef(0);
   const brake = useRef(0),
     lastSpeed = useRef(0);
   const landingSquash = useRef(0);
@@ -106,6 +105,8 @@ export const CharacterController: React.FC<CharacterControllerProps> = ({
   useEffect(() => () => trailGeo.dispose(), [trailGeo]);
 
   const mats = useHeroMats(avatar);
+  const skin = HOVERBOARD_SKINS.find((q) => q.id === (avatar.hoverboardSkin ?? 'cyan')) ?? HOVERBOARD_SKINS[0],
+    board: [string, string] = [skin.primaryColor, skin.glowColor];
 
   useFrame((state, rawDelta) => {
     const dt = Math.min(rawDelta, 0.05);
@@ -441,7 +442,6 @@ export const CharacterController: React.FC<CharacterControllerProps> = ({
       const tilt = rt.flying ? 1 : 0;
       leanRef.current.x = THREE.MathUtils.damp(leanRef.current.x, tilt * THREE.MathUtils.clamp(-rt.playerVel.y * 0.04, -0.5, 0.5), 5, dt);
       leanRef.current.z = THREE.MathUtils.damp(leanRef.current.z, tilt * -turnBank.current * 0.62, 5, dt);
-      if (liftRef.current) liftRef.current.rotation.z = leanRef.current.z * 0.9;
     }
 
     // Body language. What the hands do depends on what is happening.
@@ -467,40 +467,27 @@ export const CharacterController: React.FC<CharacterControllerProps> = ({
       }
     } else if (calmFor > 2.5) lookY = Math.sin(t * 0.5) * 0.55 * Math.max(0, Math.sin(t * 0.23));
     rt.lookAt = null;
+    const canter = ride.id === 'pottoka' ? Math.abs(Math.sin((rt.ridden ?? 0) * 0.95)) * 0.12 * Math.min(1, horizontalSpeed / 6) : 0;
+    const tall = avatar.height ?? 1,
+      raise = seated ? (ride.seat + canter + (rt.flying ? Math.sin(t * 1.7) * 0.03 : 0)) / tall + (1 / tall - 1) * 0.72 : 0;
+    const sitting = seated ? seatOf(ride.id, rt.leaned ?? 0, rt.ridden ?? 0) : null,
+      hold = sitting ? forRider(sitting, tall, raise - canter / tall) : null;
     const steps = animate(
       rig,
-      { speed, grounded: rt.isGrounded || rt.flying, vy: rt.playerVel.y, turn: turnBank.current, land: landingSquash.current, push: brake.current, act, lookY, lookX, vx: rt.playerVel.x, vz: rt.playerVel.z, yaw: rt.playerYaw, ride: ridingBoard ? ride.id : null },
+      { speed, grounded: rt.isGrounded || rt.flying, vy: rt.playerVel.y, turn: turnBank.current, land: landingSquash.current, push: brake.current, act, lookY, lookX, vx: rt.playerVel.x, vz: rt.playerVel.z, yaw: rt.playerYaw, ride: ridingBoard ? ride.id : null, ...hold },
       dt,
       t,
     );
     if (steps) AudioManager.playFootstep(rt.isRunning, getFootstepSurface(rt.scene, rt.playerPos.x, rt.playerPos.z));
-    if (seated) stridePhase.current += speed * dt * 0.8;
     if (liftRef.current) {
-      const canter = ride.id === 'pottoka' ? Math.abs(Math.sin(stridePhase.current * 1.19)) * 0.13 * Math.min(1, speed / 6) : 0;
-      liftRef.current.position.y = seated ? (ride.seat + canter + (rt.flying ? Math.sin(t * 1.7) * 0.03 : 0)) / (avatar.height ?? 1) + (1 / (avatar.height ?? 1) - 1) * 0.72 : ridingBoard ? 0.34 + Math.sin(t * 5.2) * 0.05 : 0;
+      // Getting on is a little jump that lands on the seat.
+      const hop = Math.sin(Math.min(1, (rt.mounted ?? 9) / 0.42) * Math.PI) * 0.42;
+      liftRef.current.position.y = (seated ? raise : ridingBoard ? 0.37 + Math.sin(t * 5.2) * 0.05 : 0) + (rt.mounted! < 0.42 ? hop : 0);
+      liftRef.current.position.z = THREE.MathUtils.damp(liftRef.current.position.z, (sitting?.back ?? 0) / tall, 14, dt);
+      const roll = sitting?.roll ?? 0;
+      liftRef.current.rotation.z = leanRef.current.z * 0.9 + roll;
+      liftRef.current.position.x = -Math.sin(roll) * raise;
       liftRef.current.rotation.y = airSpinTimer.current > 0 ? (1 - airSpinTimer.current / 0.38) * Math.PI * 2 : 0;
-    }
-
-    if (hoverboardRef.current) {
-      hoverboardRef.current.visible = ridingBoard && !seated;
-      if (ridingBoard) {
-        hoverboardRef.current.position.y = 0.24 + Math.sin(t * 5.2) * 0.05;
-        hoverboardRef.current.rotation.x = THREE.MathUtils.damp(
-          hoverboardRef.current.rotation.x,
-          rt.isMoving ? 0.14 : 0,
-          10,
-          dt
-        );
-        hoverboardRef.current.rotation.z = THREE.MathUtils.damp(
-          hoverboardRef.current.rotation.z,
-          -turnBank.current * 0.42,
-          10,
-          dt
-        );
-      }
-    }
-    if (hoverRingRef.current && ridingBoard) {
-      hoverRingRef.current.rotation.z += dt * (rt.isRunning ? 7.5 : 4.5);
     }
 
     if (hoverTrailRef.current) {
@@ -610,23 +597,7 @@ export const CharacterController: React.FC<CharacterControllerProps> = ({
       </mesh>
 
       <Flyers rt={runtimeRef} color={avatar.jacketColor} trim={avatar.scarfColor} tone={dragonTone} />
-      <VehicleModels rt={runtimeRef} color={avatar.jacketColor} trim={avatar.scarfColor} />
-      {/* Eco-Patinete Volador (3D Hoverboard from Zientzia Gunea) */}
-      <group ref={hoverboardRef} visible={false} name="eco-patinete-hoverboard">
-        <mesh material={mats.boardDeck} castShadow>
-          <boxGeometry args={[0.56, 0.09, 1.38]} />
-        </mesh>
-        <mesh position={[0, 0.04, 0.55]} material={mats.brass}>
-          <boxGeometry args={[0.42, 0.05, 0.22]} />
-        </mesh>
-        <mesh position={[0, -0.04, 0]} material={mats.boardGlow}>
-          <boxGeometry args={[0.46, 0.05, 1.18]} />
-        </mesh>
-        <mesh ref={hoverRingRef} position={[0, -0.1, 0]} rotation={[Math.PI / 2, 0, 0]} material={mats.boardGlow}>
-          <torusGeometry args={[0.38, 0.045, 8, 22]} />
-        </mesh>
-      </group>
-
+      <VehicleModels rt={runtimeRef} color={avatar.jacketColor} trim={avatar.scarfColor} board={board} />
       {/* Double-jump mid-air energy shockwave ring */}
       <mesh
         ref={doubleJumpRingRef}

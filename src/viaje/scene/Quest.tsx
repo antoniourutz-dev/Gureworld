@@ -11,7 +11,7 @@ import type { Play } from '../store';
 import { hikers, smokeColors } from './Craft';
 import { ringColors } from './Life';
 import { Kit, stuffMaterial } from './kit';
-import { shell } from './Models';
+import { shell } from '../../world/shapes';
 
 type G = RefObject<Play>;
 const { damp, clamp, smoothstep } = T.MathUtils;

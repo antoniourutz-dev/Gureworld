@@ -6,69 +6,9 @@ import type { AvatarCustomization } from '../../types/world';
 import { HeroBody, useHeroMats, useHeroRig } from '../../world/HeroBody';
 import { groundAt, parked } from '../land';
 import type { Play } from '../store';
+import { shell, wingShape } from '../../world/shapes';
 import { crate, Kit, stuffMaterial } from './kit';
 
-interface Ring {
-  z: number;
-  /** Half width, bottom and top. */
-  w: number;
-  y0: number;
-  y1: number;
-  /** 2 is an ellipse; more is squarer. */
-  p?: number;
-}
-/** A smooth shell through several cross sections, closed at both ends. */
-export function shell(rings: Ring[], sides = 28, soft = 4) {
-  const R: Ring[] = [];
-  const g = (i: number) => rings[Math.max(0, Math.min(rings.length - 1, i))],
-    cr = (a: number, b: number, c: number, d: number, t: number) => 0.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t * t * t);
-  for (let i = 0; i < rings.length - 1; i++)
-    for (let k = 0; k < soft; k++) {
-      const t = k / soft,
-        [a, b, c, d] = [g(i - 1), g(i), g(i + 1), g(i + 2)],
-        f = (q: (r: Ring) => number) => cr(q(a), q(b), q(c), q(d), t);
-      R.push({ z: f((r) => r.z), w: Math.max(0.005, f((r) => r.w)), y0: f((r) => r.y0), y1: f((r) => r.y1), p: f((r) => r.p ?? 2.6) });
-    }
-  R.push({ p: 2.6, ...rings[rings.length - 1] });
-  const p: number[] = [],
-    idx: number[] = [];
-  R.forEach((r) => {
-    for (let k = 0; k <= sides; k++) {
-      const a = (k / sides) * Math.PI * 2,
-        e = 2 / r.p!,
-        s = Math.sin(a),
-        c = Math.cos(a);
-      p.push(r.w * Math.sign(s) * Math.abs(s) ** e, (r.y0 + r.y1) / 2 + ((r.y1 - r.y0) / 2) * Math.sign(c) * Math.abs(c) ** e, r.z);
-    }
-  });
-  const n = sides + 1;
-  for (let i = 0; i < R.length - 1; i++) for (let k = 0; k < sides; k++) idx.push(i * n + k, (i + 1) * n + k, i * n + k + 1, i * n + k + 1, (i + 1) * n + k, (i + 1) * n + k + 1);
-  for (const i of [0, R.length - 1]) {
-    const c = p.length / 3,
-      r = R[i];
-    p.push(0, (r.y0 + r.y1) / 2, r.z);
-    for (let k = 0; k < sides; k++) idx.push(...(i ? [c, i * n + k + 1, i * n + k] : [c, i * n + k, i * n + k + 1]));
-  }
-  const geo = new T.BufferGeometry();
-  geo.setAttribute('position', new T.Float32BufferAttribute(p, 3));
-  geo.setIndex(idx);
-  geo.computeVertexNormals();
-  // The seam along the top must not show.
-  const nn = geo.getAttribute('normal');
-  for (let i = 0; i < R.length; i++) {
-    const a = i * n,
-      b = a + sides,
-      v = new T.Vector3(nn.getX(a) + nn.getX(b), nn.getY(a) + nn.getY(b), nn.getZ(a) + nn.getZ(b)).normalize();
-    nn.setXYZ(a, v.x, v.y, v.z);
-    nn.setXYZ(b, v.x, v.y, v.z);
-  }
-  if (nn.getY(Math.floor(R.length / 2) * n) < 0) {
-    for (let i = 0; i < idx.length; i += 3) [idx[i], idx[i + 1]] = [idx[i + 1], idx[i]];
-    geo.setIndex(idx);
-    geo.computeVertexNormals();
-  }
-  return geo;
-}
 const once = <V,>(f: () => V) => {
   let v: V | null = null;
   return () => (v ??= f());
@@ -306,31 +246,6 @@ export function Car({ g, avatar, color, shown }: { g: RefObject<Play>; avatar: A
   );
 }
 
-const wingShape = (span: number, chord: number) => {
-  // A real wing section: thick in front, thin behind, round at the tips.
-  const n = 22,
-    m = 26,
-    p: number[] = [],
-    idx: number[] = [];
-  for (let j = 0; j <= n; j++) {
-    const s = -1 + (2 * j) / n,
-      c = chord * Math.sqrt(Math.max(0.02, 1 - Math.abs(s) ** 7)),
-      x = s * span;
-    for (let i = 0; i <= m; i++) {
-      const a = (i / m) * Math.PI * 2,
-        u = (1 - Math.cos(a)) / 2,
-        th = 0.13 * 5 * (0.2969 * Math.sqrt(u) - 0.126 * u - 0.3516 * u * u + 0.2843 * u ** 3 - 0.1036 * u ** 4),
-        camber = 0.05 * 4 * u * (1 - u);
-      p.push(x, (camber + (a < Math.PI ? th : -th)) * c, (0.35 - u) * c);
-    }
-  }
-  for (let j = 0; j < n; j++) for (let i = 0; i < m; i++) idx.push(j * (m + 1) + i, (j + 1) * (m + 1) + i, j * (m + 1) + i + 1, (j + 1) * (m + 1) + i, (j + 1) * (m + 1) + i + 1, j * (m + 1) + i + 1);
-  const g = new T.BufferGeometry();
-  g.setAttribute('position', new T.Float32BufferAttribute(p, 3));
-  g.setIndex(idx);
-  g.computeVertexNormals();
-  return g;
-};
 const planeParts = once(() => ({
   hull: shell([
     { z: -3.55, w: 0.05, y0: 0.36, y1: 0.62, p: 2.2 },

@@ -36,6 +36,11 @@ export interface WorldRuntimeState {
   /** Name of the person speaking, while a dialogue is open. */
   talking?: string | null;
   carrying?: boolean;
+  /** Seconds since getting on or off, and metres covered on the current vehicle. */
+  mounted?: number;
+  ridden?: number;
+  /** The steering as the vehicle shows it, so hands stay on the bars. */
+  leaned?: number;
   /** During a scene of the story, the only person who stays near the camera. */
   only?: string | null;
   /** Places still to walk through when the game guides the explorer. Touching the controls stops it. */
