@@ -1,3 +1,4 @@
+import { onWheel } from '../../world/rides';
 import { useEffect, useMemo, useRef, type RefObject } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as T from 'three';
@@ -109,6 +110,8 @@ export function Car({ g, avatar, color, shown }: { g: RefObject<Play>; avatar: A
   useEffect(() => () => Object.values(m).forEach((x) => x.dispose()), [m]);
   const cargo = useMemo(() => ({ apple: cargoGeometry('apple'), fish: cargoGeometry('fish'), letter: cargoGeometry('letter'), stone: cargoGeometry('stone') }), []);
   const s = useRef({ v: 0, lean: 0, dive: 0, hop: 0 });
+  const signals = useRef<(T.MeshStandardMaterial | null)[]>([]),
+    needle = useRef<T.Group>(null);
   useFrame(({ clock }, raw) => {
     const dt = Math.min(raw, 0.05),
       w = g.current.car,
@@ -135,7 +138,10 @@ export function Car({ g, avatar, color, shown }: { g: RefObject<Play>; avatar: A
     });
     helm.current!.rotation.z = -w.steer * 3.2;
     who.current!.visible = on;
-    if (on) animate(rig, { speed: 0, grounded: true, vy: 0, turn: w.steer * 1.2, land: 0, push: 0, act: g.current.cheer > 0 ? 'cheer' : 'none', lookY: w.steer * 1.4, lookX: 0, vx: Math.sin(w.yaw) * w.v * 0.4, vz: Math.cos(w.yaw) * w.v * 0.4, yaw: w.yaw, ride: 'kotxe' }, dt, t);
+    if (on) animate(rig, { speed: 0, grounded: true, vy: 0, turn: w.steer * 1.2, land: 0, push: 0, act: g.current.cheer > 0 ? 'cheer' : 'none', lookY: w.steer * 1.4, lookX: 0, vx: Math.sin(w.yaw) * w.v * 0.4, vz: Math.cos(w.yaw) * w.v * 0.4, yaw: w.yaw, ride: 'kotxe', hands: onWheel(carWheel, -w.steer * 3.2, carSeat, 0.8), across: 0.35 }, dt, t);
+    const blink = on && Math.abs(w.steer) > 0.16 && t % 0.7 < 0.38;
+    signals.current.forEach((x, i) => x && (x.emissiveIntensity = blink && (i % 2 ? w.steer < 0 : w.steer > 0) ? 3 : 0.12));
+    if (needle.current) needle.current.rotation.z = 2.1 - Math.min(1, Math.abs(w.v) / 22) * 4.2;
     const k = g.current.cargo;
     load.current!.visible = !!k;
     if (k && load.current!.geometry !== cargo[k]) load.current!.geometry = cargo[k];
@@ -211,7 +217,33 @@ export function Car({ g, avatar, color, shown }: { g: RefObject<Play>; avatar: A
             ))}
           </group>
         </group>
-        <group ref={who} position={[0.34, 0.2, -0.34]} scale={0.8}>
+        <mesh material={m.hide} position={[0, 0.945, 0.4]} rotation-z={Math.PI / 2} scale={[1, 1, 0.75]} castShadow>
+          <capsuleGeometry args={[0.092, 0.84, 8, 20]} />
+        </mesh>
+        {/* Dials on the dashboard, and lights that wink before a bend */}
+        {[0.2, 0.48].map((x, i) => (
+          <group key={x} position={[x, 0.975, 0.322]} rotation={[-0.35, Math.PI, 0]}>
+            <mesh material={m.chrome}>
+              <torusGeometry args={[0.062, 0.009, 8, 24]} />
+            </mesh>
+            <mesh material={m.cream}>
+              <circleGeometry args={[0.06, 24]} />
+            </mesh>
+            <group ref={i ? undefined : needle} position-z={0.004} rotation-z={1}>
+              <mesh position-y={0.024}>
+                <planeGeometry args={[0.008, 0.052]} />
+                <meshBasicMaterial color="#d8301f" />
+              </mesh>
+            </group>
+          </group>
+        ))}
+        {[[0.72, 0.66, 1.56], [-0.72, 0.66, 1.56], [0.72, 0.7, -1.7], [-0.72, 0.7, -1.7]].map(([x, y, z], i) => (
+          <mesh key={i} position={[x, y, z]} scale={[1, 0.8, 0.7]}>
+            <sphereGeometry args={[0.055, 14, 10]} />
+            <meshStandardMaterial ref={(e) => void (signals.current[i] = e)} color="#ff9a1f" emissive="#ff8a00" emissiveIntensity={0.12} roughness={0.2} />
+          </mesh>
+        ))}
+        <group ref={who} position={[...carSeat]} scale={0.8}>
           <HeroBody avatar={avatar} mats={mats} rig={rig} gear={false} />
         </group>
         <mesh material={m.hide} position={[0, 0.955, -1.34]}>
@@ -246,6 +278,8 @@ export function Car({ g, avatar, color, shown }: { g: RefObject<Play>; avatar: A
   );
 }
 
+const carWheel = { at: [0.34, 1.0, 0.2], r: 0.17, tilt: -0.95 } as const,
+  carSeat = [0.34, 0.2, -0.34] as const;
 const planeParts = once(() => ({
   hull: shell([
     { z: -3.55, w: 0.05, y0: 0.36, y1: 0.62, p: 2.2 },
@@ -321,7 +355,7 @@ export function Biplane({ g, avatar, empty }: { g: RefObject<Play>; avatar: Avat
       prop.current!.children.forEach((b, i) => i < 2 && (b.visible = !fast || p.v < 3));
       ail.current.forEach((a, i) => a && (a.rotation.x = p.roll * (i ? 0.5 : -0.5)));
       wheels.current!.rotation.x += p.phase === 'roll' || p.phase === 'down' ? (p.v * dt) / 0.3 : 0;
-      animate(rig, { speed: 0, grounded: true, vy: 0, turn: -p.roll * 0.7, land: 0, push: 0, act: g.current.cheer > 0 ? 'cheer' : 'none', lookY: -p.roll * 0.9, lookX: 0, vx: Math.sin(p.yaw) * p.v * 0.5, vz: Math.cos(p.yaw) * p.v * 0.5, yaw: p.yaw, ride: 'hegazkina' }, dt, clock.elapsedTime);
+      animate(rig, { speed: 0, grounded: true, vy: 0, turn: -p.roll * 0.7, land: 0, push: 0, act: g.current.cheer > 0 ? 'cheer' : 'none', lookY: -p.roll * 0.9, lookX: 0, vx: Math.sin(p.yaw) * p.v * 0.5, vz: Math.cos(p.yaw) * p.v * 0.5, yaw: p.yaw, ride: 'hegazkina', hands: { L: [-0.03 - p.roll * 0.08, 1.1, 0.3], R: [0.05 - p.roll * 0.08, 1.17, 0.31] }, across: 0.2 }, dt, clock.elapsedTime);
     } else {
       const q = parked[g.current.field];
       r.position.set(q.x, groundAt(q.x, q.z) + 0.98, q.z);

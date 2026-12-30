@@ -1,3 +1,4 @@
+import { inBody, onWheel } from '../../world/rides';
 import { useEffect, useMemo, useRef, type RefObject } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as T from 'three';
@@ -127,6 +128,9 @@ function Wake({ g }: { g: G }) {
     </mesh>
   );
 }
+const boatWheel = { at: [0, 1.1, 0.34], r: 0.2, tilt: -0.5 } as const,
+  boatSeat = [0, 0.17, -0.12] as const,
+  heliSeat = [0, 0.5, 0.86] as const;
 /** Itxaso's launch: wooden deck, windscreen, outboard motor and a lifebuoy. */
 export function Launch({ g, avatar }: { g: G; avatar: AvatarCustomization }) {
   const c = boatParts(),
@@ -168,7 +172,7 @@ export function Launch({ g, avatar }: { g: G; avatar: AvatarCustomization }) {
     prop.current!.rotation.z = b.spin * 6;
     flag.current!.rotation.y = Math.PI / 2 + Math.sin(t * 5) * 0.14 * (0.4 + k);
     who.current!.visible = on;
-    if (on) animate(rig, { speed: 0, grounded: true, vy: 0, turn: b.steer * 0.5, land: 0, push: 0, act: p.cheer > 0 ? 'cheer' : 'reach', lookY: b.steer * 0.7, lookX: 0, vx: Math.sin(b.yaw) * b.v * 0.5, vz: Math.cos(b.yaw) * b.v * 0.5, yaw: b.yaw }, dt, t);
+    if (on) animate(rig, { speed: 0, grounded: true, vy: 0, turn: b.steer * 0.5, land: 0, push: 0, act: p.cheer > 0 ? 'cheer' : 'none', lookY: b.steer * 0.7, lookX: 0, vx: Math.sin(b.yaw) * b.v * 0.5, vz: Math.cos(b.yaw) * b.v * 0.5, yaw: b.yaw, hands: onWheel(boatWheel, b.steer * 2.6, boatSeat, 0.88), across: 0.3 }, dt, t);
   });
   return (
     <>
@@ -199,7 +203,7 @@ export function Launch({ g, avatar }: { g: G; avatar: AvatarCustomization }) {
             ))}
           </group>
         </group>
-        <group ref={who} position={[0, 0.17, -0.12]} scale={0.88}>
+        <group ref={who} position={[...boatSeat]} scale={0.88}>
           <HeroBody avatar={avatar} mats={mats} rig={rig} gear={false} />
         </group>
         {/* Outboard motor */}
@@ -380,6 +384,7 @@ export function Chopper({ g, avatar }: { g: G; avatar: AvatarCustomization }) {
     rotor = useRef<T.Group>(null),
     disc = useRef<T.Mesh>(null),
     back = useRef<T.Group>(null),
+    stick = useRef<T.Group>(null),
     who = useRef<T.Group>(null),
     rope = useRef<T.Mesh>(null),
     hung = useRef<T.Group>(null),
@@ -427,8 +432,9 @@ export function Chopper({ g, avatar }: { g: G; avatar: AvatarCustomization }) {
     disc.current!.visible = h.rotor > 0.45;
     m.blur.opacity = 0.05 + h.rotor * 0.13;
     back.current!.rotation.x = h.spin * 1.7;
+    stick.current!.rotation.set(clamp(h.pitch * 1.2, -0.25, 0.25), 0, clamp(-h.roll * 1.1, -0.25, 0.25));
     who.current!.visible = on;
-    if (on) animate(rig, { speed: 0, grounded: true, vy: 0, turn: h.turn * 0.6, land: 0, push: 0, act: p.cheer > 0 ? 'cheer' : 'none', lookY: h.turn * 0.9, lookX: p.winch ? 0.4 : 0, vx: 0, vz: 0, yaw: h.yaw, ride: 'kotxe' }, dt, t);
+    if (on) animate(rig, { speed: 0, grounded: true, vy: 0, turn: h.turn * 0.6, land: 0, push: 0, act: p.cheer > 0 ? 'cheer' : 'none', lookY: h.turn * 0.9, lookX: p.winch ? 0.4 : 0, vx: 0, vz: 0, yaw: h.yaw, ride: 'kotxe', hands: { L: inBody([-0.26, 1.1 + clamp(h.pitch, -0.2, 0.2) * -0.2, 1.06], heliSeat, 0.8), R: inBody([0.02 + stick.current!.rotation.z * -0.5, 1.22, 1.2 + stick.current!.rotation.x * 0.5], heliSeat, 0.8) }, across: 0.2 }, dt, t);
     // The rope goes down, holds somebody and comes back.
     const w = p.winch,
       q = s.current,
@@ -492,7 +498,22 @@ export function Chopper({ g, avatar }: { g: G; avatar: AvatarCustomization }) {
       <mesh material={m.dark} position={[0, 1.06, 1.18]} scale={[0.6, 0.2, 0.2]}>
         <sphereGeometry args={[1, 18, 10]} />
       </mesh>
-      <group ref={who} position={[0, 0.5, 0.86]} scale={0.8}>
+      {/* Stick between the knees and lever at the left */}
+      <group ref={stick} position={[0.02, 0.66, 1.2]}>
+        <mesh material={m.metal} position-y={0.24}>
+          <cylinderGeometry args={[0.014, 0.018, 0.5, 10]} />
+        </mesh>
+        <mesh material={m.dark} position-y={0.54}>
+          <capsuleGeometry args={[0.03, 0.12, 6, 12]} />
+        </mesh>
+      </group>
+      <mesh material={m.metal} position={[-0.26, 0.92, 0.94]} rotation-x={0.6}>
+        <cylinderGeometry args={[0.013, 0.013, 0.42, 10]} />
+      </mesh>
+      <mesh material={m.dark} position={[-0.26, 1.1, 1.06]} rotation-x={0.6}>
+        <capsuleGeometry args={[0.028, 0.1, 6, 12]} />
+      </mesh>
+      <group ref={who} position={[...heliSeat]} scale={0.8}>
         <HeroBody avatar={avatar} mats={mats} rig={rig} gear={false} />
       </group>
       {/* Main rotor */}

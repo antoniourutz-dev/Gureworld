@@ -51,3 +51,15 @@ export function forRider(k: Seat, height: number, lift: number) {
   const f = ([x, y, z]: Spot): Spot => [x / height, y / height - lift, (z - k.back) / height];
   return { hands: k.hands && { L: f(k.hands.L), R: f(k.hands.R) }, feet: k.feet && { L: f(k.feet.L), R: f(k.feet.R) }, across: k.across };
 }
+
+/** Both hands on a wheel, for somebody placed at `body` and drawn at `scale`. `turn` is how far the wheel has gone round. */
+export function onWheel(wheel: { at: Spot; r: number; tilt: number }, turn: number, body: Spot, scale: number) {
+  const way = Math.max(-1.05, Math.min(1.05, turn)),
+    hold = (s: number): Spot => {
+      const a = way + (s > 0 ? 0.3 : Math.PI - 0.3),
+        h = Math.sin(a) * wheel.r;
+      return inBody([wheel.at[0] + Math.cos(a) * wheel.r, wheel.at[1] + h * Math.cos(wheel.tilt), wheel.at[2] + h * Math.sin(wheel.tilt)], body, scale);
+    };
+  return { L: hold(-1), R: hold(1) };
+}
+export const inBody = (p: Spot, body: Spot, scale: number): Spot => [(p[0] - body[0]) / scale, (p[1] - body[1]) / scale, (p[2] - body[2]) / scale];
