@@ -28,7 +28,7 @@ export function loadJob(level: number, r: Rng, thing: LoadJob['thing'] = 'apple'
     want,
     right,
     text: tx(`Hay ${want} ${n.es} y en cada caja caben ${per}. Carga las cajas justas.`, `${want} ${n.eu} daude eta kaxa bakoitzean ${per} sartzen dira. Kargatu behar beste kaxa.`, `There are ${want} ${n.en} and each box holds ${per}. Load just enough boxes.`),
-    hint: rest ? tx('Nadie se queda fuera: lo que sobra también necesita una caja.', 'Ezer ez da kanpoan geratzen: soberan dagoenak ere kaxa behar du.', 'Nothing stays behind: what is left over needs a box too.') : tx(`Cuenta de ${per} en ${per} hasta ${want}.`, `Zenbatu ${per}naka ${want}(e)raino.`, `Count in ${per}s up to ${want}.`),
+    hint: rest ? tx('Nadie se queda fuera: lo que sobra también necesita una caja.', 'Ezer ez da kanpoan geratzen: soberan dagoenak ere kaxa behar du.', 'Nothing stays behind: what is left over needs a box too.') : tx(`Cuenta de ${per} en ${per} hasta ${want}.`, `Zenbatu ${per}naka, ${want} lortu arte.`, `Count in ${per}s up to ${want}.`),
     steps: [same(`${full} × ${per} = ${full * per}`), ...(rest ? [tx(`Quedan ${rest}: una caja más.`, `${rest} geratzen dira: beste kaxa bat.`, `${rest} left: one more box.`)] : []), tx(`${right} cajas`, `${right} kaxa`, `${right} boxes`)],
   };
 }

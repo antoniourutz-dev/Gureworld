@@ -28,6 +28,11 @@ import {Soundtrack} from './voyage/Soundtrack';
 import {useLabs} from './labs/Hub';
 import type {LabId} from './labs/progress';
 import {openCache} from './beacon/cacheReward';
+import {KimuDock} from './kimu/KimuButton';
+import {kimu,useKimu,useTopic} from './kimu/store';
+import {subjectLamp} from './kimu/where';
+import {levelOf} from './aventura/progress';
+import {tx} from './grand/logic/util';
 import {Cache} from './beacon/Cache';
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
@@ -206,6 +211,7 @@ export default function App({ gameState, setGameState, onMap,onPickHero,initialR
   const [grand,setGrand]=useState<GrandId|'post'|InsideId|null>(null);
   /** Away in Haizealde. The valley rests until the pupil comes back. */
   const [viaje,setViaje]=useState(false);
+  const kimuOpen=useKimu().open;
   const inside=insideOf(grand);
   const [stand,setStand]=useState<{id:QuarterId|'talk'|'story'|'lamps';i:number}|null>(null);
   const leaveQuarterStand=useCallback(()=>setStand(null),[]);
@@ -427,7 +433,7 @@ export default function App({ gameState, setGameState, onMap,onPickHero,initialR
     runtimeRef.current.talking = dialogue ? (WORLD_NPCS.find((n) => n.name === dialogue.speaker)?.id ?? 'kimu') : null;
     runtimeRef.current.expedition=!!run;
     runtimeRef.current.pose=posing;
-    runtimeRef.current.controlsLocked = Boolean(atlasOpen || atlasLocked || skyLocked || stand ||
+    runtimeRef.current.controlsLocked = Boolean(kimuOpen || atlasOpen || atlasLocked || skyLocked || stand ||
       songIndex!==null || dedication!==null ||
       activeMenu ||
         activeActivity ||
@@ -453,7 +459,7 @@ export default function App({ gameState, setGameState, onMap,onPickHero,initialR
       inp.up = inp.down = false;
     }
   }, [
-    stand,songIndex,waterStage,dedication,activeMenu,atlasOpen,atlasLocked,skyLocked,run,posing,
+    kimuOpen,stand,songIndex,waterStage,dedication,activeMenu,atlasOpen,atlasLocked,skyLocked,run,posing,
     activeActivity,
     activeExplainer,
     activeMiniGame,
@@ -1128,7 +1134,6 @@ export default function App({ gameState, setGameState, onMap,onPickHero,initialR
   const openKimuDialogue = useCallback(() => {
     const cur = gameStateRef.current;
     const quests = allQuestsRef.current;
-    const active = activeQuestRef.current;
     const rt = runtimeRef.current;
     AudioManager.playKimuChirp();
     rt.kimuCelebrateTimer = 1.0;
@@ -1411,20 +1416,8 @@ export default function App({ gameState, setGameState, onMap,onPickHero,initialR
       return;
     }
 
-    setDialogue({
-      speaker: 'Kimu',
-      role: `Misión activa · ${active.title}`,
-      accentColor: '#2ea873',
-      lines: [
-        active.currentStepHint,
-        translator(curLang)(
-          `Llevas ${cur.narrative.collectedStars.length}/${COLLECTIBLE_STARS.length} estrellas y ${cur.pedagogical.totalPoints} XP. Recuerda: V activa el Eco-Patinete y F saluda.`,
-          `${cur.narrative.collectedStars.length}/${COLLECTIBLE_STARS.length} izar eta ${cur.pedagogical.totalPoints} XP dituzu. Gogoratu: V-k Eko-Aeropatinetea aktibatzen du eta F-k agurtzen du.`,
-          `You have ${cur.narrative.collectedStars.length}/${COLLECTIBLE_STARS.length} stars and ${cur.pedagogical.totalPoints} XP. Remember: V toggles your Eco-Hoverboard and F waves.`
-        ),
-      ],
-    });
-    setDialogueIndex(0);
+    // Nothing to celebrate: Kimu is here to help.
+    kimu.open();
   }, []);
 
   const startArenaRace = useCallback(() => {
@@ -2812,9 +2805,20 @@ export default function App({ gameState, setGameState, onMap,onPickHero,initialR
             dailyAdventureOpen ||
             storybookOpen ||
             challengeOpen ||
-            atlasOpen
+            atlasOpen ||
+            kimuOpen
   );
 
+  const sceneNow=gameState.narrative.scene,inWorld=subjectLamp(sceneNow);
+  useTopic(viaje?null:{
+    base:true,
+    lamp:inWorld??undefined,
+    level:inWorld?levelOf(gameState.pedagogical.aventura,inWorld):undefined,
+    goal:tx(activeQuest.currentStepHint,activeQuest.currentStepHint,activeQuest.currentStepHint),
+    how:phone?[tx('Mueve el mando de la izquierda para andar. Al borde, corres.','Mugitu ezkerreko palanka ibiltzeko. Ertzean, korrika.','Move the stick on the left to walk. At the edge, you run.'),tx('El botón amarillo aparece cuando hay algo que hacer cerca.','Botoi horia agertzen da gertu zer egina dagoenean.','The yellow button shows up when there is something to do nearby.')]
+      :[tx('W A S D o flechas para andar, Mayús para correr y Espacio para saltar.','W A S D edo geziak ibiltzeko, Maius korrika egiteko eta Zuriunea jauzi egiteko.','W A S D or arrows to walk, Shift to run and Space to jump.'),tx('E para hablar o usar algo. V para subir a tu vehículo y F para saludar.','E hitz egiteko edo zerbait erabiltzeko. V ibilgailura igotzeko eta F agurtzeko.','E to talk or use something. V to get on your ride and F to wave.')],
+    more:[{id:'missions',label:tx('Mis misiones','Nire misioak','My missions'),go:()=>setActiveMenu('missions')}],
+  },[viaje,sceneNow,activeQuest.currentStepHint,phone,gameState.pedagogical.aventura.skill]);
   const storyProps={p:gameState.pedagogical,name:gameState.narrative.playerName??'',lang:language,rt:runtimeRef,commit:commitLearning,close:leaveQuarterStand,wear:handleUpdateAvatar};
   if(viaje)return (
     <main className="w-screen h-screen overflow-hidden relative bg-[#17496b]">
@@ -2827,6 +2831,7 @@ export default function App({ gameState, setGameState, onMap,onPickHero,initialR
   );
   return (
     <main className="w-screen h-screen overflow-hidden relative bg-[#0e171f]">
+      <KimuDock lang={language}/>
       <Soundtrack
         scene={gameState.narrative.scene}
         volume={gameState.preferences.masterVolume}
@@ -2889,7 +2894,7 @@ export default function App({ gameState, setGameState, onMap,onPickHero,initialR
       />
 
       {tale.mode==='story'&&!grand&&!run&&songIndex===null&&dedication===null&&<StoryHud p={gameState.pedagogical} scene={gameState.narrative.scene} lang={language} rt={runtimeRef} phone={phone}
-        hidden={overlayOpen||isTransitioning||!!stand||!!dialogue||skyLocked||hud.arenaRaceActive||!!celebration} open={id=>setStand({id,i:0})}
+        hidden={(overlayOpen&&!kimuOpen)||isTransitioning||!!stand||!!dialogue||skyLocked||hud.arenaRaceActive||!!celebration} open={id=>setStand({id,i:0})}
         home={()=>{const s=gameState.narrative.scene;if(s==='exterior'||s==='etxea')handleRespawn();else handlePortalReturn60Hz(s);}}/>}
       {onStage && !stand && !overlayOpen && <NowPlaying lang={language} id={onStage} />}
       {cache!==-1&&<Cache index={cache} lang={language} onClose={()=>setCache(-1)}

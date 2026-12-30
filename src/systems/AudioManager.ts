@@ -460,6 +460,33 @@ class AudioManagerService {
     noise.stop(now + 0.08);
   }
 
+  /** Water that falls all at once. */
+  public playSplash(): void {
+    const ctx = this.ensureContext();
+    const bus = this.getBus();
+    if (!ctx || !bus) return;
+    const now = ctx.currentTime,
+      len = Math.floor(ctx.sampleRate * 1.6),
+      buf = ctx.createBuffer(1, len, ctx.sampleRate),
+      d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len) ** 1.6;
+    const src = ctx.createBufferSource(),
+      filter = ctx.createBiquadFilter(),
+      gain = ctx.createGain();
+    src.buffer = buf;
+    filter.type = 'bandpass';
+    filter.Q.value = 0.5;
+    filter.frequency.setValueAtTime(2600, now);
+    filter.frequency.exponentialRampToValueAtTime(500, now + 1.4);
+    gain.gain.setValueAtTime(0.001, now);
+    gain.gain.linearRampToValueAtTime(0.32, now + 0.12);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 1.6);
+    src.connect(filter);
+    filter.connect(gain);
+    gain.connect(bus);
+    src.start(now);
+  }
+
   public playJump(): void {
     const ctx = this.ensureContext();
     const bus = this.getBus();

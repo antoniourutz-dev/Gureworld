@@ -1,3 +1,4 @@
+import { KimuButton } from '../kimu/KimuButton';
 import {useLabs} from '../labs/Hub';
 import {spoken,voiceStart,growth,isIsland} from '../voyage/progress';
 import {labName,stars,ports,titles} from '../labs/progress';
@@ -696,6 +697,12 @@ export const WorldUI: React.FC<WorldUIProps> = ({
         <button className="city-map" onClick={onMap}>
           <MapIcon size={18}/>{language==='eu'?'Harana':language==='es'?'Valle':'Valley'}
         </button>
+      )}
+
+      {gameState.pedagogical.aventura.mode !== 'story' && !anyModalOpen && !isTransitioning && !hud.arenaRaceActive && !onboardingActive && (
+        <div className={'city-kimu' + (phone ? ' phone' : '')}>
+          <KimuButton lang={language} />
+        </div>
       )}
 
       {/* TOP-RIGHT: Dynamic Circular Minimap */}

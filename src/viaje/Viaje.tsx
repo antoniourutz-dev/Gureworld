@@ -1,13 +1,16 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Canvas } from '@react-three/fiber';
-import { ArrowRight, Car as CarIcon, Check, ChevronsUp, Compass, DoorOpen, Hand, Lightbulb, LogOut, MailOpen, Octagon, Palette, Plane as PlaneIcon, Star, X } from 'lucide-react';
+import { Anchor, ArrowDown, ArrowRight, ArrowUp, Car as CarIcon, Check, ChevronsUp, Compass, DoorOpen, Droplets, Hand, LifeBuoy, Lightbulb, Lock, LogOut, MailOpen, Octagon, Palette, Plane as PlaneIcon, Sailboat, Sparkles, Star, X } from 'lucide-react';
 import * as THREE from 'three';
+import { Rotor } from './Rotor';
 import { AskBox } from '../aventura/AskBox';
-import { askFor, lampNames, travels, type Ask, type LampId, subjectOf } from '../aventura/lamps';
+import { askFor, lampNames, type Ask, type LampId, subjectOf } from '../aventura/lamps';
 import { dim, levelOf, today } from '../aventura/progress';
 import { Pace } from '../engine/Pace';
-import { seeded, tx, type Text } from '../grand/logic/util';
+import { seeded, shuffle, tx, type Text } from '../grand/logic/util';
 import { HeroFace } from '../hero/HeroFace';
+import { KimuButton, KimuDock } from '../kimu/KimuButton';
+import { kimu, useKimu, useTopic } from '../kimu/store';
 import { AudioManager } from '../systems/AudioManager';
 import type { AppLanguage, AvatarCustomization, GraphicsQuality, SavedGameState } from '../types/world';
 import { usePhone } from '../ui/usePhone';
@@ -19,19 +22,24 @@ import '../quarter/quarter.css';
 import '../saber/saber.css';
 import '../aventura/aventura.css';
 import './viaje.css';
-import { joinJob, loadJob, roadJob, sumJob } from './jobs';
-import { isleAt, roads, strips, villageIds, villages, type AirId } from './land';
-import type { News } from './motion';
-import { finishErrand, finishStep, hasCar, landed, named as namedOf, over, paints, practise, repaint, type Gain } from './progress';
+import { joinJob, loadJob, names as villageNames, roadJob, sumJob } from './jobs';
+import { lanesOn, seaWay } from './craft';
+import { findOf, finds } from './finds';
+import { docks, isleAt, ledges, pads, roads, strips, villageIds, villages, type AirId, type DockId, type IsleId } from './land';
+import { newCar } from './motion';
+import { at as stepAt, choose, discover, finishErrand, finishStep, free as freeOf, hasBoat, hasCar, hasHeli, landed, named as namedOf, opened, paints, practise, repaint, told, type Gain } from './progress';
+import { Chopper, Launch } from './scene/Craft';
+import { Blazes, Channels, Litter, Marks, Signals, Whales } from './scene/Quest';
 import { Beacon, Boats, Fireworks, Flock, Gates, Guide, Gulls, looks, People, ringColors, Signs, Slope, Socks, Weather } from './scene/Life';
 import { day, dusk, Heaven, Lands, Meadow, Puffs, Rocks, Sea, Sun, Woods } from './scene/Land';
 import { Biplane, Car } from './scene/Models';
 import { Buildings } from './scene/Towns';
-import { Sim, Walker, type Hud } from './Sim';
-import { errand, letterHelp, letters, people, steps, title, type Step, type Who } from './story';
-import { getOut, newPlay, takeOff, type Play } from './store';
-import { parked, spotOf } from './towns';
-import { Join, Letter, Load, Road, Sum } from './Work';
+import { Sim, Walker, type Event, type Hud } from './Sim';
+import { errand, letterHelp, letters, people, type Step, type Who } from './story';
+import { getOut, moor, newPlay, stepOut, takeOff, type Play } from './store';
+import { chartJob, fillJob, radio, songJob, sortJob, taleIds, tales, type TaleId } from './tales';
+import { isOut, out, parked, pool, spotOf, type SpotId } from './towns';
+import { Chart as SeaChart, Fill, Join, Letter, Load, Road, Song, Sort, Sum } from './Work';
 
 type P = SavedGameState['pedagogical'];
 interface Props {
@@ -43,14 +51,19 @@ interface Props {
   commit: <T extends { next: P }>(f: (p: P) => T) => T;
   close: () => void;
 }
-const places: Record<AirId, Text> = {
+const places: Record<IsleId, Text> = {
   harana: tx('Tu valle', 'Zure harana', 'Your valley'),
   haizealde: tx('Haizealde', 'Haizealde', 'Haizealde'),
   suharri: tx('Isla del volcán', 'Sumendiaren uhartea', 'Volcano island'),
+  balea: tx('Isla Balea', 'Balea uhartea', 'Balea island'),
 };
-type Panel = { kind: 'step'; part: 'say' | 'job' | 'after'; line: number; n?: number } | { kind: 'plan'; to: AirId; lamp: LampId; story: boolean } | { kind: 'plane' } | { kind: 'landed'; stars: number; right: number; asked: number } | { kind: 'car' } | { kind: 'end' } | null;
+/** Island of a place of the story. Places at sea belong to the pier they are reached from. */
+const isleFor = (id: SpotId): IsleId => (isOut(id) ? (out[id].by === 'boat' ? 'balea' : 'haizealde') : (isleAt(spotOf(id).x, spotOf(id).z) ?? 'haizealde'));
+const nearDock = (p: { x: number; z: number }) => (Object.keys(docks) as DockId[]).reduce((a, b) => (Math.hypot(docks[a].x - p.x, docks[a].z - p.z) <= Math.hypot(docks[b].x - p.x, docks[b].z - p.z) ? a : b));
+type Panel = { kind: 'step'; part: 'say' | 'job' | 'after'; line: number; n?: number } | { kind: 'plan'; to: AirId; lamp: LampId; story: boolean } | { kind: 'plane' } | { kind: 'landed'; stars: number; right: number; asked: number } | { kind: 'car' } | { kind: 'end'; tale: TaleId } | { kind: 'trip'; by: 'boat' | 'heli' } | { kind: 'brief'; to: DockId; lamp: LampId } | { kind: 'tales' } | { kind: 'notebook' } | { kind: 'find'; id: string } | null;
 interface Flight {
-  to: AirId;
+  by: 'plane' | 'boat' | 'heli';
+  to: IsleId;
   story: boolean;
   lamp: LampId;
   ask: Ask;
@@ -81,8 +94,9 @@ export default function Viaje({ p, lang, avatar, quality, volume, commit, close 
     now = today();
   const g = useRef<Play>(null as unknown as Play);
   if (!g.current) {
-    const s = steps[v.step];
-    g.current = newPlay(v.step === 0 ? 'harana' : s && spotOf(s.at).x > 600 ? 'suharri' : 'haizealde');
+    const s = tales[v.tale].steps[stepAt(v)],
+      isle: IsleId = v.step === 0 ? 'harana' : s ? isleFor(s.at) : 'haizealde';
+    g.current = newPlay(isle === 'balea' ? 'haizealde' : isle, isle);
     // For the test robot, in development only.
     if (import.meta.env.DEV) (window as unknown as { __vj: unknown }).__vj = g.current;
   }
@@ -101,11 +115,19 @@ export default function Viaje({ p, lang, avatar, quality, volume, commit, close 
     [ready, setReady] = useState(false),
     [party, setParty] = useState(false);
   const low = quality === 'low' || soft;
-  const free = over(v),
-    list = useMemo(() => (free ? errand(v.errands) : steps), [free, v.errands]),
-    step: Step = free ? list[Math.min(part, 1)] : steps[v.step];
+  const free = freeOf(v),
+    tale = tales[v.tale],
+    index = stepAt(v),
+    list = useMemo(() => (free ? errand(v.errands) : tale.steps), [free, v.errands, tale]),
+    step: Step = free ? list[Math.min(part, 1)] : tale.steps[index];
+  /** Free travel by boat or by helicopter to another island. */
+  const [trip, setTrip] = useState<DockId | null>(null),
+    [left, setLeft] = useState(6),
+    [wet, setWet] = useState(0);
+  const helper = useKimu();
   const seed = useRef(Math.floor(Math.random() * 1e6)),
-    round = useRef(0);
+    round = useRef(0),
+    lastAsk = useRef('');
   const said = panel?.kind === 'step' && panel.part === 'after' && step.job.do === 'join' ? step.job.village : null,
     nameSet = useMemo(() => new Set(said ? [...namedOf(v), said] : namedOf(v)), [v.step, said]);
   const flightRef = useRef(flight);
@@ -115,30 +137,59 @@ export default function Viaje({ p, lang, avatar, quality, volume, commit, close 
   // The world follows the story.
   useEffect(() => {
     const q = g.current,
-      s = spotOf(step.at);
+      s = spotOf(step.at),
+      sea = isOut(step.at) ? out[step.at as 'song'] : null,
+      job = step.job.do;
     q.step = step;
+    q.tale = v.tale;
     q.named = nameSet;
-    // Letters are found by reading, so the light only shows the village.
-    q.target = step.job.do === 'letter' ? { id: step.at, x: villages.sagardi.x, z: villages.sagardi.z, r: 12 } : { id: step.at, x: s.x, z: s.z, r: s.r };
-    const here = isleAt(s.x, s.z);
-    if (here !== q.field && !flight) {
-      const f = parked[q.field];
-      q.target = { id: 'strip', x: f.x, z: f.z, r: 9 };
+    q.found = new Set(v.finds);
+    q.burning = job === 'douse';
+    if (v.tale === 'whale') q.calf.mode = job === 'song' ? 'alone' : job === 'lead' ? 'follow' : q.calf.mode === 'home' ? 'home' : 'away';
+    else q.calf.mode = 'away';
+    const go = (id: string, p: { x: number; z: number }, r: number) => (q.target = { id, x: p.x, z: p.z, r, go: true }),
+      isle = isleFor(step.at);
+    if (q.mode === 'sail') {
+      const f = job === 'clean' && !trip ? q.floats.filter((x) => !x.got).sort((x, y) => Math.hypot(x.x - q.boat.x, x.z - q.boat.z) - Math.hypot(y.x - q.boat.x, y.z - q.boat.z))[0] : null;
+      if (trip) go('dock', docks[trip], 14);
+      else if (f) q.target = { id: 'float', x: f.x, z: f.z, r: 4 };
+      else if (sea?.by === 'boat') q.target = { id: step.at, x: s.x, z: s.z, r: s.r };
+      else go('dock', docks[step.job.do === 'sail' ? step.job.to : isle === 'harana' ? 'haizealde' : isle], 14);
+    } else if (q.mode === 'heli') {
+      if (trip) go('pad_', pads[trip], 14);
+      else if (job === 'rescue') q.target = null;
+      else if (job === 'douse') {
+        const f = q.fires.filter((x) => x.out < 1).sort((x, y) => Math.hypot(x.x - q.heli.x, x.z - q.heli.z) - Math.hypot(y.x - q.heli.x, y.z - q.heli.z))[0],
+          to = q.water && f ? f : pool;
+        go(q.water ? 'fire' : 'pool', to, 12);
+        q.want = { x: to.x, z: to.z, up: q.water ? 26 : 5 };
+      } else if (step.at === 'pad') q.target = { id: 'pad', x: pads.haizealde.x, z: pads.haizealde.z, r: 16 };
+      else go('pad_', pads[isle === 'harana' ? 'haizealde' : isle], 14);
+      if (job !== 'douse' && job !== 'rescue') q.want = null;
+    } else {
+      const e = q.mode === 'drive' ? q.car : q.feet,
+        here = isleAt(e.x, e.z) ?? 'haizealde';
+      // Letters are found by reading, so the light only shows the village.
+      if (here === isle && !sea) q.target = job === 'letter' ? { id: step.at, x: villages.sagardi.x, z: villages.sagardi.z, r: 12 } : { id: step.at, x: s.x, z: s.z, r: s.r };
+      else if (here !== 'harana' && sea?.by === 'heli') go('padgo', q.heli, 5);
+      else if (here !== 'harana' && (here === 'balea' || isle === 'balea' || sea)) go('dockgo', docks[here].on, 6);
+      else if (here === q.field) q.target = { id: 'strip', x: parked[q.field].x, z: parked[q.field].z, r: 9 };
+      else if (here !== 'harana') go('dockgo', docks[here].on, 6);
     }
     // Loading comes before the step that carries it.
-    const at = free ? part : v.step;
     let cargo: Play['cargo'] = null;
-    for (let i = 0; i < at; i++) if (list[i].cargo !== undefined) cargo = list[i].cargo ?? null;
+    if (v.tale === 'names') for (let i = 0; i < (free ? part : v.step); i++) if (list[i].cargo !== undefined) cargo = list[i].cargo ?? null;
     q.cargo = cargo;
     setSlip(0);
-  }, [step, nameSet, hud?.mode === 'fly', flight === null]);
-  const busy = !!panel;
+  }, [step, nameSet, hud?.mode, flight === null, trip, left, wet, v.finds]);
+  const busy = !!panel || helper.open;
   useEffect(() => {
     g.current.busy = busy;
-    g.current.panel = panel?.kind === 'plan' || (panel?.kind === 'step' && panel.part === 'job');
-    g.current.talk = panel?.kind === 'step' || (panel?.kind === 'plan' && panel.story) ? step.at : panel?.kind === 'end' ? step.at : null;
+    g.current.panel = panel?.kind === 'plan' || (panel?.kind === 'step' && panel.part === 'job') || panel?.kind === 'find' || panel?.kind === 'brief';
+    const away = g.current.mode === 'sail' || g.current.mode === 'heli' || g.current.mode === 'fly';
+    g.current.talk = away ? null : panel?.kind === 'step' || (panel?.kind === 'plan' && panel.story) || panel?.kind === 'end' ? step.at : null;
     g.current.act = panel?.kind === 'step' || panel?.kind === 'plan' ? 'talk' : 'none';
-    if (panel) g.current.input = { x: 0, y: 0, run: false, jump: false, brake: false };
+    if (panel) g.current.input = { x: 0, y: 0, run: false, jump: false, brake: false, lift: 0 };
   }, [panel, step, busy]);
 
   const tell = useCallback((text: Text) => setNote((n) => ({ text, n: (n?.n ?? 0) + 1 })), []);
@@ -147,6 +198,16 @@ export default function Viaje({ p, lang, avatar, quality, volume, commit, close 
     const id = setTimeout(() => setNote(null), 5200);
     return () => clearTimeout(id);
   }, [note]);
+  // A village with its name back has a new story to tell.
+  const names = useRef(namedOf(v).length);
+  useEffect(() => {
+    const n = namedOf(v),
+      t2 = n.length > names.current && taleIds.find((k) => tales[k].after === n[n.length - 1] && !stepAt(v, k));
+    names.current = n.length;
+    if (!t2) return;
+    const id = setTimeout(() => tell(tx(`¡Nueva aventura! Toca arriba para verla: «${tales[t2].title.es}».`, `Abentura berria! Ukitu goian ikusteko: «${tales[t2].title.eu}».`, `New adventure! Tap at the top to see it: “${tales[t2].title.en}”.`)), 1800);
+    return () => clearTimeout(id);
+  }, [v.step]);
   const reward = useCallback((x: Gain) => {
     if (x.xp || x.coins) setGain((o) => ({ xp: x.xp, coins: x.coins, n: (o?.n ?? 0) + 1 }));
   }, []);
@@ -157,8 +218,11 @@ export default function Viaje({ p, lang, avatar, quality, volume, commit, close 
   }, [gain]);
   const newAsk = useCallback((lamp: LampId, flying = false) => {
     let a = askFor(lamp, level(lamp), seeded(seed.current + round.current++ * 97));
+    // Never the same one twice in a row.
+    for (let i = 0; i < 12 && a.text.es === lastAsk.current; i++) a = askFor(lamp, level(lamp), seeded(seed.current + round.current++ * 97));
     // Rings hold short answers, and everything in the air is read, not heard.
     if (flying) for (let i = 0; i < 30 && (a.options.length !== 3 || a.sound || a.options.some((o) => o[lang].length > 17) || a.text[lang].length > 120); i++) a = askFor(lamp, level(lamp), seeded(seed.current + round.current++ * 97));
+    lastAsk.current = a.text.es;
     return a;
   }, [p.aventura, lang]);
 
@@ -174,14 +238,20 @@ export default function Viaje({ p, lang, avatar, quality, volume, commit, close 
         setPart(0);
       }
     } else {
-      reward(commit((q) => finishStep(q, v.step)));
+      reward(commit((q) => finishStep(q, index, v.tale)));
       AudioManager.playDiscovery();
     }
-  }, [free, part, v.errands, v.step, commit, reward]);
+  }, [free, part, v.errands, index, v.tale, commit, reward]);
 
   function talk() {
     const q = g.current,
       s = spotOf(step.at);
+    if (q.mode === 'sail') {
+      q.boat.v = 0;
+      q.auto = false;
+      return setPanel({ kind: 'step', part: step.say.length ? 'say' : 'job', line: 0 });
+    }
+    if (q.mode === 'heli') stepOut(q);
     if (q.mode === 'drive') {
       q.mode = 'walk';
       q.car.v = 0;
@@ -208,10 +278,115 @@ export default function Viaje({ p, lang, avatar, quality, volume, commit, close 
       tell(tx('Aquí no es. Lee la carta otra vez.', 'Ez da hemen. Irakurri gutuna berriro.', 'Not this one. Read the letter again.'));
     }
   }
+  // ---- Boat ----
+  function setSail(to: DockId | null, lamp: LampId, story: boolean) {
+    const q = g.current;
+    q.mode = 'sail';
+    q.look = { yaw: 0, pitch: 0.2, idle: 9 };
+    q.laneAt = 0;
+    q.pick = null;
+    q.lanes = to ? lanesOn(seaWay(q.boat, docks[to])) : [];
+    setTrip(to && !story ? to : null);
+    setFlight(to && q.lanes.length ? { by: 'boat', to, story, lamp, ask: newAsk(lamp, true), slips: 0, right: 0, asked: 0, told: null } : null);
+    setPanel(null);
+    AudioManager.playHoverToggle(true);
+  }
+  function ashore(id: DockId) {
+    if (dark) return;
+    setDark(true);
+    setTimeout(() => {
+      moor(g.current, id);
+      setFlight(null);
+      setTrip(null);
+      if (step.job.do === 'sail' && step.job.to === id) doneStep();
+      setTimeout(() => setDark(false), 220);
+    }, 380);
+  }
+  const ashoreRef = useRef(ashore);
+  ashoreRef.current = ashore;
+  // The calf follows as soon as the boat is ready to lead it.
+  useEffect(() => {
+    const q = g.current;
+    if (step.job.do !== 'lead' || q.mode !== 'sail') return;
+    q.lanes = lanesOn(seaWay(q.boat, out.mother), 2);
+    q.laneAt = 0;
+    q.pick = null;
+    if (q.lanes.length) setFlight({ by: 'boat', to: 'haizealde', story: true, lamp: step.job.lamp, ask: newAsk(step.job.lamp, true), slips: 0, right: 0, asked: 0, told: null });
+  }, [step, hud?.mode === 'sail']);
+
+  // ---- Helicopter ----
+  function lift() {
+    const q = g.current;
+    q.mode = 'heli';
+    q.look = { yaw: 0, pitch: 0.24, idle: 9 };
+    setPanel(null);
+    AudioManager.playHoverToggle(true);
+  }
+  useEffect(() => {
+    if (step.job.do !== 'rescue') return;
+    const q = g.current,
+      m = radio(level('altuera'), seeded(seed.current + index * 53), q.saved);
+    q.places = m.places;
+    q.right = m.ask.right;
+    q.pick = null;
+    setFlight({ by: 'heli', to: 'haizealde', story: true, lamp: 'altuera', ask: m.ask, slips: 0, right: 0, asked: 0, told: null });
+  }, [step]);
+  function winch() {
+    const q = g.current,
+      f = flight!;
+    q.auto = false;
+    q.pick = null;
+    if (q.over === f.ask.right) {
+      q.winch = { at: q.places[q.over], t: 0 };
+      q.heli.v = 0;
+      AudioManager.playSuccess();
+      reward(commit((x) => practise(x, 'altuera', f.slips, now)));
+      setFlight({ ...f, told: 'good' });
+    } else {
+      AudioManager.playError();
+      setFlight({ ...f, told: 'bad', slips: f.slips + 1 });
+      kimu.nudge('stuck');
+    }
+  }
   function act() {
     const q = g.current;
     if (panel || q.mode === 'fly') return;
     switch (q.near) {
+      case 'boat':
+        if (!hasBoat(v)) return tell(opened(v, 'whale') ? tx('Itxaso presta su lancha en la aventura de la ballena. Toca arriba.', 'Itxasok balearen abenturan uzten du txalupa. Ukitu goian.', 'Itxaso lends her launch in the whale adventure. Tap at the top.') : tx('Es la lancha de Itxaso. Primero hay que devolver el nombre al puerto.', 'Itxasoren txalupa da. Lehenik portuari izena itzuli behar zaio.', 'It is Itxaso’s launch. First the harbour needs its name back.'));
+        if (['clean', 'song', 'lead'].includes(step.job.do)) return setSail(null, 'itsaso', true);
+        if (step.job.do === 'sail') return talk();
+        return setPanel({ kind: 'trip', by: 'boat' });
+      case 'ashore':
+        return ashore(nearDock(q.boat));
+      case 'heli':
+        if (!hasHeli(v)) return tell(opened(v, 'summit') ? tx('Oier te dejará pilotar en la aventura de la cumbre. Toca arriba.', 'Oierrek gailurreko abenturan utziko dizu pilotatzen. Ukitu goian.', 'Oier will let you fly in the summit adventure. Tap at the top.') : tx('Es el helicóptero de rescate de Oier.', 'Oierren erreskate-helikopteroa da.', 'It is Oier’s rescue helicopter.'));
+        if (step.job.do === 'rescue' || step.job.do === 'douse') return lift();
+        return setPanel({ kind: 'trip', by: 'heli' });
+      case 'leave':
+        stepOut(q);
+        setTrip(null);
+        AudioManager.playHoverToggle(false);
+        return;
+      case 'winch':
+        return winch();
+      case 'fill':
+        q.auto = false;
+        q.heli.v = 0;
+        return setPanel({ kind: 'step', part: 'job', line: 0 });
+      case 'drop':
+        q.drop = { ...q.fires[q.over], t: 0, fire: q.over };
+        q.water = false;
+        q.auto = false;
+        AudioManager.playSplash();
+        setWet((n) => n + 1);
+        return;
+      case 'find':
+        if (q.find) {
+          AudioManager.playKimuChirp();
+          setPanel({ kind: 'find', id: q.find });
+        }
+        return;
       case 'talk':
         if (q.target?.id === 'strip' && step.at !== 'strip') return setPanel({ kind: 'plane' });
         return talk();
@@ -240,6 +415,21 @@ export default function Viaje({ p, lang, avatar, quality, volume, commit, close 
   const actRef = useRef(act);
   actRef.current = act;
 
+  /** One of the three answers: a ring, a channel or a smoke on the mountain. */
+  function pickOne(i: number) {
+    const q = g.current;
+    if (q.mode === 'fly' && q.plane) q.plane.ring = i;
+    else if (q.mode === 'sail') q.pick = i;
+    else if (q.mode === 'heli' && step.job.do === 'rescue') {
+      const l = ledges[q.places[i]];
+      q.pick = i;
+      q.want = { x: l.x, z: l.z, up: 10 };
+      q.auto = true;
+    }
+  }
+  const chooseRef = useRef(pickOne);
+  chooseRef.current = pickOne;
+
   // ---- Keys ----
   useEffect(() => {
     const down = new Set<string>();
@@ -250,6 +440,7 @@ export default function Viaje({ p, lang, avatar, quality, volume, commit, close 
       q.input.y = (has('KeyW', 'ArrowUp') ? 1 : 0) - (has('KeyS', 'ArrowDown') ? 1 : 0);
       q.input.run = has('ShiftLeft', 'ShiftRight');
       q.input.brake = q.mode === 'drive' && has('Space');
+      q.input.lift = q.mode === 'heli' ? (has('Space', 'KeyR') ? 1 : 0) - (has('ShiftLeft', 'ShiftRight', 'KeyC') ? 1 : 0) : 0;
       // Walking at full stick is running; keys walk unless Shift is held.
       if (q.mode === 'walk' && !q.input.run) {
         const l = Math.hypot(q.input.x, q.input.y);
@@ -258,11 +449,11 @@ export default function Viaje({ p, lang, avatar, quality, volume, commit, close 
           q.input.y *= 0.9 / l;
         }
       }
-      if (q.auto && (q.input.x || q.input.y || q.input.brake)) q.auto = false;
+      if (q.auto && (q.input.x || q.input.y || q.input.brake || q.input.lift)) q.auto = false;
     };
     const press = (e: KeyboardEvent) => {
       if ((e.target as HTMLElement).closest?.('input, textarea')) return;
-      if (e.code === 'Escape') return setPanel((o) => (o && (o.kind === 'plane' || o.kind === 'car') ? null : o));
+      if (e.code === 'Escape') return setPanel((o) => (o && ['plane', 'car', 'trip', 'tales', 'notebook'].includes(o.kind) ? null : o));
       if (g.current.busy) return;
       if (/^(Arrow|Key[WASD]|Space)/.test(e.code)) e.preventDefault();
       if (!e.repeat && (e.code === 'KeyE' || e.code === 'Enter')) {
@@ -270,7 +461,8 @@ export default function Viaje({ p, lang, avatar, quality, volume, commit, close 
         return actRef.current();
       }
       if (!e.repeat && e.code === 'Space' && g.current.mode === 'walk') g.current.input.jump = true;
-      if (!e.repeat && /^Digit[123]$/.test(e.code) && g.current.plane) g.current.plane.ring = Number(e.code.slice(5)) - 1;
+      if (!e.repeat && /^Digit[123]$/.test(e.code)) chooseRef.current(Number(e.code.slice(5)) - 1);
+      if (!e.repeat && e.code === 'KeyK') return kimu.open();
       down.add(e.code);
       read();
     };
@@ -297,15 +489,65 @@ export default function Viaje({ p, lang, avatar, quality, volume, commit, close 
     const q = g.current;
     takeOff(q, to);
     q.open = true;
-    setFlight({ to, story, lamp, ask: newAsk(lamp, true), slips: 0, right: 0, asked: 0, told: null });
+    setFlight({ by: 'plane', to, story, lamp, ask: newAsk(lamp, true), slips: 0, right: 0, asked: 0, told: null });
     setPanel(null);
     AudioManager.playHoverToggle(true);
   }
   const news = useCallback(
-    (e: News) => {
+    (e: Event) => {
       const f = flightRef.current,
         q = g.current;
+      if (e.kind === 'moor') return ashoreRef.current(e.dock);
+      if (e.kind === 'got') {
+        AudioManager.playPianoNote(420 + (6 - e.left) * 60, 0.6, 0.3, 'crystal');
+        setLeft(e.left);
+        if (!e.left) {
+          q.auto = false;
+          q.boat.v *= 0.3;
+          setTimeout(() => setPanel({ kind: 'step', part: 'job', line: 0 }), 900);
+        }
+        return;
+      }
+      if (e.kind === 'meet') {
+        q.cheer = 4;
+        q.auto = false;
+        q.boat.v *= 0.4;
+        AudioManager.playDiscovery();
+        setFlight(null);
+        setTimeout(() => setPanel({ kind: 'step', part: 'after', line: 0 }), 4600);
+        return;
+      }
+      if (e.kind === 'winched') {
+        q.cheer = 1.6;
+        return setPanel({ kind: 'step', part: 'job', line: 0 });
+      }
+      if (e.kind === 'out') {
+        AudioManager.playSuccess();
+        setWet((n) => n + 1);
+        if (!e.left) doneRef.current();
+        else tell(tx(e.left === 1 ? '¡Bien! Queda un fuego.' : `¡Bien! Quedan ${e.left} fuegos.`, e.left === 1 ? 'Ondo! Su bat geratzen da.' : `Ondo! ${e.left} su geratzen dira.`, e.left === 1 ? 'Well done! One fire left.' : `Well done! ${e.left} fires left.`));
+        return;
+      }
+      if (e.kind === 'down') return;
       if (!f) return;
+      if (e.kind === 'lane') {
+        if (e.lane === null) setFlight({ ...f, told: 'none' });
+        else if (e.lane === f.ask.right) {
+          AudioManager.playRingPass(q.laneAt + f.right);
+          q.cheer = 1.4;
+          reward(commit((x) => practise(x, f.lamp, f.slips, now)));
+          setFlight({ ...f, told: 'good', right: f.right + (f.slips ? 0 : 1), asked: f.asked + 1 });
+          setTimeout(() => {
+            const n = flightRef.current;
+            if (n?.by === 'boat' && g.current.mode === 'sail') setFlight({ ...n, told: null, slips: 0, ask: newAsk(n.lamp, true) });
+          }, 2300);
+        } else {
+          AudioManager.playError();
+          kimu.nudge('stuck');
+          setFlight({ ...f, told: 'bad', slips: f.slips + 1, asked: f.asked + (f.slips ? 0 : 1) });
+        }
+        return;
+      }
       if (e.kind === 'gate') {
         if (e.ring === null) {
           setFlight({ ...f, told: 'none' });
@@ -331,8 +573,10 @@ export default function Viaje({ p, lang, avatar, quality, volume, commit, close 
         setPanel({ kind: 'landed', stars, right: f.right, asked: f.asked });
       }
     },
-    [commit, newAsk, now, reward],
+    [commit, newAsk, now, reward, tell],
   );
+  const doneRef = useRef(doneStep);
+  doneRef.current = doneStep;
   function arrive() {
     const f = flight!;
     setDark(true);
@@ -366,6 +610,15 @@ export default function Viaje({ p, lang, avatar, quality, volume, commit, close 
     q.input.y = calm((-dy * c) / R);
     if (q.auto && Math.hypot(q.input.x, q.input.y) > 0.4) q.auto = false;
   };
+  const hold = (k: 1 | -1) => ({
+    onPointerDown: () => {
+      g.current.input.lift = k;
+      g.current.auto = false;
+    },
+    onPointerUp: () => (g.current.input.lift = 0),
+    onPointerCancel: () => (g.current.input.lift = 0),
+    onPointerLeave: () => (g.current.input.lift = 0),
+  });
   const dropStick = () => {
     joy.current = null;
     setStick({ x: 0, y: 0 });
@@ -377,7 +630,7 @@ export default function Viaje({ p, lang, avatar, quality, volume, commit, close 
 
   // ---- Work of this step ----
   const work = useMemo(() => {
-    const r = seeded(seed.current + (free ? v.errands * 31 + part : v.step) * 131 + 7),
+    const r = seeded(seed.current + (free ? v.errands * 31 + part : index + v.tale.length * 40 + wet * 17) * 131 + 7),
       j = step.job;
     switch (j.do) {
       case 'load':
@@ -388,13 +641,28 @@ export default function Viaje({ p, lang, avatar, quality, volume, commit, close 
         return { job: roadJob(level('denbora')), lamp: 'denbora' as LampId };
       case 'join':
         return { job: joinJob(j.village as 'portuzar', r), lamp: 'izen' as LampId };
+      case 'chart':
+        return { job: chartJob(level('mapa'), r), lamp: 'mapa' as LampId };
+      case 'clean':
+        return { job: { kind: 'sort' as const, list: sortJob(r) }, lamp: 'itsaso' as LampId };
+      case 'song':
+        return { job: { kind: 'song' as const, notes: songJob(level('doinu'), r) }, lamp: 'itsaso' as LampId };
+      case 'douse':
+        return { job: fillJob(level('zatiki'), r), lamp: 'zatiki' as LampId };
       default:
         return null;
     }
     // The numbers stay as they are while the step lasts, even if the level moves.
-  }, [step]);
-  const stepAsk = useMemo(() => (panel?.kind === 'step' && step.job.do === 'ask' ? newAsk(step.job.lamp) : null), [panel?.kind === 'step' && panel.part === 'job' ? (panel.n ?? 0) : -1, step]);
-  const planAsk = useMemo(() => (panel?.kind === 'plan' ? newAsk(panel.lamp) : null), [panel?.kind]);
+  }, [step, wet]);
+  const askLamp: LampId | null = step.job.do === 'ask' ? step.job.lamp : step.job.do === 'rescue' ? 'laguntza' : null;
+  const stepAsk = useMemo(() => (panel?.kind === 'step' && askLamp ? newAsk(askLamp) : null), [panel?.kind === 'step' && panel.part === 'job' ? (panel.n ?? 0) : -1, step]);
+  const planAsk = useMemo(() => (panel?.kind === 'plan' || panel?.kind === 'brief' ? newAsk(panel.lamp) : null), [panel?.kind]);
+  const found = panel?.kind === 'find' ? findOf(panel.id)! : null;
+  const findAsk = useMemo((): Ask | null => {
+    if (!found) return null;
+    const options = shuffle(seeded(seed.current + found.id.length), found.options);
+    return { text: found.ask, options, right: options.indexOf(found.options[0]), hint: found.fact, steps: [found.why] };
+  }, [found]);
   const learnt = (lamp: LampId) => (slips: number) => reward(commit((q) => practise(q, lamp, slips, now)));
   function afterSay() {
     const j = step.job;
@@ -402,15 +670,23 @@ export default function Viaje({ p, lang, avatar, quality, volume, commit, close 
       setPanel(null);
       doneStep();
       if (step.id === 'car') tell(tx('El coche rojo es tuyo. Sigue las flechas.', 'Auto gorria zurea da. Jarraitu geziei.', 'The red car is yours. Follow the arrows.'));
-    } else if (j.do === 'fly') setPanel({ kind: 'plan', to: j.to, lamp: j.lamp, story: true });
+    } else if (j.do === 'sail') setSail(j.to, j.lamp, true);
+    else if (j.do === 'fly') setPanel({ kind: 'plan', to: j.to, lamp: j.lamp, story: true });
     else if (j.do === 'end') {
-      setParty(true);
+      if (v.tale === 'names') setParty(true);
       g.current.cheer = 9;
       AudioManager.playDiscovery();
-      setPanel({ kind: 'end' });
+      setPanel({ kind: 'end', tale: v.tale });
     } else setPanel({ kind: 'step', part: 'job', line: 0 });
   }
   function afterJob() {
+    if (step.job.do === 'douse') {
+      // The bucket is full: now to the fire.
+      g.current.water = true;
+      setWet((n) => n + 1);
+      return setPanel(null);
+    }
+    if (step.job.do === 'rescue') setFlight(null);
     if (step.after) return setPanel({ kind: 'step', part: 'after', line: 0 });
     setPanel(null);
     doneStep();
@@ -419,8 +695,9 @@ export default function Viaje({ p, lang, avatar, quality, volume, commit, close 
   const lamps = useMemo(() => {
     // Free flights bring back what is about to be forgotten.
     const due = dim(p.aventura, now).filter((id) => !['doinu', 'bira', 'french', 'english'].includes(id));
-    return due.length ? due : [...travels];
+    return due.length ? due : [...tales.names.lamps];
   }, [p.aventura.lamps]);
+  const lampNow = () => lamps[Math.floor(Math.random() * lamps.length)];
   const m = (n: number) => (n >= 95 ? (lang === 'en' ? (n / 100).toFixed(1) : (n / 100).toFixed(1).replace('.', ',')) + ' km' : Math.round(n / 5) * 50 + ' m');
   const label: Record<string, { text: string; icon: React.ReactNode }> = {
     talk: { text: g.current.target?.id === 'strip' && step.at !== 'strip' ? t('Volar', 'Hegan egin', 'Fly') : t(`Hablar con ${people[step.who].name}`, `Hitz egin: ${people[step.who].name}`, `Talk to ${people[step.who].name}`), icon: <Hand size={22} /> },
@@ -428,16 +705,117 @@ export default function Viaje({ p, lang, avatar, quality, volume, commit, close 
     car: { text: t('Subir al coche', 'Autora igo', 'Get in the car'), icon: <CarIcon size={22} /> },
     out: { text: t('Bajar del coche', 'Autotik jaitsi', 'Get out'), icon: <DoorOpen size={22} /> },
     plane: { text: t('Volar', 'Hegan egin', 'Fly'), icon: <PlaneIcon size={22} /> },
+    boat: { text: t('Subir a la lancha', 'Txalupara igo', 'Get on the launch'), icon: <Sailboat size={22} /> },
+    ashore: { text: t('Atracar', 'Atrakatu', 'Moor'), icon: <Anchor size={22} /> },
+    heli: { text: t('Subir al helicóptero', 'Helikopterora igo', 'Get in the helicopter'), icon: <Rotor size={24} /> },
+    leave: { text: t('Bajar', 'Jaitsi', 'Get out'), icon: <DoorOpen size={22} /> },
+    winch: { text: t('Bajar el cable', 'Kablea jaitsi', 'Lower the rope'), icon: <LifeBuoy size={22} /> },
+    fill: { text: t('Llenar el cubo', 'Ontzia bete', 'Fill the bucket'), icon: <Droplets size={22} /> },
+    drop: { text: t('¡Soltar el agua!', 'Ura bota!', 'Drop the water!'), icon: <Droplets size={22} /> },
+    find: { text: t('Mirar con Kimu', 'Begiratu Kimurekin', 'Look with Kimu'), icon: <Sparkles size={22} /> },
   };
   const near = hud?.near && !panel ? label[hud.near] : null;
   const sky = party ? dusk : day;
-  const asking = flight && hud?.mode === 'fly' && (hud.phase === 'gate' || hud.phase === 'climb') && !(hud.gate >= (g.current.route?.gates.length ?? 0));
+  const asking =
+    !!flight &&
+    !!hud &&
+    (flight.by === 'plane'
+      ? hud.mode === 'fly' && (hud.phase === 'gate' || hud.phase === 'climb') && !(hud.gate >= (g.current.route?.gates.length ?? 0))
+      : flight.by === 'boat'
+        ? hud.mode === 'sail' && (hud.lane !== null || flight.told === 'good')
+        : hud.mode === 'heli' && step.job.do === 'rescue');
   useEffect(() => {
     g.current.open = !!asking && flight?.told !== 'good';
   }, [asking, flight?.told]);
   const words = useMemo(() => (flight && flight.told !== 'good' ? flight.ask.options.map((o) => o[lang]) : null), [flight?.ask, flight?.told === 'good', lang]);
   const dpr = Math.min(typeof devicePixelRatio === 'number' ? devicePixelRatio : 1, low ? 1 : quality === 'high' ? 2 : 1.6) * res;
-  const flying = hud?.mode === 'fly';
+  const flying = hud?.mode === 'fly',
+    chosen = hud?.mode === 'fly' ? hud.ring : (hud?.pick ?? null);
+
+  // ---- What Kimu knows about this moment ----
+  const via = hud ? g.current.target?.id : undefined;
+  const goal: Text = trip
+    ? tx(`Rumbo a: ${places[trip].es}`, `Norabidea: ${places[trip].eu}`, `Heading for: ${places[trip].en}`)
+    : via === 'strip' && step.at !== 'strip'
+      ? tx('Vuela para seguir', 'Hegan egin jarraitzeko', 'Fly to go on')
+      : via === 'dockgo'
+        ? tx('Ve al muelle: hay que ir en barco', 'Joan kaira: itsasontziz joan behar da', 'Go to the pier: you have to go by boat')
+        : via === 'padgo'
+          ? tx('Sube al helicóptero', 'Igo helikopterora', 'Get in the helicopter')
+          : via === 'dock' && step.job.do !== 'sail'
+            ? tx('Vuelve al muelle', 'Itzuli kaira', 'Go back to the pier')
+            : via === 'pool'
+              ? tx('Llena el cubo en el mar', 'Bete ontzia itsasoan', 'Fill the bucket at sea')
+              : via === 'fire'
+                ? tx('Suelta el agua sobre el fuego', 'Bota ura suaren gainera', 'Drop the water on the fire')
+                : step.job.do === 'clean' && hud?.mode === 'sail'
+                  ? tx(`Recoge lo que flota: quedan ${left}`, `Jaso flotatzen duena: ${left} geratzen dira`, `Pick up what floats: ${left} left`)
+                  : step.goal;
+  const ways: Record<Play['mode'], Text[]> = {
+    walk: [touch ? tx('Mueve el mando de la izquierda. Si lo llevas al borde, corres.', 'Mugitu ezkerreko palanka. Ertzeraino eramanez gero, korrika egiten duzu.', 'Move the stick on the left. Push it to the edge to run.') : tx('Flechas para andar, Mayús para correr y Espacio para saltar.', 'Geziak ibiltzeko, Maius korrika egiteko eta Zuriunea jauzi egiteko.', 'Arrows to walk, Shift to run and Space to jump.'), tx('Arrastra por la pantalla para mirar alrededor.', 'Arrastatu pantailan inguruari begiratzeko.', 'Drag on the screen to look around.')],
+    drive: [touch ? tx('Mando hacia arriba: acelerar. A los lados: girar.', 'Palanka gora: azeleratu. Alboetara: biratu.', 'Stick up: speed up. Sideways: turn.') : tx('Flecha arriba para acelerar, a los lados para girar y Espacio para frenar.', 'Gora gezia azeleratzeko, alboetakoak biratzeko eta Zuriunea balaztatzeko.', 'Up arrow to speed up, side arrows to turn and Space to brake.'), tx('Sigue las flechas amarillas de la carretera.', 'Jarraitu errepideko gezi horiei.', 'Follow the yellow arrows on the road.')],
+    fly: [tx('Izquierda, derecha o arriba: elige el aro de la respuesta.', 'Ezkerra, eskuina edo gora: aukeratu erantzunaren uztaia.', 'Left, right or up: choose the ring with the answer.'), tx('Para aterrizar, baja por los aros verdes.', 'Lurreratzeko, jaitsi uztai berdeetatik.', 'To land, go down through the green hoops.')],
+    sail: [tx('Adelante para dar gas y a los lados para girar. El barco tarda en responder.', 'Aurrera gasa emateko eta alboetara biratzeko. Itsasontziak denbora behar du erantzuteko.', 'Forward for power and sideways to turn. A boat takes time to answer.'), tx('Pasa entre las dos boyas del color de la respuesta.', 'Pasatu erantzunaren koloreko bi buien artetik.', 'Go between the two buoys in the colour of the answer.')],
+    heli: [touch ? tx('Las flechas de la derecha suben y bajan. El mando avanza y gira.', 'Eskuineko geziek igo eta jaitsi egiten dute. Palankak aurreratu eta biratu.', 'The arrows on the right go up and down. The stick moves and turns.') : tx('Espacio para subir y Mayús para bajar. Las flechas avanzan y giran.', 'Zuriunea igotzeko eta Maius jaisteko. Geziek aurreratu eta biratu egiten dute.', 'Space to go up and Shift to go down. The arrows move and turn.'), tx('Para aterrizar, busca suelo llano y baja despacio.', 'Lurreratzeko, bilatu leku laua eta jaitsi poliki.', 'To land, find flat ground and go down slowly.')],
+  };
+  function lead() {
+    const q = g.current;
+    if (q.mode === 'heli' && step.job.do === 'rescue' && !trip) return;
+    if (q.mode !== 'walk' || !q.target) return void (q.auto = true);
+    const d = Math.hypot(q.target.x - q.feet.x, q.target.z - q.feet.z);
+    // Far away on the big island, Kimu brings the car.
+    if (d > 95 && hasCar(v) && isleAt(q.feet.x, q.feet.z) === 'haizealde') {
+      let best: { x: number; z: number; tx: number; tz: number } | null = null,
+        l = 1e9;
+      for (const r of roads)
+        for (const c of r.p) {
+          const k = Math.hypot(c.x - q.feet.x, c.z - q.feet.z);
+          if (k < l) [l, best] = [k, c];
+        }
+      const near = Math.hypot(q.car.x - q.feet.x, q.car.z - q.feet.z) < 26;
+      if (!near) q.car = newCar(best!.x, best!.z, Math.atan2(best!.tx, best!.tz));
+      q.mode = 'drive';
+      q.look = { yaw: 0, pitch: 0.24, idle: 9 };
+      AudioManager.playHoverToggle(true);
+    }
+    q.auto = true;
+  }
+  /** Where a discovery hides: its village, once it has a name, or its island. */
+  const hides = (f: { x: number; z: number }) => {
+    const k = villageIds.find((id) => nameSet.has(id) && Math.hypot(villages[id].x - f.x, villages[id].z - f.z) < 95);
+    return k ? villageNames[k].join : places[isleAt(f.x, f.z) ?? 'haizealde'][lang];
+  };
+  const tour = v.tale !== 'names' || opened(v, 'whale');
+  useTopic(
+    {
+      base: true,
+      goal,
+      how: ways[hud?.mode ?? 'walk'],
+      lamp: undefined,
+      lead: g.current.target ? { label: hud?.mode === 'walk' ? tx('Llévame hasta allí', 'Eraman nazazu hara', 'Take me there') : hud?.mode === 'drive' ? tx('Conduce tú, Kimu', 'Gidatu zuk, Kimu', 'You drive, Kimu') : tx('Llévanos tú, Kimu', 'Eraman gaitzazu zuk, Kimu', 'You take us, Kimu'), go: lead } : null,
+      more: [
+        { id: 'notebook', label: tx(`Cuaderno de Kimu (${v.finds.length}/${finds.length})`, `Kimuren koadernoa (${v.finds.length}/${finds.length})`, `Kimu’s notebook (${v.finds.length}/${finds.length})`), go: () => setPanel({ kind: 'notebook' }) },
+        ...(tour ? [{ id: 'tales', label: tx('Cambiar de aventura', 'Abentura aldatu', 'Change adventure'), go: () => setPanel({ kind: 'tales' }) }] : []),
+      ],
+    },
+    [goal.es, hud?.mode, touch, v.finds.length, tour, step, trip],
+  );
+  useTopic(asking && !panel && flight && flight.told !== 'good' ? { lamp: flight.lamp, level: level(flight.lamp), text: flight.ask.text, hint: flight.ask.hint, drop: null, calm: chosen !== null } : null, [asking, !!panel, flight?.ask, flight?.told === 'good', chosen === null]);
+  // Walking in circles for a while means that a hand is welcome.
+  const best = useRef({ d: 1e9, t: 0, key: '' });
+  useEffect(() => {
+    if (!hud || busy || hud.auto || hud.mode === 'fly' || hud.dist < 14) return void (best.current = { d: hud?.dist ?? 1e9, t: Date.now(), key: '' });
+    const b = best.current,
+      key = step.id + hud.mode + via;
+    if (key !== b.key || hud.dist < b.d - 8) best.current = { d: hud.dist, t: Date.now(), key };
+    else if (Date.now() - b.t > 40000) {
+      kimu.nudge('lost');
+      best.current = { ...b, t: Date.now() + 60000 };
+    }
+  }, [hud]);
+  useEffect(() => {
+    if (hud?.auto && helper.nudge === 'lost') kimu.nudge('');
+  }, [hud?.auto]);
 
   return (
     <div className={'viaje' + (touch ? ' touch' : '') + (panel ? ' busy' : '') + (hud?.mode === 'fly' ? ' air' : '')} data-testid="viaje" onPointerDownCapture={(e) => e.pointerType === 'touch' && !touch && setTouch(true)}>
@@ -493,7 +871,19 @@ export default function Viaje({ p, lang, avatar, quality, volume, commit, close 
           <Walker g={g} avatar={avatar} />
           <Car g={g} avatar={avatar} color={paints[v.paint].color} shown />
           <Biplane g={g} avatar={avatar} />
-          <Gates g={g} words={words} />
+          <Launch g={g} avatar={avatar} />
+          <Chopper g={g} avatar={avatar} />
+          <Channels g={g} words={flight?.by === 'boat' ? words : null} />
+          <Litter g={g} />
+          {v.tale === 'whale' && <Whales g={g} />}
+          {v.tale === 'summit' && (
+            <>
+              <Signals g={g} on={step.job.do === 'rescue'} />
+              <Blazes g={g} />
+            </>
+          )}
+          <Marks g={g} />
+          <Gates g={g} words={flight?.by === 'plane' ? words : null} />
           <Slope g={g} />
           <Beacon g={g} />
           <Guide g={g} />
@@ -507,12 +897,12 @@ export default function Viaje({ p, lang, avatar, quality, volume, commit, close 
       <button className="vj-exit" onClick={close} aria-label={t('Volver al valle', 'Itzuli haranera', 'Back to the valley')} data-testid="vj-exit">
         <LogOut size={22} />
       </button>
-      {!panel && !flying && hud && (
-        <div className="vj-goal" role="status">
-          <small>{free ? t(`Recado ${v.errands + 1}`, `${v.errands + 1}. mandatua`, `Errand ${v.errands + 1}`) : title[lang]}</small>
-          <strong>{g.current.target?.id === 'strip' && step.at !== 'strip' ? t('Vuela para seguir', 'Hegan egin jarraitzeko', 'Fly to go on') : step.goal[lang]}</strong>
+      {!panel && !flying && !asking && hud && (
+        <button className="vj-goal" onClick={() => setPanel({ kind: 'tales' })} data-testid="vj-goal">
+          <small>{free ? t(`Recado ${v.errands + 1}`, `${v.errands + 1}. mandatua`, `Errand ${v.errands + 1}`) : tale.title[lang]}</small>
+          <strong>{goal[lang]}</strong>
           {hud.dist > 14 && <span data-testid="vj-dist">{m(hud.dist)}</span>}
-        </div>
+        </button>
       )}
       {!panel && !flying && step.job.do === 'letter' && hud && hud.dist < 90 && <Letter text={letters[step.job.home][step.job.lang]} tongue={step.job.lang} lang={lang} help={slip ? letterHelp[step.job.home] : null} />}
       {hud && !(phone && panel) && <Chart hud={hud} g={g} named={nameSet} />}
@@ -526,7 +916,7 @@ export default function Viaje({ p, lang, avatar, quality, volume, commit, close 
               <Lightbulb size={17} /> {(flight.slips > 1 ? flight.ask.steps[flight.ask.steps.length - 1] : flight.ask.hint)[lang]}
             </small>
           )}
-          {flight.told === 'none' && <small>{t('Has pasado entre los aros. Elige uno en la siguiente puerta.', 'Uztaien artetik pasatu zara. Aukeratu bat hurrengo atean.', 'You flew between the rings. Pick one at the next gate.')}</small>}
+          {flight.told === 'none' && <small>{flight.by === 'boat' ? t('Has pasado por fuera. Elige un canal en las siguientes boyas.', 'Kanpotik pasatu zara. Aukeratu kanal bat hurrengo buietan.', 'You went round them. Pick a channel at the next buoys.') : t('Has pasado entre los aros. Elige uno en la siguiente puerta.', 'Uztaien artetik pasatu zara. Aukeratu bat hurrengo atean.', 'You flew between the rings. Pick one at the next gate.')}</small>}
           {flight.told === 'good' ? (
             <span className="vj-yes">
               <Check size={22} /> {flight.ask.options[flight.ask.right][lang]}
@@ -537,14 +927,14 @@ export default function Viaje({ p, lang, avatar, quality, volume, commit, close 
                 <button
                   key={i}
                   style={{ '--c': ringColors[i] } as React.CSSProperties}
-                  aria-pressed={hud!.ring === i}
+                  aria-pressed={chosen === i}
                   data-right={i === flight.ask.right || undefined}
                   onClick={() => {
-                    if (g.current.plane) g.current.plane.ring = i;
+                    pickOne(i);
                     AudioManager.playUiClick();
                   }}
                 >
-                  <i>{['←', '→', '↑'][i]}</i>
+                  <i>{flight.by === 'plane' ? ['←', '→', '↑'][i] : flight.by === 'boat' ? ['←', '↑', '→'][i] : '▲'}</i>
                   {o[lang]}
                 </button>
               ))}
@@ -565,8 +955,8 @@ export default function Viaje({ p, lang, avatar, quality, volume, commit, close 
       )}
       {hud && !panel && hud.mode !== 'walk' && (
         <div className="vj-dash">
-          <b>{hud.speed}</b> km/h
-          {flying && (
+          <b>{hud.speed}</b> {hud.mode === 'sail' ? t('nudos', 'korapilo', 'knots') : 'km/h'}
+          {(flying || hud.mode === 'heli') && (
             <span>
               <b>{hud.high}</b> m
             </span>
@@ -580,10 +970,10 @@ export default function Viaje({ p, lang, avatar, quality, volume, commit, close 
           {!touch && <kbd>E</kbd>}
         </button>
       )}
-      {hud?.mode === 'drive' && !panel && g.current.target && hud.dist > 30 && (
+      {(hud?.mode === 'drive' || hud?.mode === 'sail' || (hud?.mode === 'heli' && !hud.landed)) && !panel && g.current.target && !near && (hud.dist > 30 || hud.auto) && (
         <button className="vj-auto" aria-pressed={hud.auto} onClick={() => (g.current.auto = !g.current.auto)} data-testid="vj-auto">
           <Compass size={20} />
-          {hud.auto ? t('Conduzco yo', 'Nik gidatuko dut', 'I’ll drive') : t('Que conduzca Kimu', 'Kimuk gida dezala', 'Let Kimu drive')}
+          {hud.auto ? t('Llevo yo el mando', 'Nik gidatuko dut', 'I’ll take over') : t('Que nos lleve Kimu', 'Kimuk gida dezala', 'Let Kimu take us')}
         </button>
       )}
       {touch && !panel && (
@@ -609,18 +999,30 @@ export default function Viaje({ p, lang, avatar, quality, volume, commit, close 
               <ChevronsUp size={32} />
             </button>
           )}
-          {hud?.mode === 'drive' && (
+          {hud?.mode === 'heli' && (
+            <div className="vj-lift">
+              <button aria-label={t('Subir', 'Igo', 'Up')} {...hold(1)}>
+                <ArrowUp size={32} />
+              </button>
+              <button aria-label={t('Bajar', 'Jaitsi', 'Down')} {...hold(-1)}>
+                <ArrowDown size={32} />
+              </button>
+            </div>
+          )}
+          {(hud?.mode === 'drive' || hud?.mode === 'sail') && (
             <button className="vj-jump" aria-label={t('Frenar', 'Balaztatu', 'Brake')} onPointerDown={() => ((g.current.input.brake = true), (g.current.auto = false))} onPointerUp={() => (g.current.input.brake = false)} onPointerCancel={() => (g.current.input.brake = false)} onPointerLeave={() => (g.current.input.brake = false)}>
               <Octagon size={30} />
             </button>
           )}
         </>
       )}
-      {!touch && hud && !panel && v.flights < 2 && (
-        <div className="vj-keys">
-          {hud.mode === 'walk' ? t('Flechas para andar · Mayús para correr · Arrastra para mirar', 'Geziak ibiltzeko · Maius korrika egiteko · Arrastatu begiratzeko', 'Arrows to walk · Shift to run · Drag to look') : hud.mode === 'drive' ? t('Flechas para conducir · Espacio para frenar', 'Geziak gidatzeko · Zuriunea balaztatzeko', 'Arrows to drive · Space to brake') : t('Flechas para pilotar', 'Geziak pilotatzeko', 'Arrows to fly')}
+      {!panel && hud && !dark && (
+        <div className="vj-kimu">
+          <KimuButton lang={lang} />
         </div>
       )}
+      {hud?.far && !hud.auto && !panel && <div className="vj-keys">{t('¡Espera a la cría! Va más despacio.', 'Itxaron kumeari! Polikiago doa.', 'Wait for the calf! It is slower.')}</div>}
+      {!touch && hud && !panel && !hud.far && (hud.mode === 'sail' || hud.mode === 'heli' ? hud.mode === 'heli' && hud.landed : v.flights < 2) && <div className="vj-keys">{ways[hud.mode][0][lang]}</div>}
       {note && !panel && (
         <div key={'n' + note.n} className="vj-note" role="status">
           {note.text[lang]}
@@ -669,17 +1071,19 @@ export default function Viaje({ p, lang, avatar, quality, volume, commit, close 
       {panel?.kind === 'step' && panel.part === 'job' && (
         <div className="saber">
           <section className="saber-panel q-panel vj-panel" role="dialog" aria-label={step.goal[lang]} data-job={step.job.do}>
-            <h2>{step.job.do === 'ask' ? lampNames[step.job.lamp][lang] : work ? lampNames[work.lamp][lang] : ''}</h2>
+            <h2>{askLamp ? lampNames[askLamp][lang] : work ? lampNames[work.lamp][lang] : ''}</h2>
             <button className="saber-close" aria-label={t('Cerrar', 'Itxi', 'Close')} onClick={() => setPanel(null)}>
               <X size={22} />
             </button>
-            {work?.job.kind === 'load' && <Load job={work.job} lang={lang} done={learnt('zama')} next={afterJob} />}
-            {work?.job.kind === 'sum' && <Sum job={work.job} lang={lang} done={learnt(work.lamp)} next={afterJob} />}
-            {work?.job.kind === 'road' && <Road job={work.job} lang={lang} done={learnt('denbora')} next={afterJob} />}
+            {work?.job.kind === 'load' && <Load job={work.job} lang={lang} lamp="zama" level={level('zama')} done={learnt('zama')} next={afterJob} />}
+            {work?.job.kind === 'sum' && <Sum job={work.job} lang={lang} lamp={work.lamp} level={level(work.lamp)} done={learnt(work.lamp)} next={afterJob} />}
+            {work?.job.kind === 'road' && <Road job={work.job} lang={lang} lamp="denbora" level={level('denbora')} done={learnt('denbora')} next={afterJob} />}
             {work?.job.kind === 'join' && (
               <Join
                 job={work.job}
                 lang={lang}
+                lamp="izen"
+                level={level('izen')}
                 done={(n) => {
                   learnt('izen')(n);
                   // The fog lifts as soon as the name is said.
@@ -688,12 +1092,19 @@ export default function Viaje({ p, lang, avatar, quality, volume, commit, close 
                 next={afterJob}
               />
             )}
-            {step.job.do === 'ask' && stepAsk && (
+            {work?.job.kind === 'chart' && <SeaChart job={work.job} lang={lang} lamp="mapa" level={level('mapa')} done={learnt('mapa')} next={afterJob} />}
+            {work?.job.kind === 'sort' && <Sort job={work.job.list} lang={lang} done={learnt('itsaso')} next={afterJob} />}
+            {work?.job.kind === 'song' && <Song job={work.job.notes} volume={volume} lang={lang} done={learnt('itsaso')} next={afterJob} />}
+            {work?.job.kind === 'fill' && <Fill job={work.job} lang={lang} lamp="zatiki" level={level('zatiki')} done={learnt('zatiki')} next={afterJob} />}
+            {step.job.do === 'rescue' && <p className="q-lead">{t('¡A bordo! Antes de volver, ¿qué hacemos?', 'Barruan! Itzuli aurretik, zer egingo dugu?', 'On board! Before we go back, what do we do?')}</p>}
+            {askLamp && stepAsk && (
               <AskBox
                 key={'a' + (panel.n ?? 0)}
                 ask={stepAsk}
                 lang={lang}
-                done={learnt(step.job.lamp)}
+                lamp={askLamp}
+                level={level(askLamp)}
+                done={learnt(askLamp)}
                 next={() => {
                   const n = (panel.n ?? 0) + 1;
                   if (step.job.do === 'ask' && n < step.job.times) setPanel({ ...panel, n });
@@ -709,7 +1120,7 @@ export default function Viaje({ p, lang, avatar, quality, volume, commit, close 
           <section className="saber-panel q-panel vj-panel" role="dialog" aria-label={t('Plan de vuelo', 'Hegaldi-plana', 'Flight plan')}>
             <h2>{t('Plan de vuelo', 'Hegaldi-plana', 'Flight plan')}</h2>
             <Rose from={g.current.field} to={panel.to} lang={lang} />
-            <AskBox ask={planAsk} lang={lang} done={learnt(panel.lamp)} next={() => depart(panel.to, panel.lamp, panel.story)} />
+            <AskBox ask={planAsk} lang={lang} lamp={panel.lamp} level={level(panel.lamp)} done={learnt(panel.lamp)} next={() => depart(panel.to, panel.lamp, panel.story)} />
           </section>
         </div>
       )}
@@ -725,7 +1136,7 @@ export default function Viaje({ p, lang, avatar, quality, volume, commit, close 
               .map((k) => {
                 const shut = (k === 'suharri' && v.step < 13) || (k === 'haizealde' && v.step === 0);
                 return (
-                  <button key={k} className="q-level" disabled={shut} data-testid={'vj-to-' + k} onClick={() => setPanel({ kind: 'plan', to: k, lamp: lamps[Math.floor(Math.random() * lamps.length)], story: false })}>
+                  <button key={k} className="q-level" disabled={shut} data-testid={'vj-to-' + k} onClick={() => setPanel({ kind: 'plan', to: k, lamp: lampNow(), story: false })}>
                     <b>
                       <PlaneIcon size={22} />
                     </b>
@@ -757,26 +1168,185 @@ export default function Viaje({ p, lang, avatar, quality, volume, commit, close 
       )}
       {panel?.kind === 'end' && (
         <div className="saber">
-          <section className="saber-talk vj-landed vj-end" role="dialog" aria-label={title[lang]}>
-            <h2>{t('¡Los nombres han vuelto a Haizealde!', 'Izenak Haizealdera itzuli dira!', 'The names are back in Haizealde!')}</h2>
-            <p>{t('Has pilotado, conducido y repartido por toda la región. Aprendiste esto:', 'Pilotatu, gidatu eta eskualde osoan banatu duzu. Hau ikasi duzu:', 'You have flown, driven and delivered all over the region. You learnt this:')}</p>
+          <section className="saber-talk vj-landed vj-end" role="dialog" aria-label={tales[panel.tale].title[lang]}>
+            <h2>{tales[panel.tale].end[lang]}</h2>
+            <p>{t('En esta aventura has aprendido:', 'Abentura honetan hau ikasi duzu:', 'In this adventure you have learnt:')}</p>
             <ul className="av-lamps">
-              {travels.map((k) => (
+              {tales[panel.tale].lamps.map((k) => (
                 <li key={k} className="on">
                   <Lightbulb size={20} />
                   {lampNames[k][lang]}
                 </li>
               ))}
             </ul>
-            <p className="vj-prize">{t('Premio: gorro y gafas de piloto en tu vestidor. Y los recados no se acaban nunca.', 'Saria: pilotu-txanoa eta betaurrekoak zure jantzitegian. Eta mandatuak ez dira inoiz amaitzen.', 'Prize: a pilot’s cap and goggles in your wardrobe. And the errands never run out.')}</p>
+            <p className="vj-prize">{tales[panel.tale].prize[lang]}</p>
             <NextButton
               lang={lang}
-              label={t('Seguir la fiesta', 'Jarraitu festa', 'On with the party')}
+              label={panel.tale === 'names' ? t('Seguir la fiesta', 'Jarraitu festa', 'On with the party') : undefined}
               go={() => {
                 setPanel(null);
                 doneStep();
               }}
             />
+          </section>
+        </div>
+      )}
+      {panel?.kind === 'trip' && (
+        <div className="saber">
+          <section className="saber-panel q-panel vj-panel" role="dialog" aria-label={t('¿Adónde vamos?', 'Nora goaz?', 'Where to?')}>
+            <h2>{t('¿Adónde vamos?', 'Nora goaz?', 'Where to?')}</h2>
+            <button className="saber-close" aria-label={t('Cerrar', 'Itxi', 'Close')} onClick={() => setPanel(null)}>
+              <X size={22} />
+            </button>
+            {(Object.keys(docks) as DockId[])
+              .filter((k) => k !== (isleAt(g.current.feet.x, g.current.feet.z) ?? 'haizealde'))
+              .map((k) => {
+                const shut = k === 'suharri' && v.step < 13,
+                  from = panel.by === 'boat' ? g.current.boat : g.current.heli,
+                  far = Math.hypot(docks[k].x - from.x, docks[k].z - from.z);
+                return (
+                  <button
+                    key={k}
+                    className="q-level"
+                    disabled={shut}
+                    data-testid={'vj-to-' + k}
+                    onClick={() => {
+                      if (panel.by === 'boat') return setSail(k, lampNow(), false);
+                      setPanel({ kind: 'brief', to: k, lamp: lampNow() });
+                    }}
+                  >
+                    <b>{panel.by === 'boat' ? <Sailboat size={22} /> : <Rotor size={24} />}</b>
+                    <span>
+                      {places[k][lang]}
+                      <small className="vj-far">{shut ? t('La historia te llevará', 'Istorioak eramango zaitu', 'The story will take you') : Math.round(far / 100) * 10 + ' km'}</small>
+                    </span>
+                  </button>
+                );
+              })}
+            <button
+              className="q-level"
+              data-testid="vj-roam"
+              onClick={() => {
+                if (panel.by === 'boat') return setSail(null, 'itsaso', false);
+                setTrip(null);
+                lift();
+              }}
+            >
+              <b>
+                <Compass size={22} />
+              </b>
+              <span>{t('A explorar, sin rumbo', 'Esploratzera, norabiderik gabe', 'Exploring, with no course')}</span>
+            </button>
+          </section>
+        </div>
+      )}
+      {panel?.kind === 'brief' && planAsk && (
+        <div className="saber">
+          <section className="saber-panel q-panel vj-panel" role="dialog" aria-label={t('Antes de despegar', 'Aireratu aurretik', 'Before take-off')}>
+            <h2>{t('Antes de despegar', 'Aireratu aurretik', 'Before take-off')}</h2>
+            <AskBox
+              ask={planAsk}
+              lang={lang}
+              lamp={panel.lamp}
+              level={level(panel.lamp)}
+              done={learnt(panel.lamp)}
+              next={() => {
+                setTrip(panel.to);
+                lift();
+              }}
+            />
+          </section>
+        </div>
+      )}
+      {found && findAsk && (
+        <div className="saber">
+          <section className="saber-panel q-panel vj-panel vj-find" role="dialog" aria-label={found.name[lang]}>
+            <h2>{found.name[lang]}</h2>
+            <button className="saber-close" aria-label={t('Cerrar', 'Itxi', 'Close')} onClick={() => setPanel(null)}>
+              <X size={22} />
+            </button>
+            <div className="vj-fact">
+              <span>
+                <Kimu />
+              </span>
+              <p>{found.fact[lang]}</p>
+            </div>
+            <AskBox ask={findAsk} lang={lang} done={(n) => reward(commit((q) => discover(q, found.id, n)))} next={() => ((g.current.cheer = 1.4), setPanel(null))} />
+          </section>
+        </div>
+      )}
+      {panel?.kind === 'tales' && (
+        <div className="saber">
+          <section className="saber-panel q-panel vj-panel" role="dialog" aria-label={t('Aventuras', 'Abenturak', 'Adventures')}>
+            <h2>{t('Aventuras', 'Abenturak', 'Adventures')}</h2>
+            <button className="saber-close" aria-label={t('Cerrar', 'Itxi', 'Close')} onClick={() => setPanel(null)}>
+              <X size={22} />
+            </button>
+            {taleIds.map((k) => {
+              const T = tales[k],
+                shut = !opened(v, k),
+                done = told(v, k),
+                n = stepAt(v, k),
+                need = T.after && { portuzar: 'Portuzar', sagardi: 'Sagardi', elurtza: 'Elurtza', suharri: 'Suharri' }[T.after];
+              return (
+                <button
+                  key={k}
+                  className="q-level vj-tale"
+                  aria-pressed={v.tale === k && !(done && k !== 'names')}
+                  disabled={shut || (done && k !== 'names')}
+                  data-testid={'vj-tale-' + k}
+                  onClick={() => {
+                    if (v.tale !== k) {
+                      setFlight(null);
+                      setTrip(null);
+                      g.current.lanes = [];
+                      g.current.auto = false;
+                      commit((q) => choose(q, k));
+                    }
+                    setPanel(null);
+                    AudioManager.playUiClick();
+                  }}
+                >
+                  <b>{shut ? <Lock size={21} /> : done ? <Check size={23} /> : k === 'whale' ? <Sailboat size={23} /> : k === 'summit' ? <Rotor size={25} /> : <PlaneIcon size={22} />}</b>
+                  <span>
+                    {done && k === 'names' ? t('Recados entre pueblos', 'Herrien arteko mandatuak', 'Errands between villages') : T.title[lang]}
+                    <small className="vj-far">{shut ? t(`Primero, devuelve su nombre a ${need}`, `Lehenik, itzuli izena ${need} herriari`, `First, give ${need} its name back`) : done ? (k === 'names' ? t(`${v.errands} hechos`, `${v.errands} eginda`, `${v.errands} done`) : t('Terminada', 'Amaituta', 'Finished')) : `${T.by[lang]} · ${n}/${T.steps.length}`}</small>
+                    {!shut && !done && (
+                      <i className="vj-bar">
+                        <u style={{ width: `${(n / T.steps.length) * 100}%` }} />
+                      </i>
+                    )}
+                  </span>
+                </button>
+              );
+            })}
+          </section>
+        </div>
+      )}
+      {panel?.kind === 'notebook' && (
+        <div className="saber">
+          <section className="saber-panel q-panel vj-panel" role="dialog" aria-label={t('Cuaderno de Kimu', 'Kimuren koadernoa', 'Kimu’s notebook')}>
+            <h2>
+              {t('Cuaderno de Kimu', 'Kimuren koadernoa', 'Kimu’s notebook')} <small className="vj-trade">{v.finds.length}/{finds.length}</small>
+            </h2>
+            <button className="saber-close" aria-label={t('Cerrar', 'Itxi', 'Close')} onClick={() => setPanel(null)}>
+              <X size={22} />
+            </button>
+            <p className="q-lead">{v.finds.length < 12 ? t(`Busca las hojas de luz. Con 12 te llevas un premio.`, 'Bilatu argizko hostoak. 12rekin saria irabaziko duzu.', 'Look for the leaves of light. 12 of them win you a prize.') : t('¡El brote de Kimu ya está en tu vestidor!', 'Kimuren kimua zure jantzitegian dago!', 'Kimu’s sprout is in your wardrobe!')}</p>
+            <div className="vj-notes">
+              {finds.map((f) =>
+                v.finds.includes(f.id) ? (
+                  <details key={f.id}>
+                    <summary>{f.name[lang]}</summary>
+                    <p>{f.fact[lang]}</p>
+                  </details>
+                ) : (
+                  <span key={f.id}>
+                    ? <small>{hides(f)}</small>
+                  </span>
+                ),
+              )}
+            </div>
           </section>
         </div>
       )}
@@ -803,6 +1373,7 @@ export default function Viaje({ p, lang, avatar, quality, volume, commit, close 
           {t('Pintar', 'Margotu', 'Paint')}
         </button>
       )}
+      <KimuDock lang={lang} />
       <div className={'vj-dark' + (dark || !ready || !hud ? ' on' : '')} aria-hidden="true">
         {(!ready || !hud) && <PlaneIcon size={54} />}
       </div>
@@ -851,11 +1422,13 @@ const lines = roads.map((r) => r.p.filter((_, i) => i % 4 === 0 || i === r.p.len
 /** Small map: the island when on the ground, the whole sea when flying. */
 function Chart({ hud, g, named }: { hud: Hud; g: React.RefObject<Play>; named: Set<string> }) {
   const sea = hud.mode === 'fly',
+    boat = hud.mode === 'sail' || hud.mode === 'heli',
+    whale = hud.z > 640 && !boat && !sea,
     su = hud.x > 600,
     home = hud.x < -1500,
-    box = sea ? '-2420 -1500 4100 2300' : su ? '750 -1360 520 520' : home ? '-2370 -120 540 540' : '-490 -490 980 980',
-    u = sea ? 3.6 : su || home ? 0.55 : 1;
-  const way = !sea && hud.mode === 'drive' && g.current.way.length ? g.current.way.slice(g.current.wayAt).filter((_, i) => i % 4 === 0).map((q) => `${q.x.toFixed(0)},${q.z.toFixed(0)}`).join(' ') : '',
+    box = sea ? '-2420 -1500 4100 2300' : boat ? `${(hud.x - 520).toFixed(0)} ${(hud.z - 520).toFixed(0)} 1040 1040` : whale ? '180 750 300 300' : su ? '750 -1360 520 520' : home ? '-2370 -120 540 540' : '-490 -490 980 980',
+    u = sea ? 3.6 : whale ? 0.32 : boat ? 1.05 : su || home ? 0.55 : 1;
+  const way = !sea && (hud.mode === 'drive' || hud.mode === 'sail') && g.current.way.length ? g.current.way.slice(g.current.wayAt).filter((_, i, l) => l.length < 30 || i % 4 === 0).map((q) => `${q.x.toFixed(0)},${q.z.toFixed(0)}`).join(' ') : '',
     t = g.current.target,
     r = g.current.route;
   return (
@@ -866,6 +1439,11 @@ function Chart({ hud, g, named }: { hud: Hud; g: React.RefObject<Play>; named: S
       <circle cx="1010" cy="-1090" r="250" fill="#8cc152" stroke="#5b5156" strokeWidth="14" />
       <circle cx="930" cy="-1190" r="66" fill="#5b4a50" />
       <circle cx="930" cy="-1190" r="22" fill="#ff7a3c" />
+      <path d="M210 880Q205 800 290 782T440 830Q466 900 440 970T330 1020T215 960Z" fill="#8cc152" stroke="#f3e2b0" strokeWidth={whale ? 5 : 14} />
+      <circle cx="338" cy="930" r="13" fill="#a89c88" stroke="#5b4a50" strokeWidth="4" />
+      {(sea || boat || su || whale) && (Object.keys(docks) as DockId[]).map((k) => <circle key={k} cx={docks[k].on.x} cy={docks[k].on.z} r={14 * Math.max(0.5, u)} fill="#8a5530" stroke="#fffaf0" strokeWidth={5 * Math.max(0.5, u)} />)}
+      {hud.mode === 'heli' && Object.values(pads).map((k) => <circle key={k.x} cx={k.x} cy={k.z} r="19" fill="#4a5363" stroke="#ffd23e" strokeWidth="8" />)}
+      {hud.mode === 'heli' && g.current.step?.job.do === 'rescue' && g.current.places.map((l, i) => <circle key={l} cx={ledges[l].x} cy={ledges[l].z} r="24" fill={ringColors[i]} stroke="#17324b" strokeWidth="7" />)}
       {lines.map((l, i) => (
         <polyline key={i} points={l} fill="none" stroke="#fffaf0" strokeWidth={sea ? 26 : 19} strokeLinejoin="round" strokeLinecap="round" />
       ))}

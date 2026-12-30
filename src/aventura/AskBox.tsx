@@ -4,11 +4,13 @@ import { say } from '../grand/store';
 import { AudioManager } from '../systems/AudioManager';
 import type { AppLanguage } from '../types/world';
 import { translator } from '../valley/puzzles';
-import type { Ask } from './lamps';
+import { KimuButton } from '../kimu/KimuButton';
+import { kimu, useTopic } from '../kimu/store';
+import type { Ask, LampId } from './lamps';
 
 const pitch = (semi: number) => 261.63 * 2 ** (semi / 12);
 /** One question with help that grows: first a hint, then the whole way to the answer. Nothing is lost by failing. */
-export function AskBox({ ask, lang, done, next }: { ask: Ask; lang: AppLanguage; done: (slips: number) => void; next: () => void }) {
+export function AskBox({ ask, lang, done, next, lamp, level }: { ask: Ask; lang: AppLanguage; done: (slips: number) => void; next: () => void; lamp?: LampId; level?: number }) {
   const t = translator(lang);
   const [off, setOff] = useState<number[]>([]);
   const [told, setTold] = useState<'' | 'good' | 'shown'>('');
@@ -25,6 +27,9 @@ export function AskBox({ ask, lang, done, next }: { ask: Ask; lang: AppLanguage;
   useEffect(() => {
     if (told) go.current?.focus({ preventScroll: true });
   }, [told]);
+  // Kimu can take one wrong answer away. It counts as a slip, like finding it out alone.
+  const drop = off.length || ask.options.length < 3 ? null : () => setOff([ask.options.findIndex((_, i) => i !== ask.right)]);
+  useTopic(told ? null : { lamp, level, text: ask.text, hint: ask.hint, drop, how: [] }, [ask, told, off.length]);
   function answer(i: number) {
     if (i === ask.right) {
       AudioManager.playSuccess();
@@ -34,6 +39,7 @@ export function AskBox({ ask, lang, done, next }: { ask: Ask; lang: AppLanguage;
     AudioManager.playError();
     const all = [...off, i];
     setOff(all);
+    kimu.nudge('stuck');
     if (all.length > 1 || ask.options.length < 3) {
       setTold('shown');
       done(2);
@@ -75,6 +81,7 @@ export function AskBox({ ask, lang, done, next }: { ask: Ask; lang: AppLanguage;
           )
         )}
       </div>
+      {!told && <KimuButton lang={lang} inline />}
       {told && (
         <button ref={go} className="saber-go" onClick={next} data-testid="av-next">
           {t('Seguir', 'Jarraitu', 'Go on')} <ArrowRight size={22} />

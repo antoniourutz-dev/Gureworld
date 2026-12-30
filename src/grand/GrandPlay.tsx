@@ -3,6 +3,9 @@ import { Check, ChevronRight, Languages, Lightbulb, Lock, Pause, Play, RotateCcw
 import { AudioManager } from '../systems/AudioManager';
 import type { AvatarCustomization, AppLanguage } from '../types/world';
 import { MobileControls } from '../ui/MobileControls';
+import { KimuButton } from '../kimu/KimuButton';
+import { kimu, useKimu, useTopic } from '../kimu/store';
+import { subjectLamp } from '../kimu/where';
 import { translator } from '../valley/puzzles';
 import type { WorldRuntimeState } from '../world/RuntimeBridge';
 import './grand.css';
@@ -41,6 +44,16 @@ export function GrandPlay({ id, grand, lang, rt, touch, lock, leave, score, wear
   const [worn, setWorn] = useState<string[]>([]);
   const misses = useRef(grand.misses[id] ?? []);
   const playing = !!v.play && !v.result;
+  const { open: helping } = useKimu(),
+    lamp = subjectLamp(id);
+  // Kimu explains the rules and the idea behind them. The game waits meanwhile.
+  useTopic({ lamp: lamp ?? undefined, level, goal: how[id], how: [], lead: null, more: [] }, [id, level]);
+  useEffect(() => {
+    if (helping) setPaused(true);
+  }, [helping]);
+  useEffect(() => {
+    if (playing && v.errors > 1) kimu.nudge('stuck');
+  }, [v.errors]);
 
   function start(l: Level) {
     AudioManager.playUiClick();
@@ -144,6 +157,7 @@ export function GrandPlay({ id, grand, lang, rt, touch, lock, leave, score, wear
             </div>
             <div className="grand-now">
               <Stars n={starsFor(v.errors)} size={19} />
+              <KimuButton lang={lang} />
             </div>
           </div>
           {v.note && (

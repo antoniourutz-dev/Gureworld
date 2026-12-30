@@ -1,9 +1,9 @@
 import { pick, seeded, tx, type Text } from '../grand/logic/util';
 import type { LampId } from '../aventura/lamps';
-import type { AirId, VillageId } from './land';
+import type { AirId, DockId, VillageId } from './land';
 import type { LetterHome, SpotId } from './towns';
 
-export type Who = 'kimu' | 'nahia' | 'itxaso' | 'mattin' | 'edurne' | 'amets';
+export type Who = 'kimu' | 'nahia' | 'itxaso' | 'mattin' | 'edurne' | 'amets' | 'maren' | 'oier';
 export const people: Record<Who, { name: string; job: Text }> = {
   kimu: { name: 'Kimu', job: tx('Tu amigo', 'Zure laguna', 'Your friend') },
   nahia: { name: 'Nahia', job: tx('Mecánica', 'Mekanikaria', 'Mechanic') },
@@ -11,6 +11,8 @@ export const people: Record<Who, { name: string; job: Text }> = {
   mattin: { name: 'Mattin', job: tx('Manzanero', 'Sagar-zaina', 'Apple grower') },
   edurne: { name: 'Edurne', job: tx('Cartera', 'Postaria', 'Postwoman') },
   amets: { name: 'Amets', job: tx('Vulcanóloga', 'Sumendi-aditua', 'Volcano scientist') },
+  maren: { name: 'Maren', job: tx('Bióloga marina', 'Itsas biologoa', 'Marine biologist') },
+  oier: { name: 'Oier', job: tx('Piloto de rescate', 'Erreskate-pilotua', 'Rescue pilot') },
 };
 export type Job =
   | { do: 'talk' }
@@ -21,6 +23,16 @@ export type Job =
   | { do: 'road' }
   | { do: 'letter'; home: LetterHome; lang: 'eu' | 'en' | 'fr' }
   | { do: 'fly'; to: AirId; lamp: LampId }
+  /** By boat, choosing channels on the way. */
+  | { do: 'sail'; to: DockId; lamp: LampId }
+  | { do: 'chart' }
+  /** Picking up what floats and putting it in its bin. */
+  | { do: 'clean' }
+  | { do: 'song' }
+  /** The calf swims behind the boat. */
+  | { do: 'lead'; lamp: LampId }
+  | { do: 'rescue' }
+  | { do: 'douse' }
   | { do: 'end' };
 export interface Step {
   id: string;

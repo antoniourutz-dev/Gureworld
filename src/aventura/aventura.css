@@ -18,23 +18,25 @@
 
 /* What comes next, always in one line */
 .av-goal { position: fixed; z-index: 21; left: 50%; top: 16px; translate: -50% 0; display: flex; align-items: center; gap: 13px; max-width: min(600px, calc(100vw - 560px)); min-width: 330px; padding: 8px 8px 8px 14px; border-radius: 28px; background: #10283de8; color: #fff8df; pointer-events: auto; font-family: Nunito, sans-serif; box-shadow: 0 5px 18px #06141f55; }
-.av-goal-icon { flex: none; color: #ffd561; }
 .av-goal > div { flex: 1; min-width: 0; display: grid; gap: 4px; }
 .av-goal > div > small { font: 800 13.5px/1.1 Nunito, sans-serif; color: #ffe08a; }
 .av-goal strong { font: 600 18px/1.15 Fredoka, Nunito, sans-serif; text-wrap: balance; }
-.av-goal button { flex: none; display: flex; align-items: center; gap: 5px; min-height: 48px; padding: 0 14px 0 18px; border-radius: 24px; background: linear-gradient(#ffe676, #ffb21a); color: #45270d; font: 700 18px/1 Fredoka, sans-serif; }
-.av-goal button small { font: 800 13.5px/1 Nunito, sans-serif; opacity: .85; }
-.av-goal button:active { scale: .96; }
+.av-goal .km-btn { flex: none; height: 48px; margin-left: -8px; background: none; }
+.av-goal .km-btn.offer { position: absolute; left: 6px; top: calc(100% + 8px); margin: 0; background: #1f8f5c; }
+.av-goal button:not(.km-btn) { flex: none; display: flex; align-items: center; gap: 5px; min-height: 48px; padding: 0 14px 0 18px; border-radius: 24px; background: linear-gradient(#ffe676, #ffb21a); color: #45270d; font: 700 18px/1 Fredoka, sans-serif; }
+.av-goal button:not(.km-btn) small { font: 800 13.5px/1 Nunito, sans-serif; opacity: .85; }
+.av-goal button:not(.km-btn):active { scale: .96; }
 .av-goal button[aria-pressed='true'] { background: #fff8df; }
 .av-goal button:focus-visible { outline: 4px solid #6fd8ff; outline-offset: 2px; }
 .av-beads { display: flex; gap: 4px; }
 .av-beads i { width: 15px; height: 6px; border-radius: 3px; background: #ffffff33; }
 .av-beads i.on { background: #ffd561; }
 .av-goal.phone { top: calc(62px + env(safe-area-inset-top)); left: 8px; right: 86px; translate: none; min-width: 0; max-width: 460px; gap: 9px; padding: 5px 5px 5px 12px; border-radius: 24px; box-shadow: none; background: #0f2f43d6; }
-.av-goal.phone .av-goal-icon { display: none; }
 .av-goal.phone strong { font-size: 15.5px; }
-.av-goal.phone button { min-height: 44px; padding: 0 9px 0 13px; font-size: 16px; }
-.av-goal.phone button small { display: none; }
+.av-goal.phone .km-btn { height: 42px; margin-left: -9px; }
+.av-goal.phone .km-btn .kimu { width: 38px; height: 38px; }
+.av-goal.phone button:not(.km-btn) { min-height: 44px; padding: 0 9px 0 13px; font-size: 16px; }
+.av-goal.phone button:not(.km-btn) small { display: none; }
 .av-goal.phone .av-beads i { width: 11px; height: 4px; }
 @media (orientation: landscape) { .av-goal.phone { top: calc(8px + env(safe-area-inset-top)); left: calc(64px + env(safe-area-inset-left)); right: 170px; } }
 body:has(.ph-back) .av-goal { opacity: 0; pointer-events: none; }

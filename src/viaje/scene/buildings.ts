@@ -1,6 +1,6 @@
 import * as T from 'three';
-import { hash, strips, villages, yawOf, type VillageId } from '../land';
-import { belfry, dome, hangar, homes, lighthouse, pressHouse, stalls, type Home } from '../towns';
+import { camp, docks, hash, pads, piers, strips, tower, villages, yawOf, type VillageId } from '../land';
+import { belfry, dome, hangar, homes, lighthouse, pressHouse, stalls, tents, type Home } from '../towns';
 import { crate, Kit, type Stuff } from './kit';
 
 const port = ['#e8b64a', '#d9694f', '#5b9bc4', '#e9e2d2', '#7fb08a', '#d98b9a'],
@@ -360,6 +360,96 @@ export function townGeometry(id: VillageId, ground: Ground) {
       if (i % 4 === 1) bench(k, x, ground(x, z), z, Math.atan2(v.x - x, v.z - z));
     } else lampPost(k, x, ground(x, z), z);
   }
+  return k.build();
+}
+/** Piers of the islands, helipads, and Maren's camp under the old lookout. */
+export function shoreGeometry(ground: Ground) {
+  const k = new Kit();
+  for (const p of piers) {
+    const l = Math.hypot(p.x1 - p.x0, p.z1 - p.z0);
+    k.at(p.x0, 0, p.z0, Math.atan2(p.x1 - p.x0, p.z1 - p.z0));
+    for (let i = 0; i < Math.floor(l / 0.62); i++) k.box(3.4, 0.12, 0.56, 0, p.y - 0.12, 0.3 + i * 0.62, i % 3 ? '#b07f4b' : '#a4713f', 'planks', true);
+    for (let z = 5; z < l; z += 6) {
+      for (const s of [-1, 1]) {
+        k.cyl(0.19, 0.17, 8.4, s * 1.72, p.y - 7.4, z, '#6d4a32', 'planks', 9);
+        k.cyl(0.21, 0.21, 0.08, s * 1.72, p.y + 0.98, z, '#fbf6ea', 'plain', 9);
+      }
+      k.box(3.3, 0.16, 0.2, 0, p.y - 0.36, z, '#7a5638', 'planks');
+    }
+    for (const s of [-1, 1]) k.cyl(0.13, 0.11, 0.4, s * 1.35, p.y, l - 2.2, '#2b313a', 'metal', 9);
+    lampPost(k, -1.3, p.y, l - 7);
+    k.end();
+  }
+  // Gangway from the high quay down to the launch
+  const q = docks.haizealde,
+    top = villages.portuzar.y,
+    z0 = villages.portuzar.z + 44.6;
+  k.at(q.x, top, z0).tip(0.42, 0, 0);
+  k.box(1.9, 0.12, 7, 0, 0, 3.5, '#a4713f', 'planks', true);
+  for (let i = 0; i < 9; i++) k.box(1.7, 0.05, 0.09, 0, 0.12, 0.6 + i * 0.74, '#6d4a32', 'planks');
+  for (const s of [-1, 1]) {
+    for (const z of [0.3, 3.5, 6.7]) k.cyl(0.05, 0.05, 1, s * 0.92, 0.1, z, '#fbf6ea', 'plain', 8);
+    k.box(0.06, 0.07, 6.5, s * 0.92, 1.06, 3.5, '#fbf6ea');
+  }
+  k.end(2);
+  // An arch with a wheel says from afar where the boat is.
+  for (const d of Object.values(docks)) {
+    const a = d === q ? { x: d.x + 5.4, z: z0 - 0.8, y: top, w: 1.35 } : { x: d.on.x - Math.sin(d.yaw) * 9, z: d.on.z - Math.cos(d.yaw) * 9, y: 1.5, w: 1.5 };
+    k.at(a.x, a.y, a.z, d.yaw + Math.PI);
+    for (const s of [-1, 1]) k.cyl(0.11, 0.09, 3.3, s * a.w, 0, 0, '#8a5530', 'planks', 9);
+    k.box(a.w * 2 + 0.7, 0.62, 0.12, 0, 3.05, 0, '#17496b', 'planks');
+    for (const z of [0.09, -0.09]) k.at(0, 3.36, z).add(new T.TorusGeometry(0.2, 0.045, 7, 20), 0, 0, 0, '#ffd23e').box(0.62, 0.05, 0.05, 0, -0.025, 0, '#ffd23e').box(0.05, 0.62, 0.05, 0, -0.31, 0, '#ffd23e').end();
+    k.end();
+  }
+  for (const p of Object.values(pads)) {
+    k.at(p.x, p.y, p.z, p.yaw);
+    k.cyl(5.9, 5.8, 0.1, 0, -0.04, 0, '#59636f', 'plain', 48);
+    k.add(new T.RingGeometry(4.5, 4.9, 44).rotateX(-Math.PI / 2), 0, 0.075, 0, '#ffd23e');
+    for (const x of [-1.05, 1.05]) k.box(0.5, 0.02, 3, x, 0.06, 0, '#fbf6ea');
+    k.box(1.7, 0.02, 0.5, 0, 0.06, 0, '#fbf6ea');
+    for (let i = 0; i < 8; i++) k.ball(0.13, Math.cos(i * 0.7854) * 5.5, 0.12, Math.sin(i * 0.7854) * 5.5, i % 2 ? '#ffe9a8' : '#7dffa0', 'lamp', [1, 0.8, 1], 8);
+    k.end();
+  }
+  // Lookout
+  k.at(tower.x, tower.y - 0.4, tower.z, 0.7);
+  for (let i = 0; i < 4; i++) k.cyl(2.7 - i * 0.18, 2.7 - (i + 1) * 0.18, 2.3, 0, i * 2.3, 0, '#a89c88', 'stone', 22);
+  k.cyl(2.5, 2.6, 0.4, 0, 9.2, 0, '#8f8371', 'stone', 22);
+  for (let i = 0; i < 9; i++) k.at(0, 9.6, 0, i * 0.698).box(0.8, 0.7, 0.36, 0, 0, 2.36, '#a89c88', 'stone').end();
+  door(k, 0, 2.62, 1.1, 2.1, '#7c2f28', true);
+  k.cyl(0.07, 0.05, 4.4, 0, 9.6, 0, '#8a6340', 'planks', 8);
+  k.quad([0.05, 12.9, 0], [1.7, 12.7, 0.2], [1.7, 13.7, 0.2], [0.05, 13.9, 0], '#e4572e');
+  k.quad([0.05, 13.9, 0], [1.7, 13.7, 0.2], [1.7, 12.7, 0.2], [0.05, 12.9, 0], '#e4572e');
+  k.end();
+  // Tents, table with instruments, fire and the jaw of a whale
+  tents.forEach((t, i) => {
+    const y = ground(t.x, t.z),
+      col = ['#f2c14e', '#2f7f8c'][i];
+    k.at(t.x, y, t.z, t.yaw + Math.PI);
+    k.gable(4, 5, 2.5, 0, 0.12, 0, col, 'plain', col, 'plain', 0.12, 0.05);
+    k.tri([-0.7, 0.13, 2.53], [0.7, 0.13, 2.53], [0, 2, 2.53], '#2b2a26');
+    k.box(4.2, 0.12, 5.2, 0, 0, 0, '#8a5a36', 'planks');
+    k.end();
+  });
+  k.at(camp.x - 1.5, ground(camp.x - 1.5, camp.z - 5), camp.z - 5, 0.3);
+  k.box(2.6, 0.1, 1.1, 0, 0.86, 0, '#a9743f', 'planks');
+  for (const a of [-1.15, 1.15]) for (const b of [-0.42, 0.42]) k.box(0.09, 0.86, 0.09, a, 0, b, '#8a6340', 'planks');
+  k.box(0.72, 0.5, 0.07, -0.6, 0.98, -0.2, '#26303c').quad([-0.92, 1.02, -0.155], [-0.28, 1.02, -0.155], [-0.28, 1.44, -0.155], [-0.92, 1.44, -0.155], '#7fe0ff', 'lamp');
+  k.box(0.7, 0.03, 0.5, 0.3, 0.96, 0.1, '#f4ead2').cyl(0.13, 0.13, 0.26, 0.95, 0.96, -0.1, '#ff6a2a', 'plain', 12);
+  k.end();
+  const fx = camp.x - 1,
+    fz = camp.z + 1.6,
+    fy = ground(fx, fz);
+  for (let i = 0; i < 9; i++) k.ball(0.24, fx + Math.cos(i * 0.698) * 0.85, fy + 0.08, fz + Math.sin(i * 0.698) * 0.85, '#8b8478', 'stone', [1, 0.8, 1], 7);
+  for (let i = 0; i < 4; i++) k.at(fx, fy + 0.18, fz, i * 0.8).tip(0, 0, 1.2).cyl(0.09, 0.08, 1.1, 0, -0.5, 0, '#5a3f2b', 'planks', 7).end(2);
+  k.ball(0.28, fx, fy + 0.3, fz, '#ff8a2a', 'lamp', [1, 1.3, 1], 9);
+  // Two ribs make a gate, as in the old whaling villages.
+  for (const s of [-1, 1]) {
+    const x = camp.x - 13,
+      z = camp.z - 10.4,
+      y = ground(x, z);
+    k.add(new T.TubeGeometry(new T.CatmullRomCurve3([new T.Vector3(s * 1.7, -0.4, 0), new T.Vector3(s * 1.9, 1.6, 0), new T.Vector3(s * 1.3, 3.2, 0), new T.Vector3(s * 0.16, 4.1, 0)]), 22, 0.2, 9), x, y, z, '#efe8d6', 'plaster');
+  }
+  for (let i = 0; i < 5; i++) k.at(camp.x + 7.5 + (i % 3) * 0.9, ground(camp.x + 7.5, camp.z - 5) + Math.floor(i / 3) * 0.5, camp.z - 5, 0.05 * i).box(0.8, 0.5, 0.6, 0, 0, 0, i % 2 ? '#2f6f9a' : '#e4572e', 'planks').end();
   return k.build();
 }
 import { roadAt, roadHalf } from '../land';

@@ -1,11 +1,15 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowRight, Check, Lightbulb, Minus, Plus, Volume2 } from 'lucide-react';
+import { ArrowRight, Check, Droplets, Lightbulb, Minus, Play as PlayIcon, Plus, Volume2 } from 'lucide-react';
+import type { LampId } from '../aventura/lamps';
+import { KimuButton } from '../kimu/KimuButton';
+import { kimu, useTopic } from '../kimu/store';
 import { euros } from '../aventura/travels';
 import { say } from '../grand/store';
 import type { Text } from '../grand/logic/util';
 import { AudioManager } from '../systems/AudioManager';
 import type { AppLanguage } from '../types/world';
 import { translator } from '../valley/puzzles';
+import { bins, type Bin, type ChartJob, type FillJob, type Trash } from './tales';
 import { grams, type JoinJob, type LoadJob, type RoadJob, type SumJob } from './jobs';
 
 interface Base {
@@ -13,11 +17,17 @@ interface Base {
   /** How many slips it took. Called once. */
   done: (slips: number) => void;
   next: () => void;
+  lamp?: LampId;
+  level?: number;
 }
 /** Help that grows: a hint after the first slip and the whole way after the second. */
-export function Help({ slips, won, hint, steps, lang, next }: { slips: number; won: boolean; hint: Text; steps: Text[]; lang: AppLanguage; next: () => void }) {
+export function Help({ slips, won, hint, steps, lang, next, lamp, level, text }: { slips: number; won: boolean; hint: Text; steps: Text[]; lang: AppLanguage; next: () => void; lamp?: LampId; level?: number; text?: Text }) {
   const t = translator(lang),
     go = useRef<HTMLButtonElement>(null);
+  useTopic(won ? null : { lamp, level, text: text ?? hint, hint, drop: null, how: [] }, [won, hint.es, text?.es]);
+  useEffect(() => {
+    if (slips && !won) kimu.nudge('stuck');
+  }, [slips]);
   useEffect(() => {
     if (won) go.current?.focus({ preventScroll: true });
   }, [won]);
@@ -41,6 +51,7 @@ export function Help({ slips, won, hint, steps, lang, next }: { slips: number; w
           </div>
         )}
       </div>
+      {!won && <KimuButton lang={lang} inline />}
       {won && (
         <button ref={go} className="saber-go" onClick={next} data-testid="vj-next">
           {t('Seguir', 'Jarraitu', 'Go on')} <ArrowRight size={22} />
@@ -69,7 +80,7 @@ function useTries(done: (slips: number) => void) {
   };
 }
 const icon = { apple: '🍎', fish: '🐟', letter: '✉️' };
-export function Load({ job, lang, done, next }: Base & { job: LoadJob }) {
+export function Load({ job, lang, done, next, lamp, level }: Base & { job: LoadJob }) {
   const t = translator(lang),
     [n, setN] = useState(0),
     w = useTries(done);
@@ -103,13 +114,13 @@ export function Load({ job, lang, done, next }: Base & { job: LoadJob }) {
           </button>
         </div>
       )}
-      <Help {...w} hint={job.hint} steps={job.steps} lang={lang} next={next} />
+      <Help {...w} hint={job.hint} steps={job.steps} text={job.text} lang={lang} next={next} lamp={lamp} level={level} />
     </>
   );
 }
 const face = (n: number, what: SumJob['what'], lang: AppLanguage) => (what === 'money' ? (n >= 100 ? euros(n)[lang] : n + ' c') : grams(n)[lang]);
 /** Coins in a hand or weights on the scales. */
-export function Sum({ job, lang, done, next }: Base & { job: SumJob }) {
+export function Sum({ job, lang, done, next, lamp, level }: Base & { job: SumJob }) {
   const t = translator(lang),
     [on, setOn] = useState<number[]>([]),
     w = useTries(done);
@@ -157,11 +168,11 @@ export function Sum({ job, lang, done, next }: Base & { job: SumJob }) {
           {job.what === 'money' ? t('Dar el cambio', 'Eman buelta', 'Give the change') : t('Comprobar', 'Egiaztatu', 'Check')}
         </button>
       )}
-      <Help {...w} hint={job.hint} steps={job.steps} lang={lang} next={next} />
+      <Help {...w} hint={job.hint} steps={job.steps} text={job.text} lang={lang} next={next} lamp={lamp} level={level} />
     </>
   );
 }
-export function Road({ job, lang, done, next }: Base & { job: RoadJob }) {
+export function Road({ job, lang, done, next, lamp, level }: Base & { job: RoadJob }) {
   const w = useTries(done),
     [bad, setBad] = useState<number[]>([]);
   return (
@@ -186,11 +197,11 @@ export function Road({ job, lang, done, next }: Base & { job: RoadJob }) {
           </button>
         ))}
       </div>
-      <Help {...w} hint={job.hint} steps={job.steps} lang={lang} next={next} />
+      <Help {...w} hint={job.hint} steps={job.steps} text={job.text} lang={lang} next={next} lamp={lamp} level={level} />
     </>
   );
 }
-export function Join({ job, lang, done, next }: Base & { job: JoinJob }) {
+export function Join({ job, lang, done, next, lamp, level }: Base & { job: JoinJob }) {
   const t = translator(lang),
     [on, setOn] = useState<string[]>([]),
     w = useTries(done);
@@ -229,7 +240,281 @@ export function Join({ job, lang, done, next }: Base & { job: JoinJob }) {
           </button>
         </>
       )}
-      <Help {...w} hint={job.hint} steps={job.steps} lang={lang} next={next} />
+      <Help {...w} hint={job.hint} steps={job.steps} text={job.text} lang={lang} next={next} lamp={lamp} level={level} />
+    </>
+  );
+}
+const cols = 'ABCDEF';
+/** The sea chart: each sighting goes where its two numbers say. */
+export function Chart({ job, lang, done, next, lamp, level }: Base & { job: ChartJob }) {
+  const t = translator(lang),
+    [at, setAt] = useState(0),
+    [bad, setBad] = useState<[number, number] | null>(null),
+    w = useTries(done);
+  const n = job.to - job.from + 1,
+    c = 40,
+    pad = 30,
+    X = (x: number) => pad + (x - job.from + (job.letters ? 0.5 : 0)) * c,
+    Y = (y: number) => pad + (job.to - y + (job.letters ? 0.5 : 0)) * c,
+    size = pad * 2 + (job.letters ? n : n - 1) * c,
+    p = job.points[Math.min(at, 2)],
+    all = Array.from({ length: n }, (_, i) => job.from + i),
+    m = (v: number) => String(v).replace('-', '−');
+  function put(x: number, y: number) {
+    if (w.won) return;
+    if (x === p.x && y === p.y) {
+      AudioManager.playPianoNote(520 + at * 130, 0.5, 0.3, 'crystal');
+      setBad(null);
+      setAt(at + 1);
+      if (at === 2) w.check(true);
+    } else {
+      setBad([x, y]);
+      w.check(false);
+    }
+  }
+  const h = (v: number, pos: string, neg: string) => (v < 0 ? `${-v} ${neg}` : `${v} ${pos}`),
+    way = job.letters
+      ? { es: `${p.name}: columna ${cols[p.x - 1]}, fila ${p.y}.`, eu: `${p.name}: ${cols[p.x - 1]} zutabea, ${p.y}. errenkada.`, en: `${p.name}: column ${cols[p.x - 1]}, row ${p.y}.` }
+      : { es: `${p.name}: ${h(p.x, 'a la derecha', 'a la izquierda')} y ${h(p.y, 'hacia arriba', 'hacia abajo')}.`, eu: `${p.name}: ${h(p.x, 'eskuinera', 'ezkerrera')} eta ${h(p.y, 'gora', 'behera')}.`, en: `${p.name}: ${h(p.x, 'right', 'left')} and ${h(p.y, 'up', 'down')}.` };
+  const text = { es: `Marca ${p.name} en la carta.`, eu: `Markatu ${p.name} itsas kartan.`, en: `Mark ${p.name} on the chart.` };
+  return (
+    <>
+      <p className="q-ask" data-testid="vj-text">{w.won ? t('¡Ya sabemos por dónde nada!', 'Badakigu nondik dabilen!', 'Now we know where it swims!') : text[lang]}</p>
+      <svg className="vj-chart" viewBox={`0 0 ${size} ${size}`} role="group" aria-label={t('Carta de navegación', 'Itsas karta', 'Sea chart')}>
+        <rect width={size} height={size} rx="16" fill="#cfeaf4" />
+        <path d={`M${size - 8} ${size * 0.55}Q${size * 0.8} ${size * 0.7} ${size * 0.86} ${size - 8}H${size - 20}q12 0 12 -12Z`} fill="#b9d58a" stroke="#f1dfae" strokeWidth="6" />
+        {(job.letters ? [...all, job.to + 1] : all).map((v) => (
+          <g key={v} stroke="#8fb9cc" strokeWidth="1.6">
+            <path d={`M${pad + (v - job.from) * c} ${pad}V${size - pad}`} />
+            <path d={`M${pad} ${pad + (v - job.from) * c}H${size - pad}`} />
+          </g>
+        ))}
+        {!job.letters && <path d={`M${X(0)} ${pad}V${size - pad}M${pad} ${Y(0)}H${size - pad}`} stroke="#17324b" strokeWidth="3.4" />}
+        {all.map((v) => (
+          <g key={'l' + v} fontFamily="Fredoka, sans-serif" fontWeight="700" fontSize="15" fill="#17324b" textAnchor="middle">
+            <text x={X(v)} y={job.from < 0 ? size - 9 : size - 9}>{job.letters ? cols[v - 1] : m(v)}</text>
+            <text x={14} y={Y(v) + 5}>{m(v)}</text>
+          </g>
+        ))}
+        {job.points.slice(0, at).map((q, i) => (
+          <g key={i} transform={`translate(${X(q.x)} ${Y(q.y)})`}>
+            <circle r="15" fill="#1f8f5c" stroke="#fff" strokeWidth="3" />
+            <path d="M-8 2Q-6 -6 2 -5Q8 -4 9 1L13 -3L12 4Q7 8 0 7Q-7 7 -8 2Z" fill="#fff" />
+          </g>
+        ))}
+        {bad && <path d={`M${X(bad[0]) - 8} ${Y(bad[1]) - 8}l16 16m0 -16l-16 16`} stroke="#d8342a" strokeWidth="5" strokeLinecap="round" />}
+        {!w.won &&
+          all.flatMap((x) =>
+            all.map((y) => (
+              <circle key={x + '.' + y} className="vj-dot" cx={X(x)} cy={Y(y)} r={c / 2 - 1} tabIndex={0} role="button" aria-label={job.letters ? cols[x - 1] + y : `(${m(x)}, ${m(y)})`} data-right={(x === p.x && y === p.y) || undefined} onClick={() => put(x, y)} onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), put(x, y))} />
+            )),
+          )}
+      </svg>
+      <Help {...w} hint={job.hint} steps={w.won ? job.points.map((q) => ({ es: q.name, eu: q.name, en: q.name })) : [way]} text={text} lang={lang} next={next} lamp={lamp} level={level} />
+    </>
+  );
+}
+/** What was picked up goes into its bin, one thing at a time. */
+export function Sort({ job, lang, done, next }: Base & { job: Trash[] }) {
+  const t = translator(lang),
+    [at, setAt] = useState(0),
+    [bad, setBad] = useState<Bin[]>([]),
+    [why, setWhy] = useState<Text | null>(null),
+    w = useTries(done);
+  const x = job[at],
+    text = { es: `¿Dónde va? ${x?.name.es ?? ''}`, eu: `Non doa? ${x?.name.eu ?? ''}`, en: `Where does it go? ${x?.name.en ?? ''}` };
+  function put(b: Bin) {
+    if (b !== x.bin) {
+      setBad([...bad, b]);
+      return w.check(false);
+    }
+    setWhy(x.why);
+    setBad([]);
+    if (at === job.length - 1) w.check(true);
+    else AudioManager.playPianoNote(440 + at * 70, 0.5, 0.28, 'crystal');
+    setAt(at + 1);
+  }
+  const last = { es: 'Amarillo para envases, azul para papel, verde para vidrio y marrón para restos de comida.', eu: 'Horia ontzientzat, urdina paperarentzat, berdea beirarentzat eta marroia janari-hondarrentzat.', en: 'Yellow for packaging, blue for paper, green for glass and brown for food scraps.' };
+  return (
+    <>
+      {x ? (
+        <>
+          <p className="q-ask" data-testid="vj-text">{t('¿En qué contenedor va?', 'Zein edukiontzitan doa?', 'Which bin does it go in?')}</p>
+          <div className="vj-thing" key={x.id}>
+            <i>{x.icon}</i>
+            <b>{x.name[lang]}</b>
+            <span className="q-dots">{job.map((k, i) => <i key={k.id} className={i < at ? 'done' : i === at ? 'now' : ''} />)}</span>
+          </div>
+        </>
+      ) : (
+        <p className="q-ask">{t('¡Todo en su sitio!', 'Dena bere lekuan!', 'Everything in its place!')}</p>
+      )}
+      {x && (
+        <div className="vj-bins">
+          {(Object.keys(bins) as Bin[]).map((b) => (
+            <button key={b} disabled={bad.includes(b)} style={{ '--c': bins[b].color } as React.CSSProperties} onClick={() => put(b)} data-right={b === x.bin || undefined}>
+              {bins[b].name[lang]}
+            </button>
+          ))}
+        </div>
+      )}
+      {why && !w.won && !bad.length && <p className="vj-why" role="status">{why[lang]}</p>}
+      <Help {...w} hint={last} steps={[last]} text={text} lang={lang} next={next} lamp="itsaso" />
+    </>
+  );
+}
+const tones = [146, 220, 330, 494];
+/** The voice of a whale: a long note that slides. */
+function sing(k: number, volume: number) {
+  if (!volume || typeof AudioContext === 'undefined') return;
+  try {
+    const a = (sing.ctx ??= new AudioContext()),
+      now = a.currentTime,
+      o = a.createOscillator(),
+      v = a.createOscillator(),
+      d = a.createGain(),
+      g = a.createGain(),
+      e = a.createDelay(),
+      f = a.createGain();
+    o.type = 'sine';
+    o.frequency.setValueAtTime(tones[k] * 0.86, now);
+    o.frequency.exponentialRampToValueAtTime(tones[k] * 1.12, now + 0.4);
+    o.frequency.exponentialRampToValueAtTime(tones[k] * 0.92, now + 0.95);
+    v.frequency.value = 5.5;
+    d.gain.value = tones[k] * 0.018;
+    v.connect(d);
+    d.connect(o.frequency);
+    g.gain.setValueAtTime(0, now);
+    g.gain.linearRampToValueAtTime(0.32 * volume, now + 0.12);
+    g.gain.exponentialRampToValueAtTime(0.001, now + 1.05);
+    e.delayTime.value = 0.24;
+    f.gain.value = 0.34;
+    o.connect(g);
+    g.connect(a.destination);
+    g.connect(e);
+    e.connect(f);
+    f.connect(a.destination);
+    [o, v].forEach((x) => (x.start(now), x.stop(now + 1.1)));
+  } catch {
+    // Without sound the lights still tell the song.
+  }
+}
+sing.ctx = undefined as AudioContext | undefined;
+/** The song of the calf, repeated from the deepest note to the highest. */
+export function Song({ job, lang, done, next, volume }: Base & { job: number[]; volume: number }) {
+  const t = translator(lang),
+    [lit, setLit] = useState(-1),
+    [busy, setBusy] = useState(true),
+    [got, setGot] = useState(0),
+    [round, setRound] = useState(1),
+    w = useTries(done),
+    timers = useRef<ReturnType<typeof setTimeout>[]>([]);
+  const later = (f: () => void, ms: number) => timers.current.push(setTimeout(f, ms));
+  // One note more in every round.
+  const now = job.slice(0, 1 + round);
+  function play(list = now) {
+    timers.current.forEach(clearTimeout);
+    timers.current = [];
+    setBusy(true);
+    setGot(0);
+    list.forEach((k, i) => {
+      later(() => (setLit(k), sing(k, volume)), 450 + i * 1000);
+      later(() => setLit(-1), 450 + i * 1000 + 700);
+    });
+    later(() => setBusy(false), 500 + list.length * 1000);
+  }
+  useEffect(() => {
+    play();
+    return () => timers.current.forEach(clearTimeout);
+  }, []);
+  function tap(k: number) {
+    if (busy || w.won) return;
+    sing(k, volume);
+    setLit(k);
+    later(() => setLit(-1), 380);
+    if (k !== now[got]) {
+      w.check(false);
+      setBusy(true);
+      return later(() => play(), 900);
+    }
+    if (got < now.length - 1) return setGot(got + 1);
+    if (now.length === job.length) return w.check(true);
+    setBusy(true);
+    setRound(round + 1);
+    later(() => play(job.slice(0, 2 + round)), 900);
+  }
+  const text = { es: 'Repite el canto de la cría.', eu: 'Errepikatu kumearen kantua.', en: 'Repeat the calf’s song.' },
+    hint = { es: 'Las ondas anchas son sonidos graves y las estrechas, agudos.', eu: 'Uhin zabalak soinu baxuak dira eta estuak, zorrotzak.', en: 'Wide waves are low sounds and narrow ones are high.' };
+  return (
+    <>
+      <p className="q-ask" data-testid="vj-text">{w.won ? t('¡Te contesta!', 'Erantzun dizu!', 'It answers you!') : busy ? t('Escucha…', 'Entzun…', 'Listen…') : text[lang]}</p>
+      <div className="vj-song" data-busy={busy || undefined}>
+        {[0, 1, 2, 3].map((k) => (
+          <button key={k} className={lit === k ? 'lit' : ''} disabled={busy || w.won} onClick={() => tap(k)} data-right={(!busy && k === now[got]) || undefined} aria-label={[t('Muy grave', 'Oso baxua', 'Very low'), t('Grave', 'Baxua', 'Low'), t('Agudo', 'Zorrotza', 'High'), t('Muy agudo', 'Oso zorrotza', 'Very high')][k]}>
+            <svg viewBox="0 0 120 40" aria-hidden="true">
+              <path d={'M0 20' + Array.from({ length: 41 }, (_, i) => `L${i * 3} ${(20 - Math.sin((i / 40) * Math.PI * 2 * (k + 1) * 1.25) * 14).toFixed(1)}`).join('')} fill="none" stroke="currentColor" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </button>
+        ))}
+      </div>
+      {!w.won && (
+        <button className="q-soft" disabled={busy} onClick={() => play()} data-testid="vj-again">
+          <PlayIcon size={16} style={{ display: 'inline', verticalAlign: -2 }} /> {t('Oírlo otra vez', 'Berriro entzun', 'Hear it again')}
+        </button>
+      )}
+      <Help {...w} hint={hint} steps={[hint]} text={text} lang={lang} next={next} lamp="itsaso" />
+    </>
+  );
+}
+/** The bucket fills up to a mark: a fraction that can be seen. */
+export function Fill({ job, lang, done, next, lamp, level }: Base & { job: FillJob }) {
+  const t = translator(lang),
+    [n, setN] = useState(0),
+    w = useTries(done);
+  const put = (k: number) => {
+    setN((v) => Math.max(0, Math.min(job.parts, v + k)));
+    AudioManager.playPianoNote(300 + (n + k) * 40, 0.3, 0.16, 'crystal');
+  };
+  return (
+    <>
+      <p className="q-ask" data-testid="vj-text">{job.text[lang]}</p>
+      <div className="vj-tank">
+        <svg viewBox="0 0 220 190" aria-hidden="true">
+          <defs>
+            <clipPath id="vj-pail">
+              <path d="M34 14H186L166 178H54Z" />
+            </clipPath>
+          </defs>
+          <path d="M34 14H186L166 178H54Z" fill="#fff" />
+          <g clipPath="url(#vj-pail)">
+            <g style={{ transform: `translateY(${164 - (n / job.parts) * 164}px)`, transition: 'transform .35s' }}>
+              <path d="M0 14q27 -9 55 0t55 0t55 0t55 0V230H0Z" fill="#3aa6d8" />
+              <path d="M0 14q27 -9 55 0t55 0t55 0t55 0" fill="none" stroke="#b9e8fa" strokeWidth="5" />
+            </g>
+            {Array.from({ length: job.parts - 1 }, (_, i) => (
+              <path key={i} d={`M20 ${178 - ((i + 1) * 164) / job.parts}h${(i + 1) % (job.parts / 2) === 0 ? 74 : 46}`} stroke="#17324b" strokeWidth="3" opacity=".75" />
+            ))}
+          </g>
+          <path d="M34 14H186L166 178H54Z" fill="none" stroke="#e4691f" strokeWidth="8" strokeLinejoin="round" />
+        </svg>
+        <div className="vj-count tall">
+          <button onClick={() => put(1)} disabled={w.won || n >= job.parts} aria-label={t('Más agua', 'Ur gehiago', 'More water')} data-testid="vj-plus">
+            <Plus size={28} />
+          </button>
+          <output data-testid="vj-count">
+            {n}/{job.parts}
+          </output>
+          <button onClick={() => put(-1)} disabled={w.won || !n} aria-label={t('Menos agua', 'Ur gutxiago', 'Less water')}>
+            <Minus size={28} />
+          </button>
+        </div>
+      </div>
+      {!w.won && (
+        <button className="saber-go" disabled={!n} onClick={() => w.check(n === job.right)} data-testid="vj-check">
+          <Droplets size={22} /> {t('Cargar el agua', 'Ura kargatu', 'Take the water')}
+        </button>
+      )}
+      <Help {...w} hint={job.hint} steps={job.steps} text={job.text} lang={lang} next={next} lamp={lamp} level={level} />
     </>
   );
 }

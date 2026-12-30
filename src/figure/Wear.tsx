@@ -102,9 +102,9 @@ function make() {
     basket: lathe([[0, -0.2], [0.14, -0.2], [0.17, -0.1], [0.2, 0.06], [0.215, 0.1], [0.19, 0.1], [0.17, 0.02]], 28),
   };
 }
-const wearable: AvatarHatId[] = ['beanie', 'pilot', 'straw', 'helmet', 'miner', 'cat', 'bunny', 'pirate', 'wizard', 'chef', 'space', 'dragon', 'party'];
+const wearable: AvatarHatId[] = ['beanie', 'pilot', 'straw', 'helmet', 'miner', 'cat', 'bunny', 'pirate', 'wizard', 'chef', 'space', 'dragon', 'party', 'captain', 'rescue', 'sprout'];
 /** Hats that leave the hair as it is. */
-export const airy = (h: string) => h === 'cat' || h === 'bunny' || h === 'space' || h === 'party';
+export const airy = (h: string) => h === 'cat' || h === 'bunny' || h === 'space' || h === 'party' || h === 'sprout';
 
 export function Headwear({ id, tint }: { id: AvatarHatId; tint: string }) {
   if (!wearable.includes(id)) return null;
@@ -152,6 +152,50 @@ export function Headwear({ id, tint }: { id: AvatarHatId; tint: string }) {
             </group>
           ))}
           <M g={k.ring} m={paint('#3a2a1e', 0.8)} p={[0, 0.105, -0.005]} r={[Math.PI / 2 - 0.12, 0, 0]} s={[0.262, 0.27, 0.42]} />
+        </group>
+      );
+    case 'captain':
+      return (
+        <group position={[0, 0.115, -0.01]} rotation-x={-0.12}>
+          <M g={k.rod} m={paint('#17324b', 0.7)} p={[0, 0.03, 0]} s={[0.262, 0.09, 0.27]} />
+          <M g={k.ball} m={paint('#fffdf6', 0.75)} p={[0, 0.115, -0.012]} s={[0.315, 0.072, 0.32]} />
+          <M g={k.ring} m={paint('#17324b', 0.6)} p={[0, 0.096, -0.008]} r={[Math.PI / 2, 0, 0]} s={[0.3, 0.306, 0.1]} />
+          <M g={k.ring} m={paint('#e7b93c', 0.3, 0.8)} p={[0, 0.022, 0.002]} r={[Math.PI / 2, 0, 0]} s={[0.262, 0.272, 0.13]} />
+          {/* A shiny peak and a golden anchor */}
+          <M g={k.ball} m={paint('#10202f', 0.18, 0.2)} p={[0, -0.012, 0.225]} r={[0.34, 0, 0]} s={[0.2, 0.016, 0.135]} />
+          <group position={[0, 0.062, 0.276]} rotation-x={-0.1}>
+            <M g={k.rod} m={paint('#e7b93c', 0.3, 0.8)} s={[0.007, 0.07, 0.007]} />
+            <M g={k.thin} m={paint('#e7b93c', 0.3, 0.8)} p={[0, 0.042, 0]} s={0.013} />
+            <M g={k.rod} m={paint('#e7b93c', 0.3, 0.8)} p={[0, 0.018, 0]} r={[0, 0, Math.PI / 2]} s={[0.006, 0.05, 0.006]} />
+            {[-1, 1].map((s) => (
+              <M key={s} g={k.rod} m={paint('#e7b93c', 0.3, 0.8)} p={[s * 0.018, -0.022, 0]} r={[0, 0, s * -0.95]} s={[0.007, 0.045, 0.007]} />
+            ))}
+          </group>
+        </group>
+      );
+    case 'rescue':
+      return (
+        <group position={[0, 0.082, 0]} rotation-x={-0.08}>
+          <M g={k.dome} m={paint('#f4f6f8', 0.24)} s={[0.278, 0.262, 0.29]} />
+          <M g={k.ring} m={paint('#e4372b', 0.35)} p={[0, 0.02, 0]} r={[Math.PI / 2, 0, 0]} s={[0.272, 0.284, 0.3]} />
+          {/* Ear pads, and the visor pushed up */}
+          {[-1, 1].map((s) => (
+            <M key={s} g={k.ball} m={paint('#26303c', 0.5)} p={[s * 0.268, -0.055, 0.01]} s={[0.036, 0.09, 0.075]} />
+          ))}
+          <M g={k.ball} m={paint('#ff9d1f', 0.12, 0.3)} p={[0, 0.098, 0.13]} r={[-0.35, 0, 0]} s={[0.222, 0.062, 0.172]} />
+          <M g={k.box} m={paint('#e4372b', 0.4)} p={[0, 0.208, 0.168]} r={[-0.75, 0, 0]} s={[0.026, 0.088, 0.02]} />
+          <M g={k.box} m={paint('#e4372b', 0.4)} p={[0, 0.208, 0.168]} r={[-0.75, 0, 0]} s={[0.088, 0.026, 0.02]} />
+        </group>
+      );
+    case 'sprout':
+      return (
+        <group position={[0, 0.262, 0.01]}>
+          <M g={k.rod} m={paint('#5fae3c', 0.7)} p={[0, 0.05, 0]} s={[0.013, 0.12, 0.013]} />
+          <M g={k.ring} m={paint('#e0ba63', 0.25, 0.8)} p={[0, 0.0, 0]} r={[Math.PI / 2, 0, 0]} s={[0.062, 0.062, 0.12]} />
+          {[-1, 1].map((s) => (
+            <M key={s} g={k.ball} m={paint('#4cd386', 0.45)} p={[s * 0.078, 0.142, 0]} r={[0.2, 0, s * -0.85]} s={[0.036, 0.098, 0.018]} />
+          ))}
+          <M g={k.ball} m={paint('#b8ffd6', 0.3, 0, 0.8)} p={[0, 0.122, 0]} s={0.024} />
         </group>
       );
     case 'miner':
