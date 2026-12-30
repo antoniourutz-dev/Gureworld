@@ -140,6 +140,7 @@ export const portStops=[
  {id:'radio',name:'Radio Pip',p:[7,0,2.4]}
 ] as const;
 const STATIC_INTERACTABLES: InteractableTarget[] = [
+  ...square.benches.map(([x, z, yaw], i): InteractableTarget => ({ id: 'seat_' + i, scene: 'exterior', type: 'seat', label: 'Sentarse un rato', sublabel: 'Kimu cuenta algo curioso', position: [x + Math.sin(yaw) * 1.05, 0, z + Math.cos(yaw) * 1.05], radius: 1.5, payload: String(i) })),
   ...toys.map((id): InteractableTarget => {
     const [x, z] = inPark(...toySpots[id].you);
     return { id: 'toy_' + id, scene: 'exterior', type: 'toy', label: toyNames[id].es, sublabel: toyHints[id].es, position: [x, 0, z], radius: 1.9, payload: id };
@@ -1098,6 +1099,7 @@ export function localizeInteractable(
       label: isleNames[target.payload as SkyId | 'habia'][lang],
       sublabel: target.type === 'nest' ? translator(lang)('El nido del dragón', 'Herensugearen habia', 'The dragon’s nest') : translator(lang)('Máquinas para entenderlo todo', 'Dena ulertzeko makinak', 'Machines to understand it all'),
     };
+  if (target.type === 'seat') return { ...target, label: { es: 'Sentarse un rato', eu: 'Eseri pixka batean', en: 'Sit for a while' }[lang], sublabel: { es: 'Kimu cuenta algo curioso', eu: 'Kimuk gauza bitxi bat kontatuko dizu', en: 'Kimu tells you something curious' }[lang] };
   if (target.type === 'toy') return { ...target, label: toyNames[target.payload as ToyId][lang], sublabel: toyHints[target.payload as ToyId][lang] };
   if (target.type === 'flight') return { ...target, label: translator(lang)('Volar a Haizealde', 'Haizealdera hegan', 'Fly to Haizealde'), sublabel: translator(lang)('Avión, pueblos, coche y recados', 'Hegazkina, herriak, autoa eta mandatuak', 'A plane, villages, a car and errands') };
   if (target.type === 'lamps') return { ...target, label: translator(lang)('Tus luces', 'Zure argiak', 'Your lights'), sublabel: translator(lang)('Lo que has aprendido', 'Ikasi duzuna', 'What you have learnt') };

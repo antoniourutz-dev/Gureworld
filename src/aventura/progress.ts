@@ -1,3 +1,4 @@
+import { phraseKeys } from '../gestures/gestures';
 import { jauziWorlds } from '../grand/logic/jauzi';
 import { tx, type Text } from '../grand/logic/util';
 import type { SavedGameState } from '../types/world';
@@ -35,6 +36,8 @@ export interface Aventura {
   choices: Record<string, string>;
   lamps: Partial<Record<LampId, Lamp>>;
   skill: Partial<Record<Subject, Skill>>;
+  /** Phrases already used with a gesture, as "wave.eu". */
+  said: string[];
 }
 type P = SavedGameState['pedagogical'];
 export const lampIds: LampId[] = [...ideas, ...travels, ...seas, ...toys, ...jauziWorlds];
@@ -62,6 +65,7 @@ export function restoreAventura(raw?: Partial<Aventura>): Aventura {
     choices: Object.fromEntries(Object.entries(raw?.choices ?? {}).filter(([k, v]) => k.length < 24 && typeof v === 'string' && v.length < 40)),
     lamps,
     skill,
+    said: phraseKeys.filter((k) => Array.isArray(raw?.said) && raw.said.includes(k)),
   };
 }
 export const baseLevel = (g: Grade | null) => (g === null || g <= 4 ? 0 : g <= 6 ? 1 : 2);

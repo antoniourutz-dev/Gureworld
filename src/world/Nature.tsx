@@ -245,6 +245,9 @@ export function crowns(wild: { x: number; y: number; z: number; s: number }[]): 
     ...trees.map(([x, z, s, golden]) => ({ x, y: 5 * s, z, r: 2.75 * s, h: 2.35 * s, leaves: 110, tones: golden ? autumn : summer })),
     // Leafy beds at the foot of each tree and around the fountain
     ...trees.flatMap(([x, z]) => Array.from({ length: 6 }, (_, j) => ({ x: x + Math.sin(j * 1.047) * 1.02, y: 0.36, z: z + Math.cos(j * 1.047) * 1.02, r: 0.62, h: 0.42, leaves: 11, tones: forest[j % 3] }))),
+    ...Array.from({ length: 44 }, (_, i) => (i / 44) * Math.PI * 2)
+      .filter((a) => Math.min(Math.abs(Math.cos(a)), Math.abs(Math.sin(a))) >= 0.5)
+      .map((a, i) => ({ x: Math.sin(a) * 3.58, y: 0.32, z: Math.cos(a) * 3.58, r: 0.46, h: 0.34, leaves: 12, tones: forest[i % 3] })),
     { x: oak.x, y: 11.4, z: oak.z, r: 7.4, h: 4.7, leaves: 620, tones: summer },
     ...wild.map((t, i) => ({ x: t.x, y: t.y + 4.1 * t.s, z: t.z, r: 2.35 * t.s, h: 2.3 * t.s, leaves: 58, tones: forest[i % 3] })),
   ];

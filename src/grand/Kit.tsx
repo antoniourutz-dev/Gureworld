@@ -61,12 +61,12 @@ function textTexture(text: string, bg: string, fg: string) {
   return { map, ratio: canvas.width / canvas.height };
 }
 /** A name that always faces the camera. */
-export function Label({ text, bg = '#17324b', fg = '#ffffff', size = 0.62, ...rest }: { text: string; bg?: string; fg?: string; size?: number } & Omit<ThreeElements['sprite'], 'scale'>) {
+export function Label({ text, bg = '#17324b', fg = '#ffffff', size = 0.62, top = false, ...rest }: { text: string; bg?: string; fg?: string; size?: number; /** Drawn over everything, for words being said. */ top?: boolean } & Omit<ThreeElements['sprite'], 'scale'>) {
   const { map, ratio } = useMemo(() => textTexture(text, bg, fg), [text, bg, fg]);
   useEffect(() => () => map.dispose(), [map]);
   return (
-    <sprite {...rest} scale={[size * ratio, size, 1]} renderOrder={8}>
-      <spriteMaterial map={map} transparent depthWrite={false} toneMapped={false} />
+    <sprite {...rest} scale={[size * ratio, size, 1]} renderOrder={top ? 40 : 8}>
+      <spriteMaterial map={map} transparent depthWrite={false} depthTest={!top} toneMapped={false} />
     </sprite>
   );
 }

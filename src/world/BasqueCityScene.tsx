@@ -1,3 +1,4 @@
+import { SquareBench } from './SquareBench';
 import { Park } from '../parkea/Park';
 import { stepIndex } from '../aventura/chapter1';
 import { story as storyNow, useStory } from '../aventura/store';
@@ -965,31 +966,7 @@ export const BasqueCityScene: React.FC<BasqueCitySceneProps> = ({
         {/* 4 Terraced Flower Gardens & Timber Benches around Kimu Plaza */}
         {square.benches.map(([bx, bz, rot], idx) => (
           <group key={idx} position={[bx, 0, bz]} rotation={[0, rot, 0]}>
-            {/* Bench seat & backrest */}
-            <mesh position={[0, 0.5, 0]} material={mats.timber} castShadow>
-              <boxGeometry args={[2.2, 0.12, 0.65]} />
-            </mesh>
-            <mesh position={[0, 0.88, -0.26]} rotation={[-0.14, 0, 0]} material={mats.timber} castShadow>
-              <boxGeometry args={[2.2, 0.45, 0.1]} />
-            </mesh>
-            <mesh position={[-0.85, 0.26, 0]} material={mats.limestone} castShadow>
-              <boxGeometry args={[0.22, 0.52, 0.55]} />
-            </mesh>
-            <mesh position={[0.85, 0.26, 0]} material={mats.limestone} castShadow>
-              <boxGeometry args={[0.22, 0.52, 0.55]} />
-            </mesh>
-            {/* Flanking limestone planter with greenery */}
-            <mesh position={[0, 0.34, -1.2]} material={mats.limestone} castShadow>
-              <boxGeometry args={[2.4, 0.68, 0.95]} />
-            </mesh>
-            <mesh position={[-0.55, 0.88, -1.2]}>
-              <sphereGeometry args={[0.45, 16, 12]} />
-              <meshStandardMaterial color="#3d8a52" roughness={0.82} />
-            </mesh>
-            <mesh position={[0.55, 0.84, -1.2]}>
-              <sphereGeometry args={[0.4, 16, 12]} />
-              <meshStandardMaterial color="#4e9e56" roughness={0.82} />
-            </mesh>
+            <SquareBench />
           </group>
         ))}
 

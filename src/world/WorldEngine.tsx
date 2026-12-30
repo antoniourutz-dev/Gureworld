@@ -119,6 +119,7 @@ interface WorldEngineProps {
   onRespawnKey: () => void;
   onHoverToggleKey: () => void;
   onEmoteKey: () => void;
+  onGesturesKey: () => void;
   onCollectStar: (starId: string) => void;
   onCollectRelic: (relicId: string) => void;
   onFindGaltzagorri: (galtzagorriId: string) => void;
@@ -572,6 +573,7 @@ export const WorldEngine: React.FC<WorldEngineProps> = ({
   onRespawnKey,
   onHoverToggleKey,
   onEmoteKey,
+  onGesturesKey,
   onCollectStar,
   onCollectRelic,
   onFindGaltzagorri,
@@ -602,6 +604,8 @@ export const WorldEngine: React.FC<WorldEngineProps> = ({
   hoverCbRef.current = onHoverToggleKey;
   const emoteCbRef = useRef(onEmoteKey);
   emoteCbRef.current = onEmoteKey;
+  const gesturesCbRef = useRef(onGesturesKey);
+  gesturesCbRef.current = onGesturesKey;
 
   useEffect(() => {
     const clearHeldInput = () => {
@@ -705,6 +709,11 @@ export const WorldEngine: React.FC<WorldEngineProps> = ({
         if (!e.repeat) {
           blurFocusedButton();
           hoverCbRef.current();
+        }
+      } else if (code === 'KeyG' || key === 'g') {
+        if (!e.repeat) {
+          blurFocusedButton();
+          gesturesCbRef.current();
         }
       } else if (code === 'KeyF' || key === 'f') {
         if (!e.repeat) {

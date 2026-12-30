@@ -1,4 +1,6 @@
-import React, { useEffect, useMemo, useRef } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { gestureOf } from '../gestures/gestures';
+import { Label } from '../grand/Kit';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { AvatarCustomization, SceneId } from '../types/world';
@@ -35,6 +37,8 @@ function getFootstepSurface(scene: SceneId, x: number, z: number): FootstepSurfa
   return 'stone';
 }
 
+/** Little things a body does while it waits. */
+const fidgets: Act[] = ['look', 'stretch', 'hips', 'think'];
 /** A pose given in metres, for a body of any height. */
 const fit = (p: Partial<Motion>, tall: number): Partial<Motion> => {
   const s = (q?: Spot): Spot | undefined => q && [q[0] / tall, q[1] / tall, q[2] / tall];
@@ -79,6 +83,8 @@ export const CharacterController: React.FC<CharacterControllerProps> = ({
   const rig = useHeroRig();
   const liftRef = useRef<THREE.Group>(null);
   const idleFor = useRef(0);
+  /** What the hero is saying. */
+  const [words, setWords] = useState('');
   const leanRef = useRef({ x: 0, z: 0 });
   const shadowRef = useRef<THREE.Mesh>(null);
   const dustRef = useRef<THREE.Group>(null);
@@ -122,6 +128,15 @@ export const CharacterController: React.FC<CharacterControllerProps> = ({
     if (bounceCooldown.current > 0) {
       bounceCooldown.current = Math.max(0, bounceCooldown.current - dt);
     }
+    if (rt.gesture) {
+      rt.gesture.age += dt;
+      rt.gesture.left -= dt;
+      if (rt.gesture.left < -4) rt.gesture = null;
+      // Walking away ends a dance.
+      else if (rt.gesture.age > 0.5 && rt.isMoving) rt.gesture.left = Math.min(0, rt.gesture.left);
+    }
+    const word = rt.gesture && rt.gesture.age < 2.6 ? gestureOf(rt.gesture.id).say[rt.gesture.tongue] : '';
+    if (word !== words) setWords(word);
     if (rt.emoteTimer > 0) {
       rt.emoteTimer = Math.max(0, rt.emoteTimer - dt);
     }
@@ -136,6 +151,7 @@ export const CharacterController: React.FC<CharacterControllerProps> = ({
 
     if (rt.teleportQueue) {
       const tp = rt.teleportQueue;
+      if (rt.perch?.free) rt.perch = null;
       rt.playerPos.set(tp.x, tp.y, tp.z);
       rt.playerVel.set(0, 0, 0);
       if (typeof tp.yaw === 'number') {
@@ -415,6 +431,11 @@ export const CharacterController: React.FC<CharacterControllerProps> = ({
       rt.isGrounded = true;
     }
 
+    if (rt.perch?.free && (inputMag > 0.2 || rt.playerVel.y > 1 || rt.auto || rt.hoverboardActive)) {
+      const [x, z] = rt.perch.free;
+      rt.playerPos.set(x, rt.playerPos.y, z);
+      rt.perch = null;
+    }
     const perch = rt.perch;
     if (perch) {
       rt.playerPos.set(perch.x, perch.y, perch.z);
@@ -463,7 +484,7 @@ export const CharacterController: React.FC<CharacterControllerProps> = ({
     lastSpeed.current = speed;
     const calmFor = rt.isMoving || !rt.isGrounded || rt.controlsLocked ? (idleFor.current = 0) : (idleFor.current += dt);
     const act: Act =
-      rt.interactAnimTimer > 0 ? 'reach' : rt.emoteTimer > 0 || rt.pose ? (rt.kimuCelebrateTimer > 0.05 ? 'cheer' : 'wave') : rt.carrying ? 'carry' : calmFor > 7 && calmFor % 14 < 2.6 ? (Math.floor(calmFor / 14) % 2 ? 'think' : 'stretch') : 'none';
+      rt.interactAnimTimer > 0 ? 'reach' : rt.gesture && rt.gesture.left > 0 && !seated ? gestureOf(rt.gesture.id).act : rt.emoteTimer > 0 || rt.pose ? (rt.kimuCelebrateTimer > 0.05 ? 'cheer' : 'wave') : rt.carrying ? 'carry' : !perch && calmFor > 7 && calmFor % 11 < 2.8 ? fidgets[Math.floor(calmFor / 11) % fidgets.length] : 'none';
     // Eyes and head go to whoever is close, or wander when nothing happens.
     let lookY = turnBank.current * 0.35,
       lookX = 0;
@@ -646,6 +667,7 @@ export const CharacterController: React.FC<CharacterControllerProps> = ({
         <group ref={liftRef}>
           <HeroBody avatar={avatar} mats={mats} rig={rig} />
         </group>
+        {words && <Label top text={words} position-y={2.55} size={0.42} bg="#ffe58a" fg="#17324b" />}
       </group>
     </group>
 

@@ -1,6 +1,12 @@
 import { hand } from './grand/store';
 import { stepIndex, steps } from './aventura/chapter1';
 import { dim, gather, today } from './aventura/progress';
+import { GestureDock } from './gestures/GestureDock';
+import { gestureOf, phraseKey, speak, tongues, voices } from './gestures/gestures';
+import { talk } from './gestures/store';
+import { facts } from './grand/logic/facts';
+import { say } from './grand/store';
+import { square } from './world/villagePlan';
 import { toys, type ToyId } from './parkea/plan';
 import { StoryHud } from './aventura/StoryHud';
 import { tellStory, useStory } from './aventura/store';
@@ -197,6 +203,17 @@ const StoryPlay=lazy(()=>import('./aventura/StoryPlay').then(m=>({default:m.Stor
 const LampPlay=lazy(()=>import('./aventura/StoryPlay').then(m=>({default:m.LampPlay})));
 const ParkPlay=lazy(()=>import('./parkea/ParkPlay').then(m=>({default:m.ParkPlay})));
 const PostPlay=lazy(()=>import('./grand/PostPlay').then(m=>({default:m.PostPlay})));
+/** A few bars for each dance: frequency and when. */
+const tune = (id: string): [number, number][] =>
+  id === 'dance'
+    ? [0, 4, 7, 4, 5, 9, 12, 9, 7, 11, 14, 11, 12, 7, 4, 0].map((n, i) => [392 * 2 ** (n / 12), i * 0.36 - (i % 2) * 0.06])
+    : ([[0, 0], [0, 0.5], [3, 0.75], [5, 1.25], [7, 1.75], [7, 2.5], [5, 2.75], [3, 3.25], [2, 3.75], [0, 4.25], [0, 5]] as const).map(([n, at]) => [294 * 2 ** (n / 12), at]);
+/** Something worth knowing, a different one each time. */
+let told = Math.floor(Math.random() * 97);
+const curious = () => {
+  const all = Object.values(facts).flat(2);
+  return all[(told += 7) % all.length];
+};
 export default function App({ gameState, setGameState, onMap,onPickHero,initialRun,initialWorld }: {
   onPickHero: () => void;
   initialWorld: WorldId | 'english' | 'french' | null;
@@ -1122,8 +1139,30 @@ export default function App({ gameState, setGameState, onMap,onPickHero,initialR
     [transitionToScene]
   );
 
+  /** A gesture is also a phrase, each time in another language. */
+  const handleGesture = useCallback((id: string) => {
+    const rt = runtimeRef.current,
+      g = gestureOf(id),
+      s = talk.get(),
+      said = gameStateRef.current.pedagogical.aventura.said,
+      n = (s.line?.n ?? turns.current) + 1;
+    turns.current = n;
+    const tongue = s.tongue ?? tongues.find((x) => !said.includes(phraseKey(id, x)) && x !== s.line?.tongue) ?? tongues[n % tongues.length];
+    const out = speak(gameStateRef.current.pedagogical, id, tongue);
+    if (out.fresh) setGameState((q) => ({ ...q, pedagogical: speak(q.pedagogical, id, tongue).next }));
+    talk.set({ last: id, open: false, line: { id, tongue, back: false, fresh: out.fresh, set: out.set, n } });
+    rt.gesture = { id, tongue, left: g.secs, age: 0, n };
+    rt.emoteTimer = 1.4;
+    if (id !== 'shrug') rt.kimuCelebrateTimer = Math.max(1.4, Math.min(1.5, g.secs));
+    setOnboardingUsedSkill(true);
+    AudioManager.playUiClick();
+    if (!say(g.say[tongue], voices[tongue]) || id === 'wave') AudioManager.playEmoteCheer();
+    if (id === 'dance' || id === 'aurresku') tune(id).forEach(([f, at]) => AudioManager.playPianoNote(f, 0.42, 0.24, id === 'dance' ? 'crystal' : 'txalaparta', at));
+  }, []);
+  const turns = useRef(0);
   const handleEmote = useCallback(() => {
     const rt = runtimeRef.current;
+    if (!rt.hoverboardActive && !stage.on) return handleGesture(talk.get().last);
     if (rt.hoverboardActive && rt.scene === 'exterior' && rt.vehicle !== 'patinete') {
       // The bell, the pony's hooves or the horn
       const tune = { bici: [1568, 1568], pottoka: [196, 220, 196], kotxe: [392, 494], hegazkina: [330, 415, 494], herensuge: [98, 131, 147] }[rt.vehicle];
@@ -1650,6 +1689,16 @@ export default function App({ gameState, setGameState, onMap,onPickHero,initialR
         case 'talk':
           setStand({ id: 'talk', i: spots.indexOf(target.payload as SpotId) });
           break;
+        case 'seat': {
+          const [x, z, yaw] = square.benches[Number(target.payload)];
+          const rt = runtimeRef.current;
+          rt.hoverboardActive = false;
+          rt.playerVel.set(0, 0, 0);
+          rt.perch = { x: x + 0.45 * Math.cos(yaw), y: 0.1, z: z + Math.sin(yaw) * -0.45, yaw, free: [x + Math.sin(yaw) * 1.15, z + Math.cos(yaw) * 1.15], pose: { sit: 0.42, hands: { L: [-0.13, 0.62, 0.24], R: [0.13, 0.62, 0.24] }, across: 0 } };
+          const f = curious();
+          showToast(f.ask[language], f.why[language], 9000);
+          break;
+        }
         case 'toy':
           setStand({ id: 'park', i: toys.indexOf(target.payload as ToyId) });
           break;
@@ -2787,6 +2836,10 @@ export default function App({ gameState, setGameState, onMap,onPickHero,initialR
   );
 
   /** Works out what is earned from the state as it is, and applies it to the state as it will be. */
+  const toggleGestures = () => {
+    AudioManager.playUiClick();
+    talk.set({ open: !talk.get().open });
+  };
   const commitLearning = <T extends { next: SavedGameState['pedagogical'] }>(f: (p: SavedGameState['pedagogical']) => T): T => {
     const out = f(gameStateRef.current.pedagogical);
     setGameState((g) => ({ ...g, pedagogical: f(g.pedagogical).next }));
@@ -2889,6 +2942,7 @@ export default function App({ gameState, setGameState, onMap,onPickHero,initialR
         onRespawnKey={grand?()=>{if(stage.on)runtimeRef.current.teleportQueue={x:stage.spawn[0],y:stageY,z:stage.spawn[1],yaw:Math.PI}}:run?()=>setRun({...run}):handleRespawn}
         onHoverToggleKey={stand||grand&&grand!=='post'?()=>{}:handleToggleHoverboard}
         onEmoteKey={handleEmote}
+        onGesturesKey={grand||stand||overlayOpen?()=>{}:toggleGestures}
         onCollectStar={handleCollectStar60Hz}
         onCollectRelic={handleCollectRelic60Hz}
         onFindGaltzagorri={handleFindGaltzagorri60Hz}
@@ -3024,6 +3078,7 @@ export default function App({ gameState, setGameState, onMap,onPickHero,initialR
         onKimu={openKimuDialogue}
         onToggleHoverboard={handleToggleHoverboard}
         onEmote={handleEmote}
+        onGestures={toggleGestures}
         onPickVehicle={handlePickVehicle}
         onCancelArenaRace={() => {
           runtimeRef.current.arenaRaceActive = false;
@@ -3054,6 +3109,7 @@ export default function App({ gameState, setGameState, onMap,onPickHero,initialR
         onboardingProgress={onboardingProgress}
         onSkipOnboarding={handleSkipOnboarding}
       />}
+      <GestureDock lang={language} said={gameState.pedagogical.aventura.said} make={handleGesture} hidden={overlayOpen || isTransitioning || !!stand || !!grand || !!run || !!dialogue || hud.arenaRaceActive || !!celebration} />
     </main>
   );
 }

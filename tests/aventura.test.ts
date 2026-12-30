@@ -106,7 +106,7 @@ test('the chapter moves forward one step at a time and pays once', () => {
 });
 test('a damaged save does not break the adventure', () => {
   const a = restoreAventura({ mode: 'x', grade: 12, step: -4, lamps: { ku: { box: 90, due: 4 }, nope: { box: 1, due: 1 } }, skill: { ku: { level: 8, run: 99 } }, choices: { a: 4 } } as never);
-  assert.deepEqual(a, { mode: null, grade: null, chapter: 0, step: 0, choices: {}, lamps: { ku: { box: 0, due: 4 } }, skill: { ku: { level: 0, run: 3 } } });
+  assert.deepEqual(a, { mode: null, grade: null, chapter: 0, step: 0, choices: {}, lamps: { ku: { box: 0, due: 4 } }, skill: { ku: { level: 0, run: 3 } }, said: [] });
 });
 test('the guide walks along the trails without hitting anything', () => {
   const goals = [...steps.flatMap((s) => (s.at ? [s.at] : [])), ...placeIds.map((id) => [places[id].door[0], places[id].door[2]] as [number, number])];
