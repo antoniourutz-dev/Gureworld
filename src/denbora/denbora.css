@@ -55,11 +55,11 @@
 .past-pick legend, .past-holes legend { padding: 0 0 6px; font: 800 15px/1.2 Nunito, sans-serif; }
 .past-pick button { flex: 1 1 auto; min-height: 48px; padding: 6px 14px; border-radius: 16px; background: #e4f1f8; font: 600 17px/1.1 Fredoka, Nunito, sans-serif; color: #17324b; }
 .past-pick [aria-pressed='true'] { background: #17324b; color: #fff; }
-.past-holes { display: grid; grid-template-columns: repeat(var(--w), 1fr); gap: 7px; padding: 0; }
+.past-holes { display: grid; grid-template-columns: repeat(var(--w), minmax(0, 1fr)); gap: 7px; padding: 0; }
 .past-holes legend { grid-column: 1 / -1; }
-.past-holes button { aspect-ratio: 1.35; border-radius: 12px; background: #e8d6ab; display: grid; place-items: center; }
-.past-holes button::before { content: ''; width: 46%; aspect-ratio: 1; border-radius: 50%; box-shadow: inset 0 0 0 2.5px #b89a62; }
-.past-holes [aria-checked='true']::before { background: #17222c; box-shadow: inset 0 3px 5px #000a; width: 60%; }
+.past-holes button { height: 48px; min-width: 0; border-radius: 12px; background: #e8d6ab; display: grid; place-items: center; }
+.past-holes button::before { content: ''; width: 23px; height: 23px; border-radius: 50%; box-shadow: inset 0 0 0 2.5px #b89a62; }
+.past-holes [aria-checked='true']::before { background: #17222c; box-shadow: inset 0 3px 5px #000a; width: 31px; height: 31px; }
 .past-holes button:disabled { opacity: .72; }
 .past-trace { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
 .past-trace > i { grid-column: 1 / -1; height: 12px; border-radius: 6px; background: #dfe6ea; overflow: hidden; }
@@ -93,14 +93,16 @@
   .past-talk .av-face, .past-talk .av-face svg, .time-who .av-face, .time-who .av-face svg { width: 50px; height: 50px; }
   .past-bar { gap: 9px; font-size: 13.5px; }
   .past-what { font-size: 16.5px; }
-  .past-holes button { aspect-ratio: 1.9; }
+  .past-holes { gap: 5px; }
+  .past-holes button { height: 42px; }
   .past-gain { top: 128px; }
 }
 @media (max-height: 540px) and (orientation: landscape) {
   .time-desk, .past-talk { width: min(400px, 52vw); max-height: calc(100dvh - 16px); right: 8px; padding: 13px 15px; gap: 8px; border-radius: 22px; }
   .past-says, .time-says { min-height: 0; font-size: 16px; }
   .past-talk .av-face, .past-talk .av-face svg, .time-who .av-face, .time-who .av-face svg { width: 42px; height: 42px; }
-  .past-holes button { aspect-ratio: 2.3; }
+  .past-holes { gap: 5px; }
+  .past-holes button { height: 38px; }
   .past-find { padding: 12px 18px 14px; gap: 6px; }
   .past-find p { font-size: 16px; }
 }

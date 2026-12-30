@@ -210,6 +210,9 @@ export function GrandPlay({ id, grand, lang, rt, touch, lock, leave, score, wear
                 <button className="grand-soft" onClick={() => start(level)}>
                   <RotateCcw size={18} /> {t('Empezar de nuevo', 'Hasi berriro', 'Start again')}
                 </button>
+                <button className="grand-soft" onClick={leave}>
+                  {t('Volver al mundo', 'Itzuli mundura', 'Back to the world')}
+                </button>
               </>
             ) : v.result ? (
               <>

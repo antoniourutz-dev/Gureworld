@@ -97,6 +97,20 @@ Ocho gestos (G o menú → Gestos). Cada uno se dice en euskera, inglés, franc�
 
 Columpios (el tiempo depende solo de la cuerda), balancín (peso × distancia), bomba de agua (veces que cabe) y manzano (reparto). `plan.ts` tiene la física y los retos por nivel, `bank.ts` las mismas ideas como preguntas para el repaso, `Park.tsx` el dibujo y `ParkPlay.tsx` el panel. Para sentar o colocar al personaje en cualquier objeto se usa `rt.perch`.
 
+## Viajes al pasado (`src/denbora`)
+
+La máquina del tiempo de Eneritz está junto a la plaza (`clockSpot` en `world/villagePlan.ts`). Cinco engranajes se han perdido en cinco épocas: la cueva de Ekain, la nao Victoria (1522), la azotea de Galileo en Padua (1610), la casa de Ada Lovelace (1843) y el laboratorio de Marie Curie (1898).
+
+- `plan.ts`: épocas, medidas de cada sala, experimentos, personas y descubrimientos. `trials.ts`: los 15 experimentos con tres niveles, sin nada de pantalla; las pruebas los resuelven todos. `talk.ts`: conversaciones y datos. `bank.ts`: preguntas que vuelven otros días con las luces de repaso.
+- Para viajar hay que acertar el siglo. Quien haya superado los tres experimentos de una época recibe su engranaje, que lleva grabada una pregunta. Con los cinco, el alumno elige la suya y el reloj anda (con la hora real).
+- `scene/`: `Kit.tsx` (piezas, muebles, llamas, láminas), `stuff.ts` (madera, piedra, ladrillo… por fórmula, sin imágenes) y un archivo por lugar, que exporta `Room`, `things` y `machines`. Cada máquina recibe la tarea y los valores de los mandos, y dibuja lo que pasa.
+- Los lugares, las fechas y los descubrimientos son reales; las conversaciones, y el personaje de Ora, son inventados, y el juego lo dice.
+- Para añadir una época: una entrada en `eraIds`, `eras`, `trials`, `speeches`, `findTexts` y `faces`, un lote en `bank.ts` y una escena en `scene/Past.tsx`.
+
+### Menú dentro de los lugares (`src/ui/PlaceMenu.tsx`)
+
+En las islas, en Haizealde y en el pasado no se ve la barra del valle: el mismo botón «Menú» está siempre arriba a la izquierda, con Kimu, vestidor, ajustes, idioma, sonido y la vuelta. En el móvil sustituye también al botón de salir. Los paneles se fijan a la pantalla visible (`position: fixed`), no a la página, porque las barras del navegador tapan la parte de abajo.
+
 ## Segundo barrio de los mundos (`src/quarter`)
 
 Al norte de cada mundo hay un puente y otra plaza. `plan.ts` guarda la forma y los puestos; colisiones, decorado y botones salen de ahí.
