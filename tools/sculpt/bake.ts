@@ -164,11 +164,11 @@ async function person(cut: Cut) {
       case 'boots':
         return each(boots, both([0.02, 0.0, -0.13, 0.31, 0.31, 0.24]), 0.0052);
       case 'leather':
-        return join2([await each(sole, both([0.02, -0.03, -0.14, 0.31, 0.07, 0.25]), 0.0042), ...(cut === 'tunic' || cut === 'dress' ? [await mesh(belt(coat), [-0.24, 0.76, -0.2, 0.24, 0.84, 0.2], 0.0045, lod ? 80 : 420, e)] : [])]);
+        return join2([await each(sole, both([0.02, -0.03, -0.14, 0.31, 0.07, 0.25]), 0.0042), ...(cut === 'tunic' || cut === 'dress' || cut === 'gown' ? [await mesh(belt(coat), [-0.24, 0.76, -0.2, 0.24, 0.84, 0.2], 0.0045, lod ? 80 : 420, e)] : [])]);
       case 'skin':
         return join2([await mesh(hand, boxes.arm(1), 0.0033, Math.round(n * 0.45), e * 0.8), await mesh(hand, boxes.arm(-1), 0.0033, Math.round(n * 0.45), e * 0.8), await mesh(neck, [-0.09, 1.28, -0.1, 0.09, 1.55, 0.09], 0.008, Math.round(n * 0.1), e)]);
       case 'accent':
-        return join2([await each(ribs(cut), both(cuff), 0.0038, lod ? 0.003 : 0.0005), ...(cut === 'jacket' ? [await mesh(ribs(cut), [-0.24, 0.65, -0.2, 0.24, 0.73, 0.2], 0.0042, Math.round(n * 0.45), lod ? 0.003 : 0.0005)] : cut === 'coat' ? [] : [await mesh(band(coat, cut), [-0.42, hemOf[cut] - 0.02, -0.4, 0.42, hemOf[cut] + 0.07, 0.4], 0.005, Math.round(n * 0.5), lod ? 0.003 : 0.0006)])]);
+        return join2([await each(ribs(cut), both(cuff), 0.0038, lod ? 0.003 : 0.0005), ...(cut === 'jacket' ? [await mesh(ribs(cut), [-0.24, 0.65, -0.2, 0.24, 0.73, 0.2], 0.0042, Math.round(n * 0.45), lod ? 0.003 : 0.0005)] : cut === 'coat' ? [] : [await mesh(band(coat, cut), [-0.5, hemOf[cut] - 0.02, -0.5, 0.5, hemOf[cut] + 0.07, 0.5], 0.005, Math.round(n * 0.5), lod ? 0.003 : 0.0006)])]);
       case 'trim':
         return join2([await each(lacing, both([0.02, 0.04, -0.14, 0.32, 0.3, 0.17]), lod ? 0.006 : 0.0036, lod ? 0.004 : 0.0009), await mesh(zip(coat, cut), [-0.025, 0.65, 0.05, 0.03, 1.4, 0.26], 0.0027, lod ? 24 : 420, lod ? 0.003 : 0.0004)]);
       case 'metal':
@@ -286,5 +286,5 @@ async function wool() {
 }
 if (wanted('head')) await heads();
 if (wanted('scarf')) await wool();
-for (const c of ['jacket', 'tunic', 'dress', 'coat'] as const) if (wanted(`body-${c}`)) await person(c);
+for (const c of ['jacket', 'tunic', 'dress', 'coat', 'gown'] as const) if (wanted(`body-${c}`)) await person(c);
 for (const h of styles) if (wanted(`hair-${h}`)) await hairdo(h);

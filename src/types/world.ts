@@ -303,6 +303,8 @@ export interface PedagogicalProgress {
   french: import('../french/progress').French;
   aventura: import('../aventura/progress').Aventura;
   viaje: import('../viaje/progress').Viaje;
+  /** Trips to the past. */
+  denbora: import('../denbora/progress').Denbora;
   quarters: import('../quarter/progress').Quarters;
   voyage: import('../voyage/progress').Voyage;
   labs: import('../labs/progress').LabBook;

@@ -206,6 +206,48 @@ export function Sketch({ draw, lang }: { draw: Draw; lang: AppLanguage }) {
           <T x={160} y={122} s={21}>12 ÷ 3 = 4</T>
         </g>
       )}
+      {draw === 'ages' && (
+        <g>
+          <path d="M18 74H302" stroke={ink} strokeWidth="6" strokeLinecap="round" />
+          {(['XVI', 'XVII', 'XVIII', 'XIX', 'XX'] as const).map((c, i) => (
+            <g key={c}>
+              <rect x={20 + i * 57} y={52} width={52} height={24} rx={6} fill={['#ffd98a', '#bfe6c8', '#cfe0ff', '#ffc4b8', '#e2d2ff'][i]} stroke={ink} strokeWidth="3" />
+              <T x={46 + i * 57} y={69} s={15}>{c}</T>
+            </g>
+          ))}
+          {([[33, '1522'], [83, '1610'], [213, '1843'], [246, '1898']] as const).map(([x, y], i) => (
+            <g key={y}><path d={`M${x} ${i % 2 ? 80 : 48}V${i % 2 ? 94 : 34}`} stroke="#e0432f" strokeWidth="4" /><T x={x} y={i % 2 ? 110 : 28} s={16}>{y}</T></g>
+          ))}
+        </g>
+      )}
+      {draw === 'moons' && (
+        <g>
+          <circle cx="160" cy="65" r="21" fill="#e6b07a" stroke={ink} strokeWidth="4" /><path d="M140 60H180M142 71H178" stroke="#b9764a" strokeWidth="5" />
+          {([[44, '#ffe27a', 12], [66, '#8fd0ff', -11], [96, '#ff9f5a', 15], [138, '#b79bff', -17]] as const).map(([r, c, y], i) => (
+            <g key={r}><ellipse cx="160" cy="65" rx={r} ry={r * 0.3} fill="none" stroke={ink} strokeWidth="2" strokeDasharray="5 5" /><circle cx={160 + (i % 2 ? -1 : 1) * r * 0.88} cy={65 + y * 0.9} r="8" fill={c} stroke={ink} strokeWidth="3" /></g>
+          ))}
+        </g>
+      )}
+      {draw === 'loop' && (
+        <g>
+          <T x={52} y={72} s={26}>3</T>
+          <rect x="84" y="42" width="78" height="48" rx="8" fill="#ffd98a" stroke={ink} strokeWidth="4" /><T x={123} y={75} s={25}>× 2</T>
+          <path d="M150 34C150 8 96 8 96 32" fill="none" stroke="#2f8fd8" strokeWidth="5" /><path d="M88 24L96 36L105 25" fill="none" stroke="#2f8fd8" strokeWidth="5" />
+          <T x={123} y={114} s={16}>{t('3 veces', '3 aldiz', '3 times')}</T>
+          <T x={240} y={74} s={23}>6 → 12 → 24</T>
+        </g>
+      )}
+      {draw === 'halves' && (
+        <g>
+          {[1, 0.5, 0.25, 0.125].map((k, i) => (
+            <g key={k}>
+              <rect x={26 + i * 74} y={14} width={46} height={82} rx={8} fill="#e6f4fb" stroke={ink} strokeWidth="4" />
+              <rect x={30 + i * 74} y={18 + 74 * (1 - k)} width={38} height={74 * k} rx={4} fill="#37c79a" />
+              <T x={49 + i * 74} y={118} s={18}>{['1', '1/2', '1/4', '1/8'][i]}</T>
+            </g>
+          ))}
+        </g>
+      )}
     </svg>
   );
 }

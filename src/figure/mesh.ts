@@ -52,4 +52,4 @@ export const atEase = jointNames.map((j, i) => new THREE.Matrix4().makeTranslati
 /** What each stretch of the body is made of, in the order of its groups. */
 export type Cloth = 'jacket' | 'trousers' | 'boots' | 'skin' | 'trim' | 'leather' | 'accent' | 'metal';
 export const cloths: Cloth[] = ['jacket', 'trousers', 'boots', 'skin', 'trim', 'leather', 'accent', 'metal'];
-export type Cut = 'tunic' | 'jacket' | 'dress' | 'coat';
+export type Cut = 'tunic' | 'jacket' | 'dress' | 'coat' | 'gown';

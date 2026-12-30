@@ -2,7 +2,7 @@ import { phraseKeys } from '../gestures/gestures';
 import { jauziWorlds } from '../grand/logic/jauzi';
 import { tx, type Text } from '../grand/logic/util';
 import type { SavedGameState } from '../types/world';
-import { ideas, seas, toys, travels, subjectOf, type LampId, type Subject } from './lamps';
+import { ideas, pasts, seas, toys, travels, subjectOf, type LampId, type Subject } from './lamps';
 
 export type Mode = 'story' | 'free' | null;
 /** 3 to 6 are years of primary school and 7 is the first of secondary. */
@@ -40,7 +40,7 @@ export interface Aventura {
   said: string[];
 }
 type P = SavedGameState['pedagogical'];
-export const lampIds: LampId[] = [...ideas, ...travels, ...seas, ...toys, ...jauziWorlds];
+export const lampIds: LampId[] = [...ideas, ...travels, ...seas, ...toys, ...pasts, ...jauziWorlds];
 /** Days between one memory and the next. */
 export const waits = [1, 3, 7, 30, 60];
 export const maxLights = 4;

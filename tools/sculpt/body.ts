@@ -30,9 +30,10 @@ const low: Record<Cut, number[][]> = {
   jacket: [[0.66, 0.218, 0.176, 0], [0.7, 0.223, 0.181, 0], [0.735, 0.243, 0.198, 0], [0.79, 0.241, 0.197, 0], [0.89, 0.219, 0.176, 0]],
   tunic: [[0.53, 0.318, 0.288, 0], [0.61, 0.287, 0.252, 0], [0.7, 0.251, 0.212, 0], [0.76, 0.224, 0.18, 0], [0.8, 0.203, 0.161, 0], [0.84, 0.203, 0.163, 0], [0.9, 0.208, 0.166, 0]],
   dress: [[0.27, 0.358, 0.33, 0], [0.45, 0.312, 0.284, 0], [0.62, 0.262, 0.23, 0], [0.74, 0.231, 0.187, 0], [0.8, 0.203, 0.161, 0], [0.85, 0.202, 0.163, 0]],
+  gown: [[0.045, 0.43, 0.41, -0.015], [0.2, 0.39, 0.37, -0.01], [0.42, 0.33, 0.305, -0.005], [0.62, 0.266, 0.235, 0], [0.74, 0.229, 0.186, 0], [0.8, 0.2, 0.159, 0], [0.85, 0.2, 0.162, 0]],
   coat: [[0.39, 0.292, 0.262, 0], [0.55, 0.268, 0.236, 0], [0.7, 0.236, 0.2, 0], [0.8, 0.216, 0.177, 0], [0.9, 0.213, 0.17, 0]],
 };
-export const hemOf: Record<Cut, number> = { jacket: 0.7, tunic: 0.565, dress: 0.3, coat: 0.42 };
+export const hemOf: Record<Cut, number> = { jacket: 0.7, tunic: 0.565, dress: 0.3, coat: 0.42, gown: 0.07 };
 const sleeve = curve([[-0.06, 0.05], [0, 0.07], [0.06, 0.081], [0.14, 0.074], [0.234, 0.07], [0.3, 0.071], [0.345, 0.077], [0.375, 0.071], [0.4, 0.055], [0.43, 0.05]]);
 
 /** Cloth gathers where it bends and where it is held. */
@@ -48,11 +49,11 @@ export function garment(kind: Cut, hood = true): Field {
   return (x, y, z) => {
     const s = side(x),
       a = Math.atan2(x, z);
-    let [rx, rz, zc] = shape(clamp(y, 0.27, 1.44));
+    let [rx, rz, zc] = shape(clamp(y, low[kind][0][0], 1.44));
     // Pleats open towards the hem.
     if (skirted) {
       const down = clamp((0.79 - y) / (0.79 - bottom)),
-        n = kind === 'coat' ? 5 : 9,
+        n = kind === 'coat' ? 5 : kind === 'gown' ? 13 : 9,
         k = (kind === 'coat' ? 0.01 : 0.021) * down ** 1.2 * Math.cos(a * n + 0.7 * Math.sin(a * 2 + 1));
       rx += k;
       rz += k;
@@ -129,7 +130,7 @@ export const zip = (coat: Field, kind: Cut): Field => {
   const top = 1.372,
     foot = kind === 'jacket' ? 0.665 : 0.825;
   return (x, y, z) => {
-    if (kind === 'coat' || kind === 'dress') return Math.max(coat(x, y, z) - 0.0035, box2(x - (kind === 'coat' ? 0.012 : 0), y - 1.08, 0.0045, 0.27, 0.002), -z);
+    if (kind === 'coat' || kind === 'dress' || kind === 'gown') return Math.max(coat(x, y, z) - 0.0035, box2(x - (kind === 'coat' ? 0.012 : 0), y - 1.08, 0.0045, 0.27, 0.002), -z);
     const tooth = 0.0011 * Math.sign(Math.sin(y * 560));
     return Math.max(coat(x, y, z) - 0.0052 - (Math.abs(x) < 0.006 ? tooth : 0), Math.abs(x) - 0.0098, y - top, foot - y, -z);
   };
@@ -141,7 +142,7 @@ export const metal = (coat: Field, kind: Cut): Field => {
   return (x, y, z) => {
     if (z < 0) return 1;
     let d = 1;
-    if (kind === 'tunic' || kind === 'dress') {
+    if (kind === 'tunic' || kind === 'dress' || kind === 'gown') {
       const frame = Math.max(box2(x, y - 0.801, 0.036, 0.03, 0.008), -box2(x, y - 0.801, 0.024, 0.018, 0.005));
       d = Math.min(Math.max(near(x, y, z) - 0.004, frame), Math.max(near(x, y, z) - 0.003, box2(x + 0.004, y - 0.801, 0.022, 0.0035, 0.002)));
     }
@@ -286,7 +287,7 @@ export const scarfTail: Field = (x, y, z) => {
 };
 
 export const boxes = {
-  coat: (k: Cut): Box => [-0.6, hemOf[k] - 0.04, -0.4, 0.6, 1.5, 0.4],
+  coat: (k: Cut): Box => [-0.6, hemOf[k] - 0.04, k === 'gown' ? -0.5 : -0.4, 0.6, 1.5, k === 'gown' ? 0.5 : 0.4],
   /** Around a stretch of the arm, from t0 to t1. */
   arm: (s: 1 | -1, t0 = 0.36, t1 = 0.65, r = 0.07): Box => {
     const x0 = shoulder[0] + sa * t0 - r,
