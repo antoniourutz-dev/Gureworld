@@ -2,6 +2,8 @@ import { jauziHops, type JauziWorld } from '../grand/logic/jauzi';
 import { pick, shuffle, tx, type Rng, type Text } from '../grand/logic/util';
 import { seaBanks } from './seas';
 import { travelBanks } from './travels';
+import { toyBanks } from '../parkea/bank';
+import { toys, type ToyId } from '../parkea/plan';
 
 /** One lamp is one thing the pupil has learnt. It dims when some days go by and shines again when it is remembered. */
 export const ideas = ['eroale', 'zati', 'errota', 'watt', 'goiztiri'] as const;
@@ -12,7 +14,9 @@ export type Travel = (typeof travels)[number];
 /** Learnt with the boat and the helicopter. */
 export const seas = ['mapa', 'itsaso', 'altuera', 'laguntza', 'zatiki'] as const;
 export type Sea = (typeof seas)[number];
-export type LampId = Idea | Travel | Sea | JauziWorld;
+/** Learnt by using the machines of the playground. */
+export { toys };
+export type LampId = Idea | Travel | Sea | ToyId | JauziWorld;
 export type Subject = JauziWorld;
 export interface Ask {
   text: Text;
@@ -42,6 +46,10 @@ export const lampNames: Record<LampId, Text> = {
   altuera: tx('Alturas y bajo cero', 'Altuerak eta zero azpitik', 'Heights and below zero'),
   laguntza: tx('Primeros auxilios', 'Lehen laguntza', 'First aid'),
   zatiki: tx('Fracciones', 'Zatikiak', 'Fractions'),
+  kulunka: tx('El péndulo', 'Pendulua', 'The pendulum'),
+  palanka: tx('La palanca', 'Palanka', 'The lever'),
+  ponpa: tx('Litros y veces', 'Litroak eta aldiak', 'Litres and times'),
+  sagar: tx('Repartir en partes iguales', 'Zati berdinetan banatu', 'Sharing equally'),
   ku: tx('Matemáticas', 'Matematika', 'Maths'),
   doinu: tx('Música', 'Musika', 'Music'),
   bira: tx('Euskera', 'Euskara', 'Basque'),
@@ -52,7 +60,7 @@ export const lampNames: Record<LampId, Text> = {
   english: tx('Inglés', 'Ingelesa', 'English'),
   french: tx('Francés', 'Frantsesa', 'French'),
 };
-export const subjectOf = (id: LampId): Subject => ({ eroale: 'zientzia', errota: 'zientzia', sumendi: 'zientzia', zati: 'ku', watt: 'ku', norabide: 'ku', denbora: 'ku', prezio: 'ku', zama: 'ku', goiztiri: 'bira', izen: 'bira', mapa: 'ku', altuera: 'ku', zatiki: 'ku', itsaso: 'natura', laguntza: 'zientzia' } as Partial<Record<LampId, Subject>>)[id] ?? (id as Subject);
+export const subjectOf = (id: LampId): Subject => ({ eroale: 'zientzia', errota: 'zientzia', sumendi: 'zientzia', zati: 'ku', watt: 'ku', norabide: 'ku', denbora: 'ku', prezio: 'ku', zama: 'ku', goiztiri: 'bira', izen: 'bira', mapa: 'ku', altuera: 'ku', zatiki: 'ku', itsaso: 'natura', laguntza: 'zientzia', kulunka: 'zientzia', palanka: 'zientzia', ponpa: 'ku', sagar: 'ku' } as Partial<Record<LampId, Subject>>)[id] ?? (id as Subject);
 
 export const same = (s: string | number) => tx(String(s), String(s), String(s));
 /** Decimal comma, except in English. */
@@ -141,13 +149,15 @@ const banks: Record<Idea, ((r: Rng) => Ask)[][]> = {
 };
 const isIdea = (id: LampId): id is Idea => (ideas as readonly string[]).includes(id);
 const isSea = (id: LampId): id is Sea => (seas as readonly string[]).includes(id);
-const isWorld = (id: LampId): id is JauziWorld => !isIdea(id) && !isTravel(id) && !isSea(id);
+const isToy = (id: LampId): id is ToyId => (toys as readonly string[]).includes(id);
+const isWorld = (id: LampId): id is JauziWorld => !isIdea(id) && !isTravel(id) && !isSea(id) && !isToy(id);
 const isTravel = (id: LampId): id is Travel => (travels as readonly string[]).includes(id);
 /** A question that brings one lamp back, for this level. */
 export function askFor(id: LampId, level: number, r: Rng): Ask {
   const l = Math.max(0, Math.min(2, Math.round(level)));
   if (isIdea(id)) return pick(r, banks[id][l])(r);
   if (isTravel(id)) return pick(r, travelBanks[id][l])(r);
+  if (isToy(id)) return pick(r, toyBanks[id][l])(r);
   if (isSea(id)) return pick(r, seaBanks[id][l])(r);
   if (!isWorld(id)) throw new Error(id);
   const h = jauziHops(id, l, [], r)[0];

@@ -1,6 +1,7 @@
 import { hand } from './grand/store';
 import { stepIndex, steps } from './aventura/chapter1';
 import { dim, gather, today } from './aventura/progress';
+import { toys, type ToyId } from './parkea/plan';
 import { StoryHud } from './aventura/StoryHud';
 import { tellStory, useStory } from './aventura/store';
 import { usePhone } from './ui/usePhone';
@@ -194,6 +195,7 @@ const SaberPlay=lazy(()=>import('./saber/SaberPlay').then(m=>({default:m.SaberPl
 const TalkPlay=lazy(()=>import('./french/TalkPlay').then(m=>({default:m.TalkPlay})));
 const StoryPlay=lazy(()=>import('./aventura/StoryPlay').then(m=>({default:m.StoryPlay})));
 const LampPlay=lazy(()=>import('./aventura/StoryPlay').then(m=>({default:m.LampPlay})));
+const ParkPlay=lazy(()=>import('./parkea/ParkPlay').then(m=>({default:m.ParkPlay})));
 const PostPlay=lazy(()=>import('./grand/PostPlay').then(m=>({default:m.PostPlay})));
 export default function App({ gameState, setGameState, onMap,onPickHero,initialRun,initialWorld }: {
   onPickHero: () => void;
@@ -213,7 +215,7 @@ export default function App({ gameState, setGameState, onMap,onPickHero,initialR
   const [viaje,setViaje]=useState(false);
   const kimuOpen=useKimu().open;
   const inside=insideOf(grand);
-  const [stand,setStand]=useState<{id:QuarterId|'talk'|'story'|'lamps';i:number}|null>(null);
+  const [stand,setStand]=useState<{id:QuarterId|'talk'|'story'|'lamps'|'park';i:number}|null>(null);
   const leaveQuarterStand=useCallback(()=>setStand(null),[]);
   const tale=gameState.pedagogical.aventura;
   const storyLit=useStory().lit;
@@ -1648,6 +1650,9 @@ export default function App({ gameState, setGameState, onMap,onPickHero,initialR
         case 'talk':
           setStand({ id: 'talk', i: spots.indexOf(target.payload as SpotId) });
           break;
+        case 'toy':
+          setStand({ id: 'park', i: toys.indexOf(target.payload as ToyId) });
+          break;
         case 'flight':
           setActiveMenu(null);
           setViaje(true);
@@ -2919,7 +2924,7 @@ export default function App({ gameState, setGameState, onMap,onPickHero,initialR
         :<GrandPlay id={grand as GrandId} grand={gameState.pedagogical.grand} lang={language} rt={runtimeRef} touch={gameState.preferences.showTouchControls}
           lock={setAtlasLocked} leave={leaveGrand}
           score={r=>{const out=scoreGrand(gameStateRef.current.pedagogical,r);setGameState(g=>({...g,pedagogical:scoreGrand(g.pedagogical,r).next}));creditDailyGoal('study');return out;}} wear={handleUpdateAvatar}/>}
-      </Suspense>:stand?.id==='talk'?<Suspense fallback={null}><TalkPlay i={stand.i} p={gameState.pedagogical} lang={language} rt={runtimeRef} commit={commitLearning} close={leaveQuarterStand}/></Suspense>:stand?.id==='story'||stand?.id==='lamps'?<Suspense fallback={null}>{stand.id==='story'?<StoryPlay {...storyProps}/>:<LampPlay {...storyProps}/>}</Suspense>:stand?<QuarterPlay id={stand.id} stand={stand.i} p={gameState.pedagogical} lang={language} rt={runtimeRef} close={leaveQuarterStand} solve={handleSolve} commit={commitLearning}/>
+      </Suspense>:stand?.id==='talk'?<Suspense fallback={null}><TalkPlay i={stand.i} p={gameState.pedagogical} lang={language} rt={runtimeRef} commit={commitLearning} close={leaveQuarterStand}/></Suspense>:stand?.id==='park'?<Suspense fallback={null}><ParkPlay key={stand.i} i={stand.i} p={gameState.pedagogical} lang={language} rt={runtimeRef} commit={commitLearning} close={leaveQuarterStand}/></Suspense>:stand?.id==='story'||stand?.id==='lamps'?<Suspense fallback={null}>{stand.id==='story'?<StoryPlay {...storyProps}/>:<LampPlay {...storyProps}/>}</Suspense>:stand?<QuarterPlay id={stand.id} stand={stand.i} p={gameState.pedagogical} lang={language} rt={runtimeRef} close={leaveQuarterStand} solve={handleSolve} commit={commitLearning}/>
       :run?(!isTransitioning&&gameState.narrative.scene===expeditionScene&&
       <AtlasPlay key={run.n+'-'+run.day} rt={runtimeRef} run={run} atlas={atlas} lang={language}
         lock={setAtlasLocked} book={()=>setAtlasOpen(true)} leave={()=>{setRun(null);setCelebration(null)}}

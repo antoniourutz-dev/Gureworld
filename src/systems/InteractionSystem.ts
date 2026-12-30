@@ -1,5 +1,6 @@
 import { fieldOf } from '../ball/field';
 import { isleDoor, isles, skyIds, type SkyId } from '../sky/plan';
+import { inPark, spots as toySpots, toyHints, toyNames, toys, type ToyId } from '../parkea/plan';
 import { quarterIds, standsOf, type QuarterId } from '../quarter/plan';
 import { spotAt } from '../french/plan';
 import { spotHints, spotNames, spots, type SpotId } from '../french/talks';
@@ -139,6 +140,10 @@ export const portStops=[
  {id:'radio',name:'Radio Pip',p:[7,0,2.4]}
 ] as const;
 const STATIC_INTERACTABLES: InteractableTarget[] = [
+  ...toys.map((id): InteractableTarget => {
+    const [x, z] = inPark(...toySpots[id].you);
+    return { id: 'toy_' + id, scene: 'exterior', type: 'toy', label: toyNames[id].es, sublabel: toyHints[id].es, position: [x, 0, z], radius: 1.9, payload: id };
+  }),
   { id: 'fountain_lamps', scene: 'exterior', type: 'lamps', label: 'Tus luces', sublabel: 'Lo que has aprendido', position: [0, 0, 4.6], radius: 2.3 },
   { id: 'door_french', scene: 'exterior', type: 'door_enter', label: 'Place des Amis', sublabel: 'Habla con Colette', position: SCHOOL_REGISTRY.french.doorPosition!, radius: 3.65, payload: 'french' },
   { id: 'exit_french', scene: 'french', type: 'door_exit', label: 'Volver al valle', position: [0, 0, 15.8], radius: 3.04, payload: 'french' },
@@ -1093,6 +1098,7 @@ export function localizeInteractable(
       label: isleNames[target.payload as SkyId | 'habia'][lang],
       sublabel: target.type === 'nest' ? translator(lang)('El nido del dragón', 'Herensugearen habia', 'The dragon’s nest') : translator(lang)('Máquinas para entenderlo todo', 'Dena ulertzeko makinak', 'Machines to understand it all'),
     };
+  if (target.type === 'toy') return { ...target, label: toyNames[target.payload as ToyId][lang], sublabel: toyHints[target.payload as ToyId][lang] };
   if (target.type === 'flight') return { ...target, label: translator(lang)('Volar a Haizealde', 'Haizealdera hegan', 'Fly to Haizealde'), sublabel: translator(lang)('Avión, pueblos, coche y recados', 'Hegazkina, herriak, autoa eta mandatuak', 'A plane, villages, a car and errands') };
   if (target.type === 'lamps') return { ...target, label: translator(lang)('Tus luces', 'Zure argiak', 'Your lights'), sublabel: translator(lang)('Lo que has aprendido', 'Ikasi duzuna', 'What you have learnt') };
   if (target.type === 'quarter') {

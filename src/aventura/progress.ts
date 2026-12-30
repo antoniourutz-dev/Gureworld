@@ -1,7 +1,7 @@
 import { jauziWorlds } from '../grand/logic/jauzi';
 import { tx, type Text } from '../grand/logic/util';
 import type { SavedGameState } from '../types/world';
-import { ideas, seas, travels, subjectOf, type LampId, type Subject } from './lamps';
+import { ideas, seas, toys, travels, subjectOf, type LampId, type Subject } from './lamps';
 
 export type Mode = 'story' | 'free' | null;
 /** 3 to 6 are years of primary school and 7 is the first of secondary. */
@@ -37,7 +37,7 @@ export interface Aventura {
   skill: Partial<Record<Subject, Skill>>;
 }
 type P = SavedGameState['pedagogical'];
-export const lampIds: LampId[] = [...ideas, ...travels, ...seas, ...jauziWorlds];
+export const lampIds: LampId[] = [...ideas, ...travels, ...seas, ...toys, ...jauziWorlds];
 /** Days between one memory and the next. */
 export const waits = [1, 3, 7, 30, 60];
 export const maxLights = 4;
@@ -118,6 +118,14 @@ export function learn(p: P, id: LampId, slips: number, day: number) {
     xp = fresh ? 25 : 0,
     coins = fresh ? (slips ? 8 : 14) : 0;
   return { fresh, xp, coins, next: { ...p, totalPoints: p.totalPoints + xp, coins: p.coins + coins, aventura: light(fresh ? train(p.aventura, subjectOf(id), slips) : p.aventura, id, day) } };
+}
+/** One go at something that can be played again and again: new things light a lamp, dim ones shine again, and the rest is practice. */
+export function practise(p: P, id: LampId, slips: number, day: number) {
+  if (!p.aventura.lamps[id]) return { ...learn(p, id, slips, day), kind: 'new' as const };
+  if (isDim(p.aventura.lamps[id], day)) return { ...revive(p, id, slips, day), kind: 'back' as const };
+  const xp = slips ? 3 : 6,
+    coins = slips ? 1 : 3;
+  return { xp, coins, kind: 'more' as const, next: { ...p, totalPoints: p.totalPoints + xp, coins: p.coins + coins, aventura: train(p.aventura, subjectOf(id), slips) } };
 }
 export function finish(p: P, chapter: number) {
   const fresh = p.aventura.chapter < chapter,

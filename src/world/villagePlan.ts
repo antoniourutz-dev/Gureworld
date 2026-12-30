@@ -69,6 +69,8 @@ export const arena = { x: 0, z: -98, r: 17.5 };
 export const sonora = { x: -46, z: 0, r: 7 };
 /** A mown strip where the plane for Haizealde waits. */
 export const airfield = { x: -17, z: -56, r: 6.2, half: 17 };
+/** Swings, seesaw, pump and apple tree: see src/parkea. */
+export const machines = { x: 31, z: -21, r: 7.4 };
 export const park = { x: -76, z: -30, r: 9.2 };
 /** Eight even slots on the square leave its four avenues and four diagonals open. */
 export const square = {
@@ -202,6 +204,7 @@ export const zones: { id: string; x: number; z: number; r: number }[] = [
   { id: 'home', x: home.x, z: home.z, r: 6.4 },
   { id: 'garden', x: garden.x, z: garden.z, r: 3.9 },
   { id: 'park', ...park },
+  { id: 'machines', ...machines },
   { id: 'airfield', x: airfield.x, z: airfield.z, r: airfield.r },
   ...placeIds.map((id) => ({ id, x: places[id].x, z: places[id].z, r: 5.2 })),
   ...placeIds.map((id) => ({ id: id + '-landmark', ...landmarkSpots[id] })),

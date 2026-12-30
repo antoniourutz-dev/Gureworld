@@ -167,6 +167,45 @@ export function Sketch({ draw, lang }: { draw: Draw; lang: AppLanguage }) {
           <circle cx="160" cy="46" r="38" fill="#f4412f" style={{ mixBlendMode: 'multiply' }} /><circle cx="134" cy="86" r="38" fill="#ffd61f" style={{ mixBlendMode: 'multiply' }} /><circle cx="186" cy="86" r="38" fill="#35a7ff" style={{ mixBlendMode: 'multiply' }} />
         </g>
       )}
+      {draw === 'swing' && (
+        <g>
+          <path d="M22 16H298" stroke="#8a5a32" strokeWidth="9" strokeLinecap="round" />
+          {([[70, 40, '#e0432f'], [160, 66, '#2f8fd8'], [250, 92, '#3aa845']] as const).map(([x, l, c], i) => (
+            <g key={x}>
+              <path d={`M${x} 18L${x - l * 0.42} ${18 + l * 0.9}`} stroke="#b9c6cf" strokeWidth="3" strokeDasharray="5 5" />
+              <path d={`M${x} 18L${x + l * 0.42} ${18 + l * 0.9}`} stroke={ink} strokeWidth="4" />
+              <circle cx={x + l * 0.42} cy={18 + l * 0.9} r="10" fill={c} stroke={ink} strokeWidth="3" />
+              <T x={x - 40} y={44} s={17}>{['2,4 s', '3,1 s', '3,9 s'][i].replace(',', lang === 'en' ? '.' : ',')}</T>
+            </g>
+          ))}
+        </g>
+      )}
+      {draw === 'lever' && (
+        <g>
+          <path d="M30 70H290" stroke="#c98a4a" strokeWidth="11" strokeLinecap="round" /><path d="M160 74L182 112H138Z" fill="#e0432f" stroke={ink} strokeWidth="4" strokeLinejoin="round" />
+          <rect x="66" y="28" width="38" height="36" rx="8" fill="#8fd8ee" stroke={ink} strokeWidth="4" /><rect x="252" y="42" width="24" height="22" rx="6" fill="#ffc21f" stroke={ink} strokeWidth="4" />
+          <T x={85} y={52} s={17}>30</T><T x={264} y={59} s={14}>20</T><T x={72} y={106} s={20}>30 × 2</T><T x={252} y={106} s={20}>20 × 3</T>
+        </g>
+      )}
+      {draw === 'bucket' && (
+        <g>
+          <path d="M34 28L48 116H120L134 28Z" fill="#e6f4fb" stroke={ink} strokeWidth="5" strokeLinejoin="round" /><path d="M42 74L48 113H120L126 74Z" fill="#4ab4e6" />
+          {[0, 1, 2].map((i) => <path key={i} d={`M${48 - i * 2.6} ${100 - i * 16}H64`} stroke={ink} strokeWidth="3" />)}
+          {[0, 1, 2].map((i) => <g key={i}><path d={`M${178 + i * 46} 38q12 18 0 26q-12 -8 0 -26`} fill="#4ab4e6" stroke={ink} strokeWidth="3" /><T x={178 + i * 46} y={88} s={18}>3 L</T></g>)}
+          <T x={224} y={118} s={21}>3 × 3 L = 9 L</T>
+        </g>
+      )}
+      {draw === 'apples' && (
+        <g>
+          {[0, 1, 2].map((k) => (
+            <g key={k} transform={`translate(${62 + k * 98} 0)`}>
+              <path d="M-36 56H36L28 98H-28Z" fill="#d9a55e" stroke={ink} strokeWidth="4" strokeLinejoin="round" />
+              {[-22, -7, 8, 22].map((x, i) => <circle key={x} cx={x} cy={i % 2 ? 40 : 47} r="9" fill="#e0432f" stroke={ink} strokeWidth="2.5" />)}
+            </g>
+          ))}
+          <T x={160} y={122} s={21}>12 ÷ 3 = 4</T>
+        </g>
+      )}
     </svg>
   );
 }

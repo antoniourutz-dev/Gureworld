@@ -244,6 +244,8 @@ function getInteractAccent(type: InteractableTarget['type']) {
       return { color: '#fbbf24', Icon: ShoppingBag };
     case 'lamps':
       return { color: '#ffd561', Icon: Lamp };
+    case 'toy':
+      return { color: '#ffc21f', Icon: Sparkles };
     case 'flight':
       return { color: '#ff7a5c', Icon: Plane };
     case 'beacon':

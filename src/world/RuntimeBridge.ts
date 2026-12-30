@@ -43,6 +43,10 @@ export interface WorldRuntimeState {
   leaned?: number;
   /** During a scene of the story, the only person who stays near the camera. */
   only?: string | null;
+  /** Sitting on or holding something in the world, which decides where the body is. Hands and seat are in metres from the feet. */
+  perch?: { x: number; y: number; z: number; yaw: number; tilt?: number; pose: Partial<import('../figure/rig').Motion> } | null;
+  /** The gesture being made, the language it is said in, and seconds left. */
+  gesture?: { id: string; lang: number; left: number } | null;
   /** Places still to walk through when the game guides the explorer. Touching the controls stops it. */
   auto?: [number, number][] | null;
   emoteTimer: number;

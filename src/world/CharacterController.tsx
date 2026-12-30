@@ -10,7 +10,7 @@ import {
   isOnBridge,
 } from '../systems/CollisionSystem';
 import { AudioManager, FootstepSurface } from '../systems/AudioManager';
-import { animate, type Act } from '../figure/rig';
+import { animate, type Act, type Motion, type Spot } from '../figure/rig';
 import { HeroBody, useHeroMats, useHeroRig } from './HeroBody';
 import { HOVERBOARD_SKINS } from '../systems/InventorySystem';
 import { vehicleById } from '../systems/vehicles';
@@ -35,6 +35,11 @@ function getFootstepSurface(scene: SceneId, x: number, z: number): FootstepSurfa
   return 'stone';
 }
 
+/** A pose given in metres, for a body of any height. */
+const fit = (p: Partial<Motion>, tall: number): Partial<Motion> => {
+  const s = (q?: Spot): Spot | undefined => q && [q[0] / tall, q[1] / tall, q[2] / tall];
+  return { ...p, ...(p.hands ? { hands: { L: s(p.hands.L), R: s(p.hands.R) } } : {}), ...(p.sit === undefined ? {} : { sit: p.sit / tall }) };
+};
 interface CharacterControllerProps {
   runtimeRef: React.MutableRefObject<WorldRuntimeState>;
   contactShadowTex: THREE.CanvasTexture;
@@ -410,6 +415,14 @@ export const CharacterController: React.FC<CharacterControllerProps> = ({
       rt.isGrounded = true;
     }
 
+    const perch = rt.perch;
+    if (perch) {
+      rt.playerPos.set(perch.x, perch.y, perch.z);
+      rt.playerVel.set(0, 0, 0);
+      rt.playerYaw = perch.yaw;
+      rt.isGrounded = true;
+      rt.isMoving = rt.isRunning = false;
+    }
     let rawTurnRate = 0;
     if (inputMag > 0.08 && _moveDir.lengthSq() > 0.01) {
       const targetYaw = Math.atan2(_moveDir.x, _moveDir.z);
@@ -437,7 +450,7 @@ export const CharacterController: React.FC<CharacterControllerProps> = ({
 
     if (rootRef.current) {
       rootRef.current.position.copy(rt.playerPos);
-      rootRef.current.rotation.y = rt.playerYaw;
+      rootRef.current.rotation.set(perch?.tilt ?? 0, rt.playerYaw, 0, 'YXZ');
       // The rider leans with whatever is flying.
       const tilt = rt.flying ? 1 : 0;
       leanRef.current.x = THREE.MathUtils.damp(leanRef.current.x, tilt * THREE.MathUtils.clamp(-rt.playerVel.y * 0.04, -0.5, 0.5), 5, dt);
@@ -474,7 +487,7 @@ export const CharacterController: React.FC<CharacterControllerProps> = ({
       hold = sitting ? forRider(sitting, tall, raise - canter / tall) : null;
     const steps = animate(
       rig,
-      { speed, grounded: rt.isGrounded || rt.flying, vy: rt.playerVel.y, turn: turnBank.current, land: landingSquash.current, push: brake.current, act, lookY, lookX, vx: rt.playerVel.x, vz: rt.playerVel.z, yaw: rt.playerYaw, ride: ridingBoard ? ride.id : null, ...hold },
+      { speed, grounded: rt.isGrounded || rt.flying, vy: rt.playerVel.y, turn: turnBank.current, land: landingSquash.current, push: brake.current, act, lookY, lookX, vx: rt.playerVel.x, vz: rt.playerVel.z, yaw: rt.playerYaw, ride: ridingBoard ? ride.id : null, ...hold, ...(perch ? fit(perch.pose, tall) : null) },
       dt,
       t,
     );

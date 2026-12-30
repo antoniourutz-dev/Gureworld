@@ -1,3 +1,4 @@
+import { Park } from '../parkea/Park';
 import { stepIndex } from '../aventura/chapter1';
 import { story as storyNow, useStory } from '../aventura/store';
 import { Villagers } from './Villagers';
@@ -885,6 +886,7 @@ export const BasqueCityScene: React.FC<BasqueCitySceneProps> = ({
       {lush > 0 && <Leaves list={canopy} density={graphicsQuality === 'high' ? 1 : 0.7} />}
       {lush > 1 && <Grass rt={runtimeRef} count={graphicsQuality === 'high' ? 15000 : 6500} />}
       <Flock rt={runtimeRef} />
+      <Park rt={runtimeRef} leafy={lush > 0} />
       <Sparks rt={runtimeRef} done={trailsDone} onTrail={onTrail} />
 
       {/* MEANDERING RIVER */}
