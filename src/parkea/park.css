@@ -1,0 +1,33 @@
+.park-ropes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.park-ropes button { display: grid; justify-items: center; align-content: end; gap: 7px; min-height: 78px; padding: 8px 4px; border-radius: 18px; background: #e4f1f8; color: #17324b; font: 700 17px/1 Fredoka, Nunito, sans-serif; }
+.park-ropes i { position: relative; width: 20px; border: 3px solid currentColor; border-top: 0; border-radius: 0 0 4px 4px; }
+.park-ropes [aria-pressed='true'] { background: #17324b; color: #ffe58a; }
+.park-time { display: flex; align-items: center; gap: 11px; padding: 8px 14px; border-radius: 18px; background: #17324b; color: #fff8df; font: 700 15px/1.2 Nunito, sans-serif; }
+.park-time > span { flex: 1; display: grid; gap: 5px; }
+.park-time > span > i { height: 8px; border-radius: 4px; background: #ffffff2b; overflow: hidden; }
+.park-time > span > i > i { display: block; height: 100%; background: #ffd23e; border-radius: 4px; }
+.park-time output { min-width: 62px; text-align: right; font: 700 25px/1 Fredoka, sans-serif; font-variant-numeric: tabular-nums; }
+.park-push { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 58px; border-radius: 29px; background: linear-gradient(#5cc3f2, #2b8fd0); color: #fff; font: 700 20px/1 Fredoka, Nunito, sans-serif; box-shadow: 0 4px #1b6296; touch-action: manipulation; }
+.park-push:active { translate: 0 3px; box-shadow: 0 1px #1b6296; }
+.park-push:disabled { opacity: .6; }
+.park-push b { min-width: 34px; padding: 5px 9px; border-radius: 15px; background: #ffffff; color: #17324b; }
+.park-slide { display: grid; grid-template-columns: 58px 1fr 58px; align-items: center; gap: 10px; }
+.park-slide button { display: grid; place-items: center; height: 58px; border-radius: 20px; background: #17324b; color: #fff8df; }
+.park-slide button:disabled { opacity: .3; }
+.park-slide output { text-align: center; font: 700 18px/1.1 Fredoka, Nunito, sans-serif; }
+.park-slide output b { font-size: 34px; vertical-align: -3px; }
+.park-pay { margin: 0; text-align: center; color: #7a5200; font: 800 16px/1.2 Nunito, sans-serif; }
+@media (max-width: 760px), (max-aspect-ratio: 1.1) {
+  .park .saber-panel { max-height: 50dvh; }
+  .park .saber-close { top: 8px; right: 8px; }
+  .park h2 { min-height: 34px; }
+  .park-ropes button { min-height: 50px; grid-auto-flow: column; align-content: center; align-items: center; }
+  .park-ropes i { scale: .55; margin: -12px -4px; }
+  .park-push { min-height: 50px; }
+  .park-slide button { height: 50px; }
+}
+@media (max-height: 460px) {
+  .park .saber-panel { width: min(360px, 46vw); max-height: calc(100dvh - 16px); left: auto; right: 8px; top: 8px; bottom: auto; }
+  .park-ropes button { min-height: 44px; }
+  .park-ropes i { display: none; }
+}

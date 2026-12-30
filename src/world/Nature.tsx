@@ -243,6 +243,11 @@ export function crowns(wild: { x: number; y: number; z: number; s: number }[]): 
   const oak = landmarkSpots.natura;
   return [
     ...trees.map(([x, z, s, golden]) => ({ x, y: 5 * s, z, r: 2.75 * s, h: 2.35 * s, leaves: 110, tones: golden ? autumn : summer })),
+    // Leafy beds at the foot of each tree and around the fountain
+    ...trees.flatMap(([x, z]) => Array.from({ length: 6 }, (_, j) => ({ x: x + Math.sin(j * 1.047) * 1.02, y: 0.36, z: z + Math.cos(j * 1.047) * 1.02, r: 0.62, h: 0.42, leaves: 11, tones: forest[j % 3] }))),
+    ...Array.from({ length: 44 }, (_, i) => (i / 44) * Math.PI * 2)
+      .filter((a) => Math.min(Math.abs(Math.cos(a)), Math.abs(Math.sin(a))) >= 0.5)
+      .map((a, i) => ({ x: Math.sin(a) * 3.58, y: 0.32, z: Math.cos(a) * 3.58, r: 0.46, h: 0.34, leaves: 12, tones: forest[i % 3] })),
     { x: oak.x, y: 11.4, z: oak.z, r: 7.4, h: 4.7, leaves: 620, tones: summer },
     ...wild.map((t, i) => ({ x: t.x, y: t.y + 4.1 * t.s, z: t.z, r: 2.35 * t.s, h: 2.3 * t.s, leaves: 58, tones: forest[i % 3] })),
   ];
@@ -411,19 +416,24 @@ export function Blossoms({ count }: { count: number }) {
   );
 }
 
+/** Rock grain, ledges and patches of grass, worked out per pixel so that the slopes hold up at any size. */
+const relief = `
+varying vec3 vLand;
+float h3(vec3 p) { p = fract(p * vec3(0.1031, 0.1030, 0.0973)); p += dot(p, p.yxz + 33.33); return fract((p.x + p.y) * p.z); }
+float n3(vec3 p) {
+  vec3 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(mix(h3(i), h3(i + vec3(1,0,0)), f.x), mix(h3(i + vec3(0,1,0)), h3(i + vec3(1,1,0)), f.x), f.y),
+    mix(mix(h3(i + vec3(0,0,1)), h3(i + vec3(1,0,1)), f.x), mix(h3(i + vec3(0,1,1)), h3(i + vec3(1,1,1)), f.x), f.y), f.z);
+}
+float grain(vec3 p) { return n3(p * vec3(0.16, 0.34, 0.16)) * 0.55 + n3(p * vec3(0.42, 0.9, 0.42)) * 0.3 + n3(p * 1.3) * 0.15; }`;
 /** Real relief around the valley: meadows, limestone and a little snow on the highest crests. */
 export function Peaks() {
   const geo = useMemo(() => {
-    const around = 176,
-      rows = 13;
+    const around = 420,
+      rows = 34;
     const p: number[] = [],
-      col: number[] = [],
       idx: number[] = [];
-    const meadow = new T.Color('#5d9a4e'),
-      wood = new T.Color('#3d7a4c'),
-      rock = new T.Color('#a9a99a'),
-      snow = new T.Color('#ffffff'),
-      c = new T.Color();
+    // The slopes used to be laid on a coarse net: its shape is kept, with ledges and gullies in between.
     for (let j = 0; j < rows; j++)
       for (let i = 0; i <= around; i++) {
         const a = ((i % around) / around) * Math.PI * 2,
@@ -433,11 +443,9 @@ export function Peaks() {
           z = Math.sin(a) * r;
         const ridge = 1 - Math.abs(noise(x * 0.021 + 31, z * 0.021 + 17) * 2 - 1);
         const crag = 1 - Math.abs(noise(x * 0.062 + 5, z * 0.062 + 2) * 2 - 1);
-        const h = Math.sin(Math.min(1, k * 1.25) * Math.PI * 0.62) * (16 + ridge * ridge * 66 + crag * 13) - 7;
+        const fine = 1 - Math.abs(noise(x * 0.17 + 9, z * 0.17 + 4) * 2 - 1);
+        const h = Math.sin(Math.min(1, k * 1.25) * Math.PI * 0.62) * (13 + ridge * ridge * 60 + crag * 15 + fine * 5 * Math.min(1, k * 2)) - 7;
         p.push(x, j ? h : -8, z);
-        const steep = ridge * ridge + crag * 0.25;
-        c.copy(meadow).lerp(wood, noise(x * 0.05, z * 0.05)).lerp(rock, smooth(h + crag * 9, 30, 52)).lerp(snow, smooth(h + steep * 4, 58, 68));
-        col.push(c.r, c.g, c.b);
       }
     for (let j = 0; j < rows - 1; j++)
       for (let i = 0; i < around; i++) {
@@ -447,17 +455,87 @@ export function Peaks() {
       }
     const g = new T.BufferGeometry();
     g.setAttribute('position', new T.Float32BufferAttribute(p, 3));
-    g.setAttribute('color', new T.Float32BufferAttribute(col, 3));
     g.setIndex(idx);
     g.computeVertexNormals();
+    // The ring closes on itself without a seam in the light.
+    const n = g.attributes.normal;
+    for (let j = 0; j < rows; j++) {
+      const a = j * (around + 1),
+        b = a + around,
+        v = new T.Vector3(n.getX(a) + n.getX(b), n.getY(a) + n.getY(b), n.getZ(a) + n.getZ(b)).normalize();
+      n.setXYZ(a, v.x, v.y, v.z);
+      n.setXYZ(b, v.x, v.y, v.z);
+    }
     return g;
   }, []);
-  useEffect(() => () => geo.dispose(), [geo]);
-  return (
-    <mesh geometry={geo} frustumCulled={false}>
-      <meshStandardMaterial vertexColors roughness={1} side={T.DoubleSide} flatShading />
-    </mesh>
+  const mat = useMemo(() => {
+    const m = new T.MeshLambertMaterial({ side: T.DoubleSide });
+    m.onBeforeCompile = (s) => {
+      s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vLand; varying vec3 vUpward;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvLand = position; vUpward = normal;');
+      s.fragmentShader = s.fragmentShader
+        .replace('#include <common>', '#include <common>\nvarying vec3 vUpward;' + relief)
+        .replace(
+          '#include <color_fragment>',
+          `float g0 = grain(vLand);
+          float steepness = 1.0 - abs(normalize(vUpward).y);
+          float bed = sin(vLand.y * 1.15 + g0 * 7.0);
+          vec3 grass = mix(vec3(0.115, 0.30, 0.075), vec3(0.045, 0.17, 0.07), smoothstep(0.35, 0.62, n3(vLand * 0.07)));
+          grass *= 0.78 + g0 * 0.5;
+          vec3 rock = mix(vec3(0.33, 0.335, 0.30), vec3(0.50, 0.485, 0.42), g0) * (0.9 + 0.1 * bed);
+          float bare = smoothstep(33.0, 54.0, vLand.y + (g0 - 0.5) * 34.0 + steepness * 10.0);
+          float white = smoothstep(54.0, 60.0, vLand.y + (g0 - 0.5) * 22.0 - steepness * 5.0);
+          diffuseColor.rgb = mix(mix(grass, rock, bare), vec3(0.93, 0.96, 1.0), white);`,
+        )
+        .replace(
+          '#include <normal_fragment_begin>',
+          `#include <normal_fragment_begin>
+          {
+            vec3 dx = dFdx(vViewPosition), dy = dFdy(vViewPosition);
+            float up = (g0 * 5.0 + bed * 0.12) * mix(0.5, 1.0, bare) * (1.0 - white * 0.75);
+            vec3 r1 = cross(dy, normal), r2 = cross(normal, dx);
+            float det = dot(dx, r1);
+            vec3 slope = sign(det) * (dFdx(up) * r1 + dFdy(up) * r2);
+            normal = normalize(abs(det) * normal + slope * 1.0);
+          }`,
+        );
+    };
+    return m;
+  }, []);
+  useEffect(
+    () => () => {
+      geo.dispose();
+      mat.dispose();
+    },
+    [geo, mat],
   );
+  return <mesh geometry={geo} material={mat} frustumCulled={false} />;
+}
+
+/** A flower with six cupped petals and a round heart. Its colour comes from each instance. */
+export function flowerHead() {
+  const p: number[] = [],
+    col: number[] = [],
+    idx: number[] = [];
+  const put = (x: number, y: number, z: number, c: number[]) => (p.push(x, y, z), col.push(...c), p.length / 3 - 1);
+  for (let i = 0; i < 6; i++) {
+    const a = (i / 6) * Math.PI * 2 + 0.2,
+      at = (r: number, t: number, y: number, c: number[]) => put(Math.cos(a + t) * r, y, Math.sin(a + t) * r, c);
+    const o = at(0.1, 0, 0.05, [0.62, 0.6, 0.6]),
+      l = at(1.02, -0.44, 0.34, [0.95, 0.95, 0.95]),
+      m = at(0.85, 0, 0.18, [0.82, 0.82, 0.82]),
+      t = at(1.42, 0, 0.42, [1.15, 1.15, 1.15]),
+      r = at(1.02, 0.44, 0.34, [0.95, 0.95, 0.95]);
+    idx.push(o, m, l, o, r, m, m, t, l, m, r, t);
+  }
+  const top = put(0, 0.42, 0, [1.7, 1.35, 0.35]);
+  const rim = Array.from({ length: 6 }, (_, i) => put(Math.cos(i * 1.0472) * 0.36, 0.18, Math.sin(i * 1.0472) * 0.36, [1.35, 0.95, 0.2]));
+  for (let i = 0; i < 6; i++) idx.push(top, rim[(i + 1) % 6], rim[i]);
+  const g = new T.BufferGeometry();
+  g.setAttribute('position', new T.Float32BufferAttribute(p, 3));
+  g.setAttribute('color', new T.Float32BufferAttribute(col, 3));
+  g.setIndex(idx);
+  g.computeVertexNormals();
+  return g;
 }
 
 /** Soft contact shade where walls meet the ground, which shadow maps alone miss. */

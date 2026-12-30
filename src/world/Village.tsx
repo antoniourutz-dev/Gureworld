@@ -5,6 +5,7 @@ import type { WorldRuntimeState } from './RuntimeBridge';
 import { concert, beatMs } from '../systems/WaterSong';
 import { houses, lamps, trees } from './villagePlan';
 import { lightLump, softLump } from './LivingWorld';
+import { flowerHead } from './Nature';
 import type { GraphicsQuality, SkyPreset } from '../types/world';
 
 type Part = { matrix: T.Matrix4; color: string };
@@ -193,6 +194,9 @@ function buildVillage(simple: boolean, leafy: boolean) {
           0.129,
           0.15,
           0.13,
+          (rand() - 0.5) * 0.9,
+          (rand() - 0.5) * 0.9,
+          rand() * 3,
         );
     }
   }
@@ -213,6 +217,9 @@ function buildVillage(simple: boolean, leafy: boolean) {
         0.14,
         0.16,
         0.13,
+        (rand() - 0.5) * 0.9,
+        (rand() - 0.5) * 0.9,
+        rand() * 3,
       );
   }
   // Lamps along the alleys and the bridge. The last chapter lights their glass.
@@ -269,10 +276,10 @@ function Batch({
       case 'metal':
         return new T.CylinderGeometry(1, 1, 1, 14);
       case 'leaves':
-      case 'garden':
         return (light ? lightLump : softLump).clone();
+      case 'garden':
       case 'blooms':
-        return light ? new T.SphereGeometry(1, 6, 4) : new T.SphereGeometry(1, 9, 7);
+        return light ? new T.SphereGeometry(1, 6, 4) : flowerHead();
       case 'shade':
         return new T.PlaneGeometry().rotateX(-PI / 2);
       default:
@@ -296,7 +303,7 @@ function Batch({
           emissiveIntensity={!out && (evening || festival) ? 1.9 : 0.03}
         />
       ) : (
-        <meshStandardMaterial roughness={0.89} flatShading={!soft} vertexColors={kind === 'leaves' || kind === 'garden'} />
+        <meshStandardMaterial roughness={0.89} flatShading={!soft} vertexColors={kind === 'leaves' || (!light && (kind === 'garden' || kind === 'blooms'))} side={kind === 'garden' || kind === 'blooms' ? T.DoubleSide : T.FrontSide} />
       )}
     </instancedMesh>
   );

@@ -1,18 +1,11 @@
 import { useEffect, useMemo, useRef, type RefObject } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as T from 'three';
-import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { calm, Dragon, type DragonTone } from '../figure/Dragon';
-import { dress } from '../figure/paint';
+import { planeParts } from './garage';
 import type { WorldRuntimeState } from './RuntimeBridge';
+import { arrive, Build, useStuff } from './VehicleModels';
 
-const wing = new RoundedBoxGeometry(4.3, 0.1, 0.86, 4, 0.05);
-const fin = new RoundedBoxGeometry(1.5, 0.07, 0.5, 3, 0.035);
-const rudder = new RoundedBoxGeometry(0.07, 0.62, 0.52, 3, 0.035);
-const hull = (() => {
-  const pts = [[0.02, -1.95], [0.09, -1.9], [0.2, -1.2], [0.36, -0.4], [0.43, 0.3], [0.42, 0.9], [0.36, 1.2], [0.2, 1.33], [0.02, 1.36]].map(([x, y]) => new T.Vector2(x, y));
-  return new T.LatheGeometry(new T.SplineCurve(pts).getPoints(40), 30).rotateX(Math.PI / 2);
-})();
 /** Panels of the parachute, alternating two colours. */
 const canopy = (() => {
   const g = new T.SphereGeometry(1.75, 48, 12, 0, Math.PI * 2, 0, Math.PI * 0.42),
@@ -42,26 +35,18 @@ export function Flyers({ rt, color, trim, tone }: { rt: RefObject<WorldRuntimeSt
   const spin = useRef(0),
     open = useRef(0),
     lean = useRef({ x: 0, z: 0 });
-  const m = useMemo(
+  const m = useStuff(color, trim),
+    c = useMemo(planeParts, []),
+    parts = useRef<(T.Group | null)[]>([]);
+  const own = useMemo(
     () => ({
-      paint: dress(new T.MeshStandardMaterial({ roughness: 0.3, metalness: 0.12 }), { rim: 0.3 }),
-      trim: new T.MeshStandardMaterial({ roughness: 0.4 }),
-      cream: new T.MeshStandardMaterial({ color: '#fff3d8', roughness: 0.45 }),
-      dark: new T.MeshStandardMaterial({ color: '#23272e', roughness: 0.7 }),
-      metal: new T.MeshStandardMaterial({ color: '#d5dbe0', roughness: 0.25, metalness: 0.65 }),
-      wood: new T.MeshStandardMaterial({ color: '#8a552e', roughness: 0.55 }),
-      glass: new T.MeshPhysicalMaterial({ color: '#cfefff', roughness: 0.08, transparent: true, opacity: 0.42, side: T.DoubleSide }),
       blur: new T.MeshBasicMaterial({ color: '#fff3d8', transparent: true, opacity: 0.2, side: T.DoubleSide, depthWrite: false }),
       silk: new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.8, side: T.DoubleSide }),
       cord: new T.LineBasicMaterial({ color: '#fff3d8' }),
     }),
     [],
   );
-  useEffect(() => {
-    m.paint.color.set(color);
-    m.trim.color.set(trim);
-  }, [m, color, trim]);
-  useEffect(() => () => Object.values(m).forEach((x) => x.dispose()), [m]);
+  useEffect(() => () => Object.values(own).forEach((x) => x.dispose()), [own]);
   const cords = useMemo(() => {
     const p: number[] = [];
     for (let i = 0; i < 8; i++) {
@@ -90,6 +75,15 @@ export function Flyers({ rt, color, trim, tone }: { rt: RefObject<WorldRuntimeSt
       plane.current.position.y = 0.62 + (r.flying ? Math.sin(t * 1.7) * 0.04 : Math.sin(t * 34) * 0.006);
       spin.current += dt * (9 + speed * 2.4);
       prop.current!.rotation.z = spin.current;
+      plane.current.scale.setScalar(Math.max(0.05, arrive(r.mounted ?? 9)));
+      // Ailerons, elevator, rudder and wheels do what they do in a real plane.
+      const [a, b, e1, e2, ru, w1, w2] = parts.current,
+        climb = T.MathUtils.clamp(r.playerVel.y * 0.06, -0.45, 0.45);
+      a!.rotation.x = T.MathUtils.damp(a!.rotation.x, -r.steer * 0.5, 9, dt);
+      b!.rotation.x = -a!.rotation.x;
+      e1!.rotation.x = e2!.rotation.x = T.MathUtils.damp(e1!.rotation.x, climb, 7, dt);
+      ru!.rotation.y = T.MathUtils.damp(ru!.rotation.y, -r.steer * 0.55, 8, dt);
+      if (!r.flying) w1!.rotation.x = w2!.rotation.x += (speed * dt) / 0.18;
       blur.current!.visible = speed > 3 || r.flying;
     }
     if (isBeast) {
@@ -108,61 +102,28 @@ export function Flyers({ rt, color, trim, tone }: { rt: RefObject<WorldRuntimeSt
   return (
     <>
       <group ref={plane} visible={false}>
-        <mesh geometry={hull} material={m.paint} castShadow dispose={null} />
-        <mesh rotation-x={Math.PI / 2} position-z={1.1} material={m.trim}>
-          <cylinderGeometry args={[0.392, 0.428, 0.3, 30, 1, true]} />
-        </mesh>
-        {/* Open cockpit */}
-        <mesh position={[0, 0.33, -0.02]} scale={[1, 0.5, 1.5]} material={m.dark}>
-          <sphereGeometry args={[0.3, 22, 14]} />
-        </mesh>
-        <mesh position={[0, 0.4, -0.02]} rotation-x={Math.PI / 2} scale={[1, 1.5, 1]} material={m.wood}>
-          <torusGeometry args={[0.3, 0.035, 8, 30]} />
-        </mesh>
-        <mesh position={[0, 0.55, 0.43]} rotation-x={-0.5} material={m.glass}>
-          <cylinderGeometry args={[0.3, 0.33, 0.3, 20, 1, true, -0.95, 1.9]} />
-        </mesh>
-        {/* Two wings, held by struts */}
-        <mesh geometry={wing} position={[0, -0.12, 0.3]} material={m.trim} castShadow dispose={null} />
-        <mesh geometry={wing} position={[0, 1.62, 0.52]} material={m.paint} castShadow dispose={null} />
-        {[-1, 1].map((s) => (
-          <group key={s}>
-            {[0.16, 0.72].map((z) => (
-              <mesh key={z} position={[s * 1.55, 0.75, z - 0.04]} rotation-x={0.12} material={m.wood}>
-                <cylinderGeometry args={[0.03, 0.03, 1.74, 8]} />
-              </mesh>
-            ))}
-            <mesh position={[s * 0.42, 1.02, 0.62]} rotation-z={s * 0.24} material={m.metal}>
-              <cylinderGeometry args={[0.022, 0.022, 1.25, 8]} />
-            </mesh>
-            {/* A star on each wing */}
-            <mesh position={[s * 1.5, 1.675, 0.52]} rotation-x={-Math.PI / 2} material={m.cream}>
-              <circleGeometry args={[0.27, 5]} />
-            </mesh>
-            <mesh position={[s * 0.4, -0.6, 0.62]} rotation-z={Math.PI / 2} material={m.dark} castShadow>
-              <torusGeometry args={[0.16, 0.075, 10, 22]} />
-            </mesh>
-            <mesh position={[s * 0.4, -0.6, 0.62]} rotation-z={Math.PI / 2} material={m.cream}>
-              <cylinderGeometry args={[0.12, 0.12, 0.11, 18]} />
-            </mesh>
-            <mesh position={[s * 0.3, -0.36, 0.55]} rotation-z={s * 0.4} material={m.metal}>
-              <cylinderGeometry args={[0.028, 0.028, 0.5, 8]} />
-            </mesh>
+        <Build of={c.body} m={m} />
+        <mesh geometry={c.glass} material={m.glass} renderOrder={4} dispose={null} />
+        {[1, -1].map((k, i) => (
+          <group key={k}>
+            <group ref={(e) => void (parts.current[i] = e)} position={[k * 1.28, 1.622, 0.035]}>
+              <Build of={c.aileron} m={m} />
+            </group>
+            <group ref={(e) => void (parts.current[2 + i] = e)} position={[k * 0.02, 0.065, -1.9]}>
+              {i === 0 && <Build of={c.elevator} m={m} />}
+            </group>
+            <group ref={(e) => void (parts.current[5 + i] = e)} position={[k * 0.45, -0.62, 0.6]}>
+              <Build of={c.wheel} m={m} />
+            </group>
           </group>
         ))}
-        <mesh geometry={fin} position={[0, 0.06, -1.72]} material={m.paint} castShadow dispose={null} />
-        <mesh geometry={rudder} position={[0, 0.36, -1.78]} material={m.trim} castShadow dispose={null} />
-        <mesh position-z={1.42} rotation-x={Math.PI / 2} material={m.metal}>
-          <coneGeometry args={[0.12, 0.26, 18]} />
-        </mesh>
-        <group ref={prop} position-z={1.44}>
-          {[0, 1].map((i) => (
-            <mesh key={i} rotation-z={i * Math.PI} position={[0, i ? -0.36 : 0.36, 0]} rotation-y={0.35} scale={[1, 1, 0.3]} material={m.wood}>
-              <capsuleGeometry args={[0.065, 0.56, 5, 10]} />
-            </mesh>
-          ))}
+        <group ref={(e) => void (parts.current[4] = e)} position={[0, 0.1, -1.86]}>
+          <Build of={c.rudder} m={m} />
         </group>
-        <mesh ref={blur} position-z={1.45} material={m.blur}>
+        <group ref={prop} position-z={1.46}>
+          <Build of={c.prop} m={m} />
+        </group>
+        <mesh ref={blur} position-z={1.47} material={own.blur}>
           <circleGeometry args={[0.74, 30]} />
         </mesh>
       </group>
@@ -170,8 +131,8 @@ export function Flyers({ rt, color, trim, tone }: { rt: RefObject<WorldRuntimeSt
         <Dragon age={3} tone={tone} motion={motion} scale={1.5} />
       </group>
       <group ref={chute} visible={false} position-y={0.1}>
-        <mesh geometry={canopy} material={m.silk} position-y={2.75} castShadow dispose={null} />
-        <lineSegments geometry={cords} material={m.cord} />
+        <mesh geometry={canopy} material={own.silk} position-y={2.75} castShadow dispose={null} />
+        <lineSegments geometry={cords} material={own.cord} />
       </group>
     </>
   );

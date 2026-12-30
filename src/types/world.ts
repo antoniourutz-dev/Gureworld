@@ -186,6 +186,8 @@ export interface InteractableTarget {
     | 'talk'
     | 'lamps'
     | 'nest'
+    | 'toy'
+    | 'seat'
     | 'flight';
   label: string;
   sublabel?: string;

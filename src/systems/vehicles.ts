@@ -18,7 +18,7 @@ export interface Vehicle {
 
 export const vehicles: Vehicle[] = [
   { id: 'patinete', name: { es: 'Patinete volador', eu: 'Patinete hegalaria', en: 'Hoverboard' }, cruise: 12.5, boost: 16.5, jump: 9.6, seat: 0.34 },
-  { id: 'bici', name: { es: 'Bici', eu: 'Bizikleta', en: 'Bike' }, cruise: 13.5, boost: 18, jump: 8, seat: 0.36 },
+  { id: 'bici', name: { es: 'Bici', eu: 'Bizikleta', en: 'Bike' }, cruise: 13.5, boost: 18, jump: 8, seat: 0.2 },
   {
     id: 'pottoka',
     name: { es: 'Pottoka', eu: 'Pottoka', en: 'Pottok pony' },
@@ -37,7 +37,7 @@ export const vehicles: Vehicle[] = [
     seat: -0.02,
     need: { count: 3, kind: 'worlds' },
   },
-  { id: 'hegazkina', name: { es: 'Avioneta', eu: 'Hegazkintxoa', en: 'Little plane' }, cruise: 21, boost: 32, jump: 7, seat: 0.3, climb: 9 },
+  { id: 'hegazkina', name: { es: 'Avioneta', eu: 'Hegazkintxoa', en: 'Little plane' }, cruise: 21, boost: 32, jump: 7, seat: 0.27, climb: 9 },
   {
     id: 'herensuge',
     name: { es: 'Dragón', eu: 'Herensugea', en: 'Dragon' },

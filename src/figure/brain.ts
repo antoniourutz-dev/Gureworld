@@ -14,13 +14,15 @@ export interface Senses {
   party: boolean;
   /** Another neighbour within chatting distance, if any. */
   friend?: { x: number; z: number } | null;
+  /** A gesture made to them that asks for an answer: which one, and what to do back. */
+  asked?: { n: number; back: Act } | null;
 }
 export interface Mind {
   x: number;
   z: number;
   yaw: number;
   speed: number;
-  mood: 'work' | 'walk' | 'pause' | 'greet' | 'listen' | 'talk' | 'bye' | 'chat' | 'cheer';
+  mood: 'work' | 'walk' | 'pause' | 'greet' | 'listen' | 'talk' | 'bye' | 'chat' | 'cheer' | 'reply';
   /** Seconds left in the current mood. */
   left: number;
   /** Seconds until it is polite to greet the same person again. */
@@ -31,6 +33,9 @@ export interface Mind {
   sideZ: number;
   clock: number;
   spoke: boolean;
+  /** Last gesture answered, and the answer. */
+  heard: number;
+  back: Act;
 }
 export interface Person {
   x: number;
@@ -42,7 +47,7 @@ export interface Person {
   pace?: number;
   seed: number;
 }
-export const newMind = (p: Person): Mind => ({ x: p.x, z: p.z, yaw: p.yaw, speed: 0, mood: p.route ? 'walk' : 'work', left: 0, met: 0, goal: 0, chatted: 12 + p.seed * 5, sideX: 0, sideZ: 0, clock: p.seed * 3, spoke: false });
+export const newMind = (p: Person): Mind => ({ x: p.x, z: p.z, yaw: p.yaw, speed: 0, mood: p.route ? 'walk' : 'work', left: 0, met: 0, goal: 0, chatted: 12 + p.seed * 5, sideX: 0, sideZ: 0, clock: p.seed * 3, spoke: false, heard: 0, back: 'none' });
 const turnTo = (from: number, to: number, k: number) => {
   let d = (to - from) % (Math.PI * 2);
   if (d > Math.PI) d -= Math.PI * 2;
@@ -50,7 +55,8 @@ const turnTo = (from: number, to: number, k: number) => {
   return from + d * Math.min(1, k);
 };
 export const greetAt = 6,
-  hearAt = 3.1;
+  hearAt = 3.1,
+  answerAt = 8;
 
 /** One frame of thought. Returns the gesture and where to look, relative to the body. */
 export function think(m: Mind, p: Person, s: Senses): { act: Act; lookY: number } {
@@ -72,6 +78,14 @@ export function think(m: Mind, p: Person, s: Senses): { act: Act; lookY: number 
   } else if (m.mood === 'talk') {
     m.mood = 'listen';
     m.left = 1.2;
+  } else if (s.asked && s.asked.n !== m.heard && d < answerAt) {
+    m.heard = s.asked.n;
+    m.back = s.asked.back;
+    m.mood = 'reply';
+    m.left = m.back === 'dance' ? 5 : 2.6;
+    m.met = 45;
+  } else if (m.mood === 'reply' && m.left > 0) {
+    // Nothing else until the answer is finished.
   } else if (s.party && d < 14 && m.mood !== 'cheer') {
     m.mood = 'cheer';
     m.left = 2.2;
@@ -146,7 +160,9 @@ export function think(m: Mind, p: Person, s: Senses): { act: Act; lookY: number 
   const act: Act =
     m.mood === 'talk'
       ? 'talk'
-      : m.mood === 'greet' || m.mood === 'bye'
+      : m.mood === 'reply'
+        ? m.back
+        : m.mood === 'greet' || m.mood === 'bye'
         ? 'wave'
         : m.mood === 'cheer'
           ? s.jumping || p.seed % 2

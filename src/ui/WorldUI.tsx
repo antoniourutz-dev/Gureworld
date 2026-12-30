@@ -201,6 +201,7 @@ interface WorldUIProps {
   onToggleHoverboard: () => void;
   onPickVehicle: (id: VehicleId) => void;
   onEmote: () => void;
+  onGestures: () => void;
   onCancelArenaRace: () => void;
   onSelectActiveQuest: (questId: QuestId) => void;
   onToggleQuestPause: () => void;
@@ -244,6 +245,10 @@ function getInteractAccent(type: InteractableTarget['type']) {
       return { color: '#fbbf24', Icon: ShoppingBag };
     case 'lamps':
       return { color: '#ffd561', Icon: Lamp };
+    case 'seat':
+      return { color: '#8fd3a5', Icon: Sparkles };
+    case 'toy':
+      return { color: '#ffc21f', Icon: Sparkles };
     case 'flight':
       return { color: '#ff7a5c', Icon: Plane };
     case 'beacon':
@@ -317,6 +322,7 @@ export const WorldUI: React.FC<WorldUIProps> = ({
   onToggleHoverboard,
   onPickVehicle,
   onEmote,
+  onGestures,
   onCancelArenaRace,
   onSelectActiveQuest,
   onToggleQuestPause,
@@ -631,7 +637,7 @@ export const WorldUI: React.FC<WorldUIProps> = ({
     { id: 'learn', icon: <Telescope />, label: ui.dockLearn, go: () => (here === 'english' ? hub.open('cafe') : world === 'arte' ? onAdventure(world) : onOpenExplainer(contextualAcademy)) },
     { id: 'atlas', icon: <Footprints />, label: 'Atlas', go: onAtlas },
     ...(here === 'exterior' ? [{ id: 'dragon', icon: <Egg />, label: tr('El dragón', 'Herensugea', 'The dragon'), go: () => void window.dispatchEvent(new Event('sky-card')) }, { id: 'sky', stay: true, icon: gameState.preferences.skyPreset === 'night' ? <Moon /> : <Sun />, label: tr('Hora del día', 'Eguneko ordua', 'Time of day'), go: cycleSkyPreset }] : []),
-    { id: 'wave', icon: <Hand />, label: tr('Saludar', 'Agurtu', 'Wave'), go: onEmote },
+    { id: 'wave', icon: <Hand />, label: tr('Gestos', 'Keinuak', 'Gestures'), go: onGestures },
     { id: 'language', stay: true, icon: <Globe />, label: LANGUAGE_META[language].code, go: onCycleLanguage },
     { id: 'sound', stay: true, icon: gameState.preferences.soundEnabled ? <Volume2 /> : <VolumeX />, label: tr('Sonido', 'Soinua', 'Sound'), go: () => onUpdatePreferences({ soundEnabled: !gameState.preferences.soundEnabled }) },
   ];
@@ -872,7 +878,7 @@ export const WorldUI: React.FC<WorldUIProps> = ({
           canHover={false}
           hoverboardActive={hud.hoverboardActive}
           onToggleHoverboard={onToggleHoverboard}
-          onEmote={onEmote}
+          onEmote={onGestures}
         />
       )}
 
@@ -933,6 +939,17 @@ export const WorldUI: React.FC<WorldUIProps> = ({
               >
                 <Shirt className="w-3.5 h-3.5 text-amber-300" />
                 {ui.dockStyle}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setMoreDrawerOpen(false);
+                  onGestures();
+                }}
+                className="city-dock-pill text-slate-100 hover:bg-white/10"
+              >
+                <Hand className="w-3.5 h-3.5 text-amber-300" />
+                {tr('Gestos', 'Keinuak', 'Gestures')}
               </button>
 
               <button

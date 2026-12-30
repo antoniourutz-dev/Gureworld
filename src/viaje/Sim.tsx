@@ -516,6 +516,18 @@ export function Sim({ g, eye, onHud, onNews, volume }: { g: G; eye: RefObject<{ 
     }
     q.mode = scene;
     camera.lookAt(q.aim);
+    if (import.meta.env.DEV) {
+      // Close pictures while building: window.__peek = [right, up, ahead, aim height]
+      const k = (window as unknown as { __peek?: number[] }).__peek,
+        v = p.mode === 'drive' ? p.car : p.mode === 'sail' ? p.boat : p.mode === 'heli' ? p.heli : (p.plane ?? p.feet);
+      if (k) {
+        const s1 = Math.sin(v.yaw),
+          c1 = Math.cos(v.yaw),
+          y = 'y' in v ? v.y : 0;
+        camera.position.set(v.x + k[0] * c1 + k[2] * s1, y + k[1], v.z - k[0] * s1 + k[2] * c1);
+        camera.lookAt(v.x, y + k[3], v.z);
+      }
+    }
     if (p.mode === 'fly' && p.plane) camera.rotateZ(p.plane.roll * 0.22);
     if (p.mode === 'heli' && !p.talk) camera.rotateZ(p.heli.roll * 0.18);
     if (camera instanceof T.PerspectiveCamera) {

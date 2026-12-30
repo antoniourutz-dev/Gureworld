@@ -3,6 +3,8 @@ import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { newMind, think, type Person } from '../figure/brain';
 import { animate, type Act } from '../figure/rig';
+import { gestureOf } from '../gestures/gestures';
+import { talk } from '../gestures/store';
 import { Label } from '../grand/Kit';
 import type { NPCDefinition } from '../systems/NPCSystem';
 import { HeroBody, useHeroMats, useHeroRig, type Look } from './HeroBody';
@@ -78,7 +80,7 @@ export function Neighbour({ id, look, person, runtimeRef, shadow, height = 1.06,
         const o = all[k];
         if (k !== id && Math.hypot(o.x - mind.x, o.z - mind.z) < 2.6) friend = o;
       }
-    const { act, lookY } = think(mind, person, { dt, px: p.x, pz: p.z, pace: Math.hypot(rt.playerVel.x, rt.playerVel.z), jumping: !rt.isGrounded, talking: rt.talking === id, party: rt.kimuCelebrateTimer > 1.6, friend });
+    const { act, lookY } = think(mind, person, { dt, px: p.x, pz: p.z, pace: Math.hypot(rt.playerVel.x, rt.playerVel.z), jumping: !rt.isGrounded, talking: rt.talking === id, party: rt.kimuCelebrateTimer > 1.6, friend, asked: rt.gesture && rt.gesture.age > 0.9 && rt.gesture.age < 4 ? { n: rt.gesture.n, back: gestureOf(rt.gesture.id).back } : null });
     const x = mind.x + mind.sideX,
       z = mind.z + mind.sideZ;
     const slot = all[id];
@@ -88,7 +90,8 @@ export function Neighbour({ id, look, person, runtimeRef, shadow, height = 1.06,
     }
     if (mind.mood !== mood.current) {
       mood.current = mind.mood;
-      setWords(mind.mood === 'greet' ? hello[(person.seed + Math.floor(mind.clock)) % hello.length] : mind.mood === 'bye' ? 'Agur!' : '');
+      if (mind.mood === 'reply') talk.heard(mind.heard);
+      setWords(mind.mood === 'reply' && rt.gesture ? gestureOf(rt.gesture.id).reply[rt.gesture.tongue] : mind.mood === 'greet' ? hello[(person.seed + Math.floor(mind.clock)) % hello.length] : mind.mood === 'bye' ? 'Agur!' : '');
     }
     if (!g.visible) return;
     skip.current += dt;
@@ -115,7 +118,7 @@ export function Neighbour({ id, look, person, runtimeRef, shadow, height = 1.06,
       <group scale={height}>
         <HeroBody avatar={look} mats={mats} rig={rig} scarf={scarf} gear={false} />
       </group>
-      {words && !runtimeRef.current.shot && <Label text={words} position-y={2.55 * height} size={0.42} bg="#fffaf0" fg="#17324b" />}
+      {words && !runtimeRef.current.shot && <Label top text={words} position-y={2.55 * height} size={0.42} bg="#fffaf0" fg="#17324b" />}
       {children}
     </group>
   );
