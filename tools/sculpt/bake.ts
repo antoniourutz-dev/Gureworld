@@ -262,7 +262,7 @@ async function hairdo(kind: Hair) {
   const { f, flow } = hair(kind),
     under: Field = (x, y, z) => Math.min(f(x, y, z), face(x, y, z));
   const box: Box = kind.startsWith('long') ? [-0.34, -0.68, -0.38, 0.34, 0.3, 0.32] : kind === 'afro' ? [-0.4, -0.36, -0.44, 0.4, 0.44, 0.36] : kind === 'ponytail' ? [-0.32, -0.42, -0.5, 0.32, 0.32, 0.32] : kind === 'pigtails' ? [-0.46, -0.42, -0.34, 0.46, 0.32, 0.32] : kind === 'braids' ? [-0.32, -0.52, -0.32, 0.32, 0.32, 0.32] : kind === 'bun' ? [-0.32, -0.34, -0.44, 0.32, 0.36, 0.32] : [-0.4, -0.34, -0.42, 0.4, 0.48, 0.4];
-  for (const [name, n, cell, e] of [['near', kind === 'curly' || kind === 'spiky' ? 9000 : 7600, 0.0058, 0.0004], ['far', /braids|curly|afro|spiky/.test(kind) ? 2100 : 1400, 0.0085, 0.0015]] as const) {
+  for (const [name, n, cell, e] of [['near', kind === 'curly' || kind === 'spiky' ? 9000 : /bob|long/.test(kind) ? 12500 : 7600, 0.0058, 0.0004], ['far', /braids|curly|afro|spiky|long|bob/.test(kind) ? 2100 : 1400, 0.0085, 0.0015]] as const) {
     const c = new Crate();
     const m = split(await mesh(f, box, cell, n, e), flow);
     const run: number[] = [],

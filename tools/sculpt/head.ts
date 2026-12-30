@@ -228,7 +228,15 @@ export function hair(kind: Hair): HairField {
         x = Math.sin(a),
         z = Math.cos(a),
         len = 0.6 - Math.abs(k) * 0.09 + ((i * 7) % 3) * 0.02;
-      list.push(lock([root(a, 0.82, 1.04), V(x * 0.255, 0.04, z * 0.262 - 0.008), V(x * 0.262 + wave * Math.sin(i), -0.16, z * 0.27 - 0.028), V(x * 0.236 - wave * Math.sin(i * 2), -0.36, z * 0.262 - 0.048), V(x * 0.2 + wave * 1.6 * Math.sin(i * 1.7), -len, z * 0.226 - 0.05)], 0.062, 0.031, 0.55, V(x, 0.1, z)));
+      list.push(lock([root(a, 0.82, 1.04), V(x * 0.255, 0.04, z * 0.262 - 0.008), V(x * 0.262 + wave * Math.sin(i), -0.16, z * 0.27 - 0.028), V(x * 0.236 - wave * Math.sin(i * 2), -0.36, z * 0.262 - 0.048), V(x * 0.2 + wave * 1.6 * Math.sin(i * 1.7), -len, z * 0.226 - 0.05)], 0.064, 0.025, 0.55, V(x, 0.1, z)));
+    }
+    // Loose locks over the mane
+    for (let i = 0; i < 11; i++) {
+      const j = Math.sin(i * 4.7 + 0.6),
+        a = Math.PI + ((i - 5) / 5) * 1.3 + j * 0.07,
+        end = -0.3 - 0.2 * Math.abs(Math.sin(i * 2.3)),
+        w = (r: number, y: number, t: number, back: number) => V(Math.sin(t) * r, y, Math.cos(t) * r - back);
+      list.push(lock([root(a - j * 0.05, 0.98 + j * 0.1, 1.06), w(0.268, 0.03, a, 0.006), w(0.28 + wave * j * 0.6, -0.15, a + j * 0.05, 0.026), w(0.262 - wave * j * 0.6, end * 0.75, a + j * 0.09, 0.046), w(0.236, end, a + j * 0.12, 0.05)], 0.026 + 0.012 * Math.abs(j), 0.0145, 0.35, V(Math.sin(a), 0.1, Math.cos(a))));
     }
     pair([[0.165, 0.15, 0.115], [0.222, 0.03, 0.078], [0.226, -0.13, 0.076], [0.204, -0.32, 0.108]], 0.034, 0.02, 0.42);
     pair([[0.18, 0.13, 0.06], [0.238, -0.02, 0.018], [0.24, -0.21, 0.012], [0.212, -0.44, 0.028]], 0.045, 0.025, 0.52);
@@ -239,7 +247,16 @@ export function hair(kind: Hair): HairField {
       const a = Math.PI + ((i - 5) / 5) * 1.92,
         x = Math.sin(a),
         z = Math.cos(a);
-      list.push(lock([root(a, 0.8, 1.04), V(x * 0.255, 0.04, z * 0.256), V(x * 0.276, -0.1, z * 0.272), V(x * 0.254, -0.212, z * 0.246), V(x * 0.192, -0.252 - (i % 2) * 0.012, z * 0.184)], 0.052, 0.029, 0.66, V(x, 0.15, z)));
+      list.push(lock([root(a, 0.8, 1.04), V(x * 0.255, 0.04, z * 0.256), V(x * 0.272, -0.1, z * 0.268), V(x * 0.254, -0.212, z * 0.246), V(x * 0.192, -0.252 - (i % 2) * 0.012, z * 0.184)], 0.056, 0.021, 0.66, V(x, 0.15, z)));
+    }
+    // A layer on top, cut at different lengths, so that no two locks look the same
+    for (let i = 0; i < 15; i++) {
+      const j = Math.sin(i * 5.3 + 1),
+        a = Math.PI + ((i - 7) / 7) * 1.72 + j * 0.06,
+        b = a + 0.1 * Math.sin(i * 2.9),
+        end = -0.13 - 0.075 * Math.abs(Math.sin(i * 1.9)),
+        w = (r: number, y: number, t = b) => V(Math.sin(t) * r, y, Math.cos(t) * r * 0.985);
+      list.push(lock([root(a - j * 0.05, 1.02 + j * 0.1, 1.06), w(0.243, 0.1, a), w(0.277, -0.01), w(0.288, end * 0.6 - 0.01), w(0.272, end)], 0.027 + 0.011 * Math.abs(j), 0.0145, 0.3, V(Math.sin(a), 0.15, Math.cos(a))));
     }
   }
   if (kind === 'short') {
@@ -252,7 +269,13 @@ export function hair(kind: Hair): HairField {
           out = 1.135 - row * 0.012;
         list.push(lock([root(a - j * 0.06, top + 0.2, 1.04), root(a + j * 0.05, top - 0.12, out), root(a + j * 0.13, top - 0.42, out + 0.015), root(a + j * 0.24, top - 0.7 - j * 0.07, 1.07)], 0.042, 0.02, 0.3));
       }
-    list.push(lock([V(0.0, 0.215, -0.07), V(0.02, 0.275, -0.085), V(0.065, 0.308, -0.07), V(0.112, 0.3, -0.035)], 0.026, 0.017, 0.28));
+    // A whorl at the crown: locks that turn outwards and lie down, with their tips a little loose
+    for (let i = 0; i < 7; i++) {
+      const a = (i / 7) * 6.283 + 0.3,
+        k = i === 2 ? 1 : 0.45,
+        at = (r: number, t: number, y: number) => V(Math.sin(a + t) * r, y, -0.055 + Math.cos(a + t) * r);
+      list.push(lock([at(0.012, 0, 0.216), at(0.05, 0.25, 0.236), at(0.095, 0.6, 0.232 + 0.012 * k), at(0.135, 0.95, 0.212 + 0.026 * k)], 0.036, 0.015, 0.35, V(0, 1, 0)));
+    }
     pair([[0.172, 0.14, 0.09], [0.217, 0.07, 0.076], [0.219, -0.01, 0.068], [0.2, -0.08, 0.074]], 0.031, 0.016, 0.38);
   }
   if (kind === 'ponytail') {
@@ -335,7 +358,7 @@ export function hair(kind: Hair): HairField {
     for (const k of list) {
       const far = Math.hypot(x - k.mid.x, y - k.mid.y, z - k.mid.z) - k.reach;
       if (far > 0.03) d = Math.min(d, far);
-      else d = join(d, toLock(k, x, y, z), 0.0085);
+      else d = join(d, toLock(k, x, y, z), 0.0105);
     }
     for (const b of balls) {
       const c = Math.cos(b.turn), s = Math.sin(b.turn),

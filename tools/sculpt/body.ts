@@ -270,6 +270,9 @@ export const scarf: Field = (x, y, z) => {
   let d = join(turn(1.362, 0.14, 0.043, -0.016, 0.3), turn(1.427, 0.122, 0.041, 0.014, 2.1), 0.006);
   // The knot, off to one side
   d = join(d, egg(x + 0.092, y - 1.376, z + 0.128, 0.042, 0.05, 0.036) - knit(y), 0.014);
+  // Under the turns, wool that follows the collar, so that the jacket never shows through
+  const lie = Math.max(garment('jacket')(x, y, z) - 0.013 - knit(y), Math.abs(y - 1.392 + z * 0.05) - 0.044, Math.hypot(x, z + 0.006) - 0.176);
+  d = join(d, lie, 0.012);
   return cut(d, egg(x, y - 1.4, z + 0.008, 0.074, 0.2, 0.072), 0.012);
 };
 /** The loose end, hanging from the origin down, with a fringe. */
