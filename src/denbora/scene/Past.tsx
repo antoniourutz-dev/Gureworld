@@ -71,8 +71,9 @@ export function PastScene({ id, rt, lang, low }: { id: EraId; rt: RefObject<Worl
       before = { d: r.cameraDistance, p: r.cameraPitch };
     r.hoverboardActive = false;
     r.perch = null;
-    r.cameraDistance = 6.6;
-    r.cameraPitch = 0.27;
+    const tall = innerHeight > innerWidth;
+    r.cameraDistance = tall ? 5.1 : 6.6;
+    r.cameraPitch = tall ? 0.36 : 0.27;
     r.cameraYaw = 0;
     r.teleportQueue = { x: era.door[0], y: stageY, z: era.door[1] - 1.5, yaw: Math.PI };
     return () => {

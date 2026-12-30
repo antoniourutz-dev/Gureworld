@@ -1,9 +1,11 @@
-.saber { position: absolute; inset: 0; z-index: 40; pointer-events: none; font-family: Nunito, system-ui, sans-serif; color: #17324b; }
+/* Fixed to what can be seen: on a phone the browser bars take part of the page. */
+.saber { position: fixed; inset: 0; z-index: 40; pointer-events: none; font-family: Nunito, system-ui, sans-serif; color: #17324b; }
+.saber.away { display: none; }
 .saber button, .saber-panel, .saber-talk { pointer-events: auto; }
 .saber button:focus-visible, .saber input:focus-visible { outline: 4px solid #2f9fd6; outline-offset: 2px; }
-.saber-top { position: absolute; inset: max(12px, env(safe-area-inset-top)) auto auto 12px; display: flex; align-items: center; gap: 12px; color: #fffaf0; }
+.saber-top { position: absolute; inset: max(12px, env(safe-area-inset-top)) auto auto max(12px, env(safe-area-inset-left)); max-width: calc(100vw - 24px); display: flex; align-items: center; gap: 12px; color: #fffaf0; }
 .saber-round { display: grid; place-items: center; flex: none; width: 48px; height: 48px; border-radius: 50%; background: #10283dea; color: #fff; border: 2px solid #ffffff38; }
-.saber-name { padding: 8px 18px 9px; border-radius: 22px; background: #10283de6; font: 700 20px/1.1 Fredoka, Nunito, sans-serif; }
+.saber-name { min-width: 0; padding: 8px 18px 9px; border-radius: 22px; background: #10283de6; font: 700 20px/1.1 Fredoka, Nunito, sans-serif; }
 .saber-dots { display: flex; gap: 5px; margin-top: 6px; }
 .saber-dots i { width: 14px; height: 7px; border-radius: 4px; background: #ffffff2e; }
 .saber-dots i:nth-child(3n):not(:last-child) { margin-right: 6px; }

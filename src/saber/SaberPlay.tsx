@@ -11,6 +11,8 @@ import { chapters, dragonName, egg } from '../sky/story';
 import { AudioManager } from '../systems/AudioManager';
 import type { AppLanguage } from '../types/world';
 import { MobileControls } from '../ui/MobileControls';
+import type { PhoneItem } from '../ui/PhoneHud';
+import { PlaceMenu } from '../ui/PlaceMenu';
 import { translator } from '../valley/puzzles';
 import type { WorldRuntimeState } from '../world/RuntimeBridge';
 import { guardianAt, halls, stands } from './halls';
@@ -72,7 +74,7 @@ function Talk({ id, sky, lang, close, decide }: { id: SkyId; sky: Sky; lang: App
     </section>
   );
 }
-export function SaberPlay({ id, sky, lang, rt, touch, lock, leave, solve, decide }: {
+export function SaberPlay({ id, sky, lang, rt, touch, lock, leave, solve, decide, items, away }: {
   id: SkyId;
   sky: Sky;
   lang: AppLanguage;
@@ -82,6 +84,9 @@ export function SaberPlay({ id, sky, lang, rt, touch, lock, leave, solve, decide
   leave: () => void;
   solve: (key: string, goal: 0 | 1 | 2) => Out;
   decide: (choice: 0 | 1) => void;
+  items: PhoneItem[];
+  /** Another panel is over this one. */
+  away: boolean;
 }) {
   const t = translator(lang),
     v = useSaber();
@@ -134,11 +139,12 @@ export function SaberPlay({ id, sky, lang, rt, touch, lock, leave, solve, decide
   });
   const label = v.near === 'guardian' ? t('Hablar', 'Hitz egin', 'Talk') : v.near === 'exit' ? t('Volver al valle', 'Haranera itzuli', 'Back to the valley') : v.near !== null ? halls[id][v.near].name[lang] : '';
   return (
-    <div className="saber" data-testid="saber">
+    <div className={'saber' + (away ? ' away' : '')} data-testid="saber">
       <div className="saber-top">
         <button className="saber-round" aria-label={t('Salir de la isla', 'Uhartetik irten', 'Leave the island')} onClick={leave} data-testid="saber-leave">
           <LogOut size={21} />
         </button>
+        <PlaceMenu lang={lang} place={isleNames[id][lang]} items={[...items, { id: 'leave', main: true, icon: <LogOut />, label: t('Volver al valle', 'Haranera itzuli', 'Back to the valley'), go: leave }]} />
         <div className="saber-name">
           {isleNames[id][lang]}
           <div className="saber-dots" role="img" aria-label={`${n}/12`}>

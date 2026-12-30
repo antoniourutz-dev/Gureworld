@@ -39,6 +39,8 @@ import type {LabId} from './labs/progress';
 import {openCache} from './beacon/cacheReward';
 import {KimuDock} from './kimu/KimuButton';
 import {kimu,useKimu,useTopic} from './kimu/store';
+import { Globe, MessageCircle, Settings, Shirt, Volume2, VolumeX } from 'lucide-react';
+import type { PhoneItem } from './ui/PhoneHud';
 import {subjectLamp} from './kimu/where';
 import {levelOf} from './aventura/progress';
 import {tx} from './grand/logic/util';
@@ -2895,124 +2897,22 @@ export default function App({ gameState, setGameState, onMap,onPickHero,initialR
     more:[{id:'missions',label:tx('Mis misiones','Nire misioak','My missions'),go:()=>setActiveMenu('missions')}],
   },[viaje,sceneNow,activeQuest.currentStepHint,phone,gameState.pedagogical.aventura.skill]);
   const storyProps={p:gameState.pedagogical,name:gameState.narrative.playerName??'',lang:language,rt:runtimeRef,commit:commitLearning,close:leaveQuarterStand,wear:handleUpdateAvatar};
+  const place = translator(language);
+  // What stays at hand wherever the pupil is.
+  const switches: PhoneItem[] = [
+    { id: 'language', stay: true, icon: <Globe />, label: { es: 'Castellano', eu: 'Euskara', en: 'English' }[language], go: handleCycleLanguage },
+    { id: 'sound', stay: true, icon: gameState.preferences.soundEnabled ? <Volume2 /> : <VolumeX />, label: place('Sonido', 'Soinua', 'Sound'), go: () => handleUpdatePreferences({ soundEnabled: !gameState.preferences.soundEnabled }) },
+  ];
   if(viaje)return (
-    <main className="w-screen h-screen overflow-hidden relative bg-[#17496b]">
+    <main className="fixed inset-0 overflow-hidden bg-[#17496b]">
       <Soundtrack scene="exterior" volume={gameState.preferences.masterVolume} active={!!gameState.preferences.musicEnabled && ambienceActive} ducked={false}/>
       <Suspense fallback={null}>
-        <Viaje p={gameState.pedagogical} lang={language} avatar={gameState.narrative.avatar} quality={gameState.preferences.graphicsQuality} volume={gameState.preferences.masterVolume} commit={commitLearning}
+        <Viaje p={gameState.pedagogical} lang={language} avatar={gameState.narrative.avatar} quality={gameState.preferences.graphicsQuality} volume={gameState.preferences.masterVolume} commit={commitLearning} switches={switches}
           close={()=>{runtimeRef.current.teleportQueue={x:airfield.x+6.5,y:.4,z:airfield.z+9,yaw:.4};setViaje(false);}}/>
       </Suspense>
     </main>
   );
-  return (
-    <main className="w-screen h-screen overflow-hidden relative bg-[#0e171f]">
-      <KimuDock lang={language}/>
-      <Soundtrack
-        scene={gameState.narrative.scene}
-        volume={gameState.preferences.masterVolume}
-        active={!!gameState.preferences.musicEnabled && ambienceActive}
-        ducked={audioDucked}
-      />
-      <WorldEngine
-        trailsDone={trailsDone}
-        onTrail={handleTrail}
-        sceneId={gameState.narrative.scene}
-        language={language}
-        graphicsQuality={gameState.preferences.graphicsQuality}
-        skyPreset={reunion?'morning':dedication!==null?'sunset':tale.mode==='story'&&tale.chapter===0?'night':gameState.preferences.skyPreset}
-        cameraSensitivity={gameState.preferences.cameraSensitivity}
-        runtimeRef={runtimeRef}
-        grand={grand}
-        learned={gameState.pedagogical}
-        sky={gameState.pedagogical.sky} onCourse={handleCourse} onBall={handleBall}
-        waterStage={waterStage} atlas={atlas} run={isTransitioning?null:run}
-        questTargetPos={
-          tale.mode !== 'story' && !run && !grand && gameState.narrative.scene === 'exterior' && songIndex===null && dedication===null ?
-            guide ? [guide.x,0,guide.z] : activeQuest.targetPosition : null
-        }
-        nearestTargetId={hud.nearestTarget?.id ?? null}
-        gallery={gameState.pedagogical.gallery}
-        voyage={gameState.pedagogical.voyage}
-        level={isIsland(gameState.narrative.scene)?growth(gameState.pedagogical,gameState.narrative.scene):0}
-        labs={gameState.pedagogical.labs}
-        paused={overlayOpen}
-        beacon={gameState.pedagogical.beacon}
-        lanterns={gameState.pedagogical.lanterns}
-        crystals={crystals}
-        earnedBadges={gameState.pedagogical.earnedBadges}
-        ownedShopIds={gameState.pedagogical.ownedShopIds ?? []}
-        collectedStars={gameState.narrative.collectedStars}
-        collectedRelics={gameState.narrative.collectedRelics ?? []}
-        collectedChests={gameState.narrative.collectedChests ?? []}
-        foundGaltzagorris={foundGaltzagorris}
-        masteryScore={masteryScore}
-        arenaRaceActive={hud.arenaRaceActive}
-        arenaRaceRingIndex={hud.arenaRaceRingIndex}
-        zientziaCompleted={gameState.pedagogical.activities.zientzia.completed}
-        avatar={gameState.narrative.avatar}
-        homeTheme={gameState.narrative.homeTheme}
-        onClickInteractable={run||grand||stand?()=>{}:handleClickInteractable}
-        onInteractKey={stand?()=>{}:grand?()=>hand.act?.():run?()=>{}:handleInteract}
-        onPauseKey={stand?leaveQuarterStand:grand?()=>hand.pause?.():atlasOpen?()=>setAtlasOpen(false):run?()=>setAtlasOpen(true):handlePauseKey}
-        onRespawnKey={grand?()=>{if(stage.on)runtimeRef.current.teleportQueue={x:stage.spawn[0],y:stageY,z:stage.spawn[1],yaw:Math.PI}}:run?()=>setRun({...run}):handleRespawn}
-        onHoverToggleKey={stand||grand&&grand!=='post'?()=>{}:handleToggleHoverboard}
-        onEmoteKey={handleEmote}
-        onGesturesKey={grand||stand||overlayOpen?()=>{}:toggleGestures}
-        onCollectStar={handleCollectStar60Hz}
-        onCollectRelic={handleCollectRelic60Hz}
-        onFindGaltzagorri={handleFindGaltzagorri60Hz}
-        onArenaRingPass={handleArenaRingPass60Hz}
-        onMelodySolved={handleMelodySolved60Hz}
-        onPortalEnter={grand?()=>{}:handlePortalEnter60Hz}
-        onPortalReturn={handlePortalReturn60Hz}
-        onBiomeToySolved={handleBiomeToySolved}
-        onBiomeToyToast={handleBiomeToyToast}
-      />
-
-      {tale.mode==='story'&&!grand&&!run&&songIndex===null&&dedication===null&&<StoryHud p={gameState.pedagogical} scene={gameState.narrative.scene} lang={language} rt={runtimeRef} phone={phone}
-        hidden={(overlayOpen&&!kimuOpen)||isTransitioning||!!stand||!!dialogue||skyLocked||hud.arenaRaceActive||!!celebration} open={id=>setStand({id,i:0})}
-        home={()=>{const s=gameState.narrative.scene;if(s==='exterior'||s==='etxea')handleRespawn();else handlePortalReturn60Hz(s);}}/>}
-      {onStage && !stand && !overlayOpen && <NowPlaying lang={language} id={onStage} />}
-      {cache!==-1&&<Cache index={cache} lang={language} onClose={()=>setCache(-1)}
-        bonus={gameState.narrative.collectedChests.length>=2&&!gameState.pedagogical.earnedBadges.includes('treasure_finder')} onOpen={v=>{runtimeRef.current.kimuCelebrateTimer=2;setGameState(prev=>openCache(prev,cache,v));creditDailyGoal('explore');}}/>}
-      {atlasOpen&&<AtlasBook lang={language} atlas={atlas} close={()=>setAtlasOpen(false)}
-        equip={equipped=>setGameState(g=>({...g,pedagogical:{...g.pedagogical,atlas:{...g.pedagogical.atlas,equipped}}}))}
-        launch={r=>{setAtlasOpen(false);setRun(r)}}/>}
-      {!grand&&!run&&songIndex===null&&dedication===null&&<SkyPlay sky={gameState.pedagogical.sky} lang={language} rt={runtimeRef}
-        hidden={overlayOpen||isTransitioning||!!stand} outdoors={gameState.narrative.scene==='exterior'} nest={nest} closeNest={closeNest} lock={setSkyLocked}
-        begin={()=>setGameState(g=>({...g,pedagogical:startDragon(g.pedagogical)}))} crown={()=>setGameState(g=>({...g,pedagogical:crownDragon(g.pedagogical)}))}
-        travel={skyTravel} fly={()=>handlePickVehicle(gameState.pedagogical.sky.dragon.crowned?'herensuge':'hegazkina')} riding={hud.hoverboardActive?runtimeRef.current.vehicle:null}/>}
-      {trip&&<Suspense fallback={null}><Tunnel key={trip.to??'back'} lang={language} from={trip.from?eras[trip.from].year:yearNow} to={trip.to?eras[trip.to].year:yearNow}
-          middle={()=>{setStand(null);setGrand(trip.to?`past_${trip.to}`:null)}} end={()=>setTrip(null)}/></Suspense>}
-      {era?<Suspense fallback={null}><PastPlay id={era} p={gameState.pedagogical} lang={language} rt={runtimeRef} touch={gameState.preferences.showTouchControls}
-          lock={setAtlasLocked} leave={()=>setTrip(t=>t??{from:era,to:null})} commit={commitLearning}/></Suspense>
-      :inside?<Suspense fallback={null}><SaberPlay id={inside} sky={gameState.pedagogical.sky} lang={language} rt={runtimeRef} touch={gameState.preferences.showTouchControls}
-          lock={setAtlasLocked} leave={leaveGrand}
-          solve={handleSolve}
-          decide={choice=>setGameState(g=>({...g,pedagogical:decide(g.pedagogical,inside,choice)}))}/></Suspense>
-      :grand?<Suspense fallback={null}>{grand==='post'?
-        <PostPlay grand={gameState.pedagogical.grand} lang={language} rt={runtimeRef} touch={gameState.preferences.showTouchControls}
-          lock={setAtlasLocked} leave={leaveGrand}
-          score={r=>{const out=scorePost(gameStateRef.current.pedagogical,r);setGameState(g=>({...g,pedagogical:scorePost(g.pedagogical,r).next}));creditDailyGoal('explore');return out;}}/>
-        :<GrandPlay id={grand as GrandId} grand={gameState.pedagogical.grand} lang={language} rt={runtimeRef} touch={gameState.preferences.showTouchControls}
-          lock={setAtlasLocked} leave={leaveGrand}
-          score={r=>{const out=scoreGrand(gameStateRef.current.pedagogical,r);setGameState(g=>({...g,pedagogical:scoreGrand(g.pedagogical,r).next}));creditDailyGoal('study');return out;}} wear={handleUpdateAvatar}/>}
-      </Suspense>:stand?.id==='talk'?<Suspense fallback={null}><TalkPlay i={stand.i} p={gameState.pedagogical} lang={language} rt={runtimeRef} commit={commitLearning} close={leaveQuarterStand}/></Suspense>:stand?.id==='time'?<Suspense fallback={null}><TimeDesk p={gameState.pedagogical} lang={language} rt={runtimeRef} commit={commitLearning} close={leaveQuarterStand} travel={id=>setTrip({from:null,to:id})}/></Suspense>:stand?.id==='park'?<Suspense fallback={null}><ParkPlay key={stand.i} i={stand.i} p={gameState.pedagogical} lang={language} rt={runtimeRef} commit={commitLearning} close={leaveQuarterStand}/></Suspense>:stand?.id==='story'||stand?.id==='lamps'?<Suspense fallback={null}>{stand.id==='story'?<StoryPlay {...storyProps}/>:<LampPlay {...storyProps}/>}</Suspense>:stand?<QuarterPlay id={stand.id} stand={stand.i} p={gameState.pedagogical} lang={language} rt={runtimeRef} close={leaveQuarterStand} solve={handleSolve} commit={commitLearning}/>
-      :run?(!isTransitioning&&gameState.narrative.scene===expeditionScene&&
-      <AtlasPlay key={run.n+'-'+run.day} rt={runtimeRef} run={run} atlas={atlas} lang={language}
-        lock={setAtlasLocked} book={()=>setAtlasOpen(true)} leave={()=>{setRun(null);setCelebration(null)}}
-        travel={setRun} touch={gameState.preferences.showTouchControls}
-        submit={picks=>setGameState(g=>({...g,pedagogical:answerAtlas(g.pedagogical,run,picks)}))}/>):songIndex!==null?<SongPanel n={songIndex} lang={language} song={waterSong}
-        exit={()=>setSongIndex(null)}
-        respond={answer=>{
-          setGameState(prev=>({...prev,pedagogical:attemptSong(prev.pedagogical,songIndex,answer)}));
-        }}
-        celebrate={choice=>{
-          runtimeRef.current.festivalStart=performance.now();
-          setSongIndex(null);
-          setDedication(choice);
-        }}
-      /> : dedication!==null?<Festival lang={language} choice={dedication} onExit={endFestival}/>:
+  const worldUi = (
       <WorldUI
         onGrand={setGrand}
         onFun={setActiveArcadeGame}
@@ -3111,10 +3011,10 @@ export default function App({ gameState, setGameState, onMap,onPickHero,initialR
         }}
         onBuyShopItem={handleBuyShopItem}
         onUpdateHomeTheme={handleUpdateHomeTheme}
-        onFastTravel={handleFastTravel}
+        onFastTravel={(...a)=>{setGrand(null);handleFastTravel(...a);}}
         onFly={()=>{setActiveMenu(null);setViaje(true)}}
         onUpdatePreferences={handleUpdatePreferences}
-        onRespawn={handleRespawn}
+        onRespawn={()=>{setGrand(null);handleRespawn();}}
         onResetProgress={handleResetProgress}
         dailyAdventureOpen={dailyAdventureOpen}
         onOpenDailyAdventure={() => {
@@ -3127,7 +3027,124 @@ export default function App({ gameState, setGameState, onMap,onPickHero,initialR
         onboardingActive={onboardingActive}
         onboardingProgress={onboardingProgress}
         onSkipOnboarding={handleSkipOnboarding}
-      />}
+      />
+  );
+  const insideItems: PhoneItem[] = [
+    { id: 'kimu', icon: <MessageCircle />, label: place('Pregunta a Kimu', 'Galdetu Kimuri', 'Ask Kimu'), go: kimu.open },
+    { id: 'style', icon: <Shirt />, label: place('Vestidor', 'Aldagela', 'Wardrobe'), go: () => setActiveMenu('style') },
+    { id: 'settings', icon: <Settings />, label: place('Ajustes', 'Ezarpenak', 'Settings'), go: () => setActiveMenu('settings') },
+    ...switches,
+  ];
+  return (
+    <main className="fixed inset-0 overflow-hidden bg-[#0e171f]">
+      <KimuDock lang={language}/>
+      <Soundtrack
+        scene={gameState.narrative.scene}
+        volume={gameState.preferences.masterVolume}
+        active={!!gameState.preferences.musicEnabled && ambienceActive}
+        ducked={audioDucked}
+      />
+      <WorldEngine
+        trailsDone={trailsDone}
+        onTrail={handleTrail}
+        sceneId={gameState.narrative.scene}
+        language={language}
+        graphicsQuality={gameState.preferences.graphicsQuality}
+        skyPreset={reunion?'morning':dedication!==null?'sunset':tale.mode==='story'&&tale.chapter===0?'night':gameState.preferences.skyPreset}
+        cameraSensitivity={gameState.preferences.cameraSensitivity}
+        runtimeRef={runtimeRef}
+        grand={grand}
+        learned={gameState.pedagogical}
+        sky={gameState.pedagogical.sky} onCourse={handleCourse} onBall={handleBall}
+        waterStage={waterStage} atlas={atlas} run={isTransitioning?null:run}
+        questTargetPos={
+          tale.mode !== 'story' && !run && !grand && gameState.narrative.scene === 'exterior' && songIndex===null && dedication===null ?
+            guide ? [guide.x,0,guide.z] : activeQuest.targetPosition : null
+        }
+        nearestTargetId={hud.nearestTarget?.id ?? null}
+        gallery={gameState.pedagogical.gallery}
+        voyage={gameState.pedagogical.voyage}
+        level={isIsland(gameState.narrative.scene)?growth(gameState.pedagogical,gameState.narrative.scene):0}
+        labs={gameState.pedagogical.labs}
+        paused={overlayOpen}
+        beacon={gameState.pedagogical.beacon}
+        lanterns={gameState.pedagogical.lanterns}
+        crystals={crystals}
+        earnedBadges={gameState.pedagogical.earnedBadges}
+        ownedShopIds={gameState.pedagogical.ownedShopIds ?? []}
+        collectedStars={gameState.narrative.collectedStars}
+        collectedRelics={gameState.narrative.collectedRelics ?? []}
+        collectedChests={gameState.narrative.collectedChests ?? []}
+        foundGaltzagorris={foundGaltzagorris}
+        masteryScore={masteryScore}
+        arenaRaceActive={hud.arenaRaceActive}
+        arenaRaceRingIndex={hud.arenaRaceRingIndex}
+        zientziaCompleted={gameState.pedagogical.activities.zientzia.completed}
+        avatar={gameState.narrative.avatar}
+        homeTheme={gameState.narrative.homeTheme}
+        onClickInteractable={run||grand||stand?()=>{}:handleClickInteractable}
+        onInteractKey={stand?()=>{}:grand?()=>hand.act?.():run?()=>{}:handleInteract}
+        onPauseKey={stand?leaveQuarterStand:grand&&!activeMenu?()=>hand.pause?.():atlasOpen?()=>setAtlasOpen(false):run?()=>setAtlasOpen(true):handlePauseKey}
+        onRespawnKey={grand?()=>{if(stage.on)runtimeRef.current.teleportQueue={x:stage.spawn[0],y:stageY,z:stage.spawn[1],yaw:Math.PI}}:run?()=>setRun({...run}):handleRespawn}
+        onHoverToggleKey={stand||grand&&grand!=='post'?()=>{}:handleToggleHoverboard}
+        onEmoteKey={handleEmote}
+        onGesturesKey={grand||stand||overlayOpen?()=>{}:toggleGestures}
+        onCollectStar={handleCollectStar60Hz}
+        onCollectRelic={handleCollectRelic60Hz}
+        onFindGaltzagorri={handleFindGaltzagorri60Hz}
+        onArenaRingPass={handleArenaRingPass60Hz}
+        onMelodySolved={handleMelodySolved60Hz}
+        onPortalEnter={grand?()=>{}:handlePortalEnter60Hz}
+        onPortalReturn={handlePortalReturn60Hz}
+        onBiomeToySolved={handleBiomeToySolved}
+        onBiomeToyToast={handleBiomeToyToast}
+      />
+
+      {tale.mode==='story'&&!grand&&!run&&songIndex===null&&dedication===null&&<StoryHud p={gameState.pedagogical} scene={gameState.narrative.scene} lang={language} rt={runtimeRef} phone={phone}
+        hidden={(overlayOpen&&!kimuOpen)||isTransitioning||!!stand||!!dialogue||skyLocked||hud.arenaRaceActive||!!celebration} open={id=>setStand({id,i:0})}
+        home={()=>{const s=gameState.narrative.scene;if(s==='exterior'||s==='etxea')handleRespawn();else handlePortalReturn60Hz(s);}}/>}
+      {onStage && !stand && !overlayOpen && <NowPlaying lang={language} id={onStage} />}
+      {cache!==-1&&<Cache index={cache} lang={language} onClose={()=>setCache(-1)}
+        bonus={gameState.narrative.collectedChests.length>=2&&!gameState.pedagogical.earnedBadges.includes('treasure_finder')} onOpen={v=>{runtimeRef.current.kimuCelebrateTimer=2;setGameState(prev=>openCache(prev,cache,v));creditDailyGoal('explore');}}/>}
+      {atlasOpen&&<AtlasBook lang={language} atlas={atlas} close={()=>setAtlasOpen(false)}
+        equip={equipped=>setGameState(g=>({...g,pedagogical:{...g.pedagogical,atlas:{...g.pedagogical.atlas,equipped}}}))}
+        launch={r=>{setAtlasOpen(false);setRun(r)}}/>}
+      {!grand&&!run&&songIndex===null&&dedication===null&&<SkyPlay sky={gameState.pedagogical.sky} lang={language} rt={runtimeRef}
+        hidden={overlayOpen||isTransitioning||!!stand} outdoors={gameState.narrative.scene==='exterior'} nest={nest} closeNest={closeNest} lock={setSkyLocked}
+        begin={()=>setGameState(g=>({...g,pedagogical:startDragon(g.pedagogical)}))} crown={()=>setGameState(g=>({...g,pedagogical:crownDragon(g.pedagogical)}))}
+        travel={skyTravel} fly={()=>handlePickVehicle(gameState.pedagogical.sky.dragon.crowned?'herensuge':'hegazkina')} riding={hud.hoverboardActive?runtimeRef.current.vehicle:null}/>}
+      {trip&&<Suspense fallback={null}><Tunnel key={trip.to??'back'} lang={language} from={trip.from?eras[trip.from].year:yearNow} to={trip.to?eras[trip.to].year:yearNow}
+          middle={()=>{setStand(null);setGrand(trip.to?`past_${trip.to}`:null)}} end={()=>setTrip(null)}/></Suspense>}
+      {era?<Suspense fallback={null}><PastPlay id={era} p={gameState.pedagogical} lang={language} rt={runtimeRef} touch={gameState.preferences.showTouchControls}
+          lock={setAtlasLocked} leave={()=>setTrip(t=>t??{from:era,to:null})} commit={commitLearning} items={insideItems} away={!!activeMenu}/>{activeMenu&&worldUi}</Suspense>
+      :inside?<Suspense fallback={null}><SaberPlay id={inside} sky={gameState.pedagogical.sky} lang={language} rt={runtimeRef} touch={gameState.preferences.showTouchControls}
+          lock={setAtlasLocked} leave={leaveGrand}
+          solve={handleSolve}
+          decide={choice=>setGameState(g=>({...g,pedagogical:decide(g.pedagogical,inside,choice)}))} items={insideItems} away={!!activeMenu}/>{activeMenu&&worldUi}</Suspense>
+      :grand?<Suspense fallback={null}>{grand==='post'?
+        <PostPlay grand={gameState.pedagogical.grand} lang={language} rt={runtimeRef} touch={gameState.preferences.showTouchControls}
+          lock={setAtlasLocked} leave={leaveGrand}
+          score={r=>{const out=scorePost(gameStateRef.current.pedagogical,r);setGameState(g=>({...g,pedagogical:scorePost(g.pedagogical,r).next}));creditDailyGoal('explore');return out;}}/>
+        :<GrandPlay id={grand as GrandId} grand={gameState.pedagogical.grand} lang={language} rt={runtimeRef} touch={gameState.preferences.showTouchControls}
+          lock={setAtlasLocked} leave={leaveGrand}
+          score={r=>{const out=scoreGrand(gameStateRef.current.pedagogical,r);setGameState(g=>({...g,pedagogical:scoreGrand(g.pedagogical,r).next}));creditDailyGoal('study');return out;}} wear={handleUpdateAvatar}/>}
+      </Suspense>:stand?.id==='talk'?<Suspense fallback={null}><TalkPlay i={stand.i} p={gameState.pedagogical} lang={language} rt={runtimeRef} commit={commitLearning} close={leaveQuarterStand}/></Suspense>:stand?.id==='time'?<Suspense fallback={null}><TimeDesk p={gameState.pedagogical} lang={language} rt={runtimeRef} commit={commitLearning} close={leaveQuarterStand} travel={id=>setTrip({from:null,to:id})}/></Suspense>:stand?.id==='park'?<Suspense fallback={null}><ParkPlay key={stand.i} i={stand.i} p={gameState.pedagogical} lang={language} rt={runtimeRef} commit={commitLearning} close={leaveQuarterStand}/></Suspense>:stand?.id==='story'||stand?.id==='lamps'?<Suspense fallback={null}>{stand.id==='story'?<StoryPlay {...storyProps}/>:<LampPlay {...storyProps}/>}</Suspense>:stand?<QuarterPlay id={stand.id} stand={stand.i} p={gameState.pedagogical} lang={language} rt={runtimeRef} close={leaveQuarterStand} solve={handleSolve} commit={commitLearning}/>
+      :run?(!isTransitioning&&gameState.narrative.scene===expeditionScene&&
+      <AtlasPlay key={run.n+'-'+run.day} rt={runtimeRef} run={run} atlas={atlas} lang={language}
+        lock={setAtlasLocked} book={()=>setAtlasOpen(true)} leave={()=>{setRun(null);setCelebration(null)}}
+        travel={setRun} touch={gameState.preferences.showTouchControls}
+        submit={picks=>setGameState(g=>({...g,pedagogical:answerAtlas(g.pedagogical,run,picks)}))}/>):songIndex!==null?<SongPanel n={songIndex} lang={language} song={waterSong}
+        exit={()=>setSongIndex(null)}
+        respond={answer=>{
+          setGameState(prev=>({...prev,pedagogical:attemptSong(prev.pedagogical,songIndex,answer)}));
+        }}
+        celebrate={choice=>{
+          runtimeRef.current.festivalStart=performance.now();
+          setSongIndex(null);
+          setDedication(choice);
+        }}
+      /> : dedication!==null?<Festival lang={language} choice={dedication} onExit={endFestival}/>:
+      worldUi}
       <GestureDock lang={language} said={gameState.pedagogical.aventura.said} make={handleGesture} hidden={overlayOpen || isTransitioning || !!stand || !!grand || !!run || !!dialogue || hud.arenaRaceActive || !!celebration} />
     </main>
   );

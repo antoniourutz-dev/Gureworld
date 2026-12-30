@@ -316,6 +316,8 @@ function Engine({ open, task, v }: MachineProps) {
             <cylinderGeometry args={[0.13, 0.13, 0.17, 40, 1, true, -PI / 10, PI * 2]} />
             <meshStandardMaterial map={digits()} roughness={0.4} />
           </mesh>
+          {/* Only one digit shows at a time */}
+          {[-1, 1].map((q) => <mesh key={q} position={[q * 0.1, 0, 0.1]} material={pal().dark}><boxGeometry args={[0.095, 0.24, 0.05]} /></mesh>)}
         </group>
       ))}
       </group>

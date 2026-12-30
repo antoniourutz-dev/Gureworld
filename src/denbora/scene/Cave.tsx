@@ -58,7 +58,7 @@ const vault = once(() => {
   return g;
 });
 const ground = once(() => {
-  const g = new T.PlaneGeometry(17, 13.4, 90, 70).rotateX(-PI / 2),
+  const g = new T.PlaneGeometry(17, 22, 90, 110).rotateX(-PI / 2).translate(0, 0, 4.4),
     a = g.getAttribute('position');
   for (let i = 0; i < a.count; i++) a.setY(i, -0.05 + n3(a.getX(i) * 1.4, 0, a.getZ(i) * 1.4) * 0.05);
   g.computeVertexNormals();

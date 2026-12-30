@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Canvas } from '@react-three/fiber';
-import { Anchor, ArrowDown, ArrowRight, ArrowUp, Car as CarIcon, Check, ChevronsUp, Compass, DoorOpen, Droplets, Hand, LifeBuoy, Lightbulb, Lock, LogOut, MailOpen, Octagon, Palette, Plane as PlaneIcon, Sailboat, Sparkles, Star, X } from 'lucide-react';
+import { Anchor, ArrowDown, ArrowRight, ArrowUp, BookOpen, Car as CarIcon, Check, ChevronsUp, Compass, DoorOpen, Droplets, Hand, LifeBuoy, Lightbulb, Lock, LogOut, MailOpen, Map as MapIcon, MessageCircle, Octagon, Palette, Plane as PlaneIcon, Sailboat, Sparkles, Star, X } from 'lucide-react';
 import * as THREE from 'three';
 import { Rotor } from './Rotor';
 import { AskBox } from '../aventura/AskBox';
@@ -11,6 +11,8 @@ import { seeded, shuffle, tx, type Text } from '../grand/logic/util';
 import { HeroFace } from '../hero/HeroFace';
 import { KimuButton, KimuDock } from '../kimu/KimuButton';
 import { kimu, useKimu, useTopic } from '../kimu/store';
+import type { PhoneItem } from '../ui/PhoneHud';
+import { PlaceMenu } from '../ui/PlaceMenu';
 import { AudioManager } from '../systems/AudioManager';
 import type { AppLanguage, AvatarCustomization, GraphicsQuality, SavedGameState } from '../types/world';
 import { usePhone } from '../ui/usePhone';
@@ -50,6 +52,7 @@ interface Props {
   volume: number;
   commit: <T extends { next: P }>(f: (p: P) => T) => T;
   close: () => void;
+  switches: PhoneItem[];
 }
 const places: Record<IsleId, Text> = {
   harana: tx('Tu valle', 'Zure harana', 'Your valley'),
@@ -87,7 +90,7 @@ const Stars = ({ n }: { n: number }) => (
 );
 
 /** Haizealde: an island region that is reached by plane and crossed by car. */
-export default function Viaje({ p, lang, avatar, quality, volume, commit, close }: Props) {
+export default function Viaje({ p, lang, avatar, quality, volume, commit, close, switches }: Props) {
   const t = translator(lang),
     phone = usePhone(),
     v = p.viaje,
@@ -897,6 +900,18 @@ export default function Viaje({ p, lang, avatar, quality, volume, commit, close 
       <button className="vj-exit" onClick={close} aria-label={t('Volver al valle', 'Itzuli haranera', 'Back to the valley')} data-testid="vj-exit">
         <LogOut size={22} />
       </button>
+      <PlaceMenu
+        className="vj-menu"
+        lang={lang}
+        place={t('Haizealde y las islas', 'Haizealde eta uharteak', 'Haizealde and the islands')}
+        items={[
+          { id: 'kimu', icon: <MessageCircle />, label: t('Pregunta a Kimu', 'Galdetu Kimuri', 'Ask Kimu'), go: kimu.open },
+          { id: 'tales', icon: <MapIcon />, label: t('Aventuras', 'Abenturak', 'Adventures'), go: () => !flying && setPanel({ kind: 'tales' }) },
+          { id: 'notebook', icon: <BookOpen />, label: t('Cuaderno de Kimu', 'Kimuren koadernoa', 'Kimu’s notebook'), go: () => !flying && setPanel({ kind: 'notebook' }) },
+          ...switches,
+          { id: 'leave', main: true, icon: <LogOut />, label: t('Volver al valle', 'Itzuli haranera', 'Back to the valley'), go: close },
+        ]}
+      />
       {!panel && !flying && !asking && hud && (
         <button className="vj-goal" onClick={() => setPanel({ kind: 'tales' })} data-testid="vj-goal">
           <small>{free ? t(`Recado ${v.errands + 1}`, `${v.errands + 1}. mandatua`, `Errand ${v.errands + 1}`) : tale.title[lang]}</small>

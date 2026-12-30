@@ -105,8 +105,8 @@ const town = once(() => {
 export function Room({ low }: { low: boolean }) {
   return (
     <>
-      <mesh rotation-x={-PI / 2} material={pal().floor} receiveShadow><planeGeometry args={[15.2, 10.8]} /></mesh>
-      <mesh position={[0, -4.05, 0]} material={pal().brick}><boxGeometry args={[15.1, 8, 10.7]} /></mesh>
+      <mesh rotation-x={-PI / 2} position-z={4} material={pal().floor} receiveShadow><planeGeometry args={[15.2, 18.8]} /></mesh>
+      <mesh position={[0, -4.05, 4]} material={pal().brick}><boxGeometry args={[15.1, 8, 18.7]} /></mesh>
       <Built of={room()} p={pal()} />
       <Built of={town()} p={pal()} still />
       {/* The Moon itself, over the roofs */}

@@ -54,7 +54,8 @@ export function Shell({ w, d, h, floor, wall, back = 0, beams }: { w: number; d:
   const g = useMemo(() => {
     const wide = new T.PlaneGeometry(w * 2, h).translate(0, h / 2, 0),
       deep = new T.PlaneGeometry(d * 2, h).translate(0, h / 2, 0),
-      base = new T.PlaneGeometry(w * 2 + 0.4, d * 2 + 0.4).rotateX(-PI / 2),
+      // The floor goes on towards the camera, so a tall screen has no gap below.
+      base = new T.PlaneGeometry(w * 2 + 0.4, d * 2 + 9).rotateX(-PI / 2).translate(0, 0, 4.4),
       p = new Parts<string>();
     for (let i = 0; i < 5; i++) p.add('b', rbox(0.2, 0.24, d * 2, 0.03), [-w + ((i + 0.5) * w * 2) / 5, h - 0.1, 0]);
     // A skirting board hides the seam between floor and wall.

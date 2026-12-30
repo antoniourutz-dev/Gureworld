@@ -11,6 +11,8 @@ import { voices } from '../saber/Panel';
 import { AudioManager } from '../systems/AudioManager';
 import type { AppLanguage, AvatarCustomization, SavedGameState } from '../types/world';
 import { MobileControls } from '../ui/MobileControls';
+import type { PhoneItem } from '../ui/PhoneHud';
+import { PlaceMenu } from '../ui/PlaceMenu';
 import { translator } from '../valley/puzzles';
 import type { WorldRuntimeState } from '../world/RuntimeBridge';
 import '../saber/saber.css';
@@ -222,7 +224,7 @@ function Talk({ id, p, lang, commit, close, won }: { id: EraId; p: P; lang: AppL
     </section>
   );
 }
-export function PastPlay({ id, p, lang, rt, touch, lock, leave, commit }: { id: EraId; p: P; lang: AppLanguage; rt: RefObject<WorldRuntimeState>; touch: boolean; lock: (v: boolean) => void; leave: () => void; commit: Commit }) {
+export function PastPlay({ id, p, lang, rt, touch, lock, leave, commit, items, away }: { id: EraId; p: P; lang: AppLanguage; rt: RefObject<WorldRuntimeState>; touch: boolean; lock: (v: boolean) => void; leave: () => void; commit: Commit; items: PhoneItem[]; away: boolean }) {
   const t = translator(lang),
     v = usePast(),
     era = eras[id],
@@ -293,11 +295,12 @@ export function PastPlay({ id, p, lang, rt, touch, lock, leave, commit }: { id: 
   const seen = era.finds.filter((f) => d.finds.includes(f.id)).length,
     pays = ready(d, id) && !d.gears.includes(id);
   return (
-    <div className="saber past" data-testid="past">
+    <div className={'saber past' + (away ? ' away' : '')} data-testid="past">
       <div className="saber-top">
         <button className="saber-round" aria-label={t('Volver al presente', 'Orainaldira itzuli', 'Back to the present')} onClick={leave} data-testid="past-leave">
           <LogOut size={21} />
         </button>
+        <PlaceMenu lang={lang} place={era.where[lang]} items={[...items, { id: 'leave', main: true, icon: <LogOut />, label: t('Volver al presente', 'Orainaldira itzuli', 'Back to the present'), go: leave }]} />
         {v.open === null && !v.talking && (
           <div className="saber-name">
             {era.where[lang]}
