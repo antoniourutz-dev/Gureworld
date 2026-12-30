@@ -1,7 +1,8 @@
 /** The land of Haizealde: heights, roads, villages and every solid thing. No drawing here. */
 export type VillageId = 'portuzar' | 'sagardi' | 'elurtza' | 'suharri';
 export type AirId = 'harana' | 'haizealde' | 'suharri';
-export type IsleId = AirId;
+/** Balea has no runway: only boats and helicopters go there. */
+export type IsleId = AirId | 'balea';
 export const villageIds: VillageId[] = ['portuzar', 'sagardi', 'elurtza', 'suharri'];
 
 const clamp = (n: number, a = 0, b = 1) => Math.max(a, Math.min(b, n));
@@ -95,6 +96,68 @@ export const onStrip = (x: number, z: number, wide = 11): AirId | null => {
   return null;
 };
 
+// ---- Piers and pads ----
+export type DockId = 'haizealde' | 'suharri' | 'balea';
+export interface Pier {
+  isle: IsleId;
+  /** From the shore to the end over the water. */
+  x0: number;
+  z0: number;
+  x1: number;
+  z1: number;
+  half: number;
+  y: number;
+}
+export const balea = { x: 330, z: 900, r: 128 };
+const pierFrom = (isle: IsleId, cx: number, cz: number, dx: number, dz: number, a: number, b: number): Pier => {
+  const l = Math.hypot(dx, dz);
+  return { isle, x0: cx + (dx / l) * a, z0: cz + (dz / l) * a, x1: cx + (dx / l) * b, z1: cz + (dz / l) * b, half: 1.7, y: 1.5 };
+};
+export const piers: Pier[] = [pierFrom('balea', balea.x, balea.z, -0.42, -0.91, 98, 148), pierFrom('suharri', 1010, -1090, 0.36, 0.93, 236, 288)];
+const pierYaw = (p: Pier) => Math.atan2(p.x1 - p.x0, p.z1 - p.z0);
+/** Where the boat waits, and where the sailor steps on and off. */
+export const docks: Record<DockId, { x: number; z: number; yaw: number; on: { x: number; z: number } }> = {
+  haizealde: { x: 112, z: 421, yaw: 0, on: { x: 112, z: 406.6 } },
+  ...(Object.fromEntries(
+    piers.map((p) => {
+      const a = pierYaw(p),
+        s = Math.sin(a),
+        c = Math.cos(a);
+      return [p.isle, { x: p.x1 - s * 5 + c * 3.4, z: p.z1 - c * 5 - s * 3.4, yaw: a, on: { x: p.x1 - s * 5, z: p.z1 - c * 5 } }];
+    }),
+  ) as Record<'suharri' | 'balea', { x: number; z: number; yaw: number; on: { x: number; z: number } }>),
+};
+/** Where the helicopter waits on each island. */
+export const pads: Record<DockId, { x: number; z: number; y: number; yaw: number }> = {
+  haizealde: { x: -46, z: -148, y: 50, yaw: Math.PI * 0.9 },
+  suharri: { x: 1034, z: -1004, y: 9, yaw: 0.6 },
+  balea: { x: 356, z: 842, y: 6, yaw: Math.PI },
+};
+/** Ledges of the mountain where somebody can wait for help. Ten metres on the signs are one here. */
+export const ledges: { x: number; z: number; y: number }[] = [
+  { x: 144, z: -192, y: 70 },
+  { x: -174, z: -261, y: 90 },
+  { x: 66, z: -273, y: 110 },
+  { x: -120, z: -351, y: 130 },
+  { x: -63, z: -294, y: 150 },
+];
+export const metres = (y: number) => Math.max(0, Math.round(y) * 10);
+const alongPier = (p: Pier, x: number, z: number) => {
+  const dx = p.x1 - p.x0,
+    dz = p.z1 - p.z0,
+    l = Math.hypot(dx, dz),
+    t = ((x - p.x0) * dx + (z - p.z0) * dz) / l;
+  return { t, l, side: Math.abs((x - p.x0) * dz - (z - p.z0) * dx) / l };
+};
+export function pierAt(x: number, z: number): Pier | null {
+  for (const p of piers) {
+    if (Math.abs(x - p.x0) > 60 || Math.abs(z - p.z0) > 60) continue;
+    const q = alongPier(p, x, z);
+    if (q.t > -0.4 && q.t < q.l && q.side < p.half) return p;
+  }
+  return null;
+}
+
 // ---- Roads ----
 export const roadHalf = 4.4;
 export type Knot = 'port' | 'apple' | 'snow' | 'field';
@@ -157,6 +220,15 @@ function wild(isle: IsleId, x: number, z: number) {
       peak2 = 92 * Math.exp(-(d2 * d2) / (2 * 70 * 70)) * (0.7 + ridge * 0.35);
     return smooth(0, 46, shore) * 4 + smooth(20, 130, shore) * Math.max(0, hills) + smooth(0, 60, shore) * (peak + peak2) + smooth(0, 10, shore) * 0.4;
   }
+  if (isle === 'balea') {
+    const r = Math.hypot(x - balea.x, z - balea.z),
+      a = Math.atan2(z - balea.z, x - balea.x),
+      shore = balea.r + (fbm(Math.cos(a) * 1.8 + 50, Math.sin(a) * 1.8 + 31, 3) - 0.5) * 44 - r;
+    if (shore < 0) return Math.max(-16, shore * 0.15);
+    // The back of a whale: high in the south, low where the boats arrive.
+    const d = Math.hypot((x - 338) * 0.8, z - 936);
+    return smooth(0, 34, shore) * 3.4 + smooth(8, 60, shore) * (34 * Math.exp(-(d * d) / (2 * 34 * 34)) + Math.max(0, fbm(x * 0.02 + 3, z * 0.02 + 8) - 0.35) * 12) + smooth(0, 10, shore) * 0.4;
+  }
   const s = strips[isle],
     cx = isle === 'harana' ? s.x : 1010,
     cz = isle === 'harana' ? s.z : -1090,
@@ -175,11 +247,32 @@ function wild(isle: IsleId, x: number, z: number) {
   return h;
 }
 const flat = (h: number, to: number, d: number, inner: number, outer: number) => (d >= outer ? h : mix(to, h, smooth(inner, outer, d)));
+export const camp = { x: 312, z: 838, y: 5 };
+export const tower = { x: 338, z: 930, y: 37 };
 /** Homes and runways need level ground. */
 function settled(isle: IsleId, x: number, z: number) {
   let h = wild(isle, x, z);
   for (const v of Object.values(villages)) if (v.isle === isle) h = flat(h, v.y, Math.hypot(x - v.x, z - v.z), v.r, v.r + 52);
-  h = flat(h, strips[isle].y, toStrip(strips[isle], x, z).d, 44, 92);
+  if (isle !== 'balea') h = flat(h, strips[isle].y, toStrip(strips[isle], x, z).d, 44, 92);
+  if (isle !== 'harana') {
+    const p = pads[isle];
+    h = flat(h, p.y, Math.hypot(x - p.x, z - p.z), 8, 24);
+  }
+  if (isle === 'balea') {
+    h = flat(h, camp.y, Math.hypot(x - camp.x, z - camp.z), 14, 34);
+    h = flat(h, tower.y, Math.hypot(x - tower.x, z - tower.z), 7, 24);
+  }
+  if (isle === 'haizealde') for (const l of ledges) h = flat(h, l.y, Math.hypot(x - l.x, z - l.z), 6, 24);
+  for (const p of piers)
+    if (p.isle === isle) {
+      // Deep enough for a keel all along the planks.
+      const q = alongPier(p, x, z),
+        k = smooth(17, 32, q.t) * (1 - smooth(10, 26, q.side)),
+        // A gentle way down to the planks.
+        low = smooth(-18, -4, q.t) * (1 - smooth(3, 18, q.side));
+      if (low > 0) h = mix(h, Math.min(h, 1.45), low);
+      if (k > 0) h = mix(h, Math.min(h, -4.5), k);
+    }
   if (isle === 'haizealde') {
     // The harbour is dug in front of the quay.
     const v = villages.portuzar,
@@ -264,7 +357,9 @@ export const isleBox: Record<IsleId, { x: number; z: number; half: number; step:
   haizealde: { x: 0, z: 0, half: 510, step: 3 },
   harana: { x: -2100, z: 150, half: 288, step: 4 },
   suharri: { x: 1010, z: -1090, half: 318, step: 3 },
+  balea: { x: balea.x, z: balea.z, half: 195, step: 3 },
 };
+export const isleIds = Object.keys(isleBox) as IsleId[];
 const baked = new Map<IsleId, Isle>();
 export function isleOf(id: IsleId): Isle {
   const old = baked.get(id);
@@ -278,11 +373,17 @@ export function isleOf(id: IsleId): Isle {
   return isle;
 }
 const inside = (id: IsleId, x: number, z: number) => Math.abs(x - isleBox[id].x) < isleBox[id].half - 4 && Math.abs(z - isleBox[id].z) < isleBox[id].half - 4;
-export const isleAt = (x: number, z: number): IsleId | null => (['haizealde', 'harana', 'suharri'] as IsleId[]).find((id) => inside(id, x, z)) ?? null;
+export const isleAt = (x: number, z: number): IsleId | null => isleIds.find((id) => inside(id, x, z)) ?? null;
 /** Height of the drawn triangles, so that wheels and shoes touch what is seen. */
 export function groundAt(x: number, z: number): number {
   const id = isleAt(x, z);
   if (!id) return -16;
+  // The stones of the quay are level right up to the edge.
+  if (Math.abs(x - 70) < 59 && z > 402 && z < 411.4) return villages.portuzar.y;
+  if (id === 'balea' || id === 'suharri') {
+    const p = pierAt(x, z);
+    if (p) return p.y;
+  }
   if (id === 'haizealde') {
     const r = roadAt(x, z);
     if (r && r.d < roadHalf + 0.6) return r.p.y + 0.02;

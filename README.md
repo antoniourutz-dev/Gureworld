@@ -119,9 +119,9 @@ El vestidor (`src/ui/Closet.tsx`) reúne lo que antes eran Estilo y Tienda. Todo
 - **Móvil** (`src/ui/PhoneHud.tsx` y `phone.css`): cara, mapa, menú y mandos. Todo lo demás se abre al tocar. Se activa por debajo de 640 px de ancho o 540 px de alto.
 
 
-## Haizealde: volar, conducir y hacer recados (`src/viaje`)
+## Haizealde: volar, conducir, navegar y hacer recados (`src/viaje`)
 
-Región aparte, a la que solo se llega en avión desde la pista del valle (al norte de la plaza) o desde «Viajar». Tiene su propia escena: mientras se juega aquí, el valle no se dibuja. Tres islas, cuatro pueblos (Portuzar, Sagardi, Elurtza y Suharri), 2 km de carretera y tres pistas.
+Región aparte, a la que solo se llega en avión desde la pista del valle (al norte de la plaza) o desde «Viajar». Tiene su propia escena: mientras se juega aquí, el valle no se dibuja. Cuatro islas, cuatro pueblos (Portuzar, Sagardi, Elurtza y Suharri), 2 km de carretera y tres pistas.
 
 - `land.ts`: relieve, carreteras y caminos entre pueblos. `towns.ts`: casas, árboles, colisiones y lugares de la historia. `motion.ts`: coche, avión y paseo. Ninguno dibuja nada; `tests/viaje.test.ts` conduce entre todos los pueblos y vuela todas las rutas con el mando en cualquier posición.
 - `story.ts`: los 18 pasos de «Los nombres que se llevó la niebla» y los recados sin fin (`errand(n)`). Cada paso dice quién habla, dónde y qué trabajo hay. `jobs.ts` prepara esos trabajos según el nivel del alumno: cargar cajas, dar el cambio, pesar, elegir carretera y unir palabras.
@@ -129,7 +129,20 @@ Región aparte, a la que solo se llega en avión desde la pista del valle (al no
 - `scene/`: `Land.tsx` (tierra, mar, bosque, cielo), `buildings.ts` y `kit.ts` (cada pueblo es una sola pieza con un solo material dibujado por la tarjeta gráfica, sin imágenes), `Models.tsx` (coche y avión) y `Life.tsx` (vecinos, carteles, niebla, aros).
 - Se aprende: rumbos, distancia y tiempo, precios, cargas, volcanes y palabras que se unen. Cada tema enciende su luz (`src/aventura/travels.ts`).
 
-En desarrollo, `/trip.html?step=5&grade=6&lang=eu` abre la historia en ese paso y `/viaje.html` enseña solo el paisaje.
+- `tales.ts`: las tres aventuras. «Los nombres que se llevó la niebla» (avión y coche), «La canción de la ballena» (barco) y «Alerta en la cumbre» (helicóptero). Cada una guarda su paso y se cambia de una a otra tocando el objetivo. La del barco se abre cuando Portuzar recupera su nombre, y la del helicóptero, cuando lo recupera Elurtza.
+- `craft.ts`: barco, helicóptero, rutas por mar que rodean las islas y el piloto automático de Kimu. `tests/kimu.test.ts` navega entre todos los muelles y vuela a todos los helipuertos, repisas y fuegos.
+- En el mar, cada canal entre boyas es una respuesta. En la montaña, el mensaje de radio da una altura y hay que elegir la señal de humo correcta. El cubo contra incendios se llena hasta una fracción.
+- El barco, el avión y el helicóptero siempre esperan en la isla en la que está el jugador (`gather` en `store.ts`).
+- `finds.ts`: los 24 descubrimientos del Cuaderno de Kimu. Cada uno tiene un dato, una pregunta y su porqué. Al añadir uno, la prueba comprueba que se puede llegar hasta él.
+
+En desarrollo, `/trip.html?step=5&grade=6&lang=eu` abre la historia en ese paso, `/trip.html?step=18&tale=whale&whale=4` abre la aventura del barco en su paso 4 (`tale=summit&summit=2` la del helicóptero) y `/viaje.html` enseña solo el paisaje.
+
+## Kimu, el ayudante (`src/kimu`)
+
+- El botón con la cara de Kimu está en el valle, en los mundos, en los grandes juegos y en Haizealde. Da pistas por pasos: una idea, un ejemplo parecido ya resuelto y, si hace falta, quita una respuesta falsa. Nunca da directamente la solución de la pregunta que hay en pantalla.
+- Se ofrece él mismo cuando pasan 25 segundos sin respuesta, cuando hay un fallo o cuando el alumno lleva un rato sin acercarse a su objetivo.
+- `store.ts`: cada pantalla dice con `useTopic` qué está haciendo el alumno. Gana el tema más reciente sobre el de base.
+- `lessons.ts`: una lección corta con dibujo (`Sketch.tsx`) para cada tema, y un glosario. `brain.ts` busca en todo lo que enseña el juego (lecciones, salas del saber, datos, artistas y descubrimientos), en los tres idiomas y con tolerancia a erratas. Si no encuentra nada, lo dice. No usa ninguna inteligencia artificial externa ni envía lo que escribe el alumno.
 
 ## Motor gráfico (`src/engine`)
 

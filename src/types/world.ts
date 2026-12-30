@@ -91,7 +91,10 @@ export type AvatarHatId =
   | 'chef'
   | 'space'
   | 'dragon'
-  | 'party';
+  | 'party'
+  | 'captain'
+  | 'rescue'
+  | 'sprout';
 export type FaceId = 'none' | 'sun' | 'heart' | 'star' | 'patch' | 'moustache' | 'clown' | 'mask';
 export type HandId = 'none' | 'lantern' | 'balloon' | 'wand' | 'flag' | 'bouquet' | 'lens';
 export type ShoesId = 'none' | 'red' | 'wellies' | 'light' | 'winged' | 'gold';

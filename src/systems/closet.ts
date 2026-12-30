@@ -1,7 +1,7 @@
 import { tx, type Text } from '../grand/logic/util';
 import type { AvatarCustomization, SavedGameState } from '../types/world';
 import { AVATAR_BACKPACKS, AVATAR_HAIR_STYLES, AVATAR_HAIR_SWATCHES, AVATAR_HATS, AVATAR_JACKET_SWATCHES, AVATAR_SCARF_SWATCHES, getLocalizedHat, HOVERBOARD_SKINS, SHOP_CATALOG } from './InventorySystem';
-import { over } from '../viaje/progress';
+import { over, told } from '../viaje/progress';
 import { howTo, onHead, owned as wonPrize, prizes } from './wardrobe';
 
 type P = SavedGameState['pedagogical'];
@@ -123,6 +123,9 @@ export const closet: Garment[] = [
     open: (p) => wonPrize(p.grand, z),
   })),
   { id: 'story_pilot', shelf: 'hat', name: tx('Gorro de piloto', 'Pilotu-txanoa', 'Pilot’s cap'), wear: { hat: 'pilot' }, how: tx('Devuelve los nombres a Haizealde', 'Itzuli izenak Haizealdera', 'Bring the names back to Haizealde'), open: (p) => over(p.viaje) },
+  { id: 'story_captain', shelf: 'hat', name: tx('Gorra de capitanía', 'Kapitain-txanoa', 'Captain’s cap'), wear: { hat: 'captain' }, how: tx('Termina «La canción de la ballena»', 'Amaitu «Balearen kantua»', 'Finish “The whale’s song”'), open: (p) => told(p.viaje, 'whale') },
+  { id: 'story_rescue', shelf: 'hat', name: tx('Casco de rescate', 'Erreskate-kaskoa', 'Rescue helmet'), wear: { hat: 'rescue' }, how: tx('Termina «Alerta en la cumbre»', 'Amaitu «Alerta gailurrean»', 'Finish “Alert at the summit”'), open: (p) => told(p.viaje, 'summit') },
+  { id: 'story_sprout', shelf: 'hat', name: tx('Brote de Kimu', 'Kimuren kimua', 'Kimu’s sprout'), wear: { hat: 'sprout' }, how: tx('Descubre 12 cosas con Kimu en Haizealde', 'Aurkitu 12 gauza Kimurekin Haizealden', 'Discover 12 things with Kimu in Haizealde'), open: (p) => p.viaje.finds.length >= 12 },
   { id: 'story_lantern', shelf: 'hand', name: tx('Farol del molinero', 'Errotariaren farola', 'The miller’s lantern'), wear: { hand: 'lantern' }, how: tx('Termina el capítulo 1 de la aventura', 'Amaitu abenturaren 1. kapitulua', 'Finish chapter 1 of the adventure'), open: (p) => p.aventura.chapter > 0 },
   ...novelties,
   ...SHOP_CATALOG.filter((s) => s.category !== 'home' && !s.id.startsWith('w_')).map((s): Garment => ({

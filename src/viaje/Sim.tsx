@@ -7,9 +7,11 @@ import type { AvatarCustomization } from '../types/world';
 import { HeroBody, useHeroMats, useHeroRig } from '../world/HeroBody';
 import { KimuCompanion } from '../world/KimuCompanion';
 import type { WorldRuntimeState } from '../world/RuntimeBridge';
-import { groundAt, wayBetween } from './land';
+import { copilot, fastest, helmsman, hover, laneAt, sail, seaWay, topAir, toLane, under } from './craft';
+import { finds } from './finds';
+import { docks, groundAt, ledges, pads, pierAt, wayBetween, type DockId } from './land';
 import { chauffeur, cruise, driveCar, fly, topSpeed, walk, wrap, type News } from './motion';
-import { homes, doorOf, parked, pushOut, spotOf, spots } from './towns';
+import { homes, doorOf, parked, pushOut, spotOf, spots, walkable } from './towns';
 import { Blob } from './scene/Models';
 import type { Near, Play } from './store';
 
@@ -28,15 +30,27 @@ export interface Hud {
   x: number;
   z: number;
   yaw: number;
+  /** Metres to the next channels. */
+  lane: number | null;
+  pick: number | null;
+  over: number;
+  water: boolean;
+  find: string | null;
+  landed: boolean;
+  /** The calf has been left behind. */
+  far: boolean;
 }
+/** Things that happen at sea and in the helicopter. */
+export type Event = News | { kind: 'lane'; lane: number | null } | { kind: 'moor'; dock: DockId } | { kind: 'got'; left: number } | { kind: 'meet' } | { kind: 'winched' } | { kind: 'out'; left: number } | { kind: 'down' };
 const { damp, clamp, lerp } = T.MathUtils;
+const dockIds = Object.keys(docks) as DockId[];
 const at = new T.Vector3(),
   to = new T.Vector3(),
   look = new T.Vector3();
 
 /** Rules, camera and sound: one step for each picture. */
-export function Sim({ g, eye, onHud, onNews, volume }: { g: G; eye: RefObject<{ x: number; y: number; z: number; wide: number }>; onHud: (h: Hud) => void; onNews: (n: News) => void; volume: number }) {
-  const s = useRef({ send: 0, cam: new T.Vector3(), aim: new T.Vector3(), fresh: true, mode: '' as string, steps: 0, wayFor: '', wayT: 0, fov: 55, jump: false });
+export function Sim({ g, eye, onHud, onNews, volume }: { g: G; eye: RefObject<{ x: number; y: number; z: number; wide: number }>; onHud: (h: Hud) => void; onNews: (n: Event) => void; volume: number }) {
+  const s = useRef({ send: 0, cam: new T.Vector3(), aim: new T.Vector3(), fresh: true, mode: '' as string, steps: 0, wayFor: '', wayT: 0, fov: 55, jump: false, ahead: 99, still: 0, best: 1e9 });
   const engine = useMemo(() => {
     if (!volume || typeof AudioContext === 'undefined') return null;
     try {
@@ -79,7 +93,7 @@ export function Sim({ g, eye, onHud, onNews, volume }: { g: G; eye: RefObject<{ 
       wf.connect(wg);
       wg.connect(a.destination);
       wind.start();
-      return { a, gain, filter, o1, o2, deep, wf, wg };
+      return { a, gain, filter, o1, o2, lfo, deep, wf, wg };
     } catch {
       return null;
     }
@@ -131,6 +145,23 @@ export function Sim({ g, eye, onHud, onNews, volume }: { g: G; eye: RefObject<{ 
       }
       p.feet.x = c.x;
       p.feet.z = c.z;
+      // Where the car cannot go on, the last stretch is walked.
+      const gap = p.target ? Math.hypot(p.target.x - c.x, p.target.z - c.z) : 0;
+      if (!p.auto || !free || gap > 75 || gap < q.best - 2) {
+        q.still = 0;
+        q.best = gap > 75 ? 1e9 : gap;
+      } else q.still += left;
+      if (q.still > 3.5 && gap > 4) {
+        q.best = 1e9;
+        q.still = 0;
+        p.mode = 'walk';
+        c.v = 0;
+        p.feet.x = c.x + Math.cos(c.yaw) * 1.9;
+        p.feet.z = c.z - Math.sin(c.yaw) * 1.9;
+        p.feet.y = groundAt(p.feet.x, p.feet.z);
+        p.feet.yaw = c.yaw;
+        p.look = { yaw: c.yaw + Math.PI, pitch: 0.24, idle: 9 };
+      }
     } else if (p.mode === 'fly' && p.plane && p.route) {
       for (let i = 0; i < n; i++) for (const e of fly(p.plane, p.route, free ? { turn: clamp(-k.x, -1, 1), climb: clamp(k.y, -1, 1) } : { turn: 0, climb: 0 }, h, p.open && p.plane.ring === null)) {
         if (e.kind === 'touch') {
@@ -140,10 +171,101 @@ export function Sim({ g, eye, onHud, onNews, volume }: { g: G; eye: RefObject<{ 
         onNews(e);
         if (!p.plane) break;
       }
+    } else if (p.mode === 'sail') {
+      const b = p.boat,
+        t = p.target,
+        lane = p.lanes[p.laneAt] as (typeof p.lanes)[number] | undefined;
+      if (t) {
+        // The way goes through the chosen channel; without an answer it waits before the buoys.
+        const id = [t.id, Math.round(t.x), p.laneAt, p.pick].join('|');
+        q.wayT -= dt;
+        if (id !== q.wayFor || (q.wayT < 0 && p.way.length && Math.hypot(p.way[Math.min(p.wayAt, p.way.length - 1)].x - b.x, p.way[Math.min(p.wayAt, p.way.length - 1)].z - b.z) > 240)) {
+          q.wayFor = id;
+          q.wayT = 4;
+          p.wayAt = 0;
+          if (lane) {
+            const c = laneAt(lane, p.pick ?? 1),
+              before = { x: c.x - lane.dx * 34, z: c.z - lane.dz * 34 },
+              after = { x: c.x + lane.dx * 30, z: c.z + lane.dz * 30 };
+            p.way = p.pick === null ? seaWay(b, before) : [...((before.x - b.x) * lane.dx + (before.z - b.z) * lane.dz > 0 ? seaWay(b, before) : [{ x: b.x, z: b.z }]), after, ...seaWay(after, t).slice(1)];
+          } else p.way = seaWay(b, t);
+        }
+      } else p.way = [];
+      const gap = lane ? toLane(lane, b).ahead : 999,
+        waiting = !!lane && p.open && p.pick === null && gap > 0 && gap < 135;
+      for (let i = 0; i < n; i++) {
+        let pedals = free ? { gas: clamp(k.y, -1, 1), steer: clamp(-k.x, -1, 1) } : { gas: b.v > 0.5 ? -0.6 : 0, steer: 0 };
+        if (free && k.brake) pedals.gas = -1;
+        if (p.auto && free && p.way.length) {
+          const a = helmsman(b, p.way, p.wayAt);
+          p.wayAt = a.i;
+          pedals = a.k;
+          // Nobody is left behind.
+          if (p.calf.mode === 'follow' && p.calf.far) pedals.gas = b.v > 3 ? -0.5 : 0;
+        }
+        const hit = b.bump;
+        sail(b, pedals, h, waiting || p.calf.mode === 'follow');
+        if (b.bump > 0.35 && hit < 0.1) {
+          AudioManager.playFootstep(true, 'wood');
+          p.shake = b.bump * 0.4;
+        }
+      }
+      if (!p.auto && p.way.length) while (p.wayAt < p.way.length - 1 && Math.hypot(p.way[p.wayAt].x - b.x, p.way[p.wayAt].z - b.z) < 22) p.wayAt++;
+      if (lane) {
+        const a = toLane(lane, b);
+        if ((q.ahead > 0 && a.ahead <= 0 && a.ahead > -30) || a.ahead < -80) {
+          p.laneAt++;
+          p.pick = null;
+          onNews({ kind: 'lane', lane: a.ahead < -80 ? null : a.lane });
+          q.ahead = 99;
+        } else q.ahead = a.ahead;
+      } else q.ahead = 99;
+      p.feet.x = b.x;
+      p.feet.z = b.z;
+      if (p.step?.job.do === 'clean')
+        for (const f of p.floats)
+          if (!f.got && Math.hypot(f.x - b.x, f.z - b.z) < 5.6) {
+            f.got = true;
+            onNews({ kind: 'got', left: p.floats.filter((x) => !x.got).length });
+          }
+      if (p.step?.job.do === 'lead' && t && p.calf.mode === 'follow' && !p.lanes[p.laneAt] && Math.hypot(t.x - b.x, t.z - b.z) < t.r) {
+        p.calf.mode = 'home';
+        onNews({ kind: 'meet' });
+      }
+    } else if (p.mode === 'heli') {
+      const H = p.heli,
+        t = p.target;
+      for (let i = 0; i < n; i++) {
+        let grip = free ? { turn: clamp(-k.x, -1, 1), go: clamp(k.y, -1, 1), lift: clamp(k.lift, -1, 1) } : { turn: 0, go: 0, lift: 0 };
+        if (p.winch) grip = { turn: 0, go: clamp(-H.v * 0.2, -1, 1), lift: 0 };
+        else if (p.auto && free && (p.want ?? t)) {
+          grip = copilot(H, p.want ?? { x: t!.x, z: t!.z, up: 0 });
+          if (p.want && Math.hypot(p.want.x - H.x, p.want.z - H.z) < 3 && Math.abs(H.y - under(p.want.x, p.want.z) - p.want.up) < 1.5) p.auto = false;
+          else if (!p.want && H.landed && Math.hypot(t!.x - H.x, t!.z - H.z) < 12) p.auto = false;
+        }
+        const e = hover(H, grip, h);
+        if (e === 'down') {
+          AudioManager.playFootstep(true, 'stone');
+          p.shake = 0.2;
+          onNews({ kind: 'down' });
+        }
+      }
+      if (p.winch) {
+        p.winch.t += left;
+        if (p.winch.t > 4.2) {
+          p.saved = [...p.saved, p.winch.at];
+          p.winch = null;
+          onNews({ kind: 'winched' });
+        }
+      }
+      p.feet.x = H.x;
+      p.feet.z = H.z;
     } else {
       const m = Math.hypot(k.x, k.y),
-        dir = free && m > 0.18 ? p.look.yaw + Math.PI + Math.atan2(-k.x, k.y) : null;
-      for (let i = 0; i < n; i++) walk(p.feet, dir, k.run || m > 0.94, free && k.jump && i === 0, h);
+        led = p.auto && free && !!p.target && Math.hypot(p.target.x - p.feet.x, p.target.z - p.feet.z) > 2.6;
+      if (p.auto && !led) p.auto = false;
+      const dir = led ? guideTo(p.feet, p.target!) : free && m > 0.18 ? p.look.yaw + Math.PI + Math.atan2(-k.x, k.y) : null;
+      for (let i = 0; i < n; i++) walk(p.feet, dir, led || k.run || m > 0.94, free && k.jump && i === 0, h);
       if (k.jump && free && p.feet.air) AudioManager.playJump();
       // So are people.
       for (const id of folk) {
@@ -169,12 +291,74 @@ export function Sim({ g, eye, onHud, onNews, volume }: { g: G; eye: RefObject<{ 
       }
     }
     k.jump = false;
+    // Water that falls on a fire
+    if (p.drop) {
+      p.drop.t += left;
+      const f = p.fires[p.drop.fire];
+      if (p.drop.t > 1.1) f.out = Math.min(1, f.out + dt * 0.9);
+      if (p.drop.t > 2.6) {
+        f.out = 1;
+        p.drop = null;
+        onNews({ kind: 'out', left: p.fires.filter((x) => x.out < 1).length });
+      }
+    }
+    // The calf swims behind, and waits when the boat goes too far.
+    if (p.calf.mode === 'follow') {
+      const c = p.calf,
+        b = p.boat,
+        x = b.x - Math.sin(b.yaw) * 13 + Math.cos(b.yaw) * 5,
+        z = b.z - Math.cos(b.yaw) * 13 - Math.sin(b.yaw) * 5,
+        d = Math.hypot(x - c.x, z - c.z);
+      c.far = Math.hypot(b.x - c.x, b.z - c.z) > 48;
+      c.v = damp(c.v, Math.min(12.5, d * 0.8), 1.8, dt);
+      if (d > 1.5) c.yaw += clamp(wrap(Math.atan2(x - c.x, z - c.z) - c.yaw), -1.6 * dt, 1.6 * dt);
+      c.x += Math.sin(c.yaw) * c.v * dt;
+      c.z += Math.cos(c.yaw) * c.v * dt;
+    }
     // What the button would do here
-    const e = p.mode === 'drive' ? p.car : p.feet,
+    const e = p.mode === 'drive' ? p.car : p.mode === 'sail' ? p.boat : p.mode === 'heli' ? p.heli : p.feet,
       slow = p.mode !== 'drive' || Math.abs(p.car.v) < 5;
-    let near: Near = null;
+    let near = null as Near;
     p.door = null;
-    if (p.mode !== 'fly' && free && slow) {
+    p.over = -1;
+    p.find = null;
+    if (p.mode === 'sail' && free) {
+      const b = p.boat,
+        t = p.target,
+        d = t ? Math.hypot(t.x - b.x, t.z - b.z) : 999;
+      if (t && p.step?.job.do === 'song' && t.id === 'song' && d < t.r && Math.abs(b.v) < 9) near = 'talk';
+      if (!p.lanes[p.laneAt])
+        for (const id of dockIds)
+          if (Math.hypot(docks[id].x - b.x, docks[id].z - b.z) < 17 && Math.abs(b.v) < 6) {
+            near = 'ashore';
+            if (p.auto && t && Math.hypot(docks[id].x - t.x, docks[id].z - t.z) < 14 && Math.abs(b.v) < 2.6) onNews({ kind: 'moor', dock: id });
+          }
+    } else if (p.mode === 'heli' && free) {
+      const H = p.heli,
+        t = p.target;
+      if (H.landed) near = t && p.step?.at === t.id && Math.hypot(t.x - H.x, t.z - H.z) < 16 ? 'talk' : 'leave';
+      else if (!p.winch) {
+        if (p.step?.job.do === 'rescue')
+          p.places.forEach((l, i) => {
+            const s0 = ledges[l],
+              high = H.y - s0.y;
+            if (Math.hypot(s0.x - H.x, s0.z - H.z) < 8.5 && high > 4 && high < 32 && Math.abs(H.v) < 5) {
+              near = 'winch';
+              p.over = i;
+            }
+          });
+        if (p.step?.job.do === 'douse') {
+          if (!p.water && groundAt(H.x, H.z) < -1 && H.y < 13 && Math.abs(H.v) < 6) near = 'fill';
+          if (p.water && !p.drop)
+            p.fires.forEach((f, i) => {
+              if (f.out < 1 && Math.hypot(f.x - H.x, f.z - H.z) < 13 && H.y - f.y < 70) {
+                near = 'drop';
+                p.over = i;
+              }
+            });
+        }
+      }
+    } else if (p.mode !== 'fly' && free && slow) {
       const t = p.target,
         d = t ? Math.hypot(t.x - e.x, t.z - e.z) : 99;
       if (p.step?.job.do === 'letter') {
@@ -186,9 +370,20 @@ export function Sim({ g, eye, onHud, onNews, volume }: { g: G; eye: RefObject<{ 
               p.door = m.mark;
             }
           }
-      } else if (t && d < (p.mode === 'drive' ? t.r : Math.min(t.r, 4))) near = 'talk';
+      } else if (t && !t.go && d < (p.mode === 'drive' ? t.r : Math.min(t.r, 4))) near = 'talk';
       const f = parked[p.field];
       if (!near && Math.hypot(f.x - e.x, f.z - e.z) < 7.5) near = 'plane';
+      if (p.mode === 'walk') {
+        if (!near && Math.hypot(p.heli.x - e.x, p.heli.z - e.z) < 5.2) near = 'heli';
+        if (!near && dockIds.some((id) => Math.hypot(docks[id].on.x - e.x, docks[id].on.z - e.z) < 5 && Math.hypot(p.boat.x - docks[id].x, p.boat.z - docks[id].z) < 6)) near = 'boat';
+        // Kimu looks at what is worth it.
+        for (const w of finds)
+          if (!p.found.has(w.id)) {
+            const d0 = Math.hypot(w.x - e.x, w.z - e.z);
+            if (d0 < 11) p.find = w.id;
+            if (d0 < 3.2 && !near) near = 'find';
+          }
+      }
       if (!near && p.mode === 'walk' && Math.hypot(p.car.x - e.x, p.car.z - e.z) < 3.4) near = 'car';
       if (!near && p.mode === 'drive' && Math.abs(p.car.v) < 1.2) near = 'out';
     }
@@ -211,6 +406,40 @@ export function Sim({ g, eye, onHud, onNews, volume }: { g: G; eye: RefObject<{ 
       eye.current.wide = 105;
       Object.assign(eye.current, { x: a.x, y: a.y, z: a.z });
       if (p.shake > 0.02) look.y += Math.sin(clock.elapsedTime * 60) * p.shake * 0.6;
+    } else if (p.mode === 'sail') {
+      const b = p.boat,
+        l = p.look;
+      if (l.idle > 1.6) {
+        l.yaw = damp(l.yaw, 0, 1.8, dt);
+        l.pitch = damp(l.pitch, 0.2, 1.8, dt);
+      }
+      const yaw = b.yaw + l.yaw,
+        back = 11.5 + b.v * 0.1 + (portrait ? 4.5 : 0) + (p.calf.mode === 'follow' ? 7 : 0),
+        // With a panel on the right the boat stays on the left.
+        aside = p.panel && !portrait ? 3.4 : 0;
+      to.set(b.x - Math.sin(yaw) * back * Math.cos(l.pitch), 2 + back * (Math.sin(l.pitch) + 0.1) + (p.calf.mode === 'follow' ? 2.5 : 0), b.z - Math.cos(yaw) * back * Math.cos(l.pitch));
+      look.set(b.x + Math.sin(yaw) * 7 - Math.cos(yaw) * aside, 1.8 - (portrait && p.panel ? 3 : 0), b.z + Math.cos(yaw) * 7 + Math.sin(yaw) * aside);
+      speedy = Math.max(0, b.v) / fastest;
+      quick = 5;
+      eye.current.wide = 62;
+      Object.assign(eye.current, { x: b.x, y: 0, z: b.z });
+    } else if (p.mode === 'heli' && !p.talk) {
+      const H = p.heli,
+        l = p.look,
+        down = p.winch || near === 'winch' || near === 'fill' || near === 'drop' ? 1 : 0;
+      if (l.idle > 1.6) {
+        l.yaw = damp(l.yaw, 0, 1.8, dt);
+        l.pitch = damp(l.pitch, down ? 0.62 : 0.24, 1.8, dt);
+      }
+      const yaw = H.yaw + l.yaw,
+        back = 14.5 + Math.abs(H.v) * 0.08 + (portrait ? 5.5 : 0) - down * 1.5,
+        aside = p.panel && !portrait ? 4.4 : 0;
+      to.set(H.x - Math.sin(yaw) * back * Math.cos(l.pitch), H.y + 2.4 + back * Math.sin(l.pitch), H.z - Math.cos(yaw) * back * Math.cos(l.pitch));
+      look.set(H.x + Math.sin(yaw) * 6 * (1 - down) - Math.cos(yaw) * aside, H.y + 1.6 - down * 2.6 - (portrait && p.panel ? 5 : 0), H.z + Math.cos(yaw) * 6 * (1 - down) + Math.sin(yaw) * aside);
+      speedy = Math.abs(H.v) / topAir;
+      quick = 4.4;
+      eye.current.wide = 90;
+      Object.assign(eye.current, { x: H.x, y: H.y, z: H.z });
     } else if (p.talk) {
       // Both speakers in the picture, from the side with more room.
       const o = spotOf(p.talk),
@@ -281,13 +510,14 @@ export function Sim({ g, eye, onHud, onNews, volume }: { g: G; eye: RefObject<{ 
       const e2 = p.mode === 'walk' && !p.talk && scene === q.mode ? 14 : quick;
       camera.position.lerp(to, 1 - Math.exp(-e2 * dt));
       q.aim.lerp(look, 1 - Math.exp(-(e2 + 4) * dt));
-      const limit = p.mode === 'drive' ? 11 : p.mode === 'fly' ? 22 : 99;
+      const limit = p.mode === 'drive' ? 11 : p.mode === 'fly' ? 22 : p.mode === 'sail' ? 27 : p.mode === 'heli' ? 33 : 99;
       at.copy(camera.position).sub(q.aim);
       if (at.length() > limit) camera.position.copy(q.aim).addScaledVector(at.normalize(), limit);
     }
     q.mode = scene;
     camera.lookAt(q.aim);
     if (p.mode === 'fly' && p.plane) camera.rotateZ(p.plane.roll * 0.22);
+    if (p.mode === 'heli' && !p.talk) camera.rotateZ(p.heli.roll * 0.18);
     if (camera instanceof T.PerspectiveCamera) {
       const want = (p.talk ? 40 : p.mode === 'walk' ? 52 : 55 + speedy * 13) + (portrait ? 12 : 0);
       q.fov = damp(q.fov, want, 3.5, dt);
@@ -301,16 +531,19 @@ export function Sim({ g, eye, onHud, onNews, volume }: { g: G; eye: RefObject<{ 
       const now = engine.a.currentTime,
         c = p.car,
         plane = p.mode === 'fly' && p.plane && p.plane.phase !== 'stop',
-        v = plane ? p.plane!.v : Math.abs(c.v),
-        on = plane || p.mode === 'drive',
-        f = plane ? 62 + v * 1.15 + (p.plane!.pitch > 0 ? p.plane!.pitch * 26 : 0) : 40 + ((v * 5.2) % 58) * 0.9 + v * 0.8;
+        boat = p.mode === 'sail',
+        heli = p.mode === 'heli',
+        v = plane ? p.plane!.v : boat ? Math.abs(p.boat.v) : heli ? Math.abs(p.heli.v) : Math.abs(c.v),
+        on = plane || boat || heli || p.mode === 'drive',
+        f = heli ? 30 + p.heli.rotor * 26 + p.heli.vy * 0.8 : boat ? 44 + v * 3.1 : plane ? 62 + v * 1.15 + (p.plane!.pitch > 0 ? p.plane!.pitch * 26 : 0) : 40 + ((v * 5.2) % 58) * 0.9 + v * 0.8;
       engine.o1.frequency.setTargetAtTime(f, now, 0.07);
       engine.o2.frequency.setTargetAtTime(f * 0.5, now, 0.07);
-      engine.filter.frequency.setTargetAtTime(plane ? 330 : 190 + v * 16, now, 0.1);
-      const loud = on ? (plane ? 0.03 : 0.012 + v * 0.0009) * volume * (p.busy ? 0.4 : 1) : 0;
+      engine.filter.frequency.setTargetAtTime(heli ? 420 : plane ? 330 : 190 + v * 16, now, 0.1);
+      const loud = on ? (heli ? 0.034 * p.heli.rotor : boat ? 0.013 + v * 0.0008 : plane ? 0.03 : 0.012 + v * 0.0009) * volume * (p.busy ? 0.4 : 1) : 0;
       engine.gain.gain.setTargetAtTime(loud, now, 0.15);
-      engine.deep.gain.setTargetAtTime(plane ? loud * 0.4 : 0, now, 0.2);
-      engine.wg.gain.setTargetAtTime((plane ? 0.012 + v * 0.0008 : on ? v * 0.0009 : 0.004) * volume, now, 0.3);
+      engine.deep.gain.setTargetAtTime(heli ? loud * 0.85 : plane ? loud * 0.4 : boat ? loud * 0.25 : 0, now, 0.2);
+      engine.lfo.frequency.setTargetAtTime(heli ? 4 + p.heli.rotor * 8 : 21, now, 0.2);
+      engine.wg.gain.setTargetAtTime((plane || heli ? 0.012 + v * 0.0008 : boat ? 0.008 + v * 0.0011 : on ? v * 0.0009 : 0.004) * volume, now, 0.3);
       engine.wf.frequency.setTargetAtTime(320 + v * 16, now, 0.3);
     }
     if ((q.send += raw) > 0.1) {
@@ -321,20 +554,47 @@ export function Sim({ g, eye, onHud, onNews, volume }: { g: G; eye: RefObject<{ 
       onHud({
         mode: p.mode,
         near,
-        speed: Math.round((p.mode === 'fly' && a ? a.v * 6 : Math.abs(p.car.v) * 3.4) / 5) * 5,
-        dist: t ? (p.mode === 'drive' && p.way.length ? p.way.slice(p.wayAt).reduce((m, b, i, l) => (i ? m + Math.hypot(b.x - l[i - 1].x, b.z - l[i - 1].z) : 0), 0) : Math.hypot(t.x - e.x, t.z - e.z)) : 0,
+        speed: Math.round((p.mode === 'fly' && a ? a.v * 6 : p.mode === 'sail' ? Math.abs(p.boat.v) * 1.9 : p.mode === 'heli' ? Math.abs(p.heli.v) * 6 : Math.abs(p.car.v) * 3.4) / (p.mode === 'sail' ? 1 : 5)) * (p.mode === 'sail' ? 1 : 5),
+        dist: t ? ((p.mode === 'drive' || p.mode === 'sail') && p.way.length ? p.way.slice(p.wayAt).reduce((m, b, i, l) => (i ? m + Math.hypot(b.x - l[i - 1].x, b.z - l[i - 1].z) : 0), 0) : Math.hypot(t.x - e.x, t.z - e.z)) : 0,
         phase: a?.phase ?? '',
         gate: a?.gate ?? 0,
         ring: a?.ring ?? null,
         auto: p.auto,
-        high: a ? Math.max(0, Math.round((a.y - 6) / 5) * 50) : 0,
+        high: p.mode === 'heli' ? Math.max(0, Math.round(p.heli.y)) * 10 : a ? Math.max(0, Math.round((a.y - 6) / 5) * 50) : 0,
         x: w.x,
         z: w.z,
         yaw: w.yaw,
+        lane: p.lanes[p.laneAt] ? Math.round(toLane(p.lanes[p.laneAt], p.boat).ahead) : null,
+        pick: p.pick,
+        over: p.over,
+        water: p.water,
+        find: p.find,
+        landed: p.heli.landed,
+        far: p.calf.far && p.calf.mode === 'follow',
       });
     }
   }, -4);
   return null;
+}
+/** Round houses and trees towards a place that is near. */
+let turnSide = 1;
+function guideTo(f: { x: number; z: number; yaw: number }, goal: { x: number; z: number }) {
+  // A pier is entered and left by its end on the shore.
+  const on = pierAt(f.x, f.z),
+    to = pierAt(goal.x, goal.z),
+    gate = on && on !== to ? on : to && on !== to ? to : null,
+    l = gate ? Math.hypot(gate.x1 - gate.x0, gate.z1 - gate.z0) : 1,
+    shore = gate ? { x: gate.x0 - ((gate.x1 - gate.x0) / l) * 3, z: gate.z0 - ((gate.z1 - gate.z0) / l) * 3 } : null,
+    t = gate && shore && Math.hypot(shore.x - f.x, shore.z - f.z) > 2.4 ? shore : gate && gate === to ? { x: gate.x0 + ((gate.x1 - gate.x0) / l) * 4, z: gate.z0 + ((gate.z1 - gate.z0) / l) * 4 } : goal;
+  const a = Math.atan2(t.x - f.x, t.z - f.z),
+    free = (b: number) => [1.4, 3.2].every((d) => walkable(f.x + Math.sin(b) * d, f.z + Math.cos(b) * d) && pushOut(f.x + Math.sin(b) * d, f.z + Math.cos(b) * d, 0.5).hit < 0.02);
+  for (const w of [0, 0.4, 0.8, 1.2, 1.6, 2.1, 2.6])
+    for (const s of [turnSide, -turnSide])
+      if (free(a + w * s)) {
+        if (w) turnSide = s;
+        return a + w * s;
+      }
+  return a;
 }
 /** The hero on foot, and Kimu who never leaves. */
 export function Walker({ g, avatar }: { g: G; avatar: AvatarCustomization }) {
@@ -366,6 +626,25 @@ export function Walker({ g, avatar }: { g: G; avatar: AvatarCustomization }) {
       K.kimuPos.z += Math.cos(c.yaw) * c.v * dt * 0.8;
       K.isRunning = c.v > 8;
       K.isMoving = Math.abs(c.v) > 1;
+    } else if (p.mode === 'sail') {
+      // On the bow, as a figurehead.
+      const b = p.boat;
+      put(K, b.x + Math.sin(b.yaw) * 3.5, 2.6 + b.pitch * -3, b.z + Math.cos(b.yaw) * 3.5);
+      K.kimuPos.x += Math.sin(b.yaw) * b.v * dt * 0.9;
+      K.kimuPos.z += Math.cos(b.yaw) * b.v * dt * 0.9;
+      K.isRunning = K.isMoving = b.v > 3;
+    } else if (p.mode === 'heli') {
+      const h = p.heli;
+      put(K, h.x - Math.cos(h.yaw) * 3.4 + Math.sin(h.yaw) * 3, h.y + 2.2, h.z + Math.sin(h.yaw) * 3.4 + Math.cos(h.yaw) * 3);
+      K.kimuPos.x += Math.sin(h.yaw) * h.v * dt * 0.9;
+      K.kimuPos.z += Math.cos(h.yaw) * h.v * dt * 0.9;
+      K.kimuPos.y += h.vy * dt * 0.9;
+      K.isRunning = K.isMoving = true;
+    } else if (p.find && !p.talk && f.v < 7) {
+      const w = finds.find((x) => x.id === p.find)!,
+        a = clock.elapsedTime * 1.6;
+      put(K, w.x + Math.cos(a) * 0.9, groundAt(w.x, w.z) + w.up + 0.5, w.z + Math.sin(a) * 0.9);
+      K.isRunning = K.isMoving = true;
     } else {
       // Ahead and to the right, where it does not hide the hero.
       K.playerPos.set(f.x, f.y, f.z);
@@ -399,6 +678,11 @@ export function Walker({ g, avatar }: { g: G; avatar: AvatarCustomization }) {
     </>
   );
 }
+/** The companion floats beside a player; this says where the player would be for Kimu to float here. */
+const put = (K: WorldRuntimeState, x: number, y: number, z: number) => {
+  K.playerYaw = 0;
+  K.playerPos.set(x + 1.424, y - 1.68, z + 0.833);
+};
 const none: string[] = [];
-const folk = ['hangar', 'market', 'press', 'bell', 'lab'] as const;
+const folk = ['hangar', 'market', 'press', 'bell', 'lab', 'camp', 'pad'] as const;
 export { lerp };

@@ -175,7 +175,7 @@ test('progress counts once, survives bad data and pays the prize at the end', ()
   p = landed(p, 3).next;
   assert.deepEqual([p.viaje.flights, p.viaje.landing], [1, 3]);
   assert.ok(practise(p, 'norabide', 0, 10).next.aventura.lamps.norabide);
-  assert.deepEqual(restoreViaje({ step: -4, errands: 'x' as never, paint: 99, landing: 8 }), { step: 0, errands: 0, flights: 0, landing: 0, paint: 0 });
+  assert.deepEqual(restoreViaje({ step: -4, errands: 'x' as never, paint: 99, landing: 8, tale: 'whale', whale: 99, finds: ['light', 'light', 'nothing', 3] as never }), { step: 0, errands: 0, flights: 0, landing: 0, paint: 0, tale: 'names', whale: 0, summit: 0, finds: ['light'] });
   assert.equal(restoreViaje({ errands: 0, paint: paints.length - 1 }).paint, 0);
   assert.equal(over(restoreViaje({ step: steps.length })), true);
 });

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ChevronRight, Footprints, Lamp, Sparkles } from 'lucide-react';
+import { ChevronRight, Footprints } from 'lucide-react';
 import { useTexts } from './goal';
 import type { AppLanguage, SavedGameState } from '../types/world';
 import { translator } from '../valley/puzzles';
@@ -7,6 +7,9 @@ import type { WorldRuntimeState } from '../world/RuntimeBridge';
 import { chapterName, steps } from './chapter1';
 import { route } from './walk';
 import { tellStory } from './store';
+import { tx } from '../grand/logic/util';
+import { KimuButton } from '../kimu/KimuButton';
+import { kimu, useTopic } from '../kimu/store';
 import './aventura.css';
 
 /** One line with what comes next, and one button that takes you there. */
@@ -66,7 +69,27 @@ export function StoryHud({ p, scene, lang, rt, hidden, phone, open, home }: {
     }, 1500);
     return () => clearTimeout(id);
   }, [hidden, goal?.key, out]);
+  const lead = useRef(() => {});
+  // Kimu knows the next step, and can take the pupil there.
+  useTopic(hidden || !goal ? null : { goal: goal.text, lead: { label: !out ? tx('Volvemos al valle', 'Haranera itzuliko gara', 'Back to the valley') : goal.at ? tx('Llévame hasta allí', 'Eraman nazazu hara', 'Take me there') : tx('Vamos', 'Goazen', 'Let’s go'), go: () => lead.current() } }, [hidden, goal?.key, out]);
+  // After a minute without getting there, it offers to.
+  const slow = useRef({ far: 1e9, t: 0 });
+  useEffect(() => {
+    if (hidden || !out || going || far < 8) return void (slow.current = { far: 1e9, t: Date.now() });
+    if (far < slow.current.far - 6) slow.current = { far, t: Date.now() };
+  }, [far, hidden, out, going]);
+  useEffect(() => {
+    if (hidden || !out) return;
+    const id = setInterval(() => {
+      if (slow.current.far < 1e8 && Date.now() - slow.current.t > 60000) {
+        kimu.nudge('lost');
+        slow.current = { far: 1e9, t: Date.now() };
+      }
+    }, 4000);
+    return () => clearInterval(id);
+  }, [hidden, out]);
   if (hidden || !goal) return null;
+  lead.current = go;
   function go() {
     const r = rt.current!;
     if (!out) return home();
@@ -81,7 +104,7 @@ export function StoryHud({ p, scene, lang, rt, hidden, phone, open, home }: {
   const chapter = p.aventura.chapter === 0;
   return (
     <div className={'av-goal' + (phone ? ' phone' : '')} data-testid="story-goal">
-      <span className="av-goal-icon">{chapter ? <Sparkles size={22} /> : <Lamp size={22} />}</span>
+      <KimuButton lang={lang} />
       <div>
         {chapter && !phone && (
           <small>

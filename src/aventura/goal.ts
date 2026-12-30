@@ -2,7 +2,8 @@ import { useMemo } from 'react';
 import { jauziWorlds } from '../grand/logic/jauzi';
 import { tx, type Text } from '../grand/logic/util';
 import type { SavedGameState } from '../types/world';
-import { over } from '../viaje/progress';
+import { at, over, told } from '../viaje/progress';
+import { tales } from '../viaje/tales';
 import { airfield, places } from '../world/villagePlan';
 import { steps } from './chapter1';
 import { lampNames } from './lamps';
@@ -37,6 +38,10 @@ export function goalOf(p: SavedGameState['pedagogical'], scene: string, day: num
       text: p.viaje.step ? tx('Sigue el viaje a Haizealde', 'Jarraitu Haizealderako bidaia', 'Carry on with the trip to Haizealde') : tx('Una niebla ha borrado los nombres de Haizealde: ve al avión', 'Laino batek Haizealdeko izenak ezabatu ditu: joan hegazkinera', 'A fog has wiped out the names of Haizealde: go to the plane'),
       at: [airfield.x + 6.5, airfield.z + 6],
     };
+  // Between lights, the two adventures of Haizealde that go by sea and by air.
+  for (const t of ['whale', 'summit'] as const)
+    if (at(p.viaje, t) > 0 && !told(p.viaje, t))
+      return { key: 'tale-' + t, text: tx(`Sigue «${tales[t].title.es}»`, `Jarraitu «${tales[t].title.eu}»`, `Carry on with “${tales[t].title.en}”`), at: [airfield.x + 6.5, airfield.z + 6] };
   // The next new light: the subject that is lowest, in the order of the valley.
   const fresh = jauziWorlds.filter((id) => !a.lamps[id]).sort((x, y) => levelOf(a, x) - levelOf(a, y))[0];
   if (fresh) {

@@ -2,10 +2,10 @@ import { useEffect, useMemo, useRef, type RefObject } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import * as T from 'three';
 import { surfaceTime, skyMaterial, type SkyLook } from '../../world/Finish';
-import { groundAt, hash, isleBox, isleOf, noise, onStrip, roadAt, roadHalf, roads, strips, villageIds, villages, yawOf, type IsleId } from '../land';
+import { groundAt, hash, isleBox, isleIds, isleOf, noise, onStrip, roadAt, roadHalf, roads, strips, villageIds, villages, yawOf, type IsleId } from '../land';
 import { rocks, trees, walkable, type Kind } from '../towns';
 
-const isles: IsleId[] = ['haizealde', 'harana', 'suharri'];
+const isles: IsleId[] = isleIds;
 export const day: SkyLook = { top: '#1f6fc4', mid: '#6db8ec', horizon: '#dff1fb', sun: [0.52, 0.5, 0.42], glow: '#fff0c8', cloud: '#ffffff', shade: '#a9c3dc', cover: 0.46 };
 export const dusk: SkyLook = { top: '#2f4f98', mid: '#c98aa8', horizon: '#ffd6a0', sun: [-0.62, 0.24, 0.5], glow: '#ffcf8a', cloud: '#ffe3c8', shade: '#a784a8', cover: 0.42 };
 
@@ -699,11 +699,11 @@ export function Meadow({ eye, count }: { eye: RefObject<{ x: number; y: number; 
       q.z = z;
       moved = true;
       const y = groundAt(x, z),
-        ok = y > 1.9 ? coat(x > 600 ? 'suharri' : x < -1500 ? 'harana' : 'haizealde', x, y, z, 0, c).green : 0,
+        ok = y > 1.9 ? coat(x > 600 ? 'suharri' : x < -1500 ? 'harana' : z > 640 ? 'balea' : 'haizealde', x, y, z, 0, c).green : 0,
         s = ok > 0.55 ? (0.8 + hash(i, 5) * 0.7) * ok : 0;
       o.position.set(x, y - 0.03, z);
       o.rotation.set(0, i, 0);
-      o.scale.set(s * 1.15, s * (0.7 + noise(x * 0.07, z * 0.07)), s * 1.15);
+      o.scale.set(s * 1.05, s * (0.42 + noise(x * 0.07, z * 0.07) * 0.62), s * 1.05);
       o.updateMatrix();
       m.setMatrixAt(i, o.matrix);
       const f = i % 41 === 0 ? 1 : 0;
