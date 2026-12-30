@@ -234,7 +234,7 @@ export function ParkPlay({ i, p, lang, rt, commit, close }: { i: number; p: P; l
           </>
         ) : (
           <>
-            {task && <p className="q-ask" data-testid="park-task">{task[lang]}</p>}
+            {task && <p className="q-ask" data-testid="park-task">{task[lang].replace(/(\d) (L|kg)\b/g, '$1\u00a0$2')}</p>}
             {!won && id === 'palanka' && lever && (
               <>
                 <div className="park-slide">

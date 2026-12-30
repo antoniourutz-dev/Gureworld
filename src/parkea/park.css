@@ -19,6 +19,8 @@
 .park-pay { margin: 0; text-align: center; color: #7a5200; font: 800 16px/1.2 Nunito, sans-serif; }
 @media (max-width: 760px), (max-aspect-ratio: 1.1) {
   .park .saber-panel { max-height: 50dvh; }
+  .park .saber-close { top: 8px; right: 8px; }
+  .park h2 { min-height: 34px; }
   .park-ropes button { min-height: 50px; grid-auto-flow: column; align-content: center; align-items: center; }
   .park-ropes i { scale: .55; margin: -12px -4px; }
   .park-push { min-height: 50px; }

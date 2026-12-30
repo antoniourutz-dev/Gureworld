@@ -29,7 +29,7 @@
 @media (hover: none) { .gest-grid kbd { display: none; } }
 @media (max-width: 760px) and (min-height: 461px) {
   .gest { bottom: calc(10px + env(safe-area-inset-bottom)); z-index: 34; }
-  .gest:not(:has(.gest-panel)) { bottom: auto; top: calc(92px + env(safe-area-inset-top)); }
+  .gest:not(:has(.gest-panel)) { bottom: auto; top: calc(134px + env(safe-area-inset-top)); }
   .gest-grid button { min-height: 74px; font-size: 14px; }
   .gest-line b { font-size: 18px; }
 }

@@ -85,6 +85,18 @@ El escenario de los juegos (`grand/stage.ts`) cambia el suelo que miden las coli
 
 `mesh.ts` crea el cuerpo con huesos, `head.ts` la cara y el pelo, `rig.ts` lo anima todo y `brain.ts` decide qué hace cada vecino. `brain.ts` no dibuja nada y se prueba sin navegador.
 
+### Escultura (`tools/sculpt`)
+
+Cuerpos, cabezas, pelo y bufanda se esculpen como volúmenes y se guardan en `public/figure`, con una versión de cerca y otra de lejos. Para cambiarlos se edita `body.ts` o `head.ts` y se ejecuta `npx tsx tools/sculpt/bake.ts hair-short` (vale el principio de cualquier nombre; sin nombre los rehace todos). En desarrollo, `/studio.html` es un estudio de fotos para ver poses, ropa y vehículos.
+
+### Gestos (`src/gestures`)
+
+Ocho gestos (G o menú → Gestos). Cada uno se dice en euskera, inglés, francés o castellano por turnos, y los vecinos que estén cerca contestan en ese idioma. Las frases usadas se guardan en `aventura.said`. F repite el último gesto.
+
+## Parque de los inventos (`src/parkea`)
+
+Columpios (el tiempo depende solo de la cuerda), balancín (peso × distancia), bomba de agua (veces que cabe) y manzano (reparto). `plan.ts` tiene la física y los retos por nivel, `bank.ts` las mismas ideas como preguntas para el repaso, `Park.tsx` el dibujo y `ParkPlay.tsx` el panel. Para sentar o colocar al personaje en cualquier objeto se usa `rt.perch`.
+
 ## Segundo barrio de los mundos (`src/quarter`)
 
 Al norte de cada mundo hay un puente y otra plaza. `plan.ts` guarda la forma y los puestos; colisiones, decorado y botones salen de ahí.

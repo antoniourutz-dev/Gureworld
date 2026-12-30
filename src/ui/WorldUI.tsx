@@ -940,6 +940,17 @@ export const WorldUI: React.FC<WorldUIProps> = ({
                 <Shirt className="w-3.5 h-3.5 text-amber-300" />
                 {ui.dockStyle}
               </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setMoreDrawerOpen(false);
+                  onGestures();
+                }}
+                className="city-dock-pill text-slate-100 hover:bg-white/10"
+              >
+                <Hand className="w-3.5 h-3.5 text-amber-300" />
+                {tr('Gestos', 'Keinuak', 'Gestures')}
+              </button>
 
               <button
                 type="button"
