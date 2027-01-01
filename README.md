@@ -45,12 +45,12 @@ La aplicación funciona sin cuentas. El filtro de origen y el límite en memoria
 
 ## Guardado con código
 
-Cada jugador tiene un código de dos palabras y cuatro números. Con él sigue su partida en cualquier dispositivo. No hay correos ni contraseñas, y la base de datos no sabe quién es cada niño: solo una etiqueta («Jugador 1») y su partida.
+Cada jugador tiene un código de una palabra y cuatro números. Con él sigue su partida en cualquier dispositivo. No hay correos ni contraseñas, y la base de datos no sabe quién es cada niño: solo una etiqueta («Jugador 1») y su partida.
 
-- **Base de datos** (`supabase/migrations`): está dentro del proyecto de Lexikoa, en un esquema propio, `gureworld`, que la API no publica. El navegador solo puede llamar a `gureworld_enter`, `_pull`, `_push`, `_lay_aside` y `_leave`. No lee ni cambia nada de las otras aplicaciones, y se puede mover a un proyecto propio aplicando la migración y copiando el esquema. El código se guarda como hash, hay un límite de 10 intentos fallidos cada cuarto de hora por conexión y 300 por hora en total, y se conserva una copia diaria durante 30 días.
+- **Base de datos** (`supabase/migrations`): está dentro del proyecto de Lexikoa, en un esquema propio, `gureworld`, que la API no publica. El navegador solo puede llamar a `gureworld_enter`, `_pull`, `_push`, `_lay_aside` y `_leave`. No lee ni cambia nada de las otras aplicaciones, y se puede mover a un proyecto propio aplicando la migración y copiando el esquema. El código se guarda como hash, la palabra también va cifrada, hay un límite de 10 intentos fallidos cada cuarto de hora por conexión, 20 al día por palabra y 300 por hora en total, y se conserva una copia diaria durante 30 días.
 - **Juego** (`src/cloud`): `session.ts` guarda primero en el dispositivo y envía después, así que sin conexión no se pierde nada. Si se ha jugado en dos sitios a la vez, el jugador elige partida y la otra se aparta durante 30 días. La dirección y la clave pública están en `config.ts`; sin ellas el código no se ofrece.
-- **Jugadores nuevos**: `npx tsx tools/codes.ts 6 1 carpeta` prepara los códigos, el SQL y las tarjetas para imprimir. No se suben al repositorio.
-- **Código perdido o compartido**: en el editor SQL, `select gureworld.change_code((select id from gureworld.players where label = 'Jugador 3'), 'palabra-palabra-1234');`. Saca a todos sus dispositivos y conserva la partida.
+- **Jugadores nuevos**: `npx tsx tools/codes.ts carpeta 7 otso katu` prepara los códigos, el SQL y las tarjetas para imprimir. No se suben al repositorio.
+- **Código perdido o compartido**: en el editor SQL, `select gureworld.change_code((select id from gureworld.players where label = 'Jugador 3'), 'palabra-1234');`. Saca a todos sus dispositivos y conserva la partida.
 - **Recuperar una copia**: están en `gureworld.copies`.
 
 La tabla `public.gureworld_saves` es del guardado anterior con correo. Está vacía y ya no se usa.

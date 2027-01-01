@@ -106,8 +106,8 @@ export function CodeWindow({ lang, close }: { lang: Game['preferences']['languag
       const why = e instanceof CodeError ? e.why : 'offline';
       say(
         {
-          code: t('Ese código no existe. Míralo otra vez: son dos palabras y cuatro números.', 'Kode hori ez dago. Begiratu berriro: bi hitz eta lau zenbaki dira.', 'That code does not exist. Look again: it is two words and four numbers.'),
-          wait: t('Demasiados intentos. Espera un cuarto de hora y prueba otra vez.', 'Saiakera gehiegi. Itxaron ordu laurden bat eta saiatu berriro.', 'Too many tries. Wait a quarter of an hour and try again.'),
+          code: t('Ese código no existe. Míralo otra vez: son una palabra y cuatro números.', 'Kode hori ez dago. Begiratu berriro: hitz bat eta lau zenbaki dira.', 'That code does not exist. Look again: it is one word and four numbers.'),
+          wait: t('Demasiados intentos. Espera un cuarto de hora y prueba otra vez. Si sigue igual, prueba mañana.', 'Saiakera gehiegi. Itxaron ordu laurden bat eta saiatu berriro. Berdin jarraitzen badu, saiatu bihar.', 'Too many tries. Wait a quarter of an hour and try again. If it is still the same, try tomorrow.'),
           offline: t('No hay conexión. Comprueba internet y prueba otra vez.', 'Ez dago konexiorik. Egiaztatu internet eta saiatu berriro.', 'No connection. Check the internet and try again.'),
           version: t('Tu partida es de una versión más nueva del juego. Recarga la página.', 'Zure partida jokoaren bertsio berriago batekoa da. Birkargatu orria.', 'Your game is from a newer version. Reload the page.'),
         }[why],
@@ -121,7 +121,7 @@ export function CodeWindow({ lang, close }: { lang: Game['preferences']['languag
         <button type="button" className="gw-x" aria-label={t('Cerrar', 'Itxi', 'Close')} onClick={close}><X /></button>
         <h2>{t('Escribe tu código', 'Idatzi zure kodea', 'Type your code')}</h2>
         <p>{t('Con él sigues tu partida en cualquier tablet, móvil u ordenador.', 'Horrekin zure partidarekin jarraituko duzu edozein tableta, mugikor edo ordenagailutan.', 'It lets you carry on with your game on any tablet, phone or computer.')}</p>
-        <input value={code} onChange={(e) => setCode(e.target.value)} placeholder={t('palabra palabra 1234', 'hitza hitza 1234', 'word word 1234')} aria-label={t('Tu código', 'Zure kodea', 'Your code')} autoFocus autoComplete="off" autoCorrect="off" autoCapitalize="none" spellCheck={false} maxLength={60} enterKeyHint="go" data-testid="code-input" />
+        <input value={code} onChange={(e) => setCode(e.target.value)} placeholder={t('palabra 1234', 'hitza 1234', 'word 1234')} aria-label={t('Tu código', 'Zure kodea', 'Your code')} autoFocus autoComplete="off" autoCorrect="off" autoCapitalize="none" spellCheck={false} maxLength={60} enterKeyHint="go" data-testid="code-input" />
         <p role="alert" className="gw-msg">{msg}</p>
         <button className="gw-go" disabled={busy || !code.trim()} data-testid="code-go">{busy ? t('Buscando tu partida…', 'Zure partida bilatzen…', 'Finding your game…') : t('Entrar', 'Sartu', 'Go in')}</button>
         {others.length > 0 && (
