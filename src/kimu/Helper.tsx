@@ -1,3 +1,4 @@
+import { hush } from '../systems/sound';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeft, BookOpen, Compass, Footprints, Gamepad2, Lightbulb, ListChecks, Map as MapIcon, MessageCircleQuestion, Mic, Scissors, Search, Volume2, X } from 'lucide-react';
 import { say } from '../grand/store';
@@ -47,7 +48,7 @@ export default function Helper({ lang }: { lang: AppLanguage }) {
     return () => {
       window.removeEventListener('keydown', keep, true);
       hearing.current?.abort();
-      window.speechSynthesis?.cancel();
+      hush();
     };
   }, []);
   useEffect(() => {
@@ -55,7 +56,7 @@ export default function Helper({ lang }: { lang: AppLanguage }) {
   }, [page, shown]);
   const go = (p: Page) => {
     AudioManager.playUiClick();
-    window.speechSynthesis?.cancel();
+    hush();
     setShown(1);
     setPage(p);
   };

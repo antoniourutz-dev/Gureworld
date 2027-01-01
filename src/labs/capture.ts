@@ -1,3 +1,5 @@
+import { microphone } from '../systems/sound';
+
 // Encode a canonical mono WAV. OfflineAudioContext performs band-limited resampling.
 export function pcm16(samples: Float32Array) {
   const n = Math.min(192000, samples.length);
@@ -21,10 +23,17 @@ export function pcm16(samples: Float32Array) {
   return new Blob([data], { type: 'audio/wav' });
 }
 export async function capture(signal: AbortSignal, live: (stop: () => void) => void) {
-  const stream = await navigator.mediaDevices.getUserMedia({
-    audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true },
-  });
-  const close = () => stream.getTracks().forEach((track) => track.stop());
+  const release = microphone();
+  const stream = await navigator.mediaDevices
+    .getUserMedia({ audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true } })
+    .catch((err) => {
+      release();
+      throw err;
+    });
+  const close = () => {
+    stream.getTracks().forEach((track) => track.stop());
+    release();
+  };
   let parts: Blob[] = [];
   try {
     signal.throwIfAborted();

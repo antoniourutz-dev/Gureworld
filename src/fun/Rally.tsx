@@ -1,3 +1,4 @@
+import { output, useSoundTurn } from '../systems/sound';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
@@ -336,11 +337,12 @@ function Race({ input, onState, onEnd, look, mute, cars }: { input: React.RefObj
   const puffs = useMemo(() => Array.from({ length: smoke }, () => ({ x: 0, y: -9, z: 0, life: 0, c: '#ffffff' })), []);
   const light = useRef<THREE.DirectionalLight>(null);
   // A small engine: two saw waves through a filter, following the speed.
+  const turn = useSoundTurn();
   const engine = useMemo(() => {
-    if (!mute || typeof AudioContext === 'undefined') return null;
+    const a = mute ? output() : null;
+    if (!a) return null;
     try {
-      const a = new AudioContext(),
-        gain = a.createGain(),
+      const gain = a.createGain(),
         filter = a.createBiquadFilter(),
         o1 = a.createOscillator(),
         o2 = a.createOscillator();
@@ -355,12 +357,12 @@ function Race({ input, onState, onEnd, look, mute, cars }: { input: React.RefObj
       gain.connect(a.destination);
       o1.start();
       o2.start();
-      return { a, gain, filter, o1, o2 };
+      return { a, gain, filter, o1, o2, end: () => (o1.stop(), o2.stop(), gain.disconnect()) };
     } catch {
       return null;
     }
-  }, [mute]);
-  useEffect(() => () => void engine?.a.close(), [engine]);
+  }, [mute, turn]);
+  useEffect(() => () => engine?.end(), [engine]);
   useFrame(({ clock }, raw) => {
     const dt = Math.min(raw, 0.05),
       q = s.current,

@@ -1,3 +1,4 @@
+import { hush } from '../systems/sound';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Check, Lamp, Power, Shirt, Volume2, X } from 'lucide-react';
 import { hand, say } from '../grand/store';
@@ -97,7 +98,7 @@ export function StoryPlay({ p, name, lang, rt, commit, close, wear }: Props) {
     setPhase('talk');
   }
   function said() {
-    window.speechSynthesis?.cancel();
+    hush();
     AudioManager.playUiClick();
     if (line + 1 < step.lines.length) return setLine(line + 1);
     if (step.machine) return setPhase('do');

@@ -1,5 +1,6 @@
 import { steps, type Score } from './model';
 import { wave } from './wave';
+import { output } from '../systems/sound';
 import bank from './band.mp3?url';
 
 // Rendered locally with FluidSynth and GeneralUser GS 1.471 by S. Christian Collins.
@@ -33,6 +34,7 @@ function trigger(bus: AudioNode, buffer: AudioBuffer, track: number, note: numbe
 export class Band {
   private context: AudioContext;
   private bus: GainNode;
+  private limiter: DynamicsCompressorNode;
   private active = new Set<AudioBufferSourceNode>();
   private timer = 0;
   private paint = 0;
@@ -40,9 +42,11 @@ export class Band {
   private buffer: AudioBuffer | undefined;
 
   constructor() {
-    const ctx = (this.context = new AudioContext());
+    const ctx = output();
+    if (!ctx) throw Error('No sound here');
+    this.context = ctx;
     this.bus = ctx.createGain();
-    const limiter = ctx.createDynamicsCompressor();
+    const limiter = (this.limiter = ctx.createDynamicsCompressor());
     this.bus.connect(limiter).connect(ctx.destination);
   }
   async ready(volume: number) {
@@ -95,7 +99,8 @@ export class Band {
   }
   dispose() {
     this.stop();
-    void this.context.close();
+    this.bus.disconnect();
+    this.limiter.disconnect();
   }
 }
 

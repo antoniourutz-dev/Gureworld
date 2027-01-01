@@ -1,3 +1,4 @@
+import { hush } from '../systems/sound';
 import { useEffect, useRef, useState } from 'react';
 import { Check, MessageCircle, Volume2, X } from 'lucide-react';
 import { say } from '../grand/store';
@@ -41,7 +42,7 @@ export function Panel({ e, had, v, hue, mute, lang, set, start, solve, close, wi
   const bits = e.dials.length === 5 && e.dials.every((d) => d.min === 0 && d.max === 1);
   const fails = useRef(0),
     timer = useRef(0);
-  useEffect(() => () => (clearTimeout(timer.current), window.speechSynthesis?.cancel()), []);
+  useEffect(() => () => (clearTimeout(timer.current), hush()), []);
   const text = (x: string | Record<AppLanguage, string>) => (typeof x === 'string' ? x : x[lang]);
   function turn(i: number, value: number) {
     const d = e.dials[i],

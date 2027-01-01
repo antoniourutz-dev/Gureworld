@@ -1,3 +1,4 @@
+import { hush } from '../systems/sound';
 import { useEffect, useRef, useState } from 'react';
 import { Check, Delete, Lock, Star, Volume2, X } from 'lucide-react';
 import { say } from '../grand/store';
@@ -37,7 +38,7 @@ export function Workshop({ stand, p, lang, commit, close }: { stand: number; p: 
   const [end, setEnd] = useState<{ stars: number; xp: number; coins: number; record?: boolean } | null>(null);
   const now = list[at];
   const nextButton = useRef<HTMLButtonElement>(null);
-  useEffect(() => () => (window.speechSynthesis?.cancel(), tellQuarter({ pic: null, told: false, floors: 0 })), []);
+  useEffect(() => () => (hush(), tellQuarter({ pic: null, told: false, floors: 0 })), []);
   useEffect(() => tellQuarter({ pic: now?.pic ?? null, told: !!solved }), [now, solved]);
   useEffect(() => {
     if (solved || end) nextButton.current?.focus({ preventScroll: true });

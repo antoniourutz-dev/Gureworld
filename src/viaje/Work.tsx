@@ -1,3 +1,4 @@
+import { output, worth } from '../systems/sound';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowRight, Check, Droplets, Lightbulb, Minus, Play as PlayIcon, Plus, Volume2 } from 'lucide-react';
 import type { LampId } from '../aventura/lamps';
@@ -366,10 +367,10 @@ export function Sort({ job, lang, done, next }: Base & { job: Trash[] }) {
 const tones = [146, 220, 330, 494];
 /** The voice of a whale: a long note that slides. */
 function sing(k: number, volume: number) {
-  if (!volume || typeof AudioContext === 'undefined') return;
+  const a = volume ? output() : null;
+  if (!a || !worth()) return;
   try {
-    const a = (sing.ctx ??= new AudioContext()),
-      now = a.currentTime,
+    const now = a.currentTime,
       o = a.createOscillator(),
       v = a.createOscillator(),
       d = a.createGain(),
@@ -399,7 +400,6 @@ function sing(k: number, volume: number) {
     // Without sound the lights still tell the song.
   }
 }
-sing.ctx = undefined as AudioContext | undefined;
 /** The song of the calf, repeated from the deepest note to the highest. */
 export function Song({ job, lang, done, next, volume }: Base & { job: number[]; volume: number }) {
   const t = translator(lang),

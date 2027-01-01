@@ -1,3 +1,4 @@
+import { hush, speak, useSoundTurn, voiceFor } from '../systems/sound';
 import { useEffect, useState } from 'react';
 import { BookOpen, Check, Eye, Lightbulb, Search, Volume2 } from 'lucide-react';
 import { AudioManager } from '../systems/AudioManager';
@@ -140,20 +141,10 @@ export function Legends({
   const recall = step >= 3;
   const current = recall ? (level + (step - 3) * 2 + 1) % 3 : step;
   const [, , word, es, en, line, translation] = clues[current];
-  const [voice, setVoice] = useState(() =>
-    window.speechSynthesis?.getVoices().find((v) => v.lang.startsWith('eu')),
-  );
+  useSoundTurn();
+  const voice = voiceFor('eu-ES');
   const helpText = t(es, word, en);
-  useEffect(() => {
-    const synth = window.speechSynthesis;
-    if (!synth) return;
-    const update = () => setVoice(synth.getVoices().find((v) => v.lang.startsWith('eu')));
-    synth.addEventListener('voiceschanged', update);
-    return () => {
-      synth.removeEventListener('voiceschanged', update);
-      if (synth.speaking) synth.cancel();
-    };
-  }, []);
+  useEffect(() => hush, []);
   function choose(i: number) {
     if (i !== current) {
       AudioManager.playError();
@@ -174,7 +165,6 @@ export function Legends({
       );
     } else {
       setStep(step + 1);
-      setVoice(window.speechSynthesis?.getVoices().find((v) => v.lang.startsWith('eu')));
       AudioManager.playDiscovery();
     }
   }
@@ -246,14 +236,7 @@ export function Legends({
           {preferences.soundEnabled && voice && (
             <button
               aria-label={t('Escuchar', 'Entzun', 'Listen')}
-              onClick={() => {
-                const speech = new SpeechSynthesisUtterance(line);
-                speech.volume = preferences.masterVolume;
-                speech.voice = voice;
-                speech.lang = 'eu-ES';
-                window.speechSynthesis.cancel();
-                window.speechSynthesis.speak(speech);
-              }}
+              onClick={() => speak(line, 'eu-ES', { volume: preferences.masterVolume })}
             >
               <Volume2 />
             </button>

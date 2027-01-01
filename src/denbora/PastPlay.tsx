@@ -1,3 +1,4 @@
+import { hush as quiet } from '../systems/sound';
 import { useEffect, useMemo, useRef, useState, type RefObject } from 'react';
 import { ArrowRight, Check, Eye, Hand, Hourglass, Lightbulb, LogOut, MessageCircle, Search, Volume2, X } from 'lucide-react';
 import { levelOf, today } from '../aventura/progress';
@@ -177,7 +178,7 @@ function Talk({ id, p, lang, commit, close, won }: { id: EraId; p: P; lang: AppL
     [doubt, setDoubt] = useState(false),
     first = useRef<HTMLButtonElement>(null);
   useEffect(() => first.current?.focus({ preventScroll: true }), [line, doubt]);
-  useEffect(() => () => window.speechSynthesis?.cancel(), []);
+  useEffect(() => () => quiet(), []);
   const missing = d.done[id].filter((b) => !b).length;
   return (
     <section className="past-talk" role="dialog" aria-label={s.who[lang]} data-testid="past-talk">

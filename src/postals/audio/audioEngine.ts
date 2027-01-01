@@ -1,4 +1,5 @@
 import type { AudioTrackConfig } from '../types/document';
+import { microphone, output } from '../../systems/sound';
 import { loadBinaryBlob } from '../storage/projectDb';
 
 export interface HolidayMelodyPreset {
@@ -105,16 +106,11 @@ class GabonAudioEngine {
   private timers: number[] = [];
   private mediaRecorder: MediaRecorder | null = null;
   private recordedChunks: Blob[] = [];
+  private release = () => {};
 
   private ensureContext(): AudioContext | null {
     if (typeof window === 'undefined') return null;
-    if (!this.ctx) {
-      const AC = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-      if (AC) this.ctx = new AC();
-    }
-    if (this.ctx && this.ctx.state === 'suspended') {
-      this.ctx.resume().catch(() => {});
-    }
+    this.ctx = output();
     return this.ctx;
   }
 
@@ -288,7 +284,15 @@ class GabonAudioEngine {
     if (!navigator.mediaDevices?.getUserMedia) {
       throw new Error('Tu navegador no admite grabación de micrófono.');
     }
-    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    const release = microphone();
+    let stream: MediaStream;
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    } catch (err) {
+      release();
+      throw err;
+    }
+    this.release = release;
     this.recordedChunks = [];
     this.mediaRecorder = new MediaRecorder(stream);
     this.mediaRecorder.ondataavailable = (e) => {
@@ -306,6 +310,7 @@ class GabonAudioEngine {
       }
       rec.onstop = () => {
         rec.stream.getTracks().forEach((t) => t.stop());
+        this.release();
         const blob = new Blob(this.recordedChunks, { type: rec.mimeType || 'audio/webm' });
         this.mediaRecorder = null;
         resolve(blob);

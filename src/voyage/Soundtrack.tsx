@@ -1,3 +1,4 @@
+import { onSound } from '../systems/sound';
 import { useEffect, useRef, useState } from 'react';
 import type { SceneId } from '../types/world';
 import type { Island } from './progress';
@@ -111,24 +112,18 @@ export function Soundtrack({
     stopTimersRef.current.push(timer);
   };
 
-  // Unlock audio cleanly on first real user gesture so browsers never emit autoplay warnings
-  useEffect(() => {
-    if (useFallback || !active || !url) return;
-    if (AudioManager.hasUnlockedAudio()) return;
-
-    const unlock = () => {
-      document.removeEventListener('pointerdown', unlock);
-      document.removeEventListener('keydown', unlock);
-      AudioManager.getSharedContext();
-      setGestureTick((n) => n + 1);
-    };
-    document.addEventListener('pointerdown', unlock);
-    document.addEventListener('keydown', unlock);
-    return () => {
-      document.removeEventListener('pointerdown', unlock);
-      document.removeEventListener('keydown', unlock);
-    };
-  }, [active, url, useFallback]);
+  // The output woke up, or a new one took its place: the music starts again there.
+  useEffect(
+    () =>
+      onSound(() => {
+        const slot = activeSlotRef.current,
+          now = AudioManager.getSharedContext();
+        if (!now) return;
+        if (slot && slot.source.context !== now) activeSlotRef.current = null;
+        if (!activeSlotRef.current) setGestureTick((n) => n + 1);
+      }),
+    [],
+  );
 
   // Primary Web Audio crossfade engine
   useEffect(() => {
@@ -166,7 +161,7 @@ export function Soundtrack({
           setUseFallback(true);
           return;
         }
-        if (typeof document !== 'undefined' && document.hidden) return;
+        if ((typeof document !== 'undefined' && document.hidden) || ctx !== AudioManager.getSharedContext()) return;
         if (activeSlotRef.current && activeSlotRef.current.url === url) return;
 
         const source = ctx.createBufferSource();

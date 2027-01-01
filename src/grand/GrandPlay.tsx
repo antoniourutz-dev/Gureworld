@@ -1,3 +1,4 @@
+import { hush } from '../systems/sound';
 import { useEffect, useRef, useState } from 'react';
 import { Check, ChevronRight, Languages, Lightbulb, Lock, Pause, Play, RotateCcw, Star, Volume2, X, Gift, Sparkles } from 'lucide-react';
 import { AudioManager } from '../systems/AudioManager';
@@ -80,7 +81,7 @@ export function GrandPlay({ id, grand, lang, rt, touch, lock, leave, score, wear
     return () => {
       clearTimeout(turn);
       clearView();
-      window.speechSynthesis?.cancel();
+      hush();
     };
   }, []);
   useEffect(() => {

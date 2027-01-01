@@ -1,3 +1,4 @@
+import { output, worth } from '../../../systems/sound';
 import { BiomeKind } from './guardians';
 
 const BIOME_PATTERNS: Record<BiomeKind, number[]> = {
@@ -76,15 +77,12 @@ export class SoundEffects {
 
   public dispose(): void {
     this.stopMusic();
-    if (this.ctx) {
-      this.ctx.close().catch(() => {});
-      this.ctx = null;
-    }
+    this.ctx = null;
   }
 
   private playMusicBeat(): void {
     if (this.muted || !this.musicEnabled) return;
-    if (!this.ctx || this.ctx.state !== 'running') return;
+    if (this.ensureContext()?.state !== 'running') return;
     const nowMs = performance.now();
     const isDucked = nowMs < this.duckUntilMs;
     const pattern = BIOME_PATTERNS[this.currentBiome];
@@ -116,17 +114,7 @@ export class SoundEffects {
 
   private ensureContext(): AudioContext | null {
     if (this.muted || typeof window === 'undefined') return null;
-    if (!this.ctx) {
-      const AudioCtx =
-        window.AudioContext ||
-        (window as unknown as { webkitAudioContext?: typeof AudioContext })
-          .webkitAudioContext;
-      if (!AudioCtx) return null;
-      this.ctx = new AudioCtx();
-    }
-    if (this.ctx.state === 'suspended') {
-      this.ctx.resume().catch(() => {});
-    }
+    this.ctx = output();
     return this.ctx;
   }
 
@@ -139,7 +127,7 @@ export class SoundEffects {
     delay: number,
   ): void {
     const ctx = this.ensureContext();
-    if (!ctx) return;
+    if (!ctx || !worth()) return;
 
     const now = ctx.currentTime + delay;
     const osc = ctx.createOscillator();

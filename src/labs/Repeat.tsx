@@ -1,3 +1,4 @@
+import { hush, speak } from '../systems/sound';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Mic, Square, Volume2, Turtle, RefreshCw, ArrowRight, CheckCircle2 } from 'lucide-react';
 import type { AppLanguage, PedagogicalProgress as Progress } from '../types/world';
@@ -104,7 +105,7 @@ export default function Repeat({ p, lang, id, l, update, stage, complete, onFall
       controller.abort();
       audio.pause();
       audio.removeAttribute('src');
-      if (device) window.speechSynthesis?.cancel();
+      if (device) hush();
     };
     const timer = setTimeout(() => {
       stop();
@@ -133,13 +134,7 @@ export default function Repeat({ p, lang, id, l, update, stage, complete, onFall
       if (controller.signal.aborted || device) return;
       device = true;
       source(true);
-      if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) return unavailable();
-      const u = new SpeechSynthesisUtterance(lines[i]);
-      u.lang = 'en-GB';
-      u.rate = rate;
-      u.onend = done;
-      u.onerror = unavailable;
-      window.speechSynthesis.speak(u);
+      if (!speak(lines[i], 'en-GB', { rate, end: done, fail: unavailable })) unavailable();
     }
     if (!ready) return fallback();
     source(false);

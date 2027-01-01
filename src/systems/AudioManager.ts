@@ -1,4 +1,5 @@
 import type { SceneId } from '../types/world';
+import { onSound, output, wasTouched, watch, worth } from './sound';
 
 export type InstrumentVoice = 'piano' | 'txalaparta' | 'crystal';
 export type FootstepSurface = 'stone' | 'grass' | 'wood';
@@ -47,49 +48,44 @@ class AudioManagerService {
     volume: 0.65,
     ducked: false,
   };
-  private gestureAttached = false;
-  private visibilityAttached = false;
-  private unlocked = false;
   private enabled = true;
   private volume = 0.65;
   private lastFootstepTime = 0;
 
   public hasUnlockedAudio(): boolean {
-    return this.unlocked && this.ctx !== null;
+    return wasTouched();
   }
 
   private ensureContext(): AudioContext | null {
     if (!this.enabled) return null;
     if (typeof window === 'undefined') return null;
-    if (!this.ctx) {
-      const AudioCtx =
-        window.AudioContext ||
-        (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-      if (!AudioCtx) return null;
-      this.ctx = new AudioCtx();
-      this.compressor = this.ctx.createDynamicsCompressor();
-      this.compressor.threshold.setValueAtTime(-14, this.ctx.currentTime);
-      this.compressor.knee.setValueAtTime(18, this.ctx.currentTime);
-      this.compressor.ratio.setValueAtTime(4, this.ctx.currentTime);
-      this.compressor.attack.setValueAtTime(0.005, this.ctx.currentTime);
-      this.compressor.release.setValueAtTime(0.12, this.ctx.currentTime);
+    const ctx = output();
+    if (!ctx) return null;
+    if (ctx !== this.ctx) this.build(ctx);
+    return ctx;
+  }
 
-      this.masterGain = this.ctx.createGain();
-      this.masterGain.gain.setValueAtTime(this.volume, this.ctx.currentTime);
-
-      this.compressor.connect(this.masterGain);
-      this.masterGain.connect(this.ctx.destination);
-    }
-    this.unlocked = true;
-    if (this.ctx.state === 'suspended') {
-      this.ctx.resume().catch(() => {});
-    }
-    return this.ctx;
+  /** Mixer for a new output. What belonged to the old one is forgotten. */
+  private build(ctx: AudioContext): void {
+    this.ctx = ctx;
+    this.ambience = null;
+    this.lastFootstepTime = 0;
+    this.compressor = ctx.createDynamicsCompressor();
+    this.compressor.threshold.value = -14;
+    this.compressor.knee.value = 18;
+    this.compressor.ratio.value = 4;
+    this.compressor.attack.value = 0.005;
+    this.compressor.release.value = 0.12;
+    this.masterGain = ctx.createGain();
+    this.masterGain.gain.value = this.volume;
+    this.compressor.connect(this.masterGain);
+    this.masterGain.connect(ctx.destination);
   }
 
   private getBus(): AudioNode | null {
+    // Nothing is queued while the output sleeps: it would all sound at once later.
     const ctx = this.ensureContext();
-    if (!ctx || !this.compressor) return null;
+    if (!ctx || !this.compressor || !worth()) return null;
     return this.compressor;
   }
 
@@ -183,42 +179,15 @@ class AudioManagerService {
     }
   }
 
-  private onFirstGesture = (): void => {
-    this.detachGesture();
-    if (this.enabled) {
-      this.ensureContext();
-    }
-    if (this.ambienceState.active && this.enabled) {
-      this.applyAmbience();
-    }
-  };
-
-  private onVisibilityChange = (): void => {
-    this.applyAmbience();
-  };
-
-  private detachGesture(): void {
-    if (!this.gestureAttached || typeof document === 'undefined') return;
-    this.gestureAttached = false;
-    document.removeEventListener('pointerdown', this.onFirstGesture);
-    document.removeEventListener('keydown', this.onFirstGesture);
-  }
-
-  private attachGesture(): void {
-    if (this.gestureAttached || typeof document === 'undefined') return;
-    this.gestureAttached = true;
-    document.addEventListener('pointerdown', this.onFirstGesture);
-    document.addEventListener('keydown', this.onFirstGesture);
-  }
-
-  private ensureVisibilityListener(): void {
-    if (this.visibilityAttached || typeof document === 'undefined') return;
-    this.visibilityAttached = true;
-    document.addEventListener('visibilitychange', this.onVisibilityChange);
+  constructor() {
+    if (typeof document === 'undefined') return;
+    watch();
+    // The output woke up, slept or was replaced: the background follows.
+    onSound(() => this.applyAmbience());
+    document.addEventListener('visibilitychange', () => this.applyAmbience());
   }
 
   private applyAmbience(): void {
-    this.ensureVisibilityListener();
     const { scene, active, volume, ducked } = this.ambienceState;
     if (!active || !this.enabled || (typeof document !== 'undefined' && document.hidden)) {
       if (this.ambience && this.ctx) {
@@ -227,17 +196,11 @@ class AudioManagerService {
       return;
     }
 
-    // Wait for a real user gesture before creating the first AudioContext to satisfy browser autoplay rules
-    if (!this.unlocked) {
-      this.attachGesture();
-      return;
-    }
+    // Browsers want a touch first.
+    if (!wasTouched()) return;
     const ctx = this.ensureContext();
-    const bus = this.getBus();
+    const bus = this.compressor;
     if (!ctx || !bus) return;
-    if (ctx.state === 'suspended') {
-      this.attachGesture();
-    }
 
     const profile = AMBIENCE_PROFILE[scene] ?? AMBIENCE_PROFILE.exterior;
     const now = ctx.currentTime;

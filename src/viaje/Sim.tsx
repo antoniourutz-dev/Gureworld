@@ -1,3 +1,4 @@
+import { output, useSoundTurn } from '../systems/sound';
 import { useEffect, useMemo, useRef, type RefObject } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as T from 'three';
@@ -51,11 +52,12 @@ const at = new T.Vector3(),
 /** Rules, camera and sound: one step for each picture. */
 export function Sim({ g, eye, onHud, onNews, volume }: { g: G; eye: RefObject<{ x: number; y: number; z: number; wide: number }>; onHud: (h: Hud) => void; onNews: (n: Event) => void; volume: number }) {
   const s = useRef({ send: 0, cam: new T.Vector3(), aim: new T.Vector3(), fresh: true, mode: '' as string, steps: 0, wayFor: '', wayT: 0, fov: 55, jump: false, ahead: 99, still: 0, best: 1e9 });
+  const turn = useSoundTurn();
   const engine = useMemo(() => {
-    if (!volume || typeof AudioContext === 'undefined') return null;
+    const a = volume ? output() : null;
+    if (!a) return null;
     try {
-      const a = new AudioContext(),
-        gain = a.createGain(),
+      const gain = a.createGain(),
         filter = a.createBiquadFilter(),
         o1 = a.createOscillator(),
         o2 = a.createOscillator(),
@@ -93,12 +95,13 @@ export function Sim({ g, eye, onHud, onNews, volume }: { g: G; eye: RefObject<{ 
       wf.connect(wg);
       wg.connect(a.destination);
       wind.start();
-      return { a, gain, filter, o1, o2, lfo, deep, wf, wg };
+      const end = () => ([o1, o2, lfo, wind].forEach((x) => x.stop()), gain.disconnect(), wg.disconnect());
+      return { a, gain, filter, o1, o2, lfo, deep, wf, wg, end };
     } catch {
       return null;
     }
-  }, [volume]);
-  useEffect(() => () => void engine?.a.close(), [engine]);
+  }, [volume, turn]);
+  useEffect(() => () => engine?.end(), [engine]);
   useFrame(({ camera, clock }, raw) => {
     const p = g.current,
       q = s.current,

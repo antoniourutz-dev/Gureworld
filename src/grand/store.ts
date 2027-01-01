@@ -1,3 +1,4 @@
+import { speak } from '../systems/sound';
 import { useSyncExternalStore } from 'react';
 import type { AppLanguage } from '../types/world';
 import type { GrandId, Level } from './progress';
@@ -42,20 +43,7 @@ export const clearView = () => show(empty);
 /** The game puts its action here. The E key and the on-screen button call it. */
 export const hand = { act: null as (() => void) | null, pause: null as (() => void) | null };
 
-export function say(line: string, lang: string) {
-  const synth = typeof window === 'undefined' ? undefined : window.speechSynthesis;
-  if (!synth || typeof SpeechSynthesisUtterance === 'undefined') return false;
-  const voice = synth.getVoices().find((v) => v.lang.startsWith(lang.slice(0, 2)));
-  // Without a Basque voice another accent would teach the wrong sounds.
-  if (!voice && lang.startsWith('eu')) return false;
-  synth.cancel();
-  const u = new SpeechSynthesisUtterance(line);
-  u.lang = lang;
-  if (voice) u.voice = voice;
-  u.rate = 0.92;
-  synth.speak(u);
-  return true;
-}
+export const say = (line: string, lang: string) => speak(line, lang);
 /** Bookkeeping for one play: feedback, mistakes and what to practise next. */
 export class Round {
   errors = 0;

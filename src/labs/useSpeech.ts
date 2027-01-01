@@ -1,3 +1,4 @@
+import { hush, microphone, speak as read } from '../systems/sound';
 import { useEffect, useRef, useState } from 'react';
 import { translator } from '../valley/puzzles';
 import type { AppLanguage } from '../types/world';
@@ -70,53 +71,32 @@ export function useSpeech(lang: AppLanguage, accept: (s: string) => void, tongue
           'Voice unavailable. You can read the text.',
         ),
       );
-    if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) return fail();
     const id = serial.current;
-    try {
-      const u = new SpeechSynthesisUtterance(line);
-      u.lang = tongue;
-      u.rate = slow ? 0.64 : 0.91;
-      const voices = window.speechSynthesis.getVoices().filter((v) => v.lang.startsWith(tongue.slice(0, 2)));
-      u.voice =
-        voices.find((v) => v.localService && v.lang === tongue) ??
-        voices.find((v) => v.localService) ??
-        voices.find((v) => v.lang === tongue) ??
-        null;
-      const timer = setTimeout(() => {
-        if (id === serial.current) {
-          reset();
-          fail();
-        }
-      }, 15000);
-      u.onend = () => {
-        clearTimeout(timer);
-        if (id === serial.current) set('ready');
-      };
-      u.onerror = () => {
-        clearTimeout(timer);
-        if (id === serial.current) {
-          set('ready');
-          fail();
-        }
-      };
-      cancel.current = () => {
-        clearTimeout(timer);
-        u.onend = null;
-        u.onerror = null;
-        window.speechSynthesis.cancel();
-      };
-      set('speaking');
-      window.speechSynthesis.speak(u);
-    } catch {
-      reset();
-      fail();
-    }
+    const over = (failed: boolean) => {
+      clearTimeout(timer);
+      if (id !== serial.current) return;
+      cancel.current = () => {};
+      set('ready');
+      if (failed) fail();
+    };
+    const timer = setTimeout(() => {
+      if (id !== serial.current) return;
+      hush();
+      over(true);
+    }, 15000);
+    cancel.current = () => {
+      clearTimeout(timer);
+      hush();
+    };
+    set('speaking');
+    if (!read(line, tongue, { rate: slow ? 0.64 : 0.91, end: () => over(false), fail: () => over(true) })) over(true);
   }
   function listen() {
     reset();
     if (!ASR) return say(unavailable);
     const id = serial.current;
     let got = false;
+    const release = microphone();
     try {
       const a = new ASR();
       a.lang = tongue;
@@ -131,6 +111,7 @@ export function useSpeech(lang: AppLanguage, accept: (s: string) => void, tongue
       }, 13000);
       cancel.current = () => {
         clearTimeout(timer);
+        release();
         a.onend = null;
         a.onerror = null;
         a.onresult = null;
@@ -168,6 +149,7 @@ export function useSpeech(lang: AppLanguage, accept: (s: string) => void, tongue
       set('listening');
       a.start();
     } catch {
+      release();
       reset();
       say(unavailable);
     }
@@ -177,7 +159,11 @@ export function useSpeech(lang: AppLanguage, accept: (s: string) => void, tongue
     erase();
     const id = serial.current;
     let stream: MediaStream | undefined;
-    const close = () => stream?.getTracks().forEach((track) => track.stop());
+    const release = microphone();
+    const close = () => {
+      stream?.getTracks().forEach((track) => track.stop());
+      release();
+    };
     try {
       set('asking');
       stream = await navigator.mediaDevices.getUserMedia({ audio: true });
