@@ -162,6 +162,8 @@ export function useHeroMats(avatar: Look) {
     mats.shoe.emissive.set(leather);
     mats.shoe.emissiveIntensity = glow;
     const bareSkin = avatar.skinColor ?? '#ffdcc3';
+    mats.skin.color.set(bareSkin);
+    mats.face.color.set(bareSkin);
     mats.trousers.color.set(avatar.legs === 'skin' ? bareSkin : (avatar.legs ?? '#34495f'));
     if (avatar.sole) mats.shoe.color.set(avatar.sole === 'skin' ? bareSkin : avatar.sole);
     mats.shirtTrim.color.set(avatar.trim === 'skin' ? bareSkin : (avatar.trim ?? '#f1ebdd'));

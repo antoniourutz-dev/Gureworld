@@ -71,8 +71,27 @@ export const device = {
   nameOf(k: Known) {
     return read<Copy>(copyKey(k.id))?.game?.narrative?.playerName || k.label;
   },
-  avatarOf(k: Known) {
-    return read<Copy>(copyKey(k.id))?.game?.narrative?.avatar ?? null;
+  gameOf(k: Known) {
+    const g = read<Copy>(copyKey(k.id))?.game;
+    return g?.narrative?.avatar && g.pedagogical ? g : null;
+  },
+};
+
+const claimKey = 'gureworld_claimed';
+/**
+ * The game of this browser can only be offered once: when somebody has taken it with their code,
+ * the next child of the house must not get a copy. It counts again if it was played further without a code.
+ */
+export const local = {
+  claim(slot: number, game: Game) {
+    write(claimKey, { ...read<Record<string, number>>(claimKey), [slot]: game.pedagogical.totalPoints });
+  },
+  free(slot: number, game: Game, me?: string) {
+    if (!game.narrative.heroId) return false;
+    const taken = read<Record<string, number>>(claimKey)?.[slot];
+    if (taken !== undefined) return game.pedagogical.totalPoints > taken;
+    const name = game.narrative.playerName;
+    return !device.read().list.some((k) => k.id !== me && read<Copy>(copyKey(k.id))?.game?.narrative?.playerName === name);
   },
 };
 

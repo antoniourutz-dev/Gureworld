@@ -113,12 +113,12 @@ export function HeroPicker({
                 key={h.id}
                 data-testid={'hero-' + h.id}
                 aria-checked={h.id === id}
-                aria-label={`${h.look[lang]}, ${h.age} ${t('años', 'urte', 'years old')}`}
+                aria-label={`${h.name}. ${h.look[lang]}`}
                 tabIndex={h.id === id ? 0 : -1}
                 style={{ '--tint': h.avatar.jacketColor } as React.CSSProperties}
                 onClick={() => pick(h.id)}
                 onKeyDown={(e) => {
-                  const step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+                  const step = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0;
                   if (!step) return;
                   e.preventDefault();
                   const next = (i + step + heroes.length) % heroes.length;
@@ -126,9 +126,7 @@ export function HeroPicker({
                   (e.currentTarget.parentElement!.children[next] as HTMLElement).focus();
                 }}
               >
-                <span>
-                  {h.age} {t('años', 'urte', 'years')}
-                </span>
+                <span>{h.name}</span>
               </button>
             ))}
           </div>

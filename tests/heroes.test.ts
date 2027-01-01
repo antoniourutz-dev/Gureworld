@@ -6,16 +6,31 @@ import { chooseHero, cleanName, heroes, nameLimit } from '../src/systems/heroes'
 import { ProgressManager, createInitialGameState } from '../src/systems/ProgressManager';
 import { vehicleProgress, vehicles } from '../src/systems/vehicles';
 
-test('the four characters match the brief', () => {
+test('the six characters match the brief, and nobody tells an age', () => {
   assert.deepEqual(
-    heroes.map((h) => [h.age, h.avatar.gender, h.avatar.hairStyle]),
+    heroes.map((h) => [h.avatar.gender, h.avatar.hairStyle]),
     [
-      [12, 'chica', 'long'],
-      [8, 'chica', 'bob'],
-      [12, 'chica', 'long_fringe'],
-      [12, 'chico', 'short'],
+      ['chica', 'long'],
+      ['chica', 'bob'],
+      ['chica', 'long_fringe'],
+      ['chico', 'short'],
+      ['chica', 'ponytail'],
+      ['chico', 'curly'],
     ],
   );
+  assert.equal(new Set(heroes.map((h) => h.name)).size, heroes.length);
+  for (const h of heroes) {
+    assert.ok(!('age' in h));
+    assert.doesNotMatch(Object.values(h.look).join(), /\d|años|urte|years/);
+  }
+  // The two older ones are taller and have a smaller head; going back to a child leaves no trace of it.
+  const s = createInitialGameState();
+  const grown = chooseHero(s, 'oihan', '');
+  assert.ok(grown.narrative.avatar.height! > 1.1 && grown.narrative.avatar.headScale! < 1.2);
+  const child = ProgressManager.restore(JSON.stringify(chooseHero(grown, 'rubia', '')));
+  assert.equal(child.narrative.avatar.headScale, undefined);
+  assert.equal(child.narrative.avatar.skinColor, undefined);
+  assert.equal(child.narrative.avatar.cut, undefined);
   assert.ok(heroes[1].avatar.height! < heroes[0].avatar.height!);
 });
 

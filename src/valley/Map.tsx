@@ -1,18 +1,19 @@
 import { GradeButtons } from '../aventura/ModePicker';
 import { dim, today, type Grade } from '../aventura/progress';
-import { CloudPanel } from '../Cloud';
+import { Account, CloudPanel } from '../Cloud';
+import { cloudReady } from '../cloud/config';
 import { ProgressManager } from '../systems/ProgressManager';
 import { Sprite } from '../voyage/Sprite';
 import { islands, spoken } from '../voyage/progress';
 import { useLabs } from '../labs/Hub';
 import { portStars, labName, plan, ports } from '../labs/progress';
-import { Sparkles, Headphones, Mic, FlaskConical } from 'lucide-react';
+import { ArrowLeftRight, Sparkles, Headphones, Mic, FlaskConical } from 'lucide-react';
 import { itinerary, treasures, fragments } from '../beacon/progress';
 import { Compass, ChartNoAxesColumn } from 'lucide-react';
 import { studioInfo } from '../play/model';
 import { lesson } from '../workshop/lessons';
 import { Concert } from './Concert';
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { useContext, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import {
   Castle,
   Gamepad2,
@@ -176,6 +177,7 @@ export function ValleyMap({
   onAdventure: (grade: Grade) => void;
   onPrefs: (prefs: Partial<UserPreferences>) => void;
 }) {
+  const account = useContext(Account);
   const [recall, setRecall] = useState<{ n: number; variant: number } | null>(null);
   const [grading, setGrading] = useState(false);
   const dimmed = dim(state.pedagogical.aventura, today()).length;
@@ -240,12 +242,13 @@ export function ValleyMap({
             <h1>
               IkasiGune <span>World</span>
             </h1>
-            <button className="v-hero" data-testid="map-hero" onClick={onPickHero} title={t('Cambiar personaje', 'Aldatu pertsonaia', 'Change character')}>
+            <button className="v-hero" data-testid="map-hero" onClick={cloudReady() ? account.ask : onPickHero} title={t('Jugador y personaje', 'Jokalaria eta pertsonaia', 'Player and character')}>
               <HeroFace avatar={state.narrative.avatar} />
               <span>
                 {state.narrative.playerName}
                 <small>{p.totalPoints} XP</small>
               </span>
+              {cloudReady() && <i aria-hidden="true"><ArrowLeftRight size={15} /></i>}
             </button>
           </div>
           <div className="v-festival be-launch">

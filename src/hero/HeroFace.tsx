@@ -27,6 +27,12 @@ export function HeroFace({ avatar, className }: { avatar: AvatarCustomization & 
           }
           fill={hair}
         />
+        {avatar.hairStyle === 'curly' && (
+          <g fill={hair}>
+            {[[13, 30], [12.5, 23], [17, 16.5], [24, 12.5], [32, 11], [40, 12.5], [47, 16.5], [51.5, 23], [51, 30]].map(([x, y]) => <circle key={`${x}-${y}`} cx={x} cy={y} r="5.6" />)}
+            {[[20, 23.5], [28, 21], [36, 21], [44, 23.5]].map(([x, y]) => <circle key={`${x}-${y}`} cx={x} cy={y} r="4.4" />)}
+          </g>
+        )}
         {[25, 39].map((x) => (
           <g key={x}>
             <ellipse cx={x} cy="35" rx="3.9" ry="4.7" fill="#fffdf6" />

@@ -1,4 +1,4 @@
-import { Account, bootSession, CodeWindow, SessionWindow, type Session, useSave, useSession } from './Cloud';
+import { Account, bootSession, hasAsked, mustAsk, PlayerWindow, SessionWindow, type Session, useSave, useSession } from './Cloud';
 import { Component, lazy, Suspense, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { cloudReady } from './cloud/config';
 import { LabContext, type Selected } from './labs/Hub';
@@ -370,7 +370,7 @@ function Game({ session }: { session: Session | null }) {
         />
       )}
       <SessionWindow session={session} lang={language} />
-      {coding && <CodeWindow lang={language} close={() => setCoding(false)} />}
+      {coding && <PlayerWindow lang={language} here={game} close={() => setCoding(false)} character={() => setPicking(true)} onSession={account.change} />}
       {!saving && (
         <div role="alert" className="v-save">
           {t(
@@ -387,7 +387,8 @@ function Game({ session }: { session: Session | null }) {
 
 function Root() {
   const [sharedPostal, setSharedPostal] = useState(hasSharedPostalUrl);
-  const [session, setSession] = useState<Session | null>(bootSession);
+  const [session, setSession] = useState<Session | null>(() => (mustAsk() ? null : bootSession()));
+  const [asking, setAsking] = useState(mustAsk);
   useSession(session);
   const [waiting, setWaiting] = useState(!!session);
   // With a code the browser's own games are left alone.
@@ -400,7 +401,7 @@ function Root() {
     return () => clearTimeout(n);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-  const account = useMemo(() => ({ session, change: setSession, ask: () => {} }), [session]);
+  const account = useMemo(() => ({ session, change: (s: Session | null) => (hasAsked(), setSession(s)), ask: () => {} }), [session]);
 
   useEffect(() => {
     const sync = () => setSharedPostal(hasSharedPostalUrl());
@@ -420,6 +421,21 @@ function Root() {
     );
   }
 
+  if (asking)
+    return (
+      <Account.Provider value={account}>
+        <div className="gw-door">
+          <PlayerWindow
+            lang={bootLanguage()}
+            onSession={(s) => {
+              hasAsked();
+              setSession(s);
+              setAsking(false);
+            }}
+          />
+        </div>
+      </Account.Provider>
+    );
   if (waiting) return <div className="v-loading" role="status">✦</div>;
   return (
     <Account.Provider value={account}>
@@ -427,4 +443,6 @@ function Root() {
     </Account.Provider>
   );
 }
+/** Whoever played last chose it. */
+const bootLanguage = () => bootSession()?.game.preferences.language ?? ProgressManager.loadSync().preferences.language;
 createRoot(document.getElementById('root')!).render(<Root />);

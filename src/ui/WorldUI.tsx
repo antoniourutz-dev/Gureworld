@@ -36,6 +36,7 @@ import {
   MessageCircle,
   Moon,
   MoreHorizontal,
+  Users,
   PackageOpen,
   Pause,
   ShoppingBag,
@@ -206,6 +207,8 @@ interface WorldUIProps {
   onSelectActiveQuest: (questId: QuestId) => void;
   onToggleQuestPause: () => void;
   onPickHero: () => void;
+  /** Somebody else wants to play. Missing where games have no codes. */
+  onPickPlayer?: () => void;
   onState: (f: (s: SavedGameState) => SavedGameState) => void;
   onBuyShopItem: (itemId: string) => void;
   onUpdateHomeTheme: (theme: HomeThemeId) => void;
@@ -328,6 +331,7 @@ export const WorldUI: React.FC<WorldUIProps> = ({
   onSelectActiveQuest,
   onToggleQuestPause,
   onPickHero,
+  onPickPlayer,
   onState,
   onBuyShopItem,
   onUpdateHomeTheme,
@@ -629,7 +633,8 @@ export const WorldUI: React.FC<WorldUIProps> = ({
     { id: 'travel', main: true, icon: <MapPin />, label: tr('Viajar', 'Bidaiatu', 'Travel'), go: () => onOpenMenu('travel') },
     { id: 'valley', icon: <MapIcon />, label: tr('Mapa del valle', 'Haraneko mapa', 'Valley map'), go: onMap },
     { id: 'style', main: true, icon: <Shirt />, label: ui.dockStyle, go: () => onOpenMenu('style') },
-    { id: 'settings', main: true, icon: <Pause />, label: tr('Ajustes', 'Ezarpenak', 'Settings'), go: () => onOpenMenu('settings') },
+    ...(onPickPlayer ? [{ id: 'player', main: true, icon: <Users />, label: tr('Jugador', 'Jokalaria', 'Player'), go: onPickPlayer }] : []),
+    { id: 'settings', main: !onPickPlayer, icon: <Pause />, label: tr('Ajustes', 'Ezarpenak', 'Settings'), go: () => onOpenMenu('settings') },
     { id: 'photo', icon: <Camera />, label: tr('Foto', 'Argazkia', 'Photo'), go: handleCapturePostcard },
     { id: 'kimu', icon: <MessageCircle />, label: 'Kimu', go: onKimu },
     { id: 'badges', icon: <Award />, label: tr('Insignias', 'Intsigniak', 'Badges'), go: () => onOpenMenu('inventory') },
@@ -1020,6 +1025,21 @@ export const WorldUI: React.FC<WorldUIProps> = ({
                   <VolumeX className="w-3.5 h-3.5 text-slate-400" />
                 )}
               </button>
+
+              {onPickPlayer && (
+                <button
+                  type="button"
+                  data-testid="dock-player"
+                  onClick={() => {
+                    setMoreDrawerOpen(false);
+                    onPickPlayer();
+                  }}
+                  className="city-dock-pill text-slate-100 hover:bg-white/10"
+                >
+                  <Users className="w-3.5 h-3.5 text-sky-300" />
+                  {tr('Cambiar de jugador', 'Aldatu jokalaria', 'Change player')}
+                </button>
+              )}
 
               <button
                 type="button"

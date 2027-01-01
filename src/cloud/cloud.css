@@ -13,9 +13,23 @@
 .gw-x { position: absolute; right: 14px; top: 14px; width: 48px; height: 48px; display: grid; place-items: center; border-radius: 50%; background: #e3edf3; }
 .gw-go { min-height: 60px; border-radius: 20px; background: linear-gradient(#ffdc62, #ffb92e); border: 3px solid #143047; font: 700 23px/1.1 Fredoka, sans-serif; }
 .gw-go:disabled { background: #e6e2d6; color: #66727a; border-color: #9aa6ad; }
-.gw-others { display: flex; flex-wrap: wrap; gap: 10px; }
-.gw-others button { display: flex; align-items: center; gap: 8px; min-height: 56px; padding: 4px 18px 4px 6px; border-radius: 30px; background: #d9eff0; border: 2px solid #2c7f86; font-weight: 800; }
-.gw-others .gw-face { width: 46px; height: 46px; }
+.gw-who { width: min(620px, 100%); }
+.gw-players { display: grid; grid-template-columns: repeat(auto-fill, minmax(124px, 1fr)); gap: 10px; }
+.gw-players button { display: grid; justify-items: center; gap: 2px; min-height: 148px; padding: 12px 6px 10px; border-radius: 22px; background: #e6f5f2; border: 3px solid #2c7f86; color: inherit; }
+.gw-players button:disabled { opacity: .6; }
+.gw-players button.on { opacity: 1; background: #ffe08a; border-color: #143047; }
+.gw-players b { max-width: 100%; overflow: hidden; text-overflow: ellipsis; font: 600 20px/1.2 Fredoka, sans-serif; }
+.gw-players small { font-size: 15px; color: #40606e; }
+.gw-players .gw-face:has(> svg.lucide) { display: grid; place-items: center; }
+.gw-players .gw-face > svg.lucide { width: 38px; height: 38px; }
+.gw-now { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 20px; background: #fff0c2; }
+.gw-now .gw-face { width: 62px; height: 62px; }
+.gw-now .gw-what { flex: 1 1 110px; }
+.gw-now button { min-height: 48px; padding: 6px 16px; border-radius: 16px; background: #fff; border: 2px solid #143047; font-weight: 800; }
+.gw-type { display: grid; gap: 10px; }
+.gw-type label { font: 600 19px/1.2 Fredoka, sans-serif; }
+.gw-door { position: fixed; inset: 0; background: url('/valley.webp') 50% 30% / cover; }
+.gw-face { width: 46px; height: 46px; }
 .gw-face { flex: none; display: block; width: 84px; height: 84px; border-radius: 50%; overflow: hidden; background: #bfe6ee; }
 .gw-face svg { width: 100%; height: 100%; display: block; }
 .gw-game { display: flex; align-items: center; gap: 16px; padding: 12px; text-align: left; border-radius: 20px; background: #e6f5f2; border: 3px solid #2c7f86; color: inherit; }

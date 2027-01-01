@@ -2,20 +2,18 @@ import type { AppLanguage, AvatarCustomization, HeroId, SavedGameState } from '.
 
 export interface Hero {
   id: HeroId;
-  age: number;
   /** Used when the player leaves the name box empty. */
   name: string;
   look: Record<AppLanguage, string>;
   avatar: Pick<
     AvatarCustomization,
-    'gender' | 'hairStyle' | 'hairColor' | 'eyeColor' | 'height' | 'jacketColor' | 'scarfColor'
+    'gender' | 'hairStyle' | 'hairColor' | 'eyeColor' | 'height' | 'headScale' | 'skinColor' | 'cut' | 'jacketColor' | 'scarfColor'
   >;
 }
 
 export const heroes: Hero[] = [
   {
     id: 'rubia',
-    age: 12,
     name: 'Nahia',
     look: {
       es: 'Pelo largo y rubio, ojos azules',
@@ -34,7 +32,6 @@ export const heroes: Hero[] = [
   },
   {
     id: 'peque',
-    age: 8,
     name: 'June',
     look: {
       es: 'Media melena castaña, ojos marrones',
@@ -53,7 +50,6 @@ export const heroes: Hero[] = [
   },
   {
     id: 'morena',
-    age: 12,
     name: 'Izar',
     look: {
       es: 'Pelo largo y negro, ojos castaño oscuro',
@@ -72,7 +68,6 @@ export const heroes: Hero[] = [
   },
   {
     id: 'rubio',
-    age: 12,
     name: 'Unax',
     look: {
       es: 'Pelo corto y rubio, ojos azules',
@@ -87,6 +82,47 @@ export const heroes: Hero[] = [
       height: 1,
       jacketColor: '#2865b5',
       scarfColor: '#f0702f',
+    },
+  },
+  {
+    id: 'irati',
+    name: 'Irati',
+    look: {
+      es: 'Alta, coleta pelirroja, ojos verdes',
+      eu: 'Altua, motots gorrixka, begi berdeak',
+      en: 'Tall, red ponytail, green eyes',
+    },
+    avatar: {
+      gender: 'chica',
+      hairStyle: 'ponytail',
+      hairColor: '#9a4020',
+      eyeColor: '#3c9460',
+      height: 1.25,
+      headScale: 1,
+      cut: 'jacket',
+      jacketColor: '#c2403c',
+      scarfColor: '#f4dfb4',
+    },
+  },
+  {
+    id: 'oihan',
+    name: 'Oihan',
+    look: {
+      es: 'Alto, pelo oscuro y rizado, ojos marrones',
+      eu: 'Altua, ile ilun eta kizkurra, begi marroiak',
+      en: 'Tall, dark curly hair, brown eyes',
+    },
+    avatar: {
+      gender: 'chico',
+      hairStyle: 'curly',
+      hairColor: '#2b1d17',
+      eyeColor: '#6a3f22',
+      height: 1.32,
+      headScale: 0.98,
+      cut: 'jacket',
+      skinColor: '#e6b692',
+      jacketColor: '#3d7f50',
+      scarfColor: '#f2b531',
     },
   },
 ];
@@ -113,7 +149,7 @@ export function chooseHero(state: SavedGameState, id: HeroId, name: string): Sav
       ...state.narrative,
       heroId: id,
       playerName: cleanName(name) || hero.name,
-      avatar: same ? state.narrative.avatar : { ...state.narrative.avatar, ...hero.avatar },
+      avatar: same ? state.narrative.avatar : { ...state.narrative.avatar, headScale: undefined, skinColor: undefined, cut: undefined, ...hero.avatar },
     },
   };
 }

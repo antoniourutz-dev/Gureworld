@@ -39,13 +39,15 @@ import type {LabId} from './labs/progress';
 import {openCache} from './beacon/cacheReward';
 import {KimuDock} from './kimu/KimuButton';
 import {kimu,useKimu,useTopic} from './kimu/store';
-import { Globe, MessageCircle, Settings, Shirt, Volume2, VolumeX } from 'lucide-react';
+import { Globe, MessageCircle, Settings, Shirt, Users, Volume2, VolumeX } from 'lucide-react';
+import { Account } from './Cloud';
+import { cloudReady } from './cloud/config';
 import type { PhoneItem } from './ui/PhoneHud';
 import {subjectLamp} from './kimu/where';
 import {levelOf} from './aventura/progress';
 import {tx} from './grand/logic/util';
 import {Cache} from './beacon/Cache';
-import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useContext, lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   AcademyId,
   AppLanguage,
@@ -229,6 +231,7 @@ export default function App({ gameState, setGameState, onMap,onPickHero,initialR
   setGameState: React.Dispatch<React.SetStateAction<SavedGameState>>;
   onMap: () => void;
 }) {
+  const account = useContext(Account);
   const [atlasOpen,setAtlasOpen]=useState(false);
   const [run,setRun]=useState<Run|null>(initialRun);
   const [atlasLocked,setAtlasLocked]=useState(false);
@@ -3006,6 +3009,10 @@ export default function App({ gameState, setGameState, onMap,onPickHero,initialR
         onSelectActiveQuest={handleSelectActiveQuest}
         onToggleQuestPause={handleToggleQuestPause}
         onState={setGameState}
+        onPickPlayer={cloudReady() ? () => {
+          setActiveMenu(null);
+          account.ask();
+        } : undefined}
         onPickHero={() => {
           setActiveMenu(null);
           onPickHero();
@@ -3033,6 +3040,7 @@ export default function App({ gameState, setGameState, onMap,onPickHero,initialR
   const insideItems: PhoneItem[] = [
     { id: 'kimu', icon: <MessageCircle />, label: place('Pregunta a Kimu', 'Galdetu Kimuri', 'Ask Kimu'), go: kimu.open },
     { id: 'style', icon: <Shirt />, label: place('Vestidor', 'Aldagela', 'Wardrobe'), go: () => setActiveMenu('style') },
+    ...(cloudReady() ? [{ id: 'player', icon: <Users />, label: place('Cambiar de jugador', 'Aldatu jokalaria', 'Change player'), go: account.ask }] : []),
     { id: 'settings', icon: <Settings />, label: place('Ajustes', 'Ezarpenak', 'Settings'), go: () => setActiveMenu('settings') },
     ...switches,
   ];

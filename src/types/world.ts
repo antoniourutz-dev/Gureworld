@@ -52,7 +52,7 @@ export type AvatarGender = 'chico' | 'chica';
 export type AvatarHairStyle = 'short' | 'bob' | 'ponytail' | 'curly' | 'braids' | 'long' | 'long_fringe' | 'bun' | 'pigtails' | 'spiky' | 'afro' | 'crest';
 export type ExtraId = 'none' | 'glasses' | 'notes' | 'eguzkilore' | 'goggles' | 'flowers' | 'cape' | 'brushes' | 'medal' | 'sailor' | 'nemes' | 'antenna' | 'wings';
 
-export type HeroId = 'rubia' | 'peque' | 'morena' | 'rubio';
+export type HeroId = 'rubia' | 'peque' | 'morena' | 'rubio' | 'irati' | 'oihan';
 
 export type AvatarBackpackId =
   | 'classic'
@@ -112,6 +112,11 @@ export interface AvatarCustomization {
   /** Saves made before the character picker have neither of these. */
   eyeColor?: string;
   height?: number;
+  /** Older characters have a smaller head for their height. */
+  headScale?: number;
+  skinColor?: string;
+  /** Shape of the clothes. Without it, the usual one for each. */
+  cut?: 'tunic' | 'jacket' | 'dress' | 'coat' | 'gown';
   hat: AvatarHatId;
   /** Souvenir of a big game. See systems/wardrobe. */
   extra?: ExtraId;

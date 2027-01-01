@@ -73,14 +73,14 @@
 .hero-stage {
   position: relative;
   align-self: center;
-  width: min(96vw, 940px, 88vh);
-  aspect-ratio: 1.68;
+  width: min(96vw, 1180px, 128vh);
+  aspect-ratio: 2.2;
 }
 .hero-options {
   position: absolute;
   inset: 0;
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(6, 1fr);
 }
 .hero-options button {
   display: flex;
@@ -113,7 +113,7 @@
   position: absolute;
   inset: 0;
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(6, 1fr);
   align-items: center;
 }
 .hero-flat svg {
@@ -183,11 +183,37 @@
       linear-gradient(180deg, #0d3a5240 0%, #ffffff00 26%, #ffffff00 60%, #0c3350b8 100%), url('/valley-mobile.webp');
   }
   .hero-picker h2 {
-    margin-top: 62px;
+    margin-top: 58px;
   }
+  .hero-picker footer {
+    gap: 10px;
+    padding: 12px 16px;
+  }
+  .hero-picker label small {
+    display: none;
+  }
+  .hero-go {
+    min-height: 54px;
+    font-size: 23px;
+  }
+}
+/* Two rows of three on a tall screen. HeroStage does the same with its cameras. */
+@media (max-aspect-ratio: 1/1) {
   .hero-stage {
-    width: 100%;
-    aspect-ratio: 1.55;
+    /* Whatever the title and the box below leave free. */
+    width: max(180px, min(96vw, (100dvh - 400px) * 0.635, 620px));
+    aspect-ratio: 0.635;
+  }
+  .hero-options,
+  .hero-flat {
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: repeat(2, 1fr);
+  }
+  .hero-options button {
+    border-radius: 20px;
+  }
+  .hero-options button:nth-child(n + 4) span {
+    translate: 0 25%;
   }
 }
 @media (max-height: 560px) {
@@ -196,7 +222,12 @@
     font-size: 26px;
   }
   .hero-stage {
-    width: min(92vw, 86vh);
+    width: min(92vw, 110vh);
+  }
+  .hero-options span {
+    padding: 2px 10px;
+    font-size: 14px;
+    translate: 0 55%;
   }
   .hero-picker footer {
     padding: 8px 16px;

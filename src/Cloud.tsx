@@ -3,7 +3,7 @@ import { Cloud as CloudIcon, CloudOff, Coins, KeyRound, LogOut, Star, UserPlus, 
 import { ProgressManager, createInitialGameState } from './systems/ProgressManager';
 import { translator } from './valley/puzzles';
 import { HeroFace } from './hero/HeroFace';
-import { CodeError, Session, device, type Game, type Known } from './cloud/session';
+import { CodeError, Session, device, local, type Game, type Known } from './cloud/session';
 import { cloudReady } from './cloud/config';
 import './cloud/cloud.css';
 
@@ -53,7 +53,7 @@ function Window({ children, close, label, lang }: { children: ReactNode; close?:
     return () => el.close();
   }, []);
   return (
-    <dialog ref={ref} className="gw-code" aria-label={label} lang={lang} onKeyDown={(e) => e.stopPropagation()} onCancel={(e) => { e.preventDefault(); close?.(); }}>
+    <dialog ref={ref} className="gw-code" aria-label={label} lang={lang} onKeyDown={(e) => e.stopPropagation()} onCancel={(e) => { e.preventDefault(); close?.(); }} /* Browsers close it at the second Escape, whatever one says. */ onClose={() => { if (!close && ref.current?.isConnected && !ref.current.open) ref.current.showModal(); }}>
       {children}
     </dialog>
   );
@@ -76,29 +76,36 @@ function GameCard({ game, title, note, onPick, testid }: { game: Game; title: st
   );
 }
 
-/** Typing the code, or going back to somebody who already plays on this device. */
-export function CodeWindow({ lang, close }: { lang: Game['preferences']['language']; close: () => void }) {
-  const { session, change } = useContext(Account);
+const nap = (ms: number) => new Promise((r) => setTimeout(r, ms));
+/** Who is playing: the ones of this device, one tap away, and the code for whoever is new here. */
+export function PlayerWindow({ lang, here, close, character, onSession }: { lang: Game['preferences']['language']; /** The game that is open now. Nobody yet when the day begins. */ here?: Game; close?: () => void; /** Same player, another character or name. */ character?: () => void; onSession: (s: Session) => void }) {
+  const { session } = useContext(Account);
   const t = translator(lang);
-  const [code, setCode] = useState(''),
-    [busy, lock] = useState(false),
+  const known = device.read().list.filter((k) => k.id !== session?.who.id);
+  const [typing, type] = useState(!known.length),
+    [code, setCode] = useState(''),
+    [busy, lock] = useState(''),
     [msg, say] = useState('');
-  const others = device.read().list.filter((k) => k.id !== session?.who.id);
   const swap = async (s: Session) => {
-    void session?.flush();
-    session?.end();
-    change(s);
-    close();
+    // What the last one did is sent first; if there is no connection it waits on the device.
+    if (session) {
+      await Promise.race([session.flush(), nap(2500)]);
+      session.end();
+    }
+    onSession(s);
+    close?.();
   };
-  const back = (k: Known) => {
+  const back = async (k: Known) => {
+    if (busy) return;
+    lock(k.id);
     device.activate(k.id);
     const s = new Session(k);
-    void s.check();
-    void swap(s);
+    await Promise.race([s.check(), nap(3000)]);
+    await swap(s);
   };
   const enter = async () => {
     if (busy || !code.trim()) return;
-    lock(true);
+    lock('code');
     say('');
     try {
       await swap(await Session.enter(code));
@@ -112,31 +119,48 @@ export function CodeWindow({ lang, close }: { lang: Game['preferences']['languag
           version: t('Tu partida es de una versión más nueva del juego. Recarga la página.', 'Zure partida jokoaren bertsio berriago batekoa da. Birkargatu orria.', 'Your game is from a newer version. Reload the page.'),
         }[why],
       );
-      lock(false);
+      lock('');
     }
   };
+  const title = t('¿Quién juega?', 'Nork jokatuko du?', 'Who is playing?');
   return (
-    <Window label={t('Tu código', 'Zure kodea', 'Your code')} lang={lang} close={close}>
-      <form className="gw-sheet" onSubmit={(e) => { e.preventDefault(); void enter(); }}>
-        <button type="button" className="gw-x" aria-label={t('Cerrar', 'Itxi', 'Close')} onClick={close}><X /></button>
-        <h2>{t('Escribe tu código', 'Idatzi zure kodea', 'Type your code')}</h2>
-        <p>{t('Con él sigues tu partida en cualquier tablet, móvil u ordenador.', 'Horrekin zure partidarekin jarraituko duzu edozein tableta, mugikor edo ordenagailutan.', 'It lets you carry on with your game on any tablet, phone or computer.')}</p>
-        <input value={code} onChange={(e) => setCode(e.target.value)} placeholder={t('palabra 1234', 'hitza 1234', 'word 1234')} aria-label={t('Tu código', 'Zure kodea', 'Your code')} autoFocus autoComplete="off" autoCorrect="off" autoCapitalize="none" spellCheck={false} maxLength={60} enterKeyHint="go" data-testid="code-input" />
-        <p role="alert" className="gw-msg">{msg}</p>
-        <button className="gw-go" disabled={busy || !code.trim()} data-testid="code-go">{busy ? t('Buscando tu partida…', 'Zure partida bilatzen…', 'Finding your game…') : t('Entrar', 'Sartu', 'Go in')}</button>
-        {others.length > 0 && (
-          <div className="gw-others">
-            <h3>{t('Ya han jugado aquí', 'Hemen jokatu dutenak', 'They have played here')}</h3>
-            {others.map((k) => {
-              const a = device.avatarOf(k);
+    <Window label={title} lang={lang} close={close}>
+      <form className="gw-sheet gw-who" data-testid="players" aria-busy={!!busy} onSubmit={(e) => { e.preventDefault(); void enter(); }}>
+        {close && <button type="button" className="gw-x" aria-label={t('Cerrar', 'Itxi', 'Close')} onClick={close}><X /></button>}
+        <h2>{title}</h2>
+        {here?.narrative.heroId && (
+          <div className="gw-now">
+            <span className="gw-face"><HeroFace avatar={here.narrative.avatar} /></span>
+            <span className="gw-what">
+              <b>{here.narrative.playerName}</b>
+              <small>{t('Jugando ahora', 'Orain jokatzen', 'Playing now')}</small>
+            </span>
+            {character && <button type="button" onClick={() => { close?.(); character(); }} data-testid="player-character">{t('Cambiar mi personaje', 'Aldatu nire pertsonaia', 'Change my character')}</button>}
+          </div>
+        )}
+        {known.length > 0 && (
+          <div className="gw-players">
+            {known.map((k) => {
+              const g = device.gameOf(k);
               return (
-                <button type="button" key={k.id} onClick={() => back(k)}>
-                  {a && <span className="gw-face"><HeroFace avatar={a} /></span>}
-                  {device.nameOf(k)}
+                <button type="button" key={k.id} disabled={!!busy} className={busy === k.id ? 'on' : ''} onClick={() => void back(k)} data-testid="player">
+                  <span className="gw-face">{g ? <HeroFace avatar={g.narrative.avatar} /> : <UserPlus />}</span>
+                  <b>{device.nameOf(k)}</b>
+                  <small>{busy === k.id ? t('Abriendo…', 'Irekitzen…', 'Opening…') : `${g?.pedagogical.totalPoints ?? 0} XP`}</small>
                 </button>
               );
             })}
           </div>
+        )}
+        {typing ? (
+          <div className="gw-type">
+            <label htmlFor="gw-code-input">{t('Escribe tu código', 'Idatzi zure kodea', 'Type your code')}</label>
+            <input id="gw-code-input" value={code} onChange={(e) => setCode(e.target.value)} placeholder={t('palabra 1234', 'hitza 1234', 'word 1234')} autoFocus={known.length > 0} autoComplete="off" autoCorrect="off" autoCapitalize="none" spellCheck={false} maxLength={60} enterKeyHint="go" data-testid="code-input" />
+            <p role="alert" className="gw-msg">{msg}</p>
+            <button className="gw-go" disabled={!!busy || !code.trim()} data-testid="code-go">{busy === 'code' ? t('Buscando tu partida…', 'Zure partida bilatzen…', 'Finding your game…') : t('Entrar', 'Sartu', 'Go in')}</button>
+          </div>
+        ) : (
+          <button type="button" className="gw-plain" onClick={() => type(true)} data-testid="player-other"><KeyRound aria-hidden /> {t('Soy otro: tengo un código', 'Beste bat naiz: kodea daukat', 'I am somebody else: I have a code')}</button>
         )}
       </form>
     </Window>
@@ -150,19 +174,20 @@ export function SessionWindow({ session, lang }: { session: Session | null; lang
   const t = translator(lang);
   if (!session) return null;
   if (session.blank) {
-    const here = ProgressManager.loadLocal();
+    const here = ProgressManager.loadLocal(),
+      slot = ProgressManager.currentSlot();
     const fresh = () => {
       const g = createInitialGameState();
       g.preferences.language = lang;
       session.begin(g);
     };
-    if (!here.narrative.heroId) return <Begin run={fresh} />;
+    if (!local.free(slot, here, session.who.id)) return <Begin run={fresh} />;
     return (
       <Window label={t('Tu partida', 'Zure partida', 'Your game')} lang={lang}>
         <div className="gw-sheet">
           <h2>{t('¡Código correcto!', 'Kodea zuzena da!', 'That is your code!')}</h2>
           <p>{t('En este dispositivo ya hay una partida. ¿Es la tuya?', 'Gailu honetan badago partida bat. Zurea da?', 'There is already a game on this device. Is it yours?')}</p>
-          <GameCard testid="first-mine" game={here} title={t('Sí, seguir con esta', 'Bai, honekin jarraitu', 'Yes, go on with this one')} onPick={() => session.begin(here)} />
+          <GameCard testid="first-mine" game={here} title={t('Sí, seguir con esta', 'Bai, honekin jarraitu', 'Yes, go on with this one')} onPick={() => (local.claim(slot, here), session.begin(here))} />
           <button type="button" className="gw-plain" onClick={fresh} data-testid="first-new"><UserPlus /> {t('No, empezar una nueva', 'Ez, berri bat hasi', 'No, start a new one')}</button>
         </div>
       </Window>
@@ -244,6 +269,23 @@ export function CloudPanel({ state }: { state: Game }) {
     </div>
   );
 }
+const askedKey = 'gureworld_asked';
+/** Several players share this device: the first thing to know each time is who has it in their hands. */
+export const mustAsk = () => {
+  if (!cloudReady() || device.read().list.length < 2) return false;
+  try {
+    return !window.sessionStorage.getItem(askedKey);
+  } catch {
+    return true;
+  }
+};
+export const hasAsked = () => {
+  try {
+    window.sessionStorage.setItem(askedKey, '1');
+  } catch {
+    /* It will ask again next time. */
+  }
+};
 export const bootSession = () => {
   if (!cloudReady()) return null;
   const { active, list } = device.read(),

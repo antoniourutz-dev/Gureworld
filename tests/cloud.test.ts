@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 let store = new Map<string, string>();
 const storage = { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, v), removeItem: (k: string) => void store.delete(k) };
 (globalThis as Record<string, unknown>).window = { localStorage: storage, sessionStorage: storage };
-const { Session, device, isPositionOnlyChange, CodeError } = await import('../src/cloud/session');
+const { Session, device, local, isPositionOnlyChange, CodeError } = await import('../src/cloud/session');
 const { createInitialGameState } = await import('../src/systems/ProgressManager');
 type Game = ReturnType<typeof createInitialGameState>;
 
@@ -177,4 +177,17 @@ test('walking is told apart from playing', () => {
   const g = createInitialGameState();
   assert.ok(isPositionOnlyChange(g, { ...g, narrative: { ...g.narrative, playerYaw: 2 } }));
   assert.ok(!isPositionOnlyChange(g, points(1, g)));
+});
+
+test('the game of the browser is offered to one child only, and again if it is played further', () => {
+  const game = createInitialGameState();
+  assert.equal(local.free(0, game), false, 'nobody has started it');
+  game.narrative.heroId = 'irati';
+  game.narrative.playerName = 'David';
+  assert.equal(local.free(0, game), true);
+  local.claim(0, game);
+  assert.equal(local.free(0, game), false, 'the second child gets no copy');
+  assert.equal(local.free(1, game), true, 'another slot is another game');
+  game.pedagogical.totalPoints += 10;
+  assert.equal(local.free(0, game), true);
 });

@@ -1399,3 +1399,24 @@
   width: 24px;
   height: 32px;
 }
+
+/* The badge opens «who is playing»: two arrows say that it can change. */
+.v-hero i {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 30px;
+  height: 30px;
+  margin-left: -12px;
+  border-radius: 50%;
+  background: #ffce40;
+  border: 2px solid #143047;
+  color: #143047;
+}
+.valley .v-hero i svg {
+  width: 16px;
+  height: 16px;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
