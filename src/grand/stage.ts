@@ -21,7 +21,7 @@ export interface Stage {
   /** How far above the player to look. Higher moves the board down, clear of the question panel. */
   lift: number;
   /** A fixed shot: what to look at, from how far and from which side. */
-  look: { x: number; y: number; z: number; d: number; yaw: number; pitch: number; centre?: boolean } | null;
+  look: { x: number; y: number; z: number; d: number; yaw: number; pitch: number; centre?: boolean; /** Two people talking: Kimu keeps out of the picture. */ talk?: boolean } | null;
   /** Counts falls, so a game can react to one. */
   falls: number;
 }

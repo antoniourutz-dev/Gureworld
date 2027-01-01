@@ -76,7 +76,9 @@ export const KimuCompanion: React.FC<KimuCompanionProps> = ({ runtimeRef, crysta
     // Position comfortably off the player's right-back shoulder so center view stays 100% clear
     // In a fixed shot inside a room it waits behind, never between the player and the camera.
     const shot = stage.on ? (stage.box ? stage.look : null) : rt.talking ? (rt.shot ?? null) : null;
-    const sideAngle = shot ? shot.yaw + Math.PI + (stage.on ? 0.95 : -1.1) : rt.playerYaw - 2.1;
+    // While two people talk it stays behind the player, on the side away from the camera.
+    const talk = stage.on && stage.look?.talk ? stage.look : null;
+    const sideAngle = talk ? rt.playerYaw + Math.PI + Math.sign(Math.sin(talk.yaw - rt.playerYaw)) * 0.7 : shot ? shot.yaw + Math.PI + (stage.on ? 0.95 : -1.1) : rt.playerYaw - 2.1;
     const followDist = rt.scene === 'exterior'||rt.expedition?1.65:1.26;
     const hoverBob = Math.sin(t * 2.8) * 0.14;
 

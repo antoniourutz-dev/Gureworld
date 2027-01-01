@@ -60,7 +60,8 @@ export function QuarterPlay({ id, stand, p, lang, rt, close, solve, commit }: {
       leaveStand(rt, id, stand);
     };
   }, [id, stand]);
-  const v = useQuarter().dials[stand];
+  // A panel can open before the square behind it has been drawn.
+  const v = useQuarter().dials[stand] ?? at?.e.dials.map((d) => d.start);
   let panel: React.ReactNode = null;
   if (at)
     panel = <Panel key={at.key} e={at.e} had={p.sky.exhibits[at.key] ?? 0} v={v} hue={isleLook[id].hue} lang={lang} set={(i, x) => setQuarterDial(stand, i, x)} start={() => tellQuarter({ runs: quarter().runs.map((r, i) => (i === stand ? r + 1 : r)) })} solve={(g) => solve(at.key, g)} close={close} wide={innerWidth > innerHeight} tale={id === 'historia' && witnesses[stand] ? { who: witnesses[stand].who, text: witnesses[stand].tale } : undefined} />;

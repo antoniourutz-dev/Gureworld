@@ -84,7 +84,7 @@ function Bench({ id, i, p, lang, commit, close, won }: { id: EraId; i: 0 | 1 | 2
       setNote({ good: true, text });
       setDone(true);
       won(out);
-      setTimeout(() => (go.current?.focus({ preventScroll: true }), go.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })), 60);
+      setTimeout(() => (go.current?.focus({ preventScroll: true }), tellRef.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })), 60);
     } else {
       AudioManager.playError();
       setNote({ good: false, text });
@@ -270,7 +270,7 @@ export function PastPlay({ id, p, lang, rt, touch, lock, leave, commit, items, a
     AudioManager.playKimuChirp();
     r.teleportQueue = { x: a, y: stageY, z: b, yaw: Math.atan2(x - a, z - b) };
     // Seen from the side, so both faces show.
-    stage.look = { x: (x + a) / 2, y: stageY + 1.32, z: (z + b) / 2, d: 4.1, yaw: yaw + 1.15, pitch: 0.07 };
+    stage.look = { x: (x + a) / 2, y: stageY + 1.32, z: (z + b) / 2, d: 4.1, yaw: yaw + (era.person.side ?? 1.15), pitch: 0.07, talk: true };
     r.talking = 'past_' + id;
     tellPast({ talking: true, near: null });
     setHint(false);

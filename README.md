@@ -99,9 +99,11 @@ Columpios (el tiempo depende solo de la cuerda), balancín (peso × distancia), 
 
 ## Viajes al pasado (`src/denbora`)
 
-La máquina del tiempo de Eneritz está junto a la plaza (`clockSpot` en `world/villagePlan.ts`). Cinco engranajes se han perdido en cinco épocas: la cueva de Ekain, la nao Victoria (1522), la azotea de Galileo en Padua (1610), la casa de Ada Lovelace (1843) y el laboratorio de Marie Curie (1898).
+La máquina del tiempo de Eneritz está junto a la plaza (`clockSpot` en `world/villagePlan.ts`). Ocho engranajes se han perdido en ocho épocas: la cueva de Ekain, el Coliseo de Roma (hacia el año 95), la isla de Guanahaní (12 de octubre de 1492), la nao Victoria (1522), la Gran Muralla (1571), la azotea de Galileo en Padua (1610), la casa de Ada Lovelace (1843) y el laboratorio de Marie Curie (1898).
 
-- `plan.ts`: épocas, medidas de cada sala, experimentos, personas y descubrimientos. `trials.ts`: los 15 experimentos con tres niveles, sin nada de pantalla; las pruebas los resuelven todos. `talk.ts`: conversaciones y datos. `bank.ts`: preguntas que vuelven otros días con las luces de repaso.
+- `ship.ts`: la nao entera (bodega, cubierta, cámara, fogón, castillos y cofa) como plano puro: suelos, paredes y escaleras por alturas. `tests/ship.test.ts` la recorre de punta a punta.
+- `world/Costume.tsx`: la ropa del personaje en cada época. `dressFor` solo cambia lo que se ve durante el viaje; la ropa guardada no se toca.
+- `plan.ts`: épocas, medidas de cada sala, experimentos, personas y descubrimientos. `trials.ts`: (con `trials2.ts`) los 24 experimentos con tres niveles, sin nada de pantalla; las pruebas los resuelven todos. `talk.ts`: conversaciones y datos. `bank.ts`: preguntas que vuelven otros días con las luces de repaso.
 - Para viajar hay que acertar el siglo. Quien haya superado los tres experimentos de una época recibe su engranaje, que lleva grabada una pregunta. Con los cinco, el alumno elige la suya y el reloj anda (con la hora real).
 - `scene/`: `Kit.tsx` (piezas, muebles, llamas, láminas), `stuff.ts` (madera, piedra, ladrillo… por fórmula, sin imágenes) y un archivo por lugar, que exporta `Room`, `things` y `machines`. Cada máquina recibe la tarea y los valores de los mandos, y dibuja lo que pasa.
 - Los lugares, las fechas y los descubrimientos son reales; las conversaciones, y el personaje de Ora, son inventados, y el juego lo dice.

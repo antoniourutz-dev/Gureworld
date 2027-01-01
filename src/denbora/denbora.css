@@ -116,3 +116,6 @@
 /* What the player is wearing, told on arrival */
 .past-wear { display: flex; align-items: center; gap: 10px; text-align: left; text-wrap: balance; }
 .past-wear svg { flex: none; color: #ffd67a; }
+
+/* The button stays at the foot of the panel: what it says must never end up under it */
+.past-bench .av-help { scroll-margin-bottom: 72px; }

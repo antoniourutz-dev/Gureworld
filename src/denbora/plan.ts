@@ -21,7 +21,8 @@ export interface Era {
   /** The three experiments: centre, width that cannot be walked through and how to look at them. */
   stands: [Stand, Stand, Stand];
   /** Where the person of the time stands, and where they look. */
-  person: { at: V2; yaw: number };
+  /** `side`: from where a talk is seen, when something stands in the way. */
+  person: { at: V2; yaw: number; side?: number };
   door: V2;
   /** Things to discover, with the height they are at. */
   finds: { id: string; at: [number, number, number] }[];
@@ -64,7 +65,7 @@ export const eras: Record<EraId, Era> = {
     hue: '#b8452f',
     room: [7.6, 5.6],
     stands: [stand(-4.7, -3.0, 1.5, { y: 1.15, d: 6.0, pitch: 0.24 }), stand(0.5, -4.0, 1.55, { y: 1.75, d: 6.0, pitch: 0.1 }), stand(5.3, -3.2, 1.35, { y: 1.7, d: 5.6, pitch: 0.1 })],
-    person: { at: [2.5, 0.0], yaw: -0.5 },
+    person: { at: [2.5, 0.0], yaw: -0.5, side: -0.9 },
     door: [0, 4.7],
     finds: [
       { id: 'kaskoa', at: [-6.7, 0.55, 0.9] },
@@ -118,7 +119,7 @@ export const eras: Record<EraId, Era> = {
     hue: '#2f7fb8',
     room: [14.2, 4.72],
     stands: [stand(-5.0, -2.5, 0.85, { y: 1.5, d: 4.6, pitch: 0.06 }), stand(4.9, -2.4, 0.95, { y: 1.35, d: 4.6 }), stand(0, -1.1, 0.75, { y: 3.5, d: 9.6, yaw: -1.12, pitch: 0.16, x: 0.8 }, [-1.5, 0.75], 1.9)],
-    person: { at: [2.5, 0.9], yaw: -0.5 },
+    person: { at: [2.5, 0.9], yaw: -0.5, side: -0.9 },
     door: [0, 3.9],
     // The ship can be walked from the hold to the crow's nest: see ship.ts
     finds: [
@@ -160,7 +161,7 @@ export const eras: Record<EraId, Era> = {
     hue: '#8a4fb0',
     room: [7.4, 5.4],
     stands: [stand(-4.7, -3.2, 1.35, { y: 1.45, d: 5.4 }), stand(0.4, -3.7, 1.45, { y: 1.4, d: 5.1, x: 0.15 }), stand(5.0, -3.0, 1.15, { y: 1.35, d: 4.9 })],
-    person: { at: [2.7, 0.2], yaw: -0.5 },
+    person: { at: [2.7, 0.2], yaw: -0.5, side: -0.9 },
     door: [0, 4.5],
     finds: [
       { id: 'txartel', at: [-6.5, 0.95, 1.2] },
