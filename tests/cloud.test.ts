@@ -1,7 +1,7 @@
 import test, { beforeEach, mock } from 'node:test';
 import assert from 'node:assert/strict';
 
-// A browser with nothing but its storage, and a server that answers like supabase/gureworld.
+// A browser with nothing but its storage, and a server that answers like supabase/migrations.
 let store = new Map<string, string>();
 const storage = { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, v), removeItem: (k: string) => void store.delete(k) };
 (globalThis as Record<string, unknown>).window = { localStorage: storage, sessionStorage: storage };
@@ -11,7 +11,7 @@ type Game = ReturnType<typeof createInitialGameState>;
 
 const server = { state: null as unknown, revision: 0, aside: 0, down: false, lose: false, dead: false, calls: [] as string[] };
 mock.method(globalThis, 'fetch', async (url: string, o: RequestInit) => {
-  const name = url.split('/').pop()!,
+  const name = url.split('/rpc/gureworld_').pop()!,
     a = JSON.parse(String(o.body));
   server.calls.push(name);
   if (server.down) throw new Error('offline');

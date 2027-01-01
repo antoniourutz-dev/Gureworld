@@ -9,7 +9,7 @@ test('codes are easy to type and hard to guess', () => {
   for (let i = 0; i < 500; i++) {
     const c = newCode();
     assert.match(c, /^([a-z]+)-(?!\1-)[a-z]+-\d{4}$/);
-    // What private.new_player asks for.
+    // What gureworld.new_player asks for.
     assert.match(c.replace(/-/g, ''), /^[a-z]{6,40}\d{4}$/);
   }
 });

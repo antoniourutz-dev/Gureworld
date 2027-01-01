@@ -26,7 +26,7 @@ if (process.argv[1]?.endsWith('codes.ts')) {
     return { label: `Jugador ${from + i}`, code };
   });
   mkdirSync(out, { recursive: true });
-  writeFileSync(`${out}/players.sql`, list.map((p) => `select private.new_player('${p.label}', '${p.code}');`).join('\n') + '\n');
+  writeFileSync(`${out}/players.sql`, list.map((p) => `select gureworld.new_player('${p.label}', '${p.code}');`).join('\n') + '\n');
   const card = (p: (typeof list)[number]) => `<section><h2>${p.label}</h2><p class="code">${p.code.split('-').map((w) => `<span>${w}</span>`).join(' ')}</p><p>1. Entra en <b>gureworld.vercel.app</b><br>2. Pulsa <b>«Ya tengo un código»</b><br>3. Escríbelo. Da igual con espacios, guiones o mayúsculas.</p><p class="who">Nombre: ________________________</p></section>`;
   writeFileSync(
     `${out}/cards.html`,

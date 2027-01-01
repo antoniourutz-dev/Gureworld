@@ -78,7 +78,7 @@ export const device = {
 
 async function call(name: string, body: object, keepalive = false): Promise<Remote & Record<string, unknown>> {
   const text = JSON.stringify(body);
-  const r = await fetch(`${cloud.base}/rest/v1/rpc/${name}`, {
+  const r = await fetch(`${cloud.base}/rest/v1/rpc/gureworld_${name}`, {
     method: 'POST',
     cache: 'no-store',
     // Browsers only let a page that is closing send small things.
