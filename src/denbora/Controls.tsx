@@ -49,10 +49,12 @@ export function Controls({ task, v, lang, off, touched }: { task: Task; v: numbe
           );
         if (c.k === 'grid')
           return (
-            <fieldset className="past-holes" key={k} style={{ '--w': c.w } as React.CSSProperties}>
+            <fieldset className={'past-holes' + (c.names ? ' named' : '')} key={k} style={{ '--w': c.w } as React.CSSProperties}>
               <legend>{c.label[lang]}</legend>
               {Array.from({ length: c.w * c.h }, (_, q) => (
-                <button key={q} type="button" role="switch" aria-checked={!!v[i + q]} disabled={off || q % c.w < (c.locked ?? 0)} data-testid={'past-hole-' + q} aria-label={t(`Fila ${Math.floor(q / c.w) + 1}, columna ${(q % c.w) + 1}`, `${Math.floor(q / c.w) + 1}. lerroa, ${(q % c.w) + 1}. zutabea`, `Row ${Math.floor(q / c.w) + 1}, column ${(q % c.w) + 1}`)} onClick={() => put(i + q, 1 - v[i + q], (q % c.w) / c.w)} />
+                <button key={q} type="button" role="switch" aria-checked={!!v[i + q]} disabled={off || q % c.w < (c.locked ?? 0)} data-testid={'past-hole-' + q} aria-label={c.names ? c.names[q][lang] : t(`Fila ${Math.floor(q / c.w) + 1}, columna ${(q % c.w) + 1}`, `${Math.floor(q / c.w) + 1}. lerroa, ${(q % c.w) + 1}. zutabea`, `Row ${Math.floor(q / c.w) + 1}, column ${(q % c.w) + 1}`)} onClick={() => put(i + q, 1 - v[i + q], (q % c.w) / c.w)}>
+                  {c.names?.[q][lang]}
+                </button>
               ))}
             </fieldset>
           );

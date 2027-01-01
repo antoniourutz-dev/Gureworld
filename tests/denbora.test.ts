@@ -63,7 +63,7 @@ test('rooms: machines, person, door and discoveries are inside and apart', () =>
     for (const f of e.finds) assert.ok(Math.abs(f.at[0]) <= w && Math.abs(f.at[2]) <= d && findTexts[f.id], f.id);
     assert.ok(Math.hypot(e.door[0], e.door[1] - 1.6) > 1);
   }
-  assert.equal(new Set(findIds).size, 20);
+  assert.equal(new Set(findIds).size, 37);
   assert.equal(eraOf('past_curie'), 'curie');
   assert.equal(eraOf('past_x'), null);
 });

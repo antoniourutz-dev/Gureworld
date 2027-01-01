@@ -1,5 +1,6 @@
 import { tx, type Text } from '../grand/logic/util';
 import type { EraId } from './plan';
+import { aurelia, caona, findTexts2, lin } from './talk2';
 
 export interface Speech {
   who: Text;
@@ -37,6 +38,9 @@ export const speeches: Record<EraId, Speech> = {
     bye: tx('Esta piedra con dientes cayó del techo. Tiene algo grabado, y creo que es lo que me pregunto cada día. Llévatela.', 'Hortzak dituen harri hau sabaitik erori zen. Zerbait grabatuta dauka, eta uste dut egunero galdetzen diodana dela neure buruari. Eraman ezazu.', 'This stone with teeth fell from the roof. Something is carved on it, and I think it is what I ask myself every day. Take it.'),
     after: tx('Andoni Albizuri y Rafael Rezabal encontraron las pinturas en junio de 1969. Para protegerlas, hoy se visita una copia: Ekainberri.', 'Andoni Albizurik eta Rafael Rezabalek 1969ko ekainean aurkitu zituzten margoak. Babesteko, gaur kopia bat bisitatzen da: Ekainberri.', 'Andoni Albizuri and Rafael Rezabal found the paintings in June 1969. To protect them, today people visit a copy: Ekainberri.'),
   },
+  erroma: aurelia,
+  guanahani: caona,
+  harresia: lin,
   victoria: {
     who: tx('Juan Sebastián Elcano', 'Juan Sebastian Elkano', 'Juan Sebastián Elcano'),
     role: tx('Capitán de la nao Victoria · de Getaria', 'Victoria ontziaren kapitaina · getariarra', 'Captain of the Victoria · from Getaria'),
@@ -124,6 +128,7 @@ export const speeches: Record<EraId, Speech> = {
 };
 
 export const findTexts: Record<string, { name: Text; fact: Text }> = {
+  ...findTexts2,
   orratz: { name: tx('Aguja de hueso', 'Hezurrezko orratza', 'Bone needle'), fact: tx('Con agujas como esta cosían ropa ajustada de piel. Sin ella no habrían aguantado el frío de la última glaciación.', 'Halako orratzekin larruzko arropa estua josten zuten. Hori gabe ez zuten azken glaziazioko hotza jasango.', 'With needles like this they sewed close-fitting clothes of skin. Without them they could not have stood the cold of the last ice age.') },
   hartz: { name: tx('Cráneo de oso', 'Hartz-burezurra', 'Bear skull'), fact: tx('Los osos también dormían el invierno en las cuevas. En Ekain hay dos osos pintados sin cabeza.', 'Hartzek ere kobazuloetan igarotzen zuten negua lotan. Ekainen bururik gabeko bi hartz daude margotuta.', 'Bears slept through the winter in caves too. In Ekain there are two painted bears with no head.') },
   maskor: { name: tx('Collar de conchas', 'Maskor-lepokoa', 'Shell necklace'), fact: tx('El mar estaba mucho más lejos que hoy: había tanta agua helada que su nivel era unos cien metros más bajo.', 'Itsasoa gaur baino askoz urrunago zegoen: hainbeste ur zegoen izoztuta, non maila ehun bat metro beherago zegoen.', 'The sea was much further away than today: so much water was frozen that its level was about a hundred metres lower.') },
@@ -150,11 +155,12 @@ export const findTexts: Record<string, { name: Text; fact: Text }> = {
 export const keeper = {
   who: tx('Eneritz', 'Eneritz', 'Eneritz'),
   role: tx('Relojera del valle', 'Haraneko erlojugilea', 'Clockmaker of the valley'),
-  first: tx('¡Ay, qué desastre! Terminé mi máquina del tiempo, di una vuelta de más a la llave y cinco engranajes salieron volando… cada uno a un siglo distinto. Sin ellos, el reloj grande no vuelve a andar.', 'Ai, zer hondamendia! Nire denboraren makina amaitu nuen, giltzari buelta bat gehiago eman nion eta bost engranaje hegan atera ziren… bakoitza mende desberdin batera. Haiek gabe erloju handia ez da berriro ibiliko.', 'Oh, what a disaster! I finished my time machine, gave the key one turn too many, and five gears flew off… each to a different century. Without them the great clock will not run again.'),
+  first: tx('¡Ay, qué desastre! Terminé mi máquina del tiempo, di una vuelta de más a la llave y ocho engranajes salieron volando… cada uno a un siglo distinto. Sin ellos, el reloj grande no vuelve a andar.', 'Ai, zer hondamendia! Nire denboraren makina amaitu nuen, giltzari buelta bat gehiago eman nion eta zortzi engranaje hegan atera ziren… bakoitza mende desberdin batera. Haiek gabe erloju handia ez da berriro ibiliko.', 'Oh, what a disaster! I finished my time machine, gave the key one turn too many, and eight gears flew off… each to a different century. Without them the great clock will not run again.'),
   rule: tx('Una sola norma: en el pasado se mira, se toca y se pregunta. Y quien encontró cada engranaje solo se lo dará a quien haya entendido su trabajo.', 'Arau bakarra: iraganean begiratu, ukitu eta galdetu egiten da. Eta engranaje bakoitza aurkitu duenak bere lana ulertu duenari bakarrik emango dio.', 'Just one rule: in the past you look, touch and ask. And whoever found each gear will only give it to someone who has understood their work.'),
   some: tx('¡Otro engranaje! ¿Has leído lo que lleva grabado? No es un número: es una pregunta. Me parece que las preguntas son las que mueven el reloj.', 'Beste engranaje bat! Irakurri duzu grabatuta daukana? Ez da zenbaki bat: galdera bat da. Uste dut galderek mugitzen dutela erlojua.', 'Another gear! Have you read what is engraved on it? It is not a number: it is a question. I think it is questions that move the clock.'),
-  all: tx('¡Los cinco! Pero mira, queda un hueco en el centro. Falta un engranaje más, y ese no está en ningún siglo. Tiene que llevar una pregunta tuya.', 'Bostak! Baina begira, hutsune bat geratzen da erdian. Engranaje bat gehiago falta da, eta hori ez dago inongo mendetan. Zure galdera bat eraman behar du.', 'All five! But look, there is a gap in the middle. One more gear is missing, and that one is not in any century. It has to carry a question of yours.'),
+  all: tx('¡Los ocho! Pero mira, queda un hueco en el centro. Falta un engranaje más, y ese no está en ningún siglo. Tiene que llevar una pregunta tuya.', 'Zortziak! Baina begira, hutsune bat geratzen da erdian. Engranaje bat gehiago falta da, eta hori ez dago inongo mendetan. Zure galdera bat eraman behar du.', 'All eight! But look, there is a gap in the middle. One more gear is missing, and that one is not in any century. It has to carry a question of yours.'),
   done: tx('¿Oyes? ¡Tic, tac! El reloj anda con las preguntas de todos y con la tuya. Vuelve al pasado cuando quieras: allí siempre queda algo por mirar.', 'Entzuten duzu? Tik, tak! Erlojua denen galderekin eta zurearekin dabil. Itzuli iraganera nahi duzunean: han beti dago zer begiratua.', 'Can you hear it? Tick, tock! The clock runs on everyone’s questions, and on yours. Go back to the past whenever you like: there is always more to see.'),
+  more: tx('¡Tic, tac! El reloj anda, pero mira el anillo: ¡han aparecido huecos nuevos! Se me habían caído más engranajes: en Roma, en una isla del Caribe y en la Gran Muralla.', 'Tik, tak! Erlojua badabil, baina begira eraztunari: hutsune berriak agertu dira! Engranaje gehiago erori zitzaizkidan: Erroman, Karibeko uharte batean eta Harresi Handian.', 'Tick, tock! The clock runs, but look at the ring: there are new gaps! I had dropped more gears: in Rome, on a Caribbean island and on the Great Wall.'),
   true: tx('Las conversaciones son inventadas. Los lugares, las fechas y los descubrimientos son reales.', 'Elkarrizketak asmatuak dira. Lekuak, datak eta aurkikuntzak benetakoak dira.', 'The conversations are invented. The places, the dates and the discoveries are real.'),
 };
 /** Questions a pupil can choose as their own. Nobody has a complete answer to any of them. */

@@ -15,6 +15,8 @@ interface MobileControlsProps {
   hoverboardActive?: boolean;
   onToggleHoverboard?: () => void;
   onEmote?: () => void;
+  /** The game asks the player to wave, so the button stays in sight on a phone too. */
+  wave?: boolean;
 }
 
 /**
@@ -32,6 +34,7 @@ export const MobileControls: React.FC<MobileControlsProps> = ({
   hoverboardActive = false,
   onToggleHoverboard,
   onEmote,
+  wave = false,
 }) => {
   const ui = getUiCopy(language);
   const [knobOffset, setKnobOffset] = useState({ x: 0, y: 0 });
@@ -147,6 +150,11 @@ export const MobileControls: React.FC<MobileControlsProps> = ({
         <button type="button" className="ph-jump" data-testid="touch-up" aria-label={flying ? (language === 'eu' ? 'Igo' : language === 'en' ? 'Up' : 'Subir') : ui.mobileJump} onPointerDown={hold('up', true)} onPointerUp={hold('up', false)} onPointerLeave={hold('up', false)} onPointerCancel={hold('up', false)}>
           <ChevronsUp size={34} />
         </button>
+        {wave && onEmote && (
+          <button type="button" className="ph-wave" data-testid="touch-wave" aria-label={emoteLabel} onPointerDown={onEmote}>
+            <Hand size={28} />
+          </button>
+        )}
       </>
     );
 

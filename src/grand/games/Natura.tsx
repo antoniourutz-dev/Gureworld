@@ -48,6 +48,7 @@ export function Natura({ rt, level, misses, round }: GameProps) {
     ask();
   }, [n]);
   useFrame(({ clock }, dt) => {
+    if (rt.current.controlsLocked) return;
     const p = rt.current.playerPos,
       t = clock.elapsedTime;
     bodies.forEach((b, i) => {

@@ -4,6 +4,9 @@ import type { EraId } from './plan';
 /** How the people of each time look. Also used for their portraits. */
 export const faces: Record<EraId, Look> = {
   ekain: { gender: 'chica', hairStyle: 'long', hairColor: '#2a1a12', jacketColor: '#7d5836', scarfColor: '#c39a68', skinColor: '#b77f58', eyeColor: '#3a2417', headScale: 1.26 },
+  erroma: { gender: 'chica', hairStyle: 'braids', hairColor: '#3a2318', jacketColor: '#b8452f', scarfColor: '#e8cf9a', cut: 'dress', skinColor: '#d9a37c', eyeColor: '#4a3020', headScale: 1.2 },
+  guanahani: { gender: 'chica', hairStyle: 'long', hairColor: '#14100f', jacketColor: '#e9dfc8', scarfColor: '#d8572f', cut: 'dress', skinColor: '#a86b43', eyeColor: '#2a1a12', headScale: 1.26 },
+  harresia: { gender: 'chica', hairStyle: 'bun', hairColor: '#17130f', jacketColor: '#3f6a86', scarfColor: '#c9a257', cut: 'coat', skinColor: '#e6b98f', eyeColor: '#2e2018', headScale: 1.22 },
   victoria: { gender: 'chico', hairStyle: 'short', hairColor: '#3b281b', jacketColor: '#7a2b2a', scarfColor: '#e0b865', cut: 'coat', beard: true, hat: 'txapela', skinColor: '#e0ab86', eyeColor: '#4a2f1e', headScale: 1.16 },
   galileo: { gender: 'chico', hairStyle: 'short', hairColor: '#8a5a38', jacketColor: '#3a2f45', scarfColor: '#e8dcc2', cut: 'gown', beard: true, eyeColor: '#4a3524', headScale: 1.16 },
   ada: { gender: 'chica', hairStyle: 'bun', hairColor: '#2c1d17', jacketColor: '#6d3f94', scarfColor: '#f1dcff', cut: 'gown', eyeColor: '#3b2a20', headScale: 1.18 },

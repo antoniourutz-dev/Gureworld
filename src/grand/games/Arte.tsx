@@ -3,7 +3,7 @@ import { useFrame } from '@react-three/fiber';
 import { AudioManager } from '../../systems/AudioManager';
 import { artePiece, blank, finished, given, grid, matched, paintCell, paints, spoiled } from '../logic/arte';
 import { tx, type Text } from '../logic/util';
-import { burst, cheer, Deck, Label, Model, oops, useLanding, useLater, type GameProps } from '../Kit';
+import { burst, cheer, Deck, FloorText, Label, Model, oops, useLanding, useLater, type GameProps } from '../Kit';
 import { openStage } from '../stage';
 import { show } from '../store';
 
@@ -39,16 +39,25 @@ export function Arte({ rt, level, round }: GameProps) {
   live.current = { cells, brush };
   const colour = (b: number) => (b === 8 ? '#8fe0f5' : paints[b]);
   const total = piece.target.filter((c, i) => c && !given(i)).length;
+  /** Squares that only water can fix. The picture cannot be finished while one is left. */
+  const bad = (c: number, i: number) => !given(i) && spoiled(c, piece.target[i]);
+  const dirty = cells.filter(bad).length;
   useEffect(() => openStage({ rim: 11.3, spawn: [0, 7.2], lift: 3 }), []);
   useEffect(() => {
     const b = brush ? round.t(names[brush]) : '—';
     show({
-      prompt: brush
+      prompt: dirty
+        ? round.t(
+            brush === 8
+              ? tx('Salta en las casillas con una equis para lavarlas', 'Egin salto ikurra duten laukietan garbitzeko', 'Jump on the squares with a cross to wash them')
+              : tx('Hay pintura de más: coge agua y lava las casillas con una equis', 'Margo gehiegi dago: hartu ura eta garbitu ikurra duten laukiak', 'There is extra paint: fetch water and wash the squares with a cross'),
+          )
+        : brush
         ? round.t(piece.turn === 'mirror' ? tx('Salta para pintar el reflejo', 'Egin salto isla margotzeko', 'Jump to paint the reflection') : tx('Salta para pintar el dibujo girado media vuelta', 'Egin salto marrazkia bira erdi eginda margotzeko', 'Jump to paint the picture turned half way round'))
         : round.t(tx('Moja los pies en un cubo de pintura', 'Busti oinak pintura-ontzi batean', 'Dip your feet in a paint bucket')),
       step: n,
       total: pieces,
-      row: [{ label: b, color: brush ? colour(brush) : '#7b8794', on: !!brush }, { label: `${matched(piece, cells)}/${total}`, color: '#e0568f', on: true }],
+      row: [{ label: b, color: brush ? colour(brush) : '#7b8794', on: !!brush }, { label: `${matched(piece, cells)}/${total}`, color: '#e0568f', on: true }, ...(dirty ? [{ label: `✗ ${dirty}`, color: '#1c8aa8', on: true }] : [])],
     });
   }, [brush, cells, piece]);
   useFrame(() => {
@@ -121,6 +130,7 @@ export function Arte({ rt, level, round }: GameProps) {
           <mesh key={i} position={[x, 0.07, z]} receiveShadow>
             <boxGeometry args={[size - 0.1, 0.07, size - 0.1]} />
             <meshStandardMaterial color={c ? paints[c] : given(i) ? '#e9dccb' : '#fffaf0'} roughness={c ? 0.3 : 0.75} />
+            {bad(c, i) && <FloorText text="✗" size={1.3} fg="#17324b" y={0.05} />}
           </mesh>
         );
       })}

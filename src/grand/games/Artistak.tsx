@@ -36,7 +36,9 @@ export function Artistak({ rt, level, misses, round }: GameProps) {
   const [out, setOut] = useState<string[]>([]);
   const later = useLater();
   const busy = useRef(false);
+  /** The circle under the player, and for how long. Nine means it has already been counted. */
   const on = useRef({ i: -1, for: 0 });
+  const under = () => spots.findIndex(([x, z]) => Math.hypot(rt.current.playerPos.x - x, rt.current.playerPos.z - z) < 1.35);
   const slip = useRef(false);
   const q = rounds[n],
     find = level === 2;
@@ -47,7 +49,8 @@ export function Artistak({ rt, level, misses, round }: GameProps) {
   useEffect(() => openStage({ rim: 11.2, spawn: [0, 4.6], lift: find ? 2.2 : 3.4 }), []);
   useEffect(() => {
     busy.current = slip.current = false;
-    on.current = { i: -1, for: 0 };
+    // Whoever is still on the circle of the last answer has not chosen yet.
+    on.current = { i: under(), for: 9 };
     setOut([]);
     show({
       step: n,
@@ -79,8 +82,8 @@ export function Artistak({ rt, level, misses, round }: GameProps) {
     }
   }
   useFrame((_, dt) => {
-    const p = rt.current.playerPos;
-    const i = spots.findIndex(([x, z]) => Math.hypot(p.x - x, p.z - z) < 1.35);
+    if (rt.current.controlsLocked) return;
+    const i = under();
     if (i !== on.current.i) on.current = { i, for: 0 };
     // Stopping on a circle is the answer. Walking across one is not.
     if (i >= 0 && rt.current.isGrounded && !rt.current.isMoving && (on.current.for += dt) > 0.28 && on.current.for < 9) {

@@ -43,6 +43,8 @@ export function Music({ level, t, won, finish, preferences, onPrefs, song, save 
   const [record, setRecord] = useState(level !== 0);
   const [rendering, setRendering] = useState(false);
   const [error, setError] = useState(false);
+  /** The tablet gave no sound: the light still walks, so the task can be finished. */
+  const [mute, setMute] = useState(false);
   const [guided, guideNotes] = useState(true);
   const [sequence, setSequence] = useState<number[]>([]);
   const [flash, setFlash] = useState(0);
@@ -101,10 +103,11 @@ export function Music({ level, t, won, finish, preferences, onPrefs, song, save 
       const engine = (band.current ??= new Band());
       if (await engine.ready(preferences.masterVolume)) {
         setError(false);
+        setMute(false);
         action(engine);
-      }
+      } else setMute(true);
     } catch {
-      stop();
+      setMute(true);
       setError(true);
     }
   }
@@ -132,7 +135,7 @@ export function Music({ level, t, won, finish, preferences, onPrefs, song, save 
   }
   // A silent visual playhead makes the same score playable with audio switched off.
   useEffect(() => {
-    if (enabled || !mode) return;
+    if ((enabled && !mute) || !mode) return;
     let index = 0;
     setHead(0);
     const timer = window.setInterval(() => {
@@ -140,7 +143,7 @@ export function Music({ level, t, won, finish, preferences, onPrefs, song, save 
       setHead(index);
     }, 30000 / visible.bpm);
     return () => window.clearInterval(timer);
-  }, [mode, enabled, visible.bpm]);
+  }, [mode, enabled, mute, visible.bpm]);
   useEffect(() => {
     if (!won && mode === 'play' && head >= 0 && level === 2 && hasBand(song)) {
       finish(

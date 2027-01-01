@@ -67,7 +67,12 @@
   background: #0f2f4394; border: 2px solid #fff0cf66;
 }
 .ph-down { bottom: calc(92px + env(safe-area-inset-bottom)); width: 58px; height: 58px; right: calc(18px + env(safe-area-inset-right)); }
-.ph-jump:active, .ph-down:active { background: #2ea873; }
+.ph-wave {
+  position: fixed; z-index: 20; right: calc(92px + env(safe-area-inset-right)); bottom: calc(18px + env(safe-area-inset-bottom));
+  width: 58px; height: 58px; border-radius: 50%; display: grid; place-items: center; touch-action: none; pointer-events: auto; color: #fff8df;
+  background: #0f2f4394; border: 2px solid #fff0cf66;
+}
+.ph-jump:active, .ph-down:active, .ph-wave:active { background: #2ea873; }
 body:has(.ph-down) .ph-act { bottom: calc(160px + env(safe-area-inset-bottom)); }
 body:has(.ph-me) :is(.sky-chip:not(.ready)) { display: none; }
 @media (orientation: landscape) {

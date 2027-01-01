@@ -61,6 +61,11 @@
 .past-holes button::before { content: ''; width: 23px; height: 23px; border-radius: 50%; box-shadow: inset 0 0 0 2.5px #b89a62; }
 .past-holes [aria-checked='true']::before { background: #17222c; box-shadow: inset 0 3px 5px #000a; width: 31px; height: 31px; }
 .past-holes button:disabled { opacity: .72; }
+/* Things to choose, each with its name */
+.past-holes.named button { display: flex; align-items: center; justify-content: flex-start; gap: 9px; height: auto; min-height: 46px; padding: 6px 12px; font: 700 16px/1.15 Nunito, sans-serif; color: #17222c; text-align: left; overflow-wrap: anywhere; }
+.past-holes.named button::before { flex: none; width: 22px; height: 22px; border-radius: 7px; background: #fff8e6; }
+.past-holes.named [aria-checked='true'] { background: #cfeecb; }
+.past-holes.named [aria-checked='true']::before { content: '✓'; display: grid; place-items: center; width: 22px; height: 22px; background: #1f8a4c; color: #fff; box-shadow: none; font-size: 15px; }
 .past-trace { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
 .past-trace > i { grid-column: 1 / -1; height: 12px; border-radius: 6px; background: #dfe6ea; overflow: hidden; }
 .past-trace > i > i { display: block; height: 100%; border-radius: 6px; background: var(--c); transition: width .2s; }

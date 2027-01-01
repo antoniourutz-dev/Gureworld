@@ -308,7 +308,7 @@ export function PastPlay({ id, p, lang, rt, touch, lock, leave, commit, items, a
             <div className="past-bar">
               <span><Hourglass size={15} /> {era.when[lang]}</span>
               <span aria-label={t(`${levelsDone(d, id)} de 9 retos`, `9 erronkatik ${levelsDone(d, id)}`, `${levelsDone(d, id)} of 9 challenges`)}><Check size={15} strokeWidth={3} /> {levelsDone(d, id)}/9</span>
-              <span aria-label={t(`${seen} de 4 descubrimientos`, `4 aurkikuntzatik ${seen}`, `${seen} of 4 discoveries`)}><Search size={15} /> {seen}/4</span>
+              <span aria-label={t(`${seen} de ${era.finds.length} descubrimientos`, `${era.finds.length} aurkikuntzatik ${seen}`, `${seen} of ${era.finds.length} discoveries`)}><Search size={15} /> {seen}/{era.finds.length}</span>
             </div>
           </div>
         )}
@@ -350,7 +350,7 @@ export function PastPlay({ id, p, lang, rt, touch, lock, leave, commit, items, a
       {v.talking && <Talk id={id} p={p} lang={lang} commit={commit} close={hush} won={won} />}
       {find && (
         <section className="past-find" role="dialog" aria-label={findTexts[find].name[lang]} data-testid="past-find">
-          <small><Search size={15} /> {t('Descubrimiento', 'Aurkikuntza', 'Discovery')} · {seen}/4</small>
+          <small><Search size={15} /> {t('Descubrimiento', 'Aurkikuntza', 'Discovery')} · {seen}/{era.finds.length}</small>
           <h2>{findTexts[find].name[lang]}</h2>
           <p>{findTexts[find].fact[lang]} <Speak text={findTexts[find].fact[lang]} lang={lang} /></p>
           <button className="saber-go" autoFocus onClick={() => setFind(null)} data-testid="past-close">{t('¡Qué interesante!', 'Zein interesgarria!', 'How interesting!')}</button>

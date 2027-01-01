@@ -5,7 +5,7 @@ export type Ctrl =
   | { k: 'slide'; label: Text; min: number; max: number; step: number; show?: Show }
   | { k: 'pick'; label: Text; of: Text[] }
   /** Holes that are open or closed, row by row. */
-  | { k: 'grid'; label: Text; w: number; h: number; locked?: number }
+  | { k: 'grid'; label: Text; w: number; h: number; locked?: number; /** What each one stands for, when they are not plain holes. */ names?: Text[] }
   /** Points to join in order: the value is how many have been joined. */
   | { k: 'trace'; label: Text; n: number };
 export interface Task {

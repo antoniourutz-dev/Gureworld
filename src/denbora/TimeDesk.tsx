@@ -55,7 +55,7 @@ export function TimeDesk({ p, lang, rt, commit, close, travel }: { p: P; lang: A
   useEffect(() => void top.current?.scrollTo(0, 0), [view]);
   const go = typeof view === 'object' ? view.go : null,
     ask = useMemo(() => (go ? (go === 'ekain' ? askAges(seeded(seed)) : askCentury(seeded(seed), eras[go].year)) : null), [go, seed]);
-  const line = d.mine !== null ? keeper.done : all ? keeper.all : d.gears.length ? keeper.some : rule ? keeper.rule : keeper.first;
+  const line = d.mine !== null ? (all ? keeper.done : keeper.more) : all ? keeper.all : d.gears.length ? keeper.some : rule ? keeper.rule : keeper.first;
   // The place starts to load while the century is being set.
   useEffect(() => void (go && import('./scene/Past')), [go]);
   const open = (v: View) => (AudioManager.playUiClick(), setSet(false), setView(v));
@@ -85,7 +85,7 @@ export function TimeDesk({ p, lang, rt, commit, close, travel }: { p: P; lang: A
             </button>
           ) : (
             <>
-              {all && (
+              {(all || d.mine !== null) && (
                 <button className="saber-go" onClick={() => open('mine')} data-testid="time-mine">
                   {d.mine === null ? t('Poner mi pregunta', 'Nire galdera jarri', 'Put in my question') : t('Cambiar mi pregunta', 'Nire galdera aldatu', 'Change my question')}
                 </button>
@@ -108,7 +108,7 @@ export function TimeDesk({ p, lang, rt, commit, close, travel }: { p: P; lang: A
                           <em>
                             <Check size={14} strokeWidth={3.2} /> {n}/9
                             <br />
-                            <Search size={13} /> {f}/4
+                            <Search size={13} /> {f}/{e.finds.length}
                           </em>
                         )}
                       </button>

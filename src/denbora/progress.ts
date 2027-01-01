@@ -19,7 +19,7 @@ export interface Denbora {
   trips: number;
 }
 const whole = (n: unknown, max: number) => (Number.isInteger(n) && (n as number) >= 0 && (n as number) <= max ? (n as number) : 0);
-export const lampOf: Record<EraId, Past> = { ekain: 'pigmentu', victoria: 'latitude', galileo: 'orbita', ada: 'programa', curie: 'erradio' };
+export const lampOf: Record<EraId, Past> = { ekain: 'pigmentu', erroma: 'arkua', guanahani: 'truke', victoria: 'latitude', harresia: 'harresi', galileo: 'orbita', ada: 'programa', curie: 'erradio' };
 /** All three experiments understood, at least once each. */
 export const ready = (d: Denbora, id: EraId) => d.done[id].every((b) => b > 0);
 export const restoreDenbora = (raw?: Partial<Denbora>): Denbora => {
@@ -33,7 +33,8 @@ export const restoreDenbora = (raw?: Partial<Denbora>): Denbora => {
     trips: whole(raw?.trips, 99999),
   };
   d.gears = Array.isArray(raw?.gears) ? eraIds.filter((id) => raw.gears!.includes(id) && ready(d, id)) : [];
-  if (d.gears.length === eraIds.length && Number.isInteger(raw?.mine) && raw!.mine! >= 0 && raw!.mine! < mine.length) d.mine = raw!.mine!;
+  // Whoever chose a question when there were only five gears keeps it.
+  if (d.gears.length >= 5 && Number.isInteger(raw?.mine) && raw!.mine! >= 0 && raw!.mine! < mine.length) d.mine = raw!.mine!;
   return d;
 };
 export interface Gain {
@@ -67,7 +68,7 @@ export const takeGear = (p: P, id: EraId): Gain => (p.denbora.gears.includes(id)
 /** The last gear carries a question of one's own. It can be changed whenever they want. */
 export function askMine(p: P, n: number): Gain {
   const d = p.denbora;
-  if (d.gears.length < eraIds.length || n < 0 || n >= mine.length) return same(p);
+  if ((d.gears.length < eraIds.length && d.mine === null) || n < 0 || n >= mine.length) return same(p);
   const fresh = d.mine === null;
   return pay(p, { ...d, mine: n }, fresh ? 150 : 0, fresh ? 120 : 0, fresh);
 }

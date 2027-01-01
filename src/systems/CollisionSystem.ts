@@ -478,7 +478,7 @@ export class CollisionSystem {
     radius: number,
     scene: SceneId
   ): { x: number; z: number } {
-    if (stage.on) return stageWalls(x, z, radius);
+    if (stage.on) return stageWalls(x, z, radius, y);
     let rx = x;
     let rz = z;
 

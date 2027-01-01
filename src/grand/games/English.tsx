@@ -77,7 +77,8 @@ function Says({ rt, level, misses, round, lang, fr }: GameProps & { fr: boolean 
     const inAir = !r.isGrounded && r.playerVel.y > 1.5;
     const jumped = inAir && !q.up;
     q.up = !r.isGrounded;
-    if (!q.open) return;
+    // Nothing counts while the game is paused or Kimu is talking.
+    if (!q.open || r.controlsLocked) return;
     q.left -= dt;
     const meaning = lang === 'en' && !fr ? turn.text : `“${turn.text}” = ${turn[lang]}`;
     /** An act counts when it starts, so standing in the right place beforehand is no trap. */

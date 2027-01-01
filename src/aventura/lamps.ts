@@ -18,7 +18,7 @@ export type Sea = (typeof seas)[number];
 /** Learnt by using the machines of the playground. */
 export { toys };
 /** Learnt in the past, with the people who found it out. */
-export const pasts = ['mende', 'pigmentu', 'latitude', 'orbita', 'programa', 'erradio'] as const;
+export const pasts = ['mende', 'pigmentu', 'latitude', 'orbita', 'programa', 'erradio', 'arkua', 'truke', 'harresi'] as const;
 export type Past = (typeof pasts)[number];
 export type LampId = Idea | Travel | Sea | ToyId | Past | JauziWorld;
 export type Subject = JauziWorld;
@@ -60,6 +60,9 @@ export const lampNames: Record<LampId, Text> = {
   orbita: tx('Galileo y el cielo', 'Galileo eta zerua', 'Galileo and the sky'),
   programa: tx('Programar', 'Programatu', 'Programming'),
   erradio: tx('Marie Curie y los átomos', 'Marie Curie eta atomoak', 'Marie Curie and atoms'),
+  arkua: tx('Los ingenieros de Roma', 'Erromako ingeniariak', 'The engineers of Rome'),
+  truke: tx('1492: dos mundos', '1492: bi mundu', '1492: two worlds'),
+  harresi: tx('La Gran Muralla', 'Harresi Handia', 'The Great Wall'),
   ku: tx('Matemáticas', 'Matematika', 'Maths'),
   doinu: tx('Música', 'Musika', 'Music'),
   bira: tx('Euskera', 'Euskara', 'Basque'),
@@ -70,7 +73,7 @@ export const lampNames: Record<LampId, Text> = {
   english: tx('Inglés', 'Ingelesa', 'English'),
   french: tx('Francés', 'Frantsesa', 'French'),
 };
-export const subjectOf = (id: LampId): Subject => ({ mende: 'historia', pigmentu: 'historia', latitude: 'historia', orbita: 'zientzia', programa: 'ku', erradio: 'zientzia', eroale: 'zientzia', errota: 'zientzia', sumendi: 'zientzia', zati: 'ku', watt: 'ku', norabide: 'ku', denbora: 'ku', prezio: 'ku', zama: 'ku', goiztiri: 'bira', izen: 'bira', mapa: 'ku', altuera: 'ku', zatiki: 'ku', itsaso: 'natura', laguntza: 'zientzia', kulunka: 'zientzia', palanka: 'zientzia', ponpa: 'ku', sagar: 'ku' } as Partial<Record<LampId, Subject>>)[id] ?? (id as Subject);
+export const subjectOf = (id: LampId): Subject => ({ mende: 'historia', pigmentu: 'historia', latitude: 'historia', arkua: 'historia', truke: 'historia', harresi: 'ku', orbita: 'zientzia', programa: 'ku', erradio: 'zientzia', eroale: 'zientzia', errota: 'zientzia', sumendi: 'zientzia', zati: 'ku', watt: 'ku', norabide: 'ku', denbora: 'ku', prezio: 'ku', zama: 'ku', goiztiri: 'bira', izen: 'bira', mapa: 'ku', altuera: 'ku', zatiki: 'ku', itsaso: 'natura', laguntza: 'zientzia', kulunka: 'zientzia', palanka: 'zientzia', ponpa: 'ku', sagar: 'ku' } as Partial<Record<LampId, Subject>>)[id] ?? (id as Subject);
 
 export const same = (s: string | number) => tx(String(s), String(s), String(s));
 /** Decimal comma, except in English. */

@@ -1,15 +1,11 @@
 import { pick, seeded, shuffle, tx, type Rng, type Text } from '../grand/logic/util';
 import type { EraId } from './plan';
-import type { Ctrl, Show, Task, Trial } from './types';
+import { choose, num, same, slide, unit } from './tools';
+import { abako, aldapa, ampolleta, arku, igogailu, lurra, suak, trukea, zenbakiak } from './trials2';
+import type { Task, Trial } from './types';
 
-const slide = (label: Text, min: number, max: number, step = 1, show?: Show): Ctrl => ({ k: 'slide', label, min, max, step, show });
-const choose = (label: Text, of: Text[]): Ctrl => ({ k: 'pick', label, of });
-const same = (s: string | number): Text => tx(String(s), String(s), String(s));
-export const num = (n: number): Text => {
-  const s = String(Math.round(n * 100) / 100);
-  return tx(s.replace('.', ','), s.replace('.', ','), s);
-};
-const unit = (u: string): Show => (v) => { const n = num(v), g = u === '°' ? '' : ' '; return { es: n.es + g + u, eu: n.eu + g + u, en: n.en + g + u }; };
+export { num };
+
 const what = tx('¿Qué es?', 'Zer da?', 'What is it?');
 
 // ------------------------------------------------------------------ Ekain
@@ -612,7 +608,10 @@ const gau: Trial = {
 };
 export const trials: Record<EraId, [Trial, Trial, Trial]> = {
   ekain: [argi, kolore, zaldi],
+  erroma: [igogailu, arku, zenbakiak],
+  guanahani: [ampolleta, lurra, trukea],
   victoria: [astrolabio, eguna, bela],
+  harresia: [suak, aldapa, abako],
   galileo: [teleskopio, jupiter, plano],
   ada: [ehungailu, makina, musika],
   curie: [elektrometro, kristal, gau],

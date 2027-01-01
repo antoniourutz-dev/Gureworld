@@ -179,7 +179,7 @@ export function GrandPlay({ id, grand, lang, rt, touch, lock, leave, score, wear
                   {v.act}
                 </button>
               )}
-              {!paused && <MobileControls language={lang} runtimeRef={rt} hasInteractable={false} onInteract={() => hand.act?.()} onEmote={() => (rt.current.emoteTimer = 1.6)} />}
+              {!paused && <MobileControls language={lang} runtimeRef={rt} hasInteractable={false} onInteract={() => hand.act?.()} onEmote={() => (rt.current.emoteTimer = 1.6)} wave={id === 'english' || id === 'french'} />}
             </>
           )}
           {!touch && v.step === 0 && !v.act && (
