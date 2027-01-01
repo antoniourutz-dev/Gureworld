@@ -6,8 +6,22 @@ import { concert, beatMs } from '../systems/WaterSong';
 import { houses, lamps, trees } from './villagePlan';
 import { lightLump, softLump } from './LivingWorld';
 import { flowerHead } from './Nature';
+import { Scattered } from '../engine/Economy';
 import type { GraphicsQuality, SkyPreset } from '../types/world';
 
+/** A flower seen from close by, and the eight faces that stand for it from further away. */
+const petalled = flowerHead();
+const bud = (() => {
+  const g = new T.OctahedronGeometry(0.86, 0);
+  // Its colour is the average of the petals, so that a flower bed does not change when somebody comes close.
+  const c = petalled.attributes.color,
+    sum = [0, 0, 0];
+  for (let i = 0; i < c.count; i++) for (let k = 0; k < 3; k++) sum[k] += c.getComponent(i, k) / c.count;
+  g.setAttribute('color', new T.Float32BufferAttribute(Array.from({ length: g.attributes.position.count * 3 }, (_, i) => sum[i % 3]), 3));
+  return g;
+})();
+const flowers = [{ shape: petalled, reach: 17 }, { shape: bud, reach: Infinity }],
+  shrubs = [{ shape: softLump, reach: 20 }, { shape: lightLump, reach: Infinity }];
 type Part = { matrix: T.Matrix4; color: string };
 type Shape = 'timber' | 'leaves' | 'blooms' | 'roof' | 'glow' | 'shade' | 'garden' | 'metal';
 const PI = Math.PI;
@@ -330,7 +344,15 @@ export function Village({
   return (
     <group name="ibar-caserios">
       {(Object.keys(parts) as Shape[]).map((k) =>
-        k === 'garden' && stage < 4 ? null : (
+        k === 'garden' && stage < 4 ? null : k === 'leaves' && leafy ? (
+          <Scattered key={k} spots={parts.leaves} tiers={shrubs} castShadow>
+            <meshStandardMaterial roughness={0.89} vertexColors />
+          </Scattered>
+        ) : (k === 'garden' || k === 'blooms') && leafy ? (
+          <Scattered key={k} spots={parts[k]} tiers={flowers}>
+            <meshStandardMaterial roughness={0.89} vertexColors side={T.DoubleSide} />
+          </Scattered>
+        ) : (
           <Batch
             key={k}
             kind={k}

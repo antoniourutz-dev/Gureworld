@@ -46,6 +46,7 @@ import { SKY_THEMES, SkyAndAtmosphere } from './SkyAndAtmosphere';
 import { skyMaterial } from './Finish';
 import { JuiceFX3D } from './JuiceFX3D';
 import { Batcher } from '../engine/Batcher';
+import { Distant, ShadowPace } from '../engine/Economy';
 import { Pace } from '../engine/Pace';
 import { WorldTriggers60Hz } from './WorldTriggers60Hz';
 
@@ -824,7 +825,8 @@ export const WorldEngine: React.FC<WorldEngineProps> = ({
           toneMappingExposure: 0.92,
           outputColorSpace: THREE.SRGBColorSpace,
         }}
-        onCreated={({ gl }) => {
+        onCreated={({ gl, scene, camera }) => {
+          if (import.meta.env.DEV) Object.assign(window, { __three: { gl, scene, camera } });
           const dom = gl.domElement;
           dom.addEventListener('webglcontextlost', (e) => {
             e.preventDefault();
@@ -837,6 +839,8 @@ export const WorldEngine: React.FC<WorldEngineProps> = ({
       >
         {!isSoftwareGl && !import.meta.env.DEV && <Pace key={sceneId} res={res} setRes={setRes} onSlow={() => setSlow((n) => Math.min(3, n + 1))} />}
         <Batcher key={'batch-' + sceneId + (grand ?? '')} />
+        <Distant key={'far-' + sceneId + (grand ?? '')} />
+        <ShadowPace every={graphicsQuality === 'high' && slow === 0 ? 1 : 2} />
         {!isSoftwareGl && graphicsQuality === 'high' && slow === 0 && (
           <React.Suspense fallback={null}>
             <PostFX />

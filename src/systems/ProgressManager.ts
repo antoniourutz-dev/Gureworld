@@ -194,6 +194,14 @@ class LocalStorageSyncAdapter implements IkasiGuneSyncAdapter {
   }
 }
 
+let asked = false;
+/** Asks the browser not to throw the games away when it needs room. Firefox would show a question, so it is left alone. */
+function keepSafe() {
+  if (asked || typeof navigator === 'undefined') return;
+  asked = true;
+  if (!/firefox/i.test(navigator.userAgent ?? '')) void navigator.storage?.persist?.().catch(() => {});
+}
+
 export class ProgressManager {
   private static slot=activeSlot();
   static currentSlot(){return this.slot}
@@ -414,6 +422,7 @@ export class ProgressManager {
         updatedAt: new Date().toISOString(),
       };
       window.localStorage.setItem(keyFor(this.slot), JSON.stringify(payload));
+      keepSafe();
       return true;
     } catch {
       return false;

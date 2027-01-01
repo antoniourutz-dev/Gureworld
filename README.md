@@ -97,6 +97,13 @@ Ocho gestos (G o menú → Gestos). Cada uno se dice en euskera, inglés, franc�
 
 Columpios (el tiempo depende solo de la cuerda), balancín (peso × distancia), bomba de agua (veces que cabe) y manzano (reparto). `plan.ts` tiene la física y los retos por nivel, `bank.ts` las mismas ideas como preguntas para el repaso, `Park.tsx` el dibujo y `ParkPlay.tsx` el panel. Para sentar o colocar al personaje en cualquier objeto se usa `rt.perch`.
 
+## Rendimiento (`src/engine`)
+
+- `Batcher.tsx` une las piezas sueltas por material. Empieza a actuar a los pocos segundos: para medir hay que dejar pasar unos 170 fotogramas.
+- `Economy.tsx`: `Scattered` dibuja muchas piezas iguales con una forma fina cerca y otra simple lejos; `Distant` quita lo que ocuparía menos de cuatro píxeles; `ShadowPace` calcula las sombras una de cada dos veces salvo en calidad alta.
+- Las personas a más de 12 metros se dibujan en una sola pieza (`plainBody`), y nadie a la espalda de la cámara se dibuja.
+- Presupuesto por fotograma en calidad media: 450 llamadas de dibujo y 1,3 millones de triángulos en la plaza; 350 y 0,7 millones en las demás zonas.
+
 ## Viajes al pasado (`src/denbora`)
 
 La máquina del tiempo de Eneritz está junto a la plaza (`clockSpot` en `world/villagePlan.ts`). Ocho engranajes se han perdido en ocho épocas: la cueva de Ekain, el Coliseo de Roma (hacia el año 95), la isla de Guanahaní (12 de octubre de 1492), la nao Victoria (1522), la Gran Muralla (1571), la azotea de Galileo en Padua (1610), la casa de Ada Lovelace (1843) y el laboratorio de Marie Curie (1898).

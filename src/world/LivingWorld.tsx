@@ -5,6 +5,7 @@ import { onField } from '../ball/field';
 import type { SceneId } from '../types/world';
 import { inQuarter, isQuarter, square } from '../quarter/plan';
 import { friends } from '../systems/Atlas';
+import { Scattered } from '../engine/Economy';
 type Shape = 'block' | 'stone' | 'spire' | 'drum' | 'glint' | 'ring' | 'shadow';
 type Part = { matrix: T.Matrix4; color: string };
 const PI = Math.PI,
@@ -413,6 +414,12 @@ const lump = mound(5);
 export const softLump = mound(3);
 /** The same lump with a quarter of the triangles, for devices that need them. */
 export const lightLump = mound(1);
+/** Distances for a lump one metre wide: a great crown keeps its shape for longer than a small bush. */
+const lumps = [
+  { shape: lump, reach: 8 },
+  { shape: softLump, reach: 20 },
+  { shape: lightLump, reach: Infinity },
+];
 function Layer({ shape, items, shadow }: { shape: Shape; items: Part[]; shadow: T.Texture }) {
   const ref = useRef<T.InstancedMesh>(null);
   useLayoutEffect(() => {
@@ -476,7 +483,11 @@ export function LivingWorld({
   return (
     <group name="landscape">
       {(Object.keys(parts) as Shape[]).map((k) =>
-        parts[k].length ? <Layer key={k} shape={k} items={parts[k]} shadow={shadow} /> : null,
+        k === 'stone' && parts[k].length ? (
+          <Scattered key={k} spots={parts[k]} tiers={lumps} bySize>
+            <meshStandardMaterial roughness={0.73} vertexColors />
+          </Scattered>
+        ) : parts[k].length ? <Layer key={k} shape={k} items={parts[k]} shadow={shadow} /> : null,
       )}
       {scene !== 'etxea' && <Wanderers key={scene} scene={scene} />}
     </group>

@@ -123,3 +123,28 @@ export const woolPiece = (name: 'scarf' | 'tail') => piece('scarf', name);
 export const browAt = [new THREE.Vector3(-0.0725, 0.0795, 0.1655), new THREE.Vector3(0.0725, 0.0795, 0.1655)];
 /** Resolves when everything asked for so far can be drawn. */
 export const sculpted = () => Promise.all(files.values());
+
+/**
+ * The far body in one piece: eight cloths become eight colours of a single material, so a passer-by costs one call and not eight.
+ * The points are shared with the sculpture; only the colours belong to each person.
+ */
+export function plainBody(from: THREE.BufferGeometry, colors: THREE.Color[]) {
+  const g = new THREE.BufferGeometry(),
+    n = from.attributes.position.count,
+    index = from.index!,
+    shade = from.attributes.shade,
+    paint = new Float32Array(n * 3);
+  for (const k of ['position', 'normal', 'skinIndex', 'skinWeight']) g.setAttribute(k, from.attributes[k]);
+  g.setIndex(index);
+  for (const { start, count, materialIndex } of from.groups) {
+    const c = colors[materialIndex ?? 0];
+    for (let i = start; i < start + count; i++) {
+      const v = index.getX(i),
+        k = 1 - (shade ? shade.getX(v) : 0) * 0.55;
+      paint.set([c.r * k, c.g * k, c.b * k], v * 3);
+    }
+  }
+  g.setAttribute('color', new THREE.BufferAttribute(paint, 3));
+  g.boundingSphere = from.boundingSphere;
+  return g;
+}

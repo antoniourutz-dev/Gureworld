@@ -5,7 +5,7 @@ import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeom
 import type { AvatarCustomization } from '../types/world';
 import { HOVERBOARD_SKINS } from '../systems/InventorySystem';
 import { inverses, jointNames, joints, type Cut, type Joint } from '../figure/mesh';
-import { bodyOf, browAt, hairOf, headPiece, here, strapsOf, woolPiece } from '../figure/sculpt';
+import { bodyOf, browAt, hairOf, headPiece, here, plainBody, strapsOf, woolPiece } from '../figure/sculpt';
 import { eyesMaterial, lipsMaterial } from '../figure/face';
 import type { Hair } from '../figure/head';
 import { dress, hairPaint, printed } from '../figure/paint';
@@ -272,32 +272,78 @@ export function HeroBody({ avatar, mats, rig, scarf: wool = true, gear: kit = tr
   const mesh = useMemo(() => {
     const m = new THREE.SkinnedMesh(geometry, [mats.jacket, mats.trousers, mats.shoe, mats.skin, mats.shirtTrim, mats.belt, mats.accent, mats.brass]);
     m.castShadow = m.receiveShadow = true;
-    m.frustumCulled = false;
+    // Wide enough for a jump, a seat or a raised arm. Nobody behind the camera is drawn.
+    m.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 0.95, 0), 2.3);
     // Nothing to draw until the bones exist.
     m.visible = false;
     return m;
   }, [geometry, mats]);
+  /** Whoever is far away, in a single piece. */
+  const plain = useMemo(() => {
+    const m = new THREE.SkinnedMesh(new THREE.BufferGeometry(), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.82 }));
+    m.castShadow = m.receiveShadow = true;
+    m.boundingSphere = mesh.boundingSphere;
+    m.visible = false;
+    return m;
+  }, [mesh]);
+  useEffect(
+    () => () => {
+      // Only the colours are its own: the rest is shared with the sculpture.
+      plain.geometry.deleteAttribute('position');
+      plain.geometry.dispose();
+      (plain.material as THREE.Material).dispose();
+    },
+    [plain],
+  );
+  const painted = useRef('');
   useLayoutEffect(() => {
     const skeleton = new THREE.Skeleton(jointNames.map((j) => bones[j].current!), inverses);
     mesh.bind(skeleton, new THREE.Matrix4());
+    plain.bind(skeleton, new THREE.Matrix4());
     mesh.visible = true;
+    painted.current = '';
     return () => {
-      mesh.visible = false;
+      mesh.visible = plain.visible = false;
       skeleton.dispose();
     };
   }, [mesh]);
   // Everybody starts as a light copy of the sculpture. The fine one is fetched for whoever comes close.
   const locks = useRef<THREE.Mesh>(null),
     tick = useRef(Math.floor(Math.random() * 12)),
-    close = useRef(false);
+    close = useRef(false),
+    details = useRef<THREE.Group>(null);
   useFrame(({ camera }) => {
     if (tick.current++ % 12 && !(tick.current < 3)) return;
-    const d = mesh.getWorldPosition(_p).distanceTo(camera.position);
+    // A long lens, as in the dressing room, brings people close.
+    const d = (mesh.getWorldPosition(_p).distanceTo(camera.position) * ((camera as THREE.PerspectiveCamera).fov ?? 52)) / 52;
     close.current = d < (close.current ? 15 : 12.5);
     const body = bodyOf(cut, !close.current),
       top = hairOf(under, !close.current);
     if (here(body)) mesh.geometry = body;
     if (locks.current && here(top)) locks.current.geometry = top;
+    const far = bodyOf(cut, true);
+    const one = !close.current && here(far) && mesh.skeleton !== undefined;
+    if (one) {
+      const colors = (mesh.material as THREE.MeshStandardMaterial[]).map((m) => m.color),
+        key = cut + colors.map((c) => c.getHex()).join();
+      if (key !== painted.current) {
+        painted.current = key;
+        plain.geometry.deleteAttribute('position');
+        plain.geometry.dispose();
+        plain.geometry = plainBody(far, colors);
+      }
+    }
+    mesh.visible = !one;
+    plain.visible = one;
+    // Beyond this the round shade under the feet is enough, and nobody can tell the shadow of an eyebrow.
+    plain.castShadow = d < 27;
+    details.current?.traverse((o) => {
+      const m = o as THREE.Mesh;
+      // What a batch draws keeps its shadow: changing it would take it out of the batch.
+      if (!m.isMesh || m.layers.mask !== 1 || m === mesh || m === plain) return;
+      m.userData.casts ??= m.castShadow;
+      if (m.userData.casts) m.castShadow = close.current || (m === locks.current && d < 27);
+    });
   });
   (rig.sway as { current: THREE.Vector3 }).current = mats.hair.userData.sway;
   mats.hair.userData.pack.value = gear ? 0.15 : 0;
@@ -316,8 +362,9 @@ export function HeroBody({ avatar, mats, rig, scarf: wool = true, gear: kit = tr
     </React.Fragment>
   );
   return (
-    <group>
+    <group ref={details}>
       <primitive object={mesh} dispose={null} />
+      <primitive object={plain} dispose={null} />
       <bone ref={rig.body}>
         {limb('L')}
         {limb('R')}
