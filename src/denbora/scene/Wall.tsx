@@ -159,8 +159,8 @@ const kite = once(() => {
   for (const s of [-1, 1]) p.add('black', orb(0.018), [s * 0.035, 0.33, 0.04]).bar('wood', [0, 0.34, -0.01], [s * 0.94, 0.49, -0.01], 0.008, 0.005, 5);
   return p.bar('wood', [0, 0.45, -0.01], [0, -0.25, -0.01], 0.008, 0.006, 5).done();
 });
-const mason: Look = { gender: 'chico', hairStyle: 'short', hairColor: '#17130f', jacketColor: '#8a7a5a', scarfColor: '#c9a257', cut: 'coat', skinColor: '#dba77c', headScale: 1.16 },
-  guard: Look = { gender: 'chico', hairStyle: 'short', hairColor: '#17130f', jacketColor: '#8f2f28', scarfColor: '#d6a648', cut: 'coat', skinColor: '#e0b088', headScale: 1.14 };
+const mason: Look = { gender: 'chico', hairStyle: 'short', hairColor: '#17130f', jacketColor: '#8a7a5a', scarfColor: '#c9a257', cut: 'coat', skinColor: '#dba77c', legs: '#39404a', sole: '#22252b', trim: '#23262d', headScale: 1.16 },
+  guard: Look = { gender: 'chico', hairStyle: 'short', hairColor: '#17130f', jacketColor: '#8f2f28', scarfColor: '#d6a648', cut: 'coat', skinColor: '#e0b088', legs: '#39404a', sole: '#22252b', trim: '#23262d', headScale: 1.14 };
 const spear = once(() => new Parts<string>().bar('dark', [0, -1.0, 0], [0, 1.2, 0], 0.02).add('iron', new T.ConeGeometry(0.045, 0.26, 6), [0, 1.33, 0], [0, 0, 0], [1, 1, 0.4]).add('banner', orb(0.05), [0, 1.17, 0]).done()),
   trowel = once(() => new Parts<string>().bar('wood', [0, 0, 0], [0, 0.12, 0], 0.014).add('iron', rbox(0.1, 0.16, 0.012, 0.005), [0, 0.2, 0]).done()),
   oneBrick = once(() => new Parts<string>().add('brick', rbox(0.3, 0.11, 0.16, 0.012)).done());

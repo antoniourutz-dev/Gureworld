@@ -1,6 +1,6 @@
 import { hush as quiet } from '../systems/sound';
 import { useEffect, useMemo, useRef, useState, type RefObject } from 'react';
-import { ArrowRight, Check, Eye, Hand, Hourglass, Lightbulb, LogOut, MessageCircle, Search, Volume2, X } from 'lucide-react';
+import { ArrowRight, Check, Eye, Hand, Hourglass, Lightbulb, LogOut, MessageCircle, Search, Shirt, Volume2, X } from 'lucide-react';
 import { levelOf, today } from '../aventura/progress';
 import { subjectOf } from '../aventura/lamps';
 import { say, hand } from '../grand/store';
@@ -30,6 +30,7 @@ import { newTask, trials } from './trials';
 import { slots } from './types';
 import { faces } from './faces';
 import { Gear } from './Gear';
+import { outfit } from '../world/Costume';
 
 type P = SavedGameState['pedagogical'];
 type Commit = <T extends { next: P }>(f: (p: P) => T) => T;
@@ -287,6 +288,11 @@ export function PastPlay({ id, p, lang, rt, touch, lock, leave, commit, items, a
     rt.current!.talking = null;
     tellPast({ talking: false });
   }
+  const [fresh, setFresh] = useState(true);
+  useEffect(() => {
+    const n = setTimeout(() => setFresh(false), 11000);
+    return () => clearTimeout(n);
+  }, []);
   const busy = v.open !== null || v.talking || !!find;
   useEffect(() => {
     lock(busy);
@@ -332,7 +338,8 @@ export function PastPlay({ id, p, lang, rt, touch, lock, leave, commit, items, a
           {label}
         </button>
       )}
-      {!busy && !act && (pays || hint) && <div className="saber-tip">{pays ? t(`${speeches[id].who.es} tiene algo para ti.`, `${speeches[id].who.eu}(e)k zerbait du zuretzat.`, `${speeches[id].who.en} has something for you.`) : t(`Habla con ${speeches[id].who.es} o acércate a algo que brille.`, `Hitz egin ${speeches[id].who.eu}(r)ekin edo hurbildu distira egiten duen zerbaitera.`, `Talk to ${speeches[id].who.en}, or walk up to something that sparkles.`)}</div>}
+      {!busy && !act && fresh && <div className="saber-tip past-wear" data-testid="past-wear"><Shirt size={20} /> {outfit(id)[lang]}</div>}
+      {!busy && !act && !fresh && (pays || hint) && <div className="saber-tip">{pays ? t(`${speeches[id].who.es} tiene algo para ti.`, `${speeches[id].who.eu}(e)k zerbait du zuretzat.`, `${speeches[id].who.en} has something for you.`) : t(`Habla con ${speeches[id].who.es} o acércate a algo que brille.`, `Hitz egin ${speeches[id].who.eu}(r)ekin edo hurbildu distira egiten duen zerbaitera.`, `Talk to ${speeches[id].who.en}, or walk up to something that sparkles.`)}</div>}
       {v.open !== null && (
         <>
           <div

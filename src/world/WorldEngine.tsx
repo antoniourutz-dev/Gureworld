@@ -6,6 +6,7 @@ import { Balloon } from '../ball/Balloon';
 import { BallGame } from '../ball/BallGame';
 import { insideOf, skyIds, type Course, type InsideId, type SkyId } from '../sky/plan';
 import { eraOf, type EraId } from '../denbora/plan';
+import { dressFor } from './Costume';
 import type { Sky } from '../sky/progress';
 import { traitOf } from '../sky/story';
 import { Follower, SkyIsles } from '../sky/SkyIsles';
@@ -354,14 +355,15 @@ const SceneContents: React.FC<{
   }, [textures]);
 
   const inside = insideOf(grand),
-    era = eraOf(grand);
+    era = eraOf(grand),
+    dressed = useMemo(() => dressFor(avatar, era), [avatar, era]);
   // The valley measures its ground while it mounts, so the platform has to be gone by then.
   if (stage.on && (!grand || grand === 'post')) closeStage();
   // A big game takes the whole stage: the island and its triggers rest until it closes.
   if (grand && grand !== 'post')
     return (
       <>
-        <CharacterController runtimeRef={runtimeRef} contactShadowTex={textures.contactShadow} avatar={avatar} dragonTone={dragonTone} />
+        <CharacterController runtimeRef={runtimeRef} contactShadowTex={textures.contactShadow} avatar={dressed} dragonTone={dragonTone} />
         <CameraController runtimeRef={runtimeRef} sensitivity={cameraSensitivity} />
         <KimuCompanion runtimeRef={runtimeRef} crystals={crystals} />
         <JuiceFX3D runtimeRef={runtimeRef} />

@@ -177,10 +177,10 @@ const seaMat = () =>
         #include <colorspace_fragment>
       }`,
   });
-const admiral: Look = { gender: 'chico', hairStyle: 'short', hairColor: '#c9b9a0', jacketColor: '#7a2436', scarfColor: '#e0b865', cut: 'gown', skinColor: '#e0b08c', hat: 'txapela', headScale: 1.14 },
-  sailor: Look = { gender: 'chico', hairStyle: 'short', hairColor: '#4a3020', jacketColor: '#5a6f86', scarfColor: '#b5322a', cut: 'coat', beard: true, skinColor: '#d9a37c', headScale: 1.16 },
-  elder: Look = { gender: 'chico', hairStyle: 'short', hairColor: '#1a1412', jacketColor: '#efe2c4', scarfColor: '#d8572f', cut: 'dress', skinColor: '#9a6039', headScale: 1.16 },
-  mother: Look = { gender: 'chica', hairStyle: 'long', hairColor: '#15100e', jacketColor: '#e2b35a', scarfColor: '#d8572f', cut: 'dress', skinColor: '#a86b43', headScale: 1.16 };
+const admiral: Look = { gender: 'chico', hairStyle: 'short', hairColor: '#c9b9a0', jacketColor: '#7a2436', scarfColor: '#e0b865', cut: 'gown', skinColor: '#e0b08c', hat: 'txapela', legs: '#6a5a44', sole: '#3f2c20', trim: '#d8c9a4', headScale: 1.14 },
+  sailor: Look = { gender: 'chico', hairStyle: 'short', hairColor: '#4a3020', jacketColor: '#5a6f86', scarfColor: '#b5322a', cut: 'coat', beard: true, skinColor: '#d9a37c', legs: '#6a5a44', sole: '#3f2c20', trim: '#d8c9a4', headScale: 1.16 },
+  elder: Look = { gender: 'chico', hairStyle: 'short', hairColor: '#1a1412', jacketColor: '#efe2c4', scarfColor: '#d8572f', cut: 'dress', skinColor: '#9a6039', legs: 'skin', sole: 'skin', trim: 'skin', cord: '#c9a36a', headScale: 1.16 },
+  mother: Look = { gender: 'chica', hairStyle: 'long', hairColor: '#15100e', jacketColor: '#e2b35a', scarfColor: '#d8572f', cut: 'dress', skinColor: '#a86b43', legs: 'skin', sole: 'skin', trim: 'skin', cord: '#c9a36a', headScale: 1.16 };
 const parrot = once(() => {
   const p = new Parts<string>();
   p.add('green', orb(0.1), [0, 0.02, 0], [0.35, 0, 0], [0.85, 1.35, 0.9]).add('green', orb(0.075), [0, 0.19, 0.03]).add('white', orb(0.05), [0, 0.215, 0.07], [0, 0, 0], [1, 0.7, 0.7]).add('red', orb(0.05), [0, 0.13, 0.07]).add('reed', new T.ConeGeometry(0.03, 0.07, 10), [0, 0.18, 0.11], [2.2, 0, 0]);

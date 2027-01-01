@@ -11,6 +11,8 @@ import type { Hair } from '../figure/head';
 import { dress, hairPaint, printed } from '../figure/paint';
 import { airy, Ankle, Backwear, Facewear, Handheld, Headwear, shoeLook } from '../figure/Wear';
 import { useRig, type Rig } from '../figure/rig';
+import type { EraId } from '../denbora/plan';
+import { CostumeChest, CostumeHead, covers } from './Costume';
 
 // Heroes, neighbours and the character picker all draw this one body.
 interface RoundedBoxProps {
@@ -45,6 +47,15 @@ export type Look = Partial<Omit<AvatarCustomization, 'hairStyle'>> &
     beard?: boolean;
     lashes?: boolean;
     glasses?: boolean;
+    /** Dressed for a time of the past. See Costume. */
+    era?: EraId | null;
+    /** Colour of the legs and of the shoes, or 'skin' for bare ones. */
+    legs?: string;
+    sole?: string;
+    /** Collar, seams and cuffs. */
+    trim?: string;
+    /** A cord instead of a belt with its buckle. */
+    cord?: string;
   };
 export const useHeroRig = useRig;
 export type HeroRig = Rig;
@@ -150,6 +161,14 @@ export function useHeroMats(avatar: Look) {
     mats.shoe.metalness = metal;
     mats.shoe.emissive.set(leather);
     mats.shoe.emissiveIntensity = glow;
+    const bareSkin = avatar.skinColor ?? '#ffdcc3';
+    mats.trousers.color.set(avatar.legs === 'skin' ? bareSkin : (avatar.legs ?? '#34495f'));
+    if (avatar.sole) mats.shoe.color.set(avatar.sole === 'skin' ? bareSkin : avatar.sole);
+    mats.shirtTrim.color.set(avatar.trim === 'skin' ? bareSkin : (avatar.trim ?? '#f1ebdd'));
+    mats.belt.color.set(avatar.cord ?? '#7d4c2a');
+    mats.brass.color.set(avatar.cord ?? '#deb85c');
+    mats.brass.metalness = avatar.cord ? 0 : 0.85;
+    mats.brass.roughness = avatar.cord ? 0.8 : 0.26;
     mats.hair.color.set(avatar.hairColor);
     mats.beard.color.set(avatar.hairColor);
     mats.brow.color.set(avatar.hairColor).multiplyScalar(0.62);
@@ -157,7 +176,7 @@ export function useHeroMats(avatar: Look) {
     mats.boardDeck.color.set(skin.primaryColor);
     mats.boardGlow.color.set(skin.glowColor);
     mats.boardGlow.emissive.set(skin.glowColor);
-  }, [avatar.jacketColor, avatar.scarfColor, avatar.hairColor, avatar.hoverboardSkin, avatar.eyeColor, avatar.lashes, avatar.gender, avatar.print, avatar.shoes, mats]);
+  }, [avatar.jacketColor, avatar.scarfColor, avatar.hairColor, avatar.hoverboardSkin, avatar.eyeColor, avatar.lashes, avatar.gender, avatar.print, avatar.shoes, avatar.legs, avatar.sole, avatar.trim, avatar.cord, avatar.skinColor, mats]);
 
   useEffect(() => {
     return () => {
@@ -235,15 +254,20 @@ const petals = new THREE.ExtrudeGeometry(
 );
 
 const _p = new THREE.Vector3();
-export function HeroBody({ avatar, mats, rig, scarf = true, gear = true }: { avatar: Look; mats: HeroMats; rig: HeroRig; scarf?: boolean; gear?: boolean }) {
+export function HeroBody({ avatar, mats, rig, scarf: wool = true, gear: kit = true }: { avatar: Look; mats: HeroMats; rig: HeroRig; scarf?: boolean; gear?: boolean }) {
+  const era = avatar.era ?? null,
+    chico = avatar.gender === 'chico',
+    // A modern backpack would give anybody away.
+    gear = kit && !era,
+    scarf = wool && !era;
   const cut = avatar.cut ?? (avatar.gender === 'chico' ? 'jacket' : 'tunic');
   const geometry = bodyOf(cut, true);
   const style = (avatar.hairStyle ?? 'short') as Hair;
   const extra = avatar.extra ?? 'none';
   const hat = avatar.hat ?? 'none';
   // Tall hair is pressed down when a hat goes on top
-  const under = hat !== 'none' && !airy(hat) && ['spiky', 'crest', 'afro', 'bun'].includes(style) ? 'short' : style;
-  const bare = hat === 'none' && !['nemes', 'flowers', 'goggles'].includes(extra);
+  const under = (covers(era) || (hat !== 'none' && !airy(hat))) && ['spiky', 'crest', 'afro', 'bun'].includes(style) ? 'short' : style;
+  const bare = !era && hat === 'none' && !['nemes', 'flowers', 'goggles'].includes(extra);
   const bones: Record<Joint, React.RefObject<THREE.Bone | null>> = rig;
   const mesh = useMemo(() => {
     const m = new THREE.SkinnedMesh(geometry, [mats.jacket, mats.trousers, mats.shoe, mats.skin, mats.shirtTrim, mats.belt, mats.accent, mats.brass]);
@@ -454,6 +478,7 @@ export function HeroBody({ avatar, mats, rig, scarf = true, gear = true }: { ava
         )}
 
         </>}
+          {era && <CostumeChest era={era} chico={chico} tint={avatar.scarfColor} />}
           {extra === 'cape' && (
             <group ref={rig.cape} position={[0, 1.36, -0.12]}>
               <mesh rotation-x={0.06} material={mats.cape} castShadow>
@@ -654,6 +679,7 @@ export function HeroBody({ avatar, mats, rig, scarf = true, gear = true }: { ava
                 </mesh>
               </group>
             )}
+          {era && <CostumeHead era={era} chico={chico} />}
           <Facewear id={avatar.face ?? 'none'} />
           {/* CUSTOMIZABLE 3D HATS & ACCESSORIES */}
           <Headwear id={hat} tint={avatar.scarfColor} />

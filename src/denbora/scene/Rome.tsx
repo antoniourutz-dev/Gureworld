@@ -145,9 +145,9 @@ const tree = once(() => {
   }
   return p.done();
 });
-const net: Look = { gender: 'chico', hairStyle: 'short', hairColor: '#2a1c14', jacketColor: '#3f6f9a', scarfColor: '#d9a441', cut: 'dress', skinColor: '#b77f58', headScale: 1.1 },
-  chaser: Look = { gender: 'chico', hairStyle: 'short', hairColor: '#4a3020', jacketColor: '#a8382a', scarfColor: '#d9a441', cut: 'dress', skinColor: '#d9a37c', headScale: 1.1 },
-  judge: Look = { gender: 'chico', hairStyle: 'short', hairColor: '#8f8a84', jacketColor: '#f2ead8', scarfColor: '#8a2f2a', cut: 'gown', beard: true, skinColor: '#d9a882', headScale: 1.14 };
+const net: Look = { gender: 'chico', hairStyle: 'short', hairColor: '#2a1c14', jacketColor: '#3f6f9a', scarfColor: '#d9a441', cut: 'dress', skinColor: '#b77f58', legs: 'skin', sole: 'skin', trim: '#8a5430', cord: '#b98a4e', headScale: 1.1 },
+  chaser: Look = { gender: 'chico', hairStyle: 'short', hairColor: '#4a3020', jacketColor: '#a8382a', scarfColor: '#d9a441', cut: 'dress', skinColor: '#d9a37c', legs: 'skin', sole: 'skin', trim: '#8a5430', cord: '#b98a4e', headScale: 1.1 },
+  judge: Look = { gender: 'chico', hairStyle: 'short', hairColor: '#8f8a84', jacketColor: '#f2ead8', scarfColor: '#8a2f2a', cut: 'gown', beard: true, skinColor: '#d9a882', legs: 'skin', sole: 'skin', trim: '#8a5430', cord: '#b98a4e', headScale: 1.14 };
 const trident = once(() => { const p = new Parts<string>().bar('wood', [0, -0.75, 0], [0, 0.95, 0], 0.022); for (const x of [-0.1, 0, 0.1]) p.bar('wood', [x, 1.0, 0], [x, 1.3, 0], 0.016, 0.008); return p.add('wood', rbox(0.24, 0.05, 0.04, 0.01), [0, 0.98, 0]).done(); });
 const mesh = once(() => { const p = new Parts<string>(); for (let i = 0; i < 9; i++) { const a = (i / 9) * PI * 2; p.tube('rope', [[0, 0, 0], [Math.cos(a) * 0.2, -0.35, Math.sin(a) * 0.14], [Math.cos(a) * 0.3, -0.85, Math.sin(a) * 0.2]], 0.009, 4, 4); } for (const [r, y] of [[0.14, -0.22], [0.22, -0.42], [0.27, -0.62], [0.3, -0.85]]) p.add('rope', hoop(r, 0.01), [0, y, 0], [PI / 2, 0, 0], [1, 0.68, 1]); return p.done(); });
 const blade = once(() => new Parts<string>().add('wood', rbox(0.05, 0.62, 0.02, 0.01), [0, 0.38, 0]).add('dark', rbox(0.17, 0.04, 0.05, 0.01), [0, 0.06, 0]).add('leather', cyl(0.02, 0.14), [0, -0.02, 0]).done());

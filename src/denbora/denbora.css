@@ -112,3 +112,7 @@
   .past-find p { font-size: 16px; }
 }
 @media (prefers-reduced-motion: reduce) { .past-gear.spin > g, .past-gain { animation: none; } }
+
+/* What the player is wearing, told on arrival */
+.past-wear { display: flex; align-items: center; gap: 10px; text-align: left; text-wrap: balance; }
+.past-wear svg { flex: none; color: #ffd67a; }
