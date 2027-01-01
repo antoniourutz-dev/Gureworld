@@ -1,121 +1,180 @@
-import test from 'node:test';
+import test, { beforeEach, mock } from 'node:test';
 import assert from 'node:assert/strict';
-import { Session, isPositionOnlyChange } from '../src/Cloud';
-import { createInitialGameState } from '../src/systems/ProgressManager';
-const tokens = { access_token: 'test', refresh_token: 'refresh', expires_in: 3600 };
-test('first write, stale revision, no blind overwrite', async (t) => {
-  const s = new Session(tokens);
-  const calls: string[] = [];
-  t.mock.method(globalThis, 'fetch', async (url: string, opts: RequestInit) => {
-    calls.push(opts.method + ' ' + url);
-    return Response.json(opts.method === 'POST' ? [{ revision: 1 }] : []);
-  });
-  assert.equal(await s.open(), false);
-  s.enqueue(createInitialGameState());
-  await new Promise((r) => setImmediate(r));
-  assert.equal(s.status, 'saved');
-  s.enqueue(createInitialGameState());
-  await new Promise((r) => setImmediate(r));
-  assert.equal(s.status, 'conflict');
-  assert.match(calls[2], /^PATCH .*revision=eq.1$/);
-  s.enqueue(createInitialGameState());
-  assert.equal(calls.length, 3);
-});
-test('retry after network failure retains latest save', async (t) => {
-  const s = new Session(tokens);
-  let first = true;
-  let body = '';
-  t.mock.method(globalThis, 'fetch', async (_: string, opts: RequestInit) => {
-    if (first) {
-      first = false;
-      throw Error('offline');
+
+// A browser with nothing but its storage, and a server that answers like supabase/gureworld.
+let store = new Map<string, string>();
+const storage = { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, v), removeItem: (k: string) => void store.delete(k) };
+(globalThis as Record<string, unknown>).window = { localStorage: storage, sessionStorage: storage };
+const { Session, device, isPositionOnlyChange, CodeError } = await import('../src/cloud/session');
+const { createInitialGameState } = await import('../src/systems/ProgressManager');
+type Game = ReturnType<typeof createInitialGameState>;
+
+const server = { state: null as unknown, revision: 0, aside: 0, down: false, lose: false, dead: false, calls: [] as string[] };
+mock.method(globalThis, 'fetch', async (url: string, o: RequestInit) => {
+  const name = url.split('/').pop()!,
+    a = JSON.parse(String(o.body));
+  server.calls.push(name);
+  if (server.down) throw new Error('offline');
+  const answer = (x: object) => Response.json(x);
+  if (name === 'enter') return answer(a.code === 'otso ilargi 4829' ? { token: 'T', player: 'p1', label: 'Jugador 1', revision: server.revision, state: server.state } : { error: a.code === 'stop' ? 'wait' : 'code' });
+  if (server.dead) return answer({ error: 'token' });
+  if (name === 'pull') return answer(server.revision && server.revision !== a.known ? { revision: server.revision, state: server.state } : { revision: server.revision });
+  if (name === 'push') {
+    if (server.revision && server.revision !== a.known) return answer({ error: 'newer', revision: server.revision, state: server.state });
+    if (a.aside) server.aside++;
+    server.state = a.state;
+    server.revision++;
+    if (server.lose) {
+      server.lose = false;
+      throw new Error('the answer was lost');
     }
-    body = String(opts.body);
-    return Response.json([{ revision: 1 }]);
-  });
-  const game = createInitialGameState();
-  s.enqueue(game);
-  await new Promise((r) => setImmediate(r));
-  assert.equal(s.status, 'error');
+    return answer({ revision: server.revision });
+  }
+  if (name === 'lay_aside') server.aside++;
+  return answer({});
+});
+beforeEach(() => {
+  store = new Map();
+  Object.assign(server, { state: null, revision: 0, aside: 0, down: false, lose: false, dead: false, calls: [] });
+});
+const points = (n: number, from: Game = createInitialGameState()): Game => ({ ...from, pedagogical: { ...from.pedagogical, totalPoints: n } });
+const of = (s: unknown) => (s as Game).pedagogical.totalPoints;
+const code = 'otso ilargi 4829';
+const begun = async (n = 10) => {
+  const s = await Session.enter(code);
+  s.begin(points(n));
   await s.flush();
-  assert.deepEqual(JSON.parse(body).state.preferences, game.preferences);
-  assert.equal(s.snapshot(), 'saved');
-});
-test('migrates older cloud save versions and rejects future unsupported versions', async (t) => {
-  const older = { ...createInitialGameState(), version: 4 };
-  older.pedagogical.totalPoints = 320;
-  let remoteState: unknown = older;
-  t.mock.method(globalThis, 'fetch', async () => Response.json([{ state: remoteState, revision: 5 }]));
-  const s1 = new Session(tokens);
-  assert.equal(await s1.open(), true);
-  assert.equal(s1.initial.version, createInitialGameState().version);
-  assert.equal(s1.initial.pedagogical.totalPoints, 320);
-  assert.equal(s1.revision, 5);
+  await new Promise((r) => setTimeout(r, 5));
+  return s;
+};
 
-  remoteState = { ...createInitialGameState(), version: 999 };
-  const s2 = new Session(tokens);
-  await assert.rejects(() => s2.open(), /version/);
-});
-test('debounces position-only movement while flushing meaningful progress immediately', async (t) => {
-  const base = createInitialGameState();
-  let calls = 0;
-  let rev = 1;
-  t.mock.method(globalThis, 'fetch', async (_: string, opts: RequestInit) => {
-    calls++;
-    if (opts.method === 'GET') return Response.json([{ state: base, revision: rev }]);
-    rev++;
-    return Response.json([{ revision: rev }]);
-  });
-  const s = new Session(tokens);
-  await s.open();
-  assert.equal(calls, 1);
-
-  const walked1 = {
-    ...s.initial,
-    narrative: { ...s.initial.narrative, playerPosition: { x: 4, y: 0, z: 2 }, playerYaw: 1.2 },
-  };
-  const walked2 = {
-    ...walked1,
-    narrative: { ...walked1.narrative, playerPosition: { x: 8, y: 0, z: 5 }, playerYaw: 2.1 },
-  };
-  assert.equal(isPositionOnlyChange(s.initial, walked1), true);
-  assert.equal(isPositionOnlyChange(walked1, walked2), true);
-  s.enqueue(walked1, 5000);
-  s.enqueue(walked2, 5000);
-  await new Promise((r) => setImmediate(r));
-  assert.equal(calls, 1);
-
-  const earned = {
-    ...walked2,
-    pedagogical: { ...walked2.pedagogical, totalPoints: 30 },
-  };
-  assert.equal(isPositionOnlyChange(walked2, earned), false);
-  s.enqueue(earned, 5000);
-  await new Promise((r) => setImmediate(r));
-  assert.equal(calls, 2);
+test('a new code starts blank and sends the first game', async () => {
+  const s = await Session.enter(code);
+  assert.ok(s.blank);
+  s.enqueue(points(5));
+  assert.equal(server.calls.includes('push'), false, 'nothing is sent until the player chooses');
+  s.begin(points(5));
+  await new Promise((r) => setTimeout(r, 5));
+  assert.equal(of(server.state), 5);
   assert.equal(s.status, 'saved');
-  await s.logout();
+  assert.equal(device.read().active, 'p1');
+  s.end();
 });
-test('reload recovers cleanly from conflict state without logout', async (t) => {
-  const remoteLatest = createInitialGameState();
-  remoteLatest.pedagogical.totalPoints = 550;
-  let rev = 1;
-  t.mock.method(globalThis, 'fetch', async (_: string, opts: RequestInit) => {
-    if (opts.method === 'POST') return Response.json([{ revision: rev }]);
-    if (opts.method === 'PATCH') return Response.json([]);
-    return Response.json([{ state: remoteLatest, revision: 9 }]);
-  });
-  const s = new Session(tokens);
-  s.enqueue(createInitialGameState());
-  await new Promise((r) => setImmediate(r));
-  assert.equal(s.status, 'saved');
-  s.enqueue(createInitialGameState());
-  await new Promise((r) => setImmediate(r));
-  assert.equal(s.status, 'conflict');
-
-  const reloaded = await s.reload();
-  assert.ok(reloaded);
-  assert.equal(reloaded.pedagogical.totalPoints, 550);
-  assert.equal(s.revision, 9);
-  assert.equal(s.status, 'saved');
+test('wrong codes say why', async () => {
+  const why = (c: string) => Session.enter(c).then(() => '', (e) => (e as InstanceType<typeof CodeError>).why);
+  assert.equal(await why('nada'), 'code');
+  assert.equal(await why('stop'), 'wait');
+  server.down = true;
+  assert.equal(await why(code), 'offline');
+});
+test('another device goes on where this one stopped', async () => {
+  const a = await begun(40);
+  const first = store;
+  store = new Map();
+  const b = await Session.enter(code);
+  assert.equal(of(b.game), 40);
+  b.enqueue(points(90, b.game));
+  await b.flush();
+  store = first;
+  await a.check();
+  assert.equal(of(a.game), 90, 'the first one takes the news by itself');
+  assert.equal(a.epoch, 2);
+  a.end(), b.end();
+});
+test('without connection everything stays on the device and is sent the next day', async () => {
+  const a = await begun(10);
+  server.down = true;
+  a.enqueue(points(33, a.game));
+  await a.flush();
+  assert.equal(a.status, 'offline');
+  a.end();
+  server.down = false;
+  const again = new Session(device.read().list[0]);
+  assert.equal(of(again.game), 33);
+  await again.check();
+  await again.flush();
+  assert.equal(of(server.state), 33);
+  again.end();
+});
+test('two games that went on apart: the player chooses and none is lost', async () => {
+  for (const mine of [true, false]) {
+    Object.assign(server, { state: null, revision: 0, aside: 0 });
+    store = new Map();
+    const a = await begun(10);
+    server.state = points(70);
+    server.revision = 2;
+    a.enqueue(points(25, a.game));
+    await a.flush();
+    assert.equal(a.status, 'choose');
+    assert.equal(of(a.rival!.game), 70);
+    a.enqueue(points(26, a.game));
+    await a.choose(mine);
+    assert.equal(a.status, 'saved');
+    assert.equal(of(server.state), mine ? 26 : 70);
+    assert.equal(of(a.game), mine ? 26 : 70);
+    assert.equal(server.aside, 1);
+    a.end();
+  }
+});
+test('only having walked around is never a reason to ask', async () => {
+  const a = await begun(10);
+  server.state = points(70);
+  server.revision = 2;
+  const g = a.game;
+  a.enqueue({ ...g, narrative: { ...g.narrative, playerPosition: { x: 9, y: 0, z: 9 } } });
+  await a.flush();
+  assert.equal(a.status, 'saved');
+  assert.equal(of(a.game), 70);
+  a.end();
+});
+test('an answer lost on the way does not look like another device', async () => {
+  const a = await begun(10);
+  server.lose = true;
+  a.enqueue(points(50, a.game));
+  await a.flush();
+  assert.equal(a.status, 'offline');
+  await a.check();
+  await a.flush();
+  assert.equal(a.status, 'saved');
+  assert.equal(a.rival, null);
+  assert.equal(of(server.state), 50);
+  a.end();
+});
+test('a changed code stops the device but keeps its game', async () => {
+  const a = await begun(10);
+  server.dead = true;
+  a.enqueue(points(12, a.game));
+  await a.flush();
+  assert.equal(a.status, 'out');
+  assert.equal(of(new Session(device.read().list[0]).game), 12);
+  a.end();
+});
+test('a game of a newer version is never touched', async () => {
+  const a = await begun(10);
+  server.state = { ...points(99), version: 999 };
+  server.revision = 7;
+  await a.check();
+  assert.equal(a.status, 'error');
+  a.enqueue(points(11, a.game));
+  assert.equal(server.revision, 7);
+  store = new Map();
+  await assert.rejects(Session.enter(code), (e) => (e as InstanceType<typeof CodeError>).why === 'version');
+  a.end();
+});
+test('leaving removes the player from the device, unless something is still waiting', async () => {
+  const a = await begun(10);
+  server.down = true;
+  a.enqueue(points(20, a.game));
+  assert.equal(await a.leave(), false);
+  assert.equal(device.read().list.length, 1);
+  server.down = false;
+  assert.equal(await a.leave(), true);
+  assert.equal(of(server.state), 20);
+  assert.deepEqual(device.read(), { active: null, list: [] });
+  assert.equal([...store.keys()].some((k) => k.startsWith('gureworld_player_')), false);
+});
+test('walking is told apart from playing', () => {
+  const g = createInitialGameState();
+  assert.ok(isPositionOnlyChange(g, { ...g, narrative: { ...g.narrative, playerYaw: 2 } }));
+  assert.ok(!isPositionOnlyChange(g, points(1, g)));
 });

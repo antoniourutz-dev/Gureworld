@@ -43,11 +43,17 @@ La aplicación funciona sin cuentas. El filtro de origen y el límite en memoria
 - Los capítulos y los acertijos de dos controles están en [tales.ts](src/voyage/tales.ts). Cada modificación debe comprobarse en los tres idiomas. Las soluciones de referencia se verifican en [voyage.test.ts](tests/voyage.test.ts).
 - Cada MP3 en [tracks](src/voyage/tracks) lleva el identificador de su mundo. Vite crea una URL con huella de contenido y el reproductor descarga la pista que se va a utilizar. El ajuste **Música** se activa desde la campaña o en los ajustes de la ciudad. El script opcional [scores.py](scripts/scores.py) regenera las ocho composiciones con NumPy y FFmpeg. La instalación y el despliegue usan directamente los MP3 incluidos.
 
-## Partidas sincronizadas
+## Guardado con código
 
-En Mi cuaderno → Mi cuenta se puede iniciar sesión con Supabase Auth de Lexikoa. Crear una cuenta también crea un perfil de Lexikoa por el disparador existente del proyecto. Se envía un alias aleatorio para evitar usar el correo como nombre. Si se pide confirmación, abre el correo y vuelve al juego para entrar. Los cuatro perfiles locales permanecen separados. En la primera conexión se puede copiar el perfil activo o empezar de cero. Cada cuenta tiene una partida en la nube. Cierra sesión al terminar en un equipo compartido. Recargar requiere volver a entrar.
+Cada jugador tiene un código de dos palabras y cuatro números. Con él sigue su partida en cualquier dispositivo. No hay correos ni contraseñas, y la base de datos no sabe quién es cada niño: solo una etiqueta («Jugador 1») y su partida.
 
-La migración de supabase/migrations ya está aplicada en Lexikoa. La clave publicable del cliente solo identifica el proyecto. El acceso a las filas requiere sesión y está limitado por RLS. El juego espera confirmación del servidor antes de indicar que está sincronizado. Si dos dispositivos parten de la misma revisión, solo se acepta el primer guardado. No se combinan partidas. Si hay un conflicto, salir descartará los cambios pendientes tras pedir confirmación. Ante un error de red, reintenta antes de salir.
+- **Base de datos** (`supabase/gureworld`): un proyecto de Supabase solo para el juego. Las tablas están en el esquema `private`, que la API no publica. El navegador solo puede llamar a `enter`, `pull`, `push`, `lay_aside` y `leave`. El código se guarda como hash, hay un límite de 10 intentos fallidos cada cuarto de hora por conexión y 300 por hora en total, y se conserva una copia diaria durante 30 días.
+- **Juego** (`src/cloud`): `session.ts` guarda primero en el dispositivo y envía después, así que sin conexión no se pierde nada. Si se ha jugado en dos sitios a la vez, el jugador elige partida y la otra se aparta durante 30 días. La dirección y la clave pública están en `config.ts`; sin ellas el código no se ofrece.
+- **Jugadores nuevos**: `npx tsx tools/codes.ts 6 1 carpeta` prepara los códigos, el SQL y las tarjetas para imprimir. No se suben al repositorio.
+- **Código perdido o compartido**: en el editor SQL, `select private.change_code((select id from private.players where label = 'Jugador 3'), 'palabra-palabra-1234');`. Saca a todos sus dispositivos y conserva la partida.
+- **Recuperar una copia**: están en `private.copies`.
+
+La carpeta `supabase/migrations` es del guardado anterior con correo, en Lexikoa, que ya no se usa.
 
 ## Grandes juegos (`src/grand`)
 

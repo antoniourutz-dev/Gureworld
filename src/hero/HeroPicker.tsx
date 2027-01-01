@@ -1,5 +1,5 @@
 import { Component, lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react';
-import { Play, X } from 'lucide-react';
+import { KeyRound, Play, X } from 'lucide-react';
 import type { AppLanguage, HeroId } from '../types/world';
 import { cleanName, heroById, heroes, nameLimit } from '../systems/heroes';
 import { LANGUAGE_META } from '../systems/i18n';
@@ -39,6 +39,7 @@ export function HeroPicker({
   onLanguage,
   onConfirm,
   onClose,
+  onCode,
 }: {
   lang: AppLanguage;
   heroId?: HeroId;
@@ -47,6 +48,8 @@ export function HeroPicker({
   onConfirm: (id: HeroId, name: string) => void;
   /** Only when a hero already exists. The first choice cannot be skipped. */
   onClose?: () => void;
+  /** For whoever already has a game somewhere else. */
+  onCode?: () => void;
 }) {
   const t = translator(lang);
   const ref = useRef<HTMLDialogElement>(null);
@@ -151,6 +154,11 @@ export function HeroPicker({
             <Play fill="currentColor" />
             {t('¡A jugar!', 'Goazen jolastera!', 'Let’s play!')}
           </button>
+          {onCode && (
+            <button type="button" className="hero-code" onClick={onCode} data-testid="hero-code">
+              <KeyRound size={20} aria-hidden /> {t('Ya tengo un código', 'Badut kode bat', 'I have a code')}
+            </button>
+          )}
         </footer>
       </form>
     </dialog>

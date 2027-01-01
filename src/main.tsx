@@ -1,5 +1,6 @@
-import { Account, type Session, useSave } from './Cloud';
-import { Component, lazy, Suspense, useEffect, useState, type ReactNode } from 'react';
+import { Account, bootSession, CodeWindow, SessionWindow, type Session, useSave, useSession } from './Cloud';
+import { Component, lazy, Suspense, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { cloudReady } from './cloud/config';
 import { LabContext, type Selected } from './labs/Hub';
 import { createRoot } from 'react-dom/client';
 import { AudioManager } from './systems/AudioManager';
@@ -47,7 +48,7 @@ class CityBoundary extends Component<{ children: ReactNode; fallback: ReactNode 
 }
 
 function Game({ session }: { session: Session | null }) {
-  const [game, setGame] = useState(() => session?.initial ?? ProgressManager.loadSync());
+  const [game, setGame] = useState(() => session?.game ?? ProgressManager.loadSync());
   const [voyage, island] = useState(false);
   const [task, assign] = useState<Assignment | null>(null);
   const [selected, select] = useState<Selected | null>(null);
@@ -72,12 +73,15 @@ function Game({ session }: { session: Session | null }) {
   const [picking, setPicking] = useState(false);
   const { language, soundEnabled, masterVolume } = game.preferences;
   const t = translator(language);
+  const account = useContext(Account),
+    withCode = useMemo(() => ({ ...account, ask: () => setCoding(true) }), [account]);
 
   useEffect(() => {
     if (session) return;
     setSaving(ProgressManager.saveSync(game));
   }, [game, session]);
-  const warning = useSave(session, game);
+  useSave(session, game);
+  const [coding, setCoding] = useState(false);
   useEffect(() => {
     document.documentElement.lang = language;
   }, [language]);
@@ -109,6 +113,7 @@ function Game({ session }: { session: Session | null }) {
   );
 
   return (
+    <Account.Provider value={withCode}>
     <LabContext.Provider value={hub}>
       {city ? (
         <CityBoundary fallback={status(true)}>
@@ -350,7 +355,7 @@ function Game({ session }: { session: Session | null }) {
           />
         </Suspense>
       )}
-      {(picking || !game.narrative.heroId) && (
+      {(picking || !game.narrative.heroId) && !session?.blank && (
         <HeroPicker
           lang={language}
           heroId={game.narrative.heroId}
@@ -361,9 +366,11 @@ function Game({ session }: { session: Session | null }) {
             setPicking(false);
           }}
           onClose={game.narrative.heroId ? () => setPicking(false) : undefined}
+          onCode={session || !cloudReady() ? undefined : () => setCoding(true)}
         />
       )}
-      {warning}
+      <SessionWindow session={session} lang={language} />
+      {coding && <CodeWindow lang={language} close={() => setCoding(false)} />}
       {!saving && (
         <div role="alert" className="v-save">
           {t(
@@ -374,13 +381,26 @@ function Game({ session }: { session: Session | null }) {
         </div>
       )}
     </LabContext.Provider>
+    </Account.Provider>
   );
 }
 
 function Root() {
   const [sharedPostal, setSharedPostal] = useState(hasSharedPostalUrl);
-  const [session, change] = useState<Session | null>(null);
-  const [reloadEpoch, bump] = useState(0);
+  const [session, setSession] = useState<Session | null>(bootSession);
+  useSession(session);
+  const [waiting, setWaiting] = useState(!!session);
+  // With a code the browser's own games are left alone.
+  ProgressManager.cloud = !!session;
+  // Another device may have gone further: it is asked before anything is shown, but never for long.
+  useEffect(() => {
+    if (!waiting) return;
+    const n = setTimeout(() => setWaiting(false), 3500);
+    void session?.check().finally(() => setWaiting(false));
+    return () => clearTimeout(n);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  const account = useMemo(() => ({ session, change: setSession, ask: () => {} }), [session]);
 
   useEffect(() => {
     const sync = () => setSharedPostal(hasSharedPostalUrl());
@@ -400,14 +420,10 @@ function Root() {
     );
   }
 
-  const reload = async () => {
-    if (!session) return;
-    const next = await session.reload();
-    if (next) bump((n) => n + 1);
-  };
+  if (waiting) return <div className="v-loading" role="status">✦</div>;
   return (
-    <Account.Provider value={{ session, change, reload }}>
-      <Game key={session ? `${session.id}:${reloadEpoch}` : 'local'} session={session} />
+    <Account.Provider value={account}>
+      <Game key={session ? `${session.who.id}:${session.epoch}` : 'local'} session={session} />
     </Account.Provider>
   );
 }

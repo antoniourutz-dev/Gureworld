@@ -1,0 +1,36 @@
+.gw-code { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: max(12px, env(safe-area-inset-top)) 12px max(12px, env(safe-area-inset-bottom)); border: 0; overflow: auto; background: #0b2436cc; color: #143047; font: 700 17px/1.4 Nunito, system-ui, sans-serif; }
+.gw-code[open] { display: grid; place-items: center; }
+.gw-code::backdrop { background: #0b243699; }
+.gw-sheet { position: relative; box-sizing: border-box; width: min(520px, 100%); display: grid; gap: 14px; padding: 26px 22px 22px; border-radius: 26px; background: #fffaf0; border: 4px solid #143047; }
+.gw-sheet h2 { margin: 0; padding-right: 44px; font: 700 clamp(25px, 6vw, 34px)/1.1 Fredoka, sans-serif; }
+.gw-sheet h3 { margin: 8px 0 0; font: 600 18px/1.2 Fredoka, sans-serif; width: 100%; }
+.gw-sheet p { margin: 0; text-wrap: pretty; }
+.gw-sheet input { box-sizing: border-box; width: 100%; min-height: 62px; padding: 8px 16px; border: 3px solid #143047; border-radius: 18px; background: #fff; color: #143047; font: 700 clamp(21px, 5.6vw, 27px)/1.2 Fredoka, sans-serif; text-align: center; }
+.gw-sheet input::placeholder { color: #8fa3ae; font-weight: 500; }
+.gw-sheet :is(button, input):focus-visible, .gw-panel button:focus-visible, .gw-toast button:focus-visible { outline: 4px solid #ffb52e; outline-offset: 2px; }
+.gw-sheet .gw-msg { color: #a33220; }
+.gw-sheet .gw-msg:empty { display: none; }
+.gw-x { position: absolute; right: 14px; top: 14px; width: 48px; height: 48px; display: grid; place-items: center; border-radius: 50%; background: #e3edf3; }
+.gw-go { min-height: 60px; border-radius: 20px; background: linear-gradient(#ffdc62, #ffb92e); border: 3px solid #143047; font: 700 23px/1.1 Fredoka, sans-serif; }
+.gw-go:disabled { background: #e6e2d6; color: #66727a; border-color: #9aa6ad; }
+.gw-others { display: flex; flex-wrap: wrap; gap: 10px; }
+.gw-others button { display: flex; align-items: center; gap: 8px; min-height: 56px; padding: 4px 18px 4px 6px; border-radius: 30px; background: #d9eff0; border: 2px solid #2c7f86; font-weight: 800; }
+.gw-others .gw-face { width: 46px; height: 46px; }
+.gw-face { flex: none; display: block; width: 84px; height: 84px; border-radius: 50%; overflow: hidden; background: #bfe6ee; }
+.gw-face svg { width: 100%; height: 100%; display: block; }
+.gw-game { display: flex; align-items: center; gap: 16px; padding: 12px; text-align: left; border-radius: 20px; background: #e6f5f2; border: 3px solid #2c7f86; color: inherit; }
+.gw-what { display: grid; gap: 2px; }
+.gw-what b { font: 600 20px/1.2 Fredoka, sans-serif; }
+.gw-sums { display: flex; align-items: center; gap: 5px; }
+.gw-sums svg + svg, .gw-sums svg:nth-of-type(2) { margin-left: 10px; }
+.gw-what small { font-size: 15px; color: #40606e; }
+.gw-plain { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 58px; border-radius: 20px; background: #fff; border: 3px solid #143047; font-weight: 800; }
+.gw-panel { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 0 0 12px; padding: 12px 14px; border-radius: 18px; background: #e3f3f6; color: #143047; text-align: left; }
+.gw-panel > svg { flex: none; color: #2c7f86; }
+.gw-panel p { flex: 1 1 200px; margin: 0; }
+.gw-panel button { display: flex; align-items: center; gap: 6px; min-height: 48px; padding: 6px 16px; border-radius: 16px; background: #fff; border: 2px solid #2c7f86; color: #143047; font-weight: 800; }
+.gw-toast { position: fixed; z-index: 9999; left: 50%; bottom: max(14px, env(safe-area-inset-bottom)); transform: translateX(-50%); box-sizing: border-box; width: min(560px, calc(100% - 24px)); display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 12px 16px; border-radius: 18px; background: #143047; color: #fff8e6; font: 700 16px/1.35 Nunito, system-ui, sans-serif; }
+.gw-toast span { flex: 1 1 220px; }
+.gw-toast button { min-height: 44px; padding: 6px 14px; border-radius: 14px; background: #ffce40; color: #45270d; font-weight: 800; }
+.hero-code { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 6px 18px; border-radius: 24px; background: #143047; border: 2px solid #fff4d8; color: #fff4d8; font-weight: 800; }
+@media (max-height: 480px) { .gw-sheet { gap: 9px; padding: 16px 20px; width: min(640px, 100%); } .gw-sheet input, .gw-go { min-height: 50px; } .gw-face { width: 58px; height: 58px; } }

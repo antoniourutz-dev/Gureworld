@@ -1,439 +1,252 @@
-import { createContext, useContext, useState, useEffect, useSyncExternalStore } from 'react';
+import { createContext, useContext, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
+import { Cloud as CloudIcon, CloudOff, Coins, KeyRound, LogOut, Star, UserPlus, X } from 'lucide-react';
 import { ProgressManager, createInitialGameState } from './systems/ProgressManager';
 import { translator } from './valley/puzzles';
-type Game = ReturnType<typeof createInitialGameState>;
-const base = 'https://awdajwrzxceqazmaorxc.supabase.co';
-const apikey = 'sb_publishable_USopGmel8SEMUckG1DoXTA_2-O0fQQk';
-type Tokens = { access_token: string; refresh_token: string; expires_in: number };
-async function request(path: string, body?: object, jwt?: string, method = body ? 'POST' : 'GET') {
-  const r = await fetch(base + path, {
-    method,
-    signal: AbortSignal.timeout(15000),
-    cache: 'no-store',
-    headers: {
-      apikey,
-      'Content-Type': 'application/json',
-      ...(jwt ? { Authorization: 'Bearer ' + jwt, Prefer: 'return=representation' } : {}),
-    },
-    body: body ? JSON.stringify(body) : undefined,
-  });
-  if (!r.ok) throw Error(String(r.status));
-  return r.status === 204 ? null : r.json();
-}
-const saves = '/rest/v1/gureworld_saves?select=state,revision';
-const POSITION_DEBOUNCE_MS = 15000;
+import { HeroFace } from './hero/HeroFace';
+import { CodeError, Session, device, type Game, type Known } from './cloud/session';
+import { cloudReady } from './cloud/config';
+import './cloud/cloud.css';
 
-export function isPositionOnlyChange(prev: Game | undefined, next: Game): boolean {
-  if (!prev) return false;
-  if (prev === next) return true;
-  if (prev.pedagogical !== next.pedagogical || prev.preferences !== next.preferences) return false;
-  if (prev.narrative === next.narrative) return true;
-  const { playerPosition: _ap, playerYaw: _ay, ...prevRest } = prev.narrative;
-  const { playerPosition: _bp, playerYaw: _by, ...nextRest } = next.narrative;
-  return JSON.stringify(prevRest) === JSON.stringify(nextRest);
-}
+export { Session, isPositionOnlyChange } from './cloud/session';
+type T = ReturnType<typeof translator>;
 
-function restoreRemoteState(state: unknown): Game {
-  if (!state || typeof state !== 'object') throw Error('version');
-  const currentVersion = createInitialGameState().version;
-  const remoteVersion = (state as { version?: unknown }).version;
-  if (
-    typeof remoteVersion !== 'number' ||
-    !Number.isInteger(remoteVersion) ||
-    remoteVersion < 1 ||
-    remoteVersion > currentVersion
-  ) {
-    throw Error('version');
-  }
-  return ProgressManager.restore(JSON.stringify(state));
-}
-
-export class Session {
-  id = crypto.randomUUID();
-  initial!: Game;
-  revision = 0;
-  status: 'saved' | 'pending' | 'error' | 'conflict' = 'saved';
-  private expires: number;
-  private latest?: Game;
-  private lastQueued?: Game;
-  private timer?: ReturnType<typeof setTimeout>;
-  private busy = false;
-  private listeners = new Set<() => void>();
-  subscribe = (f: () => void) => {
-    this.listeners.add(f);
-    return () => {
-      this.listeners.delete(f);
-    };
-  };
-  snapshot = () => this.status;
-  private report(status: Session['status']) {
-    this.status = status;
-    this.listeners.forEach((f) => f());
-  }
-  private clearTimer() {
-    if (this.timer !== undefined) {
-      clearTimeout(this.timer);
-      this.timer = undefined;
-    }
-  }
-  constructor(private token: Tokens) {
-    this.expires = Date.now() + token.expires_in * 1000;
-  }
-  async open() {
-    const [row] = await request(saves, undefined, this.token.access_token);
-    if (row) {
-      this.initial = restoreRemoteState(row.state);
-      this.lastQueued = this.initial;
-      this.revision = row.revision;
-    }
-    return !!row;
-  }
-  async reload(): Promise<Game | null> {
-    if (this.busy) return null;
-    this.clearTimer();
-    this.busy = true;
-    try {
-      const [row] = await request(saves, undefined, this.token.access_token);
-      if (!row) return null;
-      this.initial = restoreRemoteState(row.state);
-      this.lastQueued = this.initial;
-      this.revision = row.revision;
-      this.latest = undefined;
-      this.report('saved');
-      return this.initial;
-    } catch {
-      return null;
-    } finally {
-      this.busy = false;
-    }
-  }
-  async logout() {
-    this.clearTimer();
-    await request('/auth/v1/logout?scope=local', {}, this.token.access_token).catch(() => {});
-  }
-  enqueue(game: Game, debounceMs = 0) {
-    if (game === this.initial && this.revision) {
-      this.lastQueued = game;
-      return;
-    }
-    const positionOnly = debounceMs > 0 && this.revision > 0 && isPositionOnlyChange(this.lastQueued, game);
-    this.latest = game;
-    this.lastQueued = game;
-    if (this.status === 'conflict') return;
-    this.clearTimer();
-    if (positionOnly) {
-      this.timer = setTimeout(() => {
-        this.timer = undefined;
-        void this.flush();
-      }, debounceMs);
-      return;
-    }
-    void this.flush();
-  }
-  async flush() {
-    this.clearTimer();
-    if (this.busy || !this.latest || this.status === 'conflict') return;
-    this.busy = true;
-    this.report('pending');
-    try {
-      while (this.latest) {
-        const game: Game = this.latest;
-        if (Date.now() > this.expires - 60000) {
-          this.token = await request('/auth/v1/token?grant_type=refresh_token', {
-            refresh_token: this.token.refresh_token,
-          });
-          this.expires = Date.now() + this.token.expires_in * 1000;
-        }
-        const [row] = await request(
-          saves + (this.revision ? '&revision=eq.' + this.revision : ''),
-          { state: { ...game, updatedAt: new Date().toISOString() } },
-          this.token.access_token,
-          this.revision ? 'PATCH' : 'POST',
-        );
-        if (!row) {
-          this.report('conflict');
-          return;
-        }
-        this.revision = row.revision;
-        if (this.latest === game) this.latest = undefined;
-      }
-      this.report('saved');
-    } catch (e) {
-      this.report(e instanceof Error && e.message === '409' ? 'conflict' : 'error');
-    } finally {
-      this.busy = false;
-    }
-  }
-}
 export const Account = createContext<{
   session: Session | null;
   change: (s: Session | null) => void;
-  reload: () => Promise<void>;
-}>({
-  session: null,
-  change: () => {},
-  reload: async () => {},
-});
-const idle = () => 'saved' as const;
-const noop = () => () => {};
-function useStatus(s: Session | null) {
-  return useSyncExternalStore(s?.subscribe ?? noop, s?.snapshot ?? idle);
+  /** Opens the screen where the code is typed. */
+  ask: () => void;
+}>({ session: null, change: () => {}, ask: () => {} });
+const none = () => () => {};
+export function useSession(s: Session | null) {
+  return useSyncExternalStore(s?.subscribe ?? none, s?.snapshot ?? (() => ''));
 }
+
+/** Sends the game as it changes, and looks for news when the player comes back to the screen. */
 export function useSave(s: Session | null, game: Game) {
-  const { reload } = useContext(Account);
-  const status = useStatus(s);
-  const t = translator(game.preferences.language);
   useEffect(() => {
-    s?.enqueue(game, POSITION_DEBOUNCE_MS);
+    s?.enqueue(game);
   }, [s, game]);
   useEffect(() => {
     if (!s) return;
-    function warn(e: BeforeUnloadEvent) {
-      if (s?.status !== 'saved') {
-        e.preventDefault();
-        e.returnValue = true;
-      }
-    }
-    function onOnline() {
-      if (s?.status === 'error') void s.flush();
-    }
-    function onVisibility() {
-      if (document.visibilityState === 'hidden') void s?.flush();
-    }
-    window.addEventListener('beforeunload', warn);
-    window.addEventListener('online', onOnline);
-    document.addEventListener('visibilitychange', onVisibility);
+    let left = 0;
+    const online = () => void (s.status === 'offline' && s.check());
+    const seen = () => {
+      if (document.visibilityState === 'hidden') {
+        left = Date.now();
+        void s.flush(true);
+      } else if (Date.now() - left > 15000) void s.check();
+    };
+    window.addEventListener('online', online);
+    document.addEventListener('visibilitychange', seen);
     return () => {
-      window.removeEventListener('beforeunload', warn);
-      window.removeEventListener('online', onOnline);
-      document.removeEventListener('visibilitychange', onVisibility);
+      window.removeEventListener('online', online);
+      document.removeEventListener('visibilitychange', seen);
     };
   }, [s]);
-  return status === 'error' || status === 'conflict' ? (
-    <div
-      role="alert"
-      style={{
-        position: 'fixed',
-        bottom: 10,
-        left: 10,
-        zIndex: 9999,
-        background: '#742c27',
-        color: 'white',
-        padding: '8px 12px',
-        borderRadius: 12,
-        boxShadow: '0 6px 18px rgba(0,0,0,0.35)',
-        display: 'flex',
-        alignItems: 'center',
-        gap: 10,
-        fontSize: 13,
-        fontWeight: 700,
-      }}
-    >
-      <span>
-        {status === 'conflict'
-          ? t('Otro dispositivo guardó antes', 'Beste gailu batek gorde du', 'Another device saved first')
-          : t('Sin guardar en la nube', 'Hodeian gorde gabe', 'Cloud save failed')}
-      </span>
-      {status === 'error' ? (
-        <button
-          type="button"
-          onClick={() => void s?.flush()}
-          style={{
-            background: '#ffe285',
-            color: '#1b2b34',
-            border: 'none',
-            borderRadius: 8,
-            padding: '4px 10px',
-            fontWeight: 800,
-          }}
-        >
-          {t('Reintentar', 'Saiatu berriro', 'Retry')}
-        </button>
-      ) : (
-        <button
-          type="button"
-          onClick={() => void reload()}
-          style={{
-            background: '#ffe285',
-            color: '#1b2b34',
-            border: 'none',
-            borderRadius: 8,
-            padding: '4px 10px',
-            fontWeight: 800,
-          }}
-        >
-          {t('Cargar nube', 'Kargatu hodeitik', 'Load cloud')}
-        </button>
-      )}
-    </div>
-  ) : null;
 }
-export function CloudPanel({ state }: { state: Game }) {
-  const { session, change, reload } = useContext(Account);
-  const status = useStatus(session);
-  const [busy, lock] = useState(false);
-  const [msg, say] = useState('');
-  const t = translator(state.preferences.language);
-  async function login(form: HTMLFormElement, register: boolean) {
-    if (!form.reportValidity() || busy) return;
-    const data = new FormData(form);
+
+function Window({ children, close, label, lang }: { children: ReactNode; close?: () => void; label: string; lang: string }) {
+  const ref = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const el = ref.current!;
+    el.showModal();
+    return () => el.close();
+  }, []);
+  return (
+    <dialog ref={ref} className="gw-code" aria-label={label} lang={lang} onKeyDown={(e) => e.stopPropagation()} onCancel={(e) => { e.preventDefault(); close?.(); }}>
+      {children}
+    </dialog>
+  );
+}
+
+const when = (iso: string | null, lang: string) => (iso ? new Date(iso).toLocaleString(lang, { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }) : '');
+function GameCard({ game, title, note, onPick, testid }: { game: Game; title: string; note?: string; onPick: () => void; testid: string }) {
+  return (
+    <button type="button" className="gw-game" onClick={onPick} data-testid={testid}>
+      <span className="gw-face"><HeroFace avatar={game.narrative.avatar} /></span>
+      <span className="gw-what">
+        <b>{title}</b>
+        {game.narrative.playerName && <span>{game.narrative.playerName}</span>}
+        <span className="gw-sums">
+          <Star size={17} aria-hidden /> {game.pedagogical.totalPoints} XP <Coins size={17} aria-hidden /> {game.pedagogical.coins}
+        </span>
+        {note && <small>{note}</small>}
+      </span>
+    </button>
+  );
+}
+
+/** Typing the code, or going back to somebody who already plays on this device. */
+export function CodeWindow({ lang, close }: { lang: Game['preferences']['language']; close: () => void }) {
+  const { session, change } = useContext(Account);
+  const t = translator(lang);
+  const [code, setCode] = useState(''),
+    [busy, lock] = useState(false),
+    [msg, say] = useState('');
+  const others = device.read().list.filter((k) => k.id !== session?.who.id);
+  const swap = async (s: Session) => {
+    void session?.flush();
+    session?.end();
+    change(s);
+    close();
+  };
+  const back = (k: Known) => {
+    device.activate(k.id);
+    const s = new Session(k);
+    void s.check();
+    void swap(s);
+  };
+  const enter = async () => {
+    if (busy || !code.trim()) return;
     lock(true);
     say('');
     try {
-      const alias = 'gw' + crypto.randomUUID().slice(0, 8);
-      const token = await request('/auth/v1/' + (register ? 'signup' : 'token?grant_type=password'), {
-        ...(register ? { data: { username: alias, display_name: alias, name: alias } } : {}),
-        email: String(data.get('email')).trim(),
-        password: data.get('password'),
-      });
-      form.reset();
-      if (!token.access_token) {
-        say(
-          t(
-            'Confirma tu correo y vuelve para entrar.',
-            'Berretsi helbide elektronikoa eta itzuli.',
-            'Confirm your email and return to sign in.',
-          ),
-        );
-        return;
-      }
-      const s = new Session(token);
-      const existing = await s.open();
-      if (!form.isConnected) {
-        void s.logout();
-        return;
-      }
-      if (!existing) {
-        s.initial = confirm(
-          t(
-            '¿Copiar esta partida a tu cuenta? Cancelar empieza una nueva.',
-            'Partida hau kontura kopiatu? Utziz gero, berri bat hasiko da.',
-            'Copy this save to your account? Cancel starts a new game.',
-          ),
-        )
-          ? state
-          : createInitialGameState();
-      }
-      ProgressManager.cloud = true;
-      change(s);
+      await swap(await Session.enter(code));
     } catch (e) {
-      if (e instanceof Error && e.message === 'version') {
-        say(
-          t(
-            'Esta partida se guardó en una versión más nueva del juego. Actualiza la página.',
-            'Partida hau jokoaren bertsio berriago batean gorde da. Eguneratu orria.',
-            'This save was created by a newer version of the game. Refresh the page.',
-          ),
-        );
-      } else {
-        say(
-          t(
-            'No se pudo acceder. Comprueba tu conexión, correo y contraseña.',
-            'Ezin izan da sartu. Egiaztatu konexioa, posta eta pasahitza.',
-            'Access failed. Check connection, email and password.',
-          ),
-        );
-      }
-    } finally {
+      const why = e instanceof CodeError ? e.why : 'offline';
+      say(
+        {
+          code: t('Ese código no existe. Míralo otra vez: son dos palabras y cuatro números.', 'Kode hori ez dago. Begiratu berriro: bi hitz eta lau zenbaki dira.', 'That code does not exist. Look again: it is two words and four numbers.'),
+          wait: t('Demasiados intentos. Espera un cuarto de hora y prueba otra vez.', 'Saiakera gehiegi. Itxaron ordu laurden bat eta saiatu berriro.', 'Too many tries. Wait a quarter of an hour and try again.'),
+          offline: t('No hay conexión. Comprueba internet y prueba otra vez.', 'Ez dago konexiorik. Egiaztatu internet eta saiatu berriro.', 'No connection. Check the internet and try again.'),
+          version: t('Tu partida es de una versión más nueva del juego. Recarga la página.', 'Zure partida jokoaren bertsio berriago batekoa da. Birkargatu orria.', 'Your game is from a newer version. Reload the page.'),
+        }[why],
+      );
       lock(false);
     }
-  }
+  };
   return (
-    <details className="vo-slots" open={!!session}>
-      <summary>
-        ☁ {t('Mi cuenta · Guardar en la nube', 'Nire kontua · Gorde hodeian', 'My account · Cloud save')}
-      </summary>
-      {session ? (
-        <>
-          <p role="status">
-            {
-              {
-                saved: t('Partida sincronizada', 'Partida sinkronizatuta', 'Game synced'),
-                pending: t('Guardando…', 'Gordetzen…', 'Saving…'),
-                error: t('Error al guardar', 'Errorea gordetzean', 'Save failed'),
-                conflict: t(
-                  'Otro dispositivo guardó antes. Carga esa versión para continuar sincronizando.',
-                  'Beste gailu batek gorde du. Kargatu bertsio hori sinkronizatzen jarraitzeko.',
-                  'Another device saved first. Load that cloud version to keep syncing.',
-                ),
-              }[status]
-            }
-          </p>
-          {status === 'error' && (
-            <button type="button" onClick={() => void session.flush()}>
-              {t('Reintentar', 'Saiatu berriro', 'Retry')}
-            </button>
-          )}
-          {status === 'conflict' && (
-            <button type="button" onClick={() => void reload()}>
-              {t('Cargar versión de la nube', 'Kargatu hodeiko bertsioa', 'Load cloud version')}
-            </button>
-          )}
-          <button
-            type="button"
-            disabled={status === 'pending'}
-            onClick={() => {
-              if (
-                status !== 'saved' &&
-                !confirm(
-                  t(
-                    '¿Descartar cambios sin guardar?',
-                    'Gorde gabeko aldaketak baztertu?',
-                    'Discard unsaved changes?',
-                  ),
-                )
-              )
-                return;
-              void session.logout();
-              ProgressManager.cloud = false;
-              change(null);
-            }}
-          >
-            {t('Cerrar sesión', 'Amaitu saioa', 'Sign out')}
-          </button>
-        </>
-      ) : (
-        <form
-          style={{ display: 'grid', gap: 10 }}
-          onSubmit={(e) => {
-            e.preventDefault();
-            void login(e.currentTarget, false);
-          }}
-        >
-          <p>
-            {t(
-              'Usa tu cuenta de Lexikoa o pide ayuda a tu familia para crear una. La sesión termina al recargar.',
-              'Erabili Lexikoako kontua edo eskatu laguntza familiari. Birkargatzean saioa amaituko da.',
-              'Use your Lexikoa account or ask family to create one. Reloading signs you out.',
-            )}
-          </p>
-          <label>
-            {t('Correo', 'Posta elektronikoa', 'Email')}
-            <input
-              style={{ display: 'block', width: '100%', padding: 8 }}
-              name="email"
-              type="email"
-              autoComplete="username"
-              required
-            />
-          </label>
-          <label>
-            {t('Contraseña', 'Pasahitza', 'Password')}
-            <input
-              style={{ display: 'block', width: '100%', padding: 8 }}
-              name="password"
-              type="password"
-              autoComplete="current-password"
-              required
-            />
-          </label>
-          <button disabled={busy}>{t('Entrar', 'Sartu', 'Sign in')}</button>
-          <button type="button" disabled={busy} onClick={(e) => void login(e.currentTarget.form!, true)}>
-            {t('Crear cuenta de Lexikoa', 'Sortu Lexikoako kontua', 'Create Lexikoa account')}
-          </button>
-          <span role="status">{msg}</span>
-        </form>
-      )}
-    </details>
+    <Window label={t('Tu código', 'Zure kodea', 'Your code')} lang={lang} close={close}>
+      <form className="gw-sheet" onSubmit={(e) => { e.preventDefault(); void enter(); }}>
+        <button type="button" className="gw-x" aria-label={t('Cerrar', 'Itxi', 'Close')} onClick={close}><X /></button>
+        <h2>{t('Escribe tu código', 'Idatzi zure kodea', 'Type your code')}</h2>
+        <p>{t('Con él sigues tu partida en cualquier tablet, móvil u ordenador.', 'Horrekin zure partidarekin jarraituko duzu edozein tableta, mugikor edo ordenagailutan.', 'It lets you carry on with your game on any tablet, phone or computer.')}</p>
+        <input value={code} onChange={(e) => setCode(e.target.value)} placeholder={t('palabra palabra 1234', 'hitza hitza 1234', 'word word 1234')} aria-label={t('Tu código', 'Zure kodea', 'Your code')} autoFocus autoComplete="off" autoCorrect="off" autoCapitalize="none" spellCheck={false} maxLength={60} enterKeyHint="go" data-testid="code-input" />
+        <p role="alert" className="gw-msg">{msg}</p>
+        <button className="gw-go" disabled={busy || !code.trim()} data-testid="code-go">{busy ? t('Buscando tu partida…', 'Zure partida bilatzen…', 'Finding your game…') : t('Entrar', 'Sartu', 'Go in')}</button>
+        {others.length > 0 && (
+          <div className="gw-others">
+            <h3>{t('Ya han jugado aquí', 'Hemen jokatu dutenak', 'They have played here')}</h3>
+            {others.map((k) => {
+              const a = device.avatarOf(k);
+              return (
+                <button type="button" key={k.id} onClick={() => back(k)}>
+                  {a && <span className="gw-face"><HeroFace avatar={a} /></span>}
+                  {device.nameOf(k)}
+                </button>
+              );
+            })}
+          </div>
+        )}
+      </form>
+    </Window>
   );
 }
+
+/** What only the player can decide: where a new code begins, and which of two games goes on. */
+export function SessionWindow({ session, lang }: { session: Session | null; lang: Game['preferences']['language'] }) {
+  useSession(session);
+  const { ask, change } = useContext(Account);
+  const t = translator(lang);
+  if (!session) return null;
+  if (session.blank) {
+    const here = ProgressManager.loadLocal();
+    const fresh = () => {
+      const g = createInitialGameState();
+      g.preferences.language = lang;
+      session.begin(g);
+    };
+    if (!here.narrative.heroId) return <Begin run={fresh} />;
+    return (
+      <Window label={t('Tu partida', 'Zure partida', 'Your game')} lang={lang}>
+        <div className="gw-sheet">
+          <h2>{t('¡Código correcto!', 'Kodea zuzena da!', 'That is your code!')}</h2>
+          <p>{t('En este dispositivo ya hay una partida. ¿Es la tuya?', 'Gailu honetan badago partida bat. Zurea da?', 'There is already a game on this device. Is it yours?')}</p>
+          <GameCard testid="first-mine" game={here} title={t('Sí, seguir con esta', 'Bai, honekin jarraitu', 'Yes, go on with this one')} onPick={() => session.begin(here)} />
+          <button type="button" className="gw-plain" onClick={fresh} data-testid="first-new"><UserPlus /> {t('No, empezar una nueva', 'Ez, berri bat hasi', 'No, start a new one')}</button>
+        </div>
+      </Window>
+    );
+  }
+  if (session.status === 'choose' && session.rival)
+    return (
+      <Window label={t('Elige partida', 'Aukeratu partida', 'Choose a game')} lang={lang}>
+        <div className="gw-sheet">
+          <h2>{t('Hay dos partidas tuyas', 'Zure bi partida daude', 'You have two games')}</h2>
+          <p>{t('Has jugado en dos sitios sin conexión entre ellos. Elige con cuál sigues. La otra se guarda 30 días por si acaso.', 'Bi lekutan jokatu duzu, elkarren artean konexiorik gabe. Aukeratu zeinekin jarraitu. Bestea 30 egunez gordeko da, badaezpada.', 'You have played in two places that were not connected. Choose which one goes on. The other is kept for 30 days, just in case.')}</p>
+          <GameCard testid="keep-mine" game={session.game} title={t('La de este dispositivo', 'Gailu honetakoa', 'The one on this device')} onPick={() => void session.choose(true)} />
+          <GameCard testid="keep-theirs" game={session.rival.game} title={t('La del otro dispositivo', 'Beste gailukoa', 'The one on the other device')} note={when(session.rival.at, lang)} onPick={() => void session.choose(false)} />
+        </div>
+      </Window>
+    );
+  if (session.status === 'out')
+    return (
+      <div role="alert" className="gw-toast">
+        <KeyRound size={20} aria-hidden />
+        <span>{t('Tu código ha cambiado. Escribe el nuevo para seguir guardando.', 'Zure kodea aldatu da. Idatzi berria gordetzen jarraitzeko.', 'Your code has changed. Type the new one to keep saving.')}</span>
+        <button type="button" onClick={ask}>{t('Escribir', 'Idatzi', 'Type it')}</button>
+        <button type="button" onClick={() => { session.end(); device.activate(null); change(null); }}>{t('Ahora no', 'Orain ez', 'Not now')}</button>
+      </div>
+    );
+  return null;
+}
+function Begin({ run }: { run: () => void }) {
+  const once = useRef(false);
+  useEffect(() => {
+    if (!once.current) run();
+    once.current = true;
+  });
+  return null;
+}
+
+const words = (t: T, status: Session['status']) =>
+  ({
+    saved: t('Todo guardado', 'Dena gordeta', 'Everything saved'),
+    pending: t('Guardando…', 'Gordetzen…', 'Saving…'),
+    offline: t('Sin conexión. Se guarda aquí y se enviará después.', 'Konexiorik gabe. Hemen gordetzen da eta gero bidaliko da.', 'No connection. It is saved here and will be sent later.'),
+    choose: t('Elige con qué partida sigues', 'Aukeratu zein partidarekin jarraitu', 'Choose which game goes on'),
+    out: t('Hay que escribir el código otra vez', 'Kodea berriro idatzi behar da', 'The code has to be typed again'),
+    error: t('No se ha podido enviar. Recarga la página.', 'Ezin izan da bidali. Birkargatu orria.', 'It could not be sent. Reload the page.'),
+  })[status];
+
+/** Inside the notebook: whose game it is and whether it is safe. */
+export function CloudPanel({ state }: { state: Game }) {
+  const { session, change, ask } = useContext(Account);
+  useSession(session);
+  const t = translator(state.preferences.language);
+  if (!cloudReady()) return null;
+  if (!session)
+    return (
+      <div className="gw-panel">
+        <CloudIcon aria-hidden />
+        <p>{t('¿Tienes un código? Guarda tu partida y síguela en otro dispositivo.', 'Koderik baduzu? Gorde zure partida eta jarraitu beste gailu batean.', 'Do you have a code? Save your game and carry on with it on another device.')}</p>
+        <button type="button" onClick={ask} data-testid="code-open">{t('Escribir mi código', 'Nire kodea idatzi', 'Type my code')}</button>
+      </div>
+    );
+  return (
+    <div className="gw-panel">
+      {session.status === 'offline' ? <CloudOff aria-hidden /> : <CloudIcon aria-hidden />}
+      <p role="status" data-testid="cloud-status">
+        <b>{session.who.label}</b> {words(t, session.status)}
+      </p>
+      <button type="button" onClick={ask} data-testid="code-open">{t('Cambiar de jugador', 'Aldatu jokalaria', 'Change player')}</button>
+      <button
+        type="button"
+        data-testid="code-leave"
+        onClick={async () => {
+          if (!confirm(t('¿Quitar esta partida de este dispositivo? Con tu código la recuperas cuando quieras.', 'Partida hau gailu honetatik kendu? Zure kodearekin nahi duzunean berreskuratuko duzu.', 'Remove this game from this device? Your code brings it back whenever you want.'))) return;
+          if (!(await session.leave()) && !(confirm(t('Hay cosas sin enviar y se perderían. ¿Quitarla igualmente?', 'Bidali gabeko gauzak daude eta galdu egingo lirateke. Hala ere kendu?', 'Some things have not been sent and would be lost. Remove it anyway?')) && (await session.leave(true)))) return;
+          change(null);
+        }}
+      >
+        <LogOut size={18} aria-hidden /> {t('Salir de este dispositivo', 'Irten gailu honetatik', 'Leave this device')}
+      </button>
+    </div>
+  );
+}
+export const bootSession = () => {
+  if (!cloudReady()) return null;
+  const { active, list } = device.read(),
+    who = list.find((k) => k.id === active);
+  return who ? new Session(who) : null;
+};

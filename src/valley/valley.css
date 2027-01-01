@@ -1394,3 +1394,8 @@
  .valley .v-starts .v-play{font-size:20px;padding:.35em 1em .4em .8em}
  .valley .v-free{font-size:15px;min-height:44px}
 }
+.v-list button > svg.lantern {
+  flex: none;
+  width: 24px;
+  height: 32px;
+}

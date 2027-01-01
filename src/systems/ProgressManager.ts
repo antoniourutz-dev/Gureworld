@@ -226,6 +226,11 @@ export class ProgressManager {
     return this.adapter;
   }
 
+  /** The game kept in this browser, whoever is playing with a code. */
+  static loadLocal(): SavedGameState {
+    return this.loadSync();
+  }
+
   static loadSync(): SavedGameState {
     const fallback = createInitialGameState();
     if (typeof window === 'undefined') return fallback;
