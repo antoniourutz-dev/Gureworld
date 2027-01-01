@@ -114,9 +114,11 @@ export const arku: Trial = {
     };
   },
 };
-const tens = ['', 'X', 'XX', 'XXX', 'XL', 'L', 'LX', 'LXX'],
-  ones = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX'];
-export const romanOf = (n: number) => tens[Math.floor(n / 10)] + ones[n % 10];
+/** A hair of space between letters: without it, XIV can be read as XN. */
+export const apart = (s: string) => s.split('').join('\u200a');
+const tens = ['', 'X', 'XX', 'XXX', 'XL', 'L', 'LX', 'LXX'].map(apart),
+  ones = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX'].map(apart);
+export const romanOf = (n: number) => [tens[Math.floor(n / 10)], ones[n % 10]].filter(Boolean).join('\u200a');
 export const zenbakiak: Trial = {
   id: 'zenbakiak',
   name: tx('La puerta de tu entrada', 'Zure sarreraren atea', 'The gate on your ticket'),

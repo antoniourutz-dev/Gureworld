@@ -22,6 +22,7 @@ import '../aventura/aventura.css';
 import './denbora.css';
 import { Controls } from './Controls';
 import { eras, type EraId } from './plan';
+import { ship } from './ship';
 import { answerDoubt, discover, lampOf, levelsDone, ready, solveTrial, takeGear, type Gain } from './progress';
 import { past, setSlot, tellPast, usePast } from './store';
 import { findTexts, speeches } from './talk';
@@ -57,7 +58,8 @@ function Bench({ id, i, p, lang, commit, close, won }: { id: EraId; i: 0 | 1 | 2
     [intro, setIntro] = useState(had === 0),
     view = usePast(),
     timer = useRef(0),
-    go = useRef<HTMLButtonElement>(null);
+    go = useRef<HTMLButtonElement>(null),
+    tellRef = useRef<HTMLDivElement>(null);
   const task = useMemo(() => newTask(id, i, level, seed), [id, i, level, seed]);
   useEffect(() => {
     clearTimeout(timer.current);
@@ -81,10 +83,11 @@ function Bench({ id, i, p, lang, commit, close, won }: { id: EraId; i: 0 | 1 | 2
       setNote({ good: true, text });
       setDone(true);
       won(out);
-      setTimeout(() => go.current?.focus({ preventScroll: true }), 60);
+      setTimeout(() => (go.current?.focus({ preventScroll: true }), go.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })), 60);
     } else {
       AudioManager.playError();
       setNote({ good: false, text });
+      setTimeout(() => tellRef.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }), 60);
       setSlips((n) => n + 1);
       kimu.nudge('stuck');
     }
@@ -127,10 +130,10 @@ function Bench({ id, i, p, lang, commit, close, won }: { id: EraId; i: 0 | 1 | 2
                 </button>
               ))}
             </div>
-            <p aria-live="polite" data-testid="past-ask">{task.ask[lang].replace(/(\d) (°|cm|mg|g|h)\b/g, '$1\u00a0$2')}</p>
+            <p aria-live="polite" data-testid="past-ask">{task.ask[lang].replace(/(\d) (°|cm|mg|kg|km|g|h|m)\b/g, '$1\u00a0$2')}</p>
           </div>
           <Controls task={task} v={v} lang={lang} off={view.busy || done} touched={() => setNote(null)} />
-          <div aria-live="polite" className="av-help">
+          <div ref={tellRef} aria-live="polite" className="av-help">
             {note && (
               <div className={'saber-note' + (note.good ? ' good' : '')} data-testid="past-note">
                 {note.good ? <Check size={24} strokeWidth={3} /> : <Lightbulb size={24} />}
@@ -271,6 +274,14 @@ export function PastPlay({ id, p, lang, rt, touch, lock, leave, commit, items, a
     tellPast({ talking: true, near: null });
     setHint(false);
   }
+  /** Up the shrouds to the crow's nest, and back. */
+  function climb(up: boolean) {
+    const r = rt.current!;
+    AudioManager.playDiscovery();
+    r.teleportQueue = up ? { x: 0.1, y: stageY + ship.nest.y, z: 0.8, yaw: Math.PI } : { x: ship.shrouds[0], y: stageY, z: ship.shrouds[1] + 0.9, yaw: Math.PI };
+    tellPast({ near: null });
+    setHint(false);
+  }
   function hush() {
     stage.look = null;
     rt.current!.talking = null;
@@ -282,13 +293,13 @@ export function PastPlay({ id, p, lang, rt, touch, lock, leave, commit, items, a
     return () => lock(false);
   }, [busy, lock]);
   const near = v.near;
-  const act = !near ? null : near === 'who' ? speak : near === 'door' ? leave : near[0] === 't' ? () => open(+near[1]) : () => { const f = near.slice(2); AudioManager.playKimuChirp(); won(commit((q) => discover(q, f))); setFind(f); };
+  const act = !near ? null : near === 'who' ? speak : near === 'door' ? leave : near === 'up' || near === 'down' ? () => climb(near === 'up') : near[0] === 't' ? () => open(+near[1]) : () => { const f = near.slice(2); AudioManager.playKimuChirp(); won(commit((q) => discover(q, f))); setFind(f); };
   useEffect(() => {
     hand.act = busy ? null : act;
     hand.pause = () => (past().open !== null ? close() : v.talking ? hush() : find ? setFind(null) : leave());
     return () => void (hand.act = hand.pause = null);
   });
-  const label = !near ? '' : near === 'who' ? t(`Hablar con ${speeches[id].who.es.split(' ')[0] === 'Juan' ? 'Elcano' : speeches[id].who.es.split(' ')[0]}`, 'Hitz egin', `Talk to ${speeches[id].who.en}`) : near === 'door' ? t('Volver al presente', 'Orainaldira itzuli', 'Back to the present') : near[0] === 't' ? trials[id][+near[1]].name[lang] : findTexts[near.slice(2)].name[lang];
+  const label = !near ? '' : near === 'who' ? t(`Hablar con ${speeches[id].who.es.split(' ')[0] === 'Juan' ? 'Elcano' : speeches[id].who.es.split(' ')[0]}`, 'Hitz egin', `Talk to ${speeches[id].who.en}`) : near === 'door' ? t('Volver al presente', 'Orainaldira itzuli', 'Back to the present') : near === 'up' ? t('Trepar a la cofa', 'Gabiara igo', 'Climb to the crow’s nest') : near === 'down' ? t('Bajar a cubierta', 'Bizkarrera jaitsi', 'Down to the deck') : near[0] === 't' ? trials[id][+near[1]].name[lang] : findTexts[near.slice(2)].name[lang];
   // Dragging over the scene moves the first control: turning, pulling and drawing with the finger.
   const drag = useRef<{ x: number; v: number } | null>(null);
   const c0 = v.task?.ctrl.findIndex((c) => c.k === 'slide') ?? -1;

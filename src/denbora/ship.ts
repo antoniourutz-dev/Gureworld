@@ -67,7 +67,7 @@ export function shipWalls(x: number, z: number, y: number) {
     // The steps are solid from below and from the sides; on them, one stays between the rails.
     if (y < hold + 0.35) box(down.to + 1.0, down.from + R, down.z[0] - R, down.z[1] + R);
     else if (on(down, x, z, 0.3)) z = Math.max(down.z[0] + 0.25, Math.min(down.z[1] - 0.25, z));
-    inside(beam - 0.95);
+    inside(beam - 1.75);
     return { x, z };
   }
   // Coming up through the hatch, or walking round it
@@ -91,8 +91,14 @@ export function shipWalls(x: number, z: number, y: number) {
     if (!open) x = side * (castle + (Math.abs(x) > castle ? R : -R));
     else if (!upstairs && !stairs) z = Math.max(-ship.doorway + 0.3, Math.min(ship.doorway - 0.3, z));
   }
-  x = Math.max(ship.stern + 0.7, Math.min(ship.bow - 1.1, x));
-  inside(wide(x) - 0.5);
+  // Masts of the castles; indoors, the tiller and the stove
+  for (const [a, b, r] of upstairs ? ([[-10.6, 0, 0.5], [9.6, 0, 0.5]] as const) : ([[-10.6, 0, 0.45], [9.6, 0, 0.45], [11.1, 1.55, 0.95], [-9.5, 1.05, 0.62]] as const)) {
+    const d = Math.hypot(x - a, z - b) || 0.001;
+    if (d < r) ((x = a + ((x - a) / d) * r), (z = b + ((z - b) / d) * r));
+  }
+  if (!upstairs && Math.abs(x) > castle) box(ship.stern, -11.1, -0.45, 0.45);
+  x = Math.max(ship.stern + (upstairs ? 0.7 : 1.1), Math.min(ship.bow - (upstairs ? 1.6 : 2.2), x));
+  inside(wide(x) - (!upstairs && Math.abs(x) > castle + 0.3 ? 1.5 : 0.5));
   return { x, z };
 }
 /** Where somebody is, to know which decks to open to the eye. */

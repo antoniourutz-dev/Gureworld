@@ -58,7 +58,7 @@ const beam = once(
       fragmentShader: 'varying vec2 q; varying vec3 n, v; void main(){ float a = pow(abs(dot(normalize(n), v)), 1.5) * (1.0 - q.y) * smoothstep(0.0, 0.08, q.y); gl_FragColor = vec4(1.0, 0.78, 0.34, a * 0.42); }',
     }),
 );
-const slot = (i: number): [number, number] => { const a = PI * (0.86 - i * 0.18); return [Math.cos(a) * 2.05, 2.14 + Math.sin(a) * 2.05]; };
+const slot = (i: number): [number, number] => { const a = PI * (0.9375 - i * 0.125); return [Math.cos(a) * 2.05, 2.14 + Math.sin(a) * 2.05]; };
 /** Eneritz's machine. It wakes up a little more with each gear that comes back. */
 export function Clock({ rt }: { rt: RefObject<WorldRuntimeState> }) {
   const denbora = useClock() ?? none;
@@ -78,9 +78,9 @@ export function Clock({ rt }: { rt: RefObject<WorldRuntimeState> }) {
     root.current!.visible = Math.hypot(p.x - clockSpot.x, p.z - clockSpot.z) < 120;
     const t = clock.elapsedTime,
       dt = Math.min(raw, 0.05),
-      speed = 0.12 + n * 0.12;
+      speed = 0.12 + n * 0.08;
     m.uniforms.t.value = t;
-    m.uniforms.on.value = 0.5 + n * 0.1;
+    m.uniforms.on.value = Math.min(1, 0.5 + n * 0.0625);
     wheels.current.forEach((g, i) => g && (g.rotation.z += dt * speed * (i % 2 ? -1 : 1) * 2));
     side.current.forEach((g, i) => g && (g.rotation.z += dt * speed * (i % 2 ? -1.4 : 1.4)));
     // Without its gears the clock only trembles. With all of them it tells the real time.
@@ -112,7 +112,7 @@ export function Clock({ rt }: { rt: RefObject<WorldRuntimeState> }) {
           const [x, y] = slot(i),
             got = denbora.gears.includes(id);
           return (
-            <group key={id} position={[x, y, 0.2]}>
+            <group key={id} position={[x, y, Math.abs(x) > 1.5 ? 0.38 : 0.2]}>
               <mesh material={brassy().brass} castShadow><torusGeometry args={[0.33, 0.035, 10, 36]} /></mesh>
               <mesh position-z={-0.02} rotation-x={PI / 2} material={brassy().wood}><cylinderGeometry args={[0.33, 0.33, 0.05, 36]} /></mesh>
               <mesh position-z={0.012} material={glow(eras[id].hue)} visible={!got}><ringGeometry args={[0.2, 0.235, 36]} /></mesh>
@@ -121,7 +121,7 @@ export function Clock({ rt }: { rt: RefObject<WorldRuntimeState> }) {
             </group>
           );
         })}
-        {on && <group ref={(e) => void (wheels.current[5] = e)} position={[0, 3.42, 0.34]}><Built of={mineWheel()} p={brassy()} /></group>}
+        {on && <group ref={(e) => void (wheels.current[eraIds.length] = e)} position={[0, 3.42, 0.34]}><Built of={mineWheel()} p={brassy()} /></group>}
         {[[-2.2, 1.0], [2.2, 1.0], [-2.2, 1.75], [2.2, 1.75]].map(([x, y], i) => (
           <group key={i} ref={(e) => void (side.current[i] = e)} position={[x, y, 0.31]} scale={i > 1 ? 0.45 : 0.62}><Built of={deco()} p={brassy()} /></group>
         ))}

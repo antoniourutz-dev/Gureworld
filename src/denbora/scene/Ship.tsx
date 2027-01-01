@@ -4,151 +4,11 @@ import * as T from 'three';
 import { Label } from '../../grand/Kit';
 import { translator } from '../../valley/puzzles';
 import { knots, num } from '../trials';
-import { bookPalette, Built, cask, crate, cyl, glow, hoop, mat, once, orb, Parts, PI, rbox, script, Sheet, slow, turned, write, type MachineProps, type P3, type Palette } from './Kit';
+import { live, pal } from './Hull';
+import { Built, cyl, glow, hoop, mat, once, orb, Parts, PI, rbox, script, Sheet, slow, turned, write, type MachineProps } from './Kit';
 
-/** The deck of the Victoria. The bow points to +x, so the whole side of the sea can be seen. */
-const pal = once(
-  (): Palette => ({
-    deck: mat('planks', '#b98a58'),
-    hull: mat('planks', '#7a4f30'),
-    wood: mat('wood', '#8a5a36'),
-    dark: mat('wood', '#4f3423'),
-    rope: mat('cloth', '#c9ab78'),
-    tar: mat('cloth', '#4a3a2c'),
-    iron: mat('metal', '#474d52', { rough: 0.55 }),
-    brass: mat('metal', '#dba84a'),
-    sack: mat('cloth', '#b9996a'),
-    clove: mat('plain', '#4a2417'),
-    bread: mat('plain', '#c08a4c'),
-    red: mat('plain', '#a8322a'),
-    glass: mat('gloss', '#dff0f2'),
-    sand: mat('plain', '#d9b878'),
-    cloth: mat('cloth', '#e8dcc0', { both: true }),
-    ...bookPalette(),
-  }),
-);
-const L = 7.75,
-  B = 4.72;
-/** One side: bulwark with its rail and knees, planking outside, shrouds with ratlines. */
-const side = (s: number) => {
-  const p = new Parts<string>();
-  {
-    p.add('hull', rbox(L * 2, 1.05, 0.14, 0.02), [0, 0.5, s * B]).add('dark', rbox(L * 2 + 0.2, 0.1, 0.3, 0.03), [0, 1.06, s * B]).add('dark', rbox(L * 2, 0.12, 0.06, 0.01), [0, 0.1, s * (B - 0.08)]);
-    for (let i = 0; i < 11; i++) p.add('wood', rbox(0.13, 1.0, 0.13, 0.02), [-7.1 + i * 1.42, 0.5, s * (B - 0.1)]);
-    // The outside of the hull, seen over the rail
-    p.add('hull', rbox(L * 2 + 4, 2.6, 0.2, 0.05), [0.5, -1.35, s * (B + 0.02)]);
-    // Shrouds with ratlines
-    const top: P3 = [0.05, 7.6, s * 0.3];
-    for (let i = 0; i < 4; i++) p.bar('tar', [-1.1 + i * 0.62, 1.05, s * (B + 0.1)], top, 0.018, 0.014, 5);
-    for (let k = 1; k < 14; k++) {
-      const t = k * 0.062,
-        at = (i: number): P3 => [-1.1 + i * 0.62 + (top[0] + 1.1 - i * 0.62) * t, 1.05 + (top[1] - 1.05) * t, s * (B + 0.1) + (top[2] - s * (B + 0.1)) * t];
-      p.bar('rope', at(0), at(3), 0.009, 0.009, 4);
-    }
-    for (let i = 0; i < 4; i++) p.add('dark', orb(0.07), [-1.1 + i * 0.62, 1.2, s * (B + 0.08)], [0, 0, 0], [1, 1, 0.5]);
-  }
-  return p.done();
-};
-const farSide = once(() => side(-1)),
-  nearSide = once(() => side(1));
-const hull = once(() => {
-  const p = new Parts<string>();
-  // Forecastle and quarterdeck: low decks one step up
-  for (const s of [-1, 1]) {
-    p.add('hull', rbox(0.14, 1.5, B * 2, 0.03), [s * L, 0.72, 0]).add('dark', rbox(0.3, 0.1, B * 2 + 0.2, 0.03), [s * L, 1.5, 0]).add('deck', rbox(4.6, 0.1, B * 2, 0.02), [s * (L + 2.3), 1.42, 0]);
-    p.add('dark', rbox(0.1, 1.15, 0.78, 0.02), [s * (L - 0.06), 0.6, 2.4]).add('iron', orb(0.03), [s * (L - 0.13), 0.6, 2.12]);
-    for (let i = 0; i < 9; i++) p.add('wood', turned([[0.05, 0], [0.035, 0.1], [0.055, 0.28], [0.03, 0.46], [0.05, 0.55]], 10), [s * (L + 0.02), 1.52, -4.2 + i * 1.05]);
-    p.add('dark', rbox(0.12, 0.09, B * 2, 0.03), [s * (L + 0.02), 2.1, 0]);
-  }
-  // Mast with its bands, and the bowsprit
-  p.add('wood', cyl(0.21, 9.4, 0.12, 20), [0, 4.7, 0]).add('dark', turned([[0.34, 0], [0.36, 0.1], [0.26, 0.2], [0.24, 0.3]], 22), [0, 0, 0]);
-  for (const y of [1.6, 2.9, 4.4, 6.6]) p.add('iron', cyl(0.215 - y * 0.007, 0.07), [0, y, 0]);
-  p.add('wood', turned([[0.3, 0], [0.62, 0.12], [0.7, 0.55], [0.74, 0.6], [0.66, 0.6], [0.6, 0.16], [0, 0.1]], 26), [0, 7.5, 0]);
-  p.bar('wood', [L + 3.4, 1.7, 0], [L + 8, 4.2, 0], 0.16, 0.08, 12).bar('tar', [L + 7.8, 4.1, 0], [0, 7.7, 0], 0.02, 0.02, 5).bar('tar', [-L - 3, 2, 0], [0, 7.7, 0], 0.02, 0.02, 5);
-  // Hatch and capstan
-  p.add('dark', rbox(1.7, 0.16, 1.4, 0.03), [2.4, 0.08, -2.9]);
-  for (let i = 0; i < 6; i++) p.add('wood', rbox(1.5, 0.05, 0.06, 0.01), [2.4, 0.18, -3.42 + i * 0.21]).add('wood', rbox(0.06, 0.05, 1.2, 0.01), [1.8 + i * 0.24, 0.19, -2.9]);
-  // Cargo and gear
-  cask(p, 'wood', 'iron', [-6.7, 0, 2.5], 0.36, 0.95);
-  cask(p, 'wood', 'iron', [-7.0, 0, 3.3], 0.36, 0.95);
-  cask(p, 'wood', 'iron', [-6.7, 0, 1.6], 0.34, 0.5);
-  cask(p, 'wood', 'iron', [6.9, 0, -4.0], 0.34, 0.9);
-  crate(p, 'wood', [6.6, 0, 1.9], 0.85, 0.75, 0.75, 0.1);
-  crate(p, 'wood', [2.6, 0, -3.95], 0.8, 0.9, 0.55, 0);
-  crate(p, 'wood', [6.9, 0, 3.4], 0.7, 0.6, 0.7, -0.2);
-  for (const [x, z, k] of [[-2.3, -3.7, 1], [-2.95, -3.75, 0.95], [-1.65, -3.85, 0.85]] as const) p.add('sack', turned([[0, 0], [0.28, 0.02], [0.35, 0.18], [0.32, 0.4], [0.27, 0.52], [0.3, 0.55], [0.25, 0.54], [0.2, 0.47], [0, 0.46]].map(([a, b]) => [a * k, b * k] as const), 22), [x, 0, z], [0, x, 0]);
-  for (let i = 0; i < 70; i++) p.add('clove', i % 3 ? new T.ConeGeometry(0.014, 0.07, 5) : orb(0.02), [-2.3 + Math.cos(i * 2.4) * 0.025 * Math.sqrt(i), 0.49 + (i % 5) * 0.008, -3.7 + Math.sin(i * 2.4) * 0.025 * Math.sqrt(i)], [i, i * 2, 0]);
-  // Coils of rope
-  for (const [x, z] of [[-3.9, 3.8], [4.4, 3.9], [1.2, -3.9]] as const) for (let i = 0; i < 5; i++) p.add('rope', hoop(0.3 - (i % 2) * 0.035, 0.035), [x, 0.04 + i * 0.055, z], [PI / 2, 0, 0]);
-  return p.done();
-});
-const seaMat = () =>
-  new T.ShaderMaterial({
-    uniforms: { t: { value: 0 }, run: { value: 0 } },
-    vertexShader: `uniform float t, run; varying vec3 w; varying float d;
-      float s(vec2 p){ return sin(p.x * 0.33 + t * 0.9) * 0.2 + sin(p.y * 0.41 - t * 0.7 + p.x * 0.12) * 0.17 + sin((p.x + p.y) * 0.9 + t * 1.6) * 0.05; }
-      void main(){ vec4 m = modelMatrix * vec4(position, 1.0); w = m.xyz; w.x += run; m.y += s(w.xz); vec4 v = viewMatrix * m; d = length(v.xyz); gl_Position = projectionMatrix * v; }`,
-    fragmentShader: `uniform float t; varying vec3 w; varying float d;
-      float h(vec2 p){ p = fract(p * vec2(123.34, 345.45)); p += dot(p, p + 34.345); return fract(p.x * p.y); }
-      float n(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.0-2.0*f); return mix(mix(h(i), h(i+vec2(1,0)), f.x), mix(h(i+vec2(0,1)), h(i+vec2(1,1)), f.x), f.y); }
-      void main(){ vec2 p = w.xz; float a = sin(p.x * 0.33 + t * 0.9) * 0.2 + sin(p.y * 0.41 - t * 0.7 + p.x * 0.12) * 0.17;
-        float f = n(p * 1.4 + vec2(t * 0.35, t * 0.2)) * 0.6 + n(p * 3.6 - vec2(t * 0.5, t * 0.3)) * 0.4; float far = 1.0 - exp(-d * 0.012);
-        vec3 c = mix(vec3(0.0, 0.07, 0.16), vec3(0.01, 0.24, 0.33), smoothstep(-0.35, 0.4, a) * 0.7 + f * 0.35);
-        c += vec3(0.75, 0.9, 0.95) * smoothstep(0.73, 0.86, f + a * 0.34) * 0.75 * (1.0 - far); c += vec3(1.0, 0.95, 0.8) * smoothstep(0.86, 0.95, n(p * 7.0 + t)) * 0.3 * (1.0 - far);
-        gl_FragColor = vec4(mix(c, vec3(0.6, 0.8, 0.9), clamp(far * 1.02, 0.0, 1.0)), 1.0);
-        #include <colorspace_fragment>
-      }`,
-  });
-/** Speed of the ship, from the sail to the sea. */
-const live = { speed: 3 };
-export function Room() {
-  const m = useMemo(seaMat, []),
-    birds = useRef<T.Group>(null),
-    near = useRef<T.Group>(null),
-    lamp = useRef<T.Group>(null);
-  useFrame(({ clock, camera }, raw) => {
-    const t = clock.elapsedTime;
-    // Looking in from outside, this side would hide the deck.
-    near.current!.visible = camera.position.z < B;
-    m.uniforms.t.value = t;
-    m.uniforms.run.value += Math.min(raw, 0.05) * live.speed * 1.1;
-    lamp.current!.rotation.x = Math.sin(t * 0.9) * 0.16;
-    birds.current!.children.forEach((b, i) => {
-      const a = t * 0.16 + i * 2.2;
-      b.position.set(Math.cos(a) * (13 + i * 3), 7 + i * 1.3 + Math.sin(t * 0.6 + i), -12 + Math.sin(a) * 6);
-      b.rotation.y = -a;
-      b.children.forEach((w, k) => (w.rotation.z = (k ? -1 : 1) * (0.25 + Math.sin(t * 6 + i * 2) * 0.4)));
-    });
-  });
-  return (
-    <>
-      <mesh rotation-x={-PI / 2} position-y={-2.3} material={m} frustumCulled={false}>
-        <planeGeometry args={[560, 560, 200, 200]} />
-      </mesh>
-      <mesh rotation-x={-PI / 2} material={pal().deck} receiveShadow>
-        <planeGeometry args={[L * 2, B * 2]} />
-      </mesh>
-      <Built of={hull()} p={pal()} />
-      <Built of={farSide()} p={pal()} />
-      <group ref={near}><Built of={nearSide()} p={pal()} /></group>
-      <group ref={lamp} position={[-7.4, 2.9, -3.2]}>
-        <mesh material={pal().iron} position-y={-0.2}><cylinderGeometry args={[0.012, 0.012, 0.4, 6]} /></mesh>
-        <mesh material={pal().brass} position-y={-0.52} castShadow><cylinderGeometry args={[0.1, 0.12, 0.24, 8]} /></mesh>
-        <mesh material={glow('#ffdc8a')} position-y={-0.52}><cylinderGeometry args={[0.103, 0.123, 0.14, 8]} /></mesh>
-      </group>
-      <group ref={birds}>
-        {[0, 1, 2].map((i) => (
-          <group key={i}>
-            {[-1, 1].map((s) => <group key={s}><mesh position={[s * 0.42, 0, 0]} rotation-x={-PI / 2} material={mat('plain', '#ffffff', { both: true })} scale={[1, 0.3, 1]}><circleGeometry args={[0.45, 16]} /></mesh></group>)}
-            <mesh material={mat('plain', '#f2f5f7')} scale={[0.5, 0.5, 2]}><sphereGeometry args={[0.18, 12, 8]} /></mesh>
-          </group>
-        ))}
-      </group>
-      {/* An island far away, and the other shore of the sky */}
-      {[[-90, -170, 34, 9], [-55, -185, 22, 6], [120, -160, 44, 13]].map(([x, z, r, h], i) => <mesh key={i} position={[x, -3, z]} scale={[r, h, r * 0.5]} material={mat('plain', '#7fa7b4')}><sphereGeometry args={[1, 24, 12, 0, PI * 2, 0, PI / 2]} /></mesh>)}
-    </>
-  );
-}
+export { Room } from './Hull';
+
 const glassy = once(() => {
   const p = new Parts<string>();
   for (const y of [0.02, 0.36]) p.add('wood', cyl(0.12, 0.035), [0, y, 0]);
@@ -161,9 +21,20 @@ const biscuits = once(() => {
   for (let i = 0; i < 6; i++) p.add('bread', cyl(0.085, 0.032, 0.08, 18), [Math.cos(i * 2.2) * 0.08, 0.035 + i * 0.022, Math.sin(i * 2.2) * 0.07], [0.12 * Math.sin(i), 0, 0.14 * Math.cos(i * 1.7)]);
   return p.done();
 });
+const gull = once(() => {
+  const p = new Parts<string>();
+  p.add('linen', orb(0.1), [0, 0.13, 0], [0, 0, 0.25], [1.7, 0.95, 0.95]).add('linen', orb(0.06), [0.15, 0.24, 0]).add('gold', new T.ConeGeometry(0.018, 0.08, 8), [0.23, 0.235, 0], [0, 0, -PI / 2]).add('tar', orb(0.01), [0.185, 0.255, 0.045]).add('tar', orb(0.01), [0.185, 0.255, -0.045]);
+  for (const s of [-1, 1]) p.add('iron', orb(0.09), [-0.05, 0.15, s * 0.055], [0, 0, 0.3], [1.9, 0.6, 0.35]).bar('gold', [0.02, 0.06, s * 0.03], [0.02, 0, s * 0.03], 0.007);
+  return p.done();
+});
 const quill = once(() => new Parts<string>().add('bookA', rbox(0.52, 0.03, 0.38, 0.01), [0, 0.015, 0]).add('page', rbox(0.49, 0.045, 0.35, 0.01), [0, 0.035, 0]).add('dark', turned([[0, 0], [0.045, 0], [0.05, 0.05], [0.025, 0.07], [0.02, 0.07], [0.018, 0.02], [0, 0.02]], 16), [0.34, 0, -0.08]).bar('page', [0.34, 0.03, -0.08], [0.45, 0.32, -0.14], 0.005, 0.014, 6).done());
 export const things: Record<string, () => React.ReactNode> = {
   iltze: () => null,
+  lema: () => null,
+  zama: () => null,
+  ponpa: () => null,
+  aingura: () => null,
+  ostertz: () => <group position={[0.42, -0.02, 0.2]} rotation-y={0.9}><Built of={gull()} p={pal()} /></group>,
   ordulari: () => <group position-y={-0.1}><Built of={glassy()} p={pal()} /></group>,
   gaileta: () => <Built of={biscuits()} p={pal()} />,
   egunkari: () => (
@@ -246,8 +117,8 @@ const lands: [number, number][][] = [
 /** The route of the trip, west from Seville: longitude and latitude. */
 const route: [number, number][] = [[-6, 36], [-17, 27], [-24, 12], [-32, 2], [-37, -8], [-43, -23], [-57, -37], [-66, -49], [-72, -53], [-78, -48], [-95, -28], [-130, -16], [-170, 4], [-215, 13], [-236, 10], [-233, 0], [-236, -10], [-262, -26], [-300, -37], [-335, -36], [-344, -30], [-360, -12], [-377, 6], [-384, 15], [-376, 34], [-366, 36]];
 const latAt = (west: number) => { const lon = -6 - west; for (let i = 0; i < route.length - 1; i++) { const [a, p] = route[i], [b, q] = route[i + 1]; if (Math.min(a, b) <= lon && Math.max(a, b) >= lon && a !== b) return p + ((q - p) * (lon - a)) / (b - a); } return 36; };
-const onGlobe = (lon: number, lat: number, r: number) => { const a = (lon * PI) / 180, b = (lat * PI) / 180; return new T.Vector3(Math.sin(a) * Math.cos(b) * r, Math.sin(b) * r, Math.cos(a) * Math.cos(b) * r); };
-const R = 0.62;
+export const onGlobe = (lon: number, lat: number, r: number) => { const a = (lon * PI) / 180, b = (lat * PI) / 180; return new T.Vector3(Math.sin(a) * Math.cos(b) * r, Math.sin(b) * r, Math.cos(a) * Math.cos(b) * r); };
+export const R = 0.62;
 const stand = once(() => {
   const p = new Parts<string>();
   p.add('dark', turned([[0.38, 0], [0.4, 0.05], [0.12, 0.13], [0.07, 0.3], [0.11, 0.42], [0.06, 0.56], [0.09, 0.66]], 28));
@@ -313,7 +184,7 @@ function Globe({ open, task, v, lang }: MachineProps) {
     </>
   );
 }
-function Sphere() {
+export function Sphere() {
   const map = useMemo(() => {
     const c = document.createElement('canvas');
     c.width = 1024;

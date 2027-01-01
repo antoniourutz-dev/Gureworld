@@ -18,10 +18,12 @@ export interface Live {
   /** Finger or mouse over the scene, from -1 to 1. */
   hand: { x: number; y: number; down: boolean };
   found: string[];
+  /** Which part of a big place the player is in. */
+  place: string;
   /** The place has been drawn, so the tunnel can open. */
   seen: boolean;
 }
-const empty: Live = { era: null, near: null, open: null, task: null, v: [], run: 0, since: 0, busy: false, talking: false, hand: { x: 0, y: 0, down: false }, found: [], seen: false };
+const empty: Live = { era: null, near: null, open: null, task: null, v: [], run: 0, since: 0, busy: false, talking: false, hand: { x: 0, y: 0, down: false }, found: [], place: 'deck', seen: false };
 let now: Live = { ...empty };
 const listeners = new Set<() => void>();
 export const past = () => now;

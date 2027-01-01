@@ -1,4 +1,5 @@
 import type { Ask, Past } from '../aventura/lamps';
+import { apart } from './trials2';
 import { pick, shuffle, tx, type Rng, type Text } from '../grand/logic/util';
 
 /** What is learnt in the past, as questions that come back on other days. */
@@ -56,7 +57,7 @@ export const pastBanks: Record<Past, Bank> = {
   arkua: [
     [
       (r) => make(r, tx('¿Qué piedra se coloca la última en un arco?', 'Zein harri jartzen da azkena arku batean?', 'Which stone goes in last in an arch?'), tx('La clave, en el centro', 'Giltzarria, erdian', 'The keystone, in the middle'), [tx('La de la base', 'Oinarrikoa', 'The one at the base'), tx('Da igual', 'Berdin dio', 'It makes no difference')], tx('Está arriba del todo.', 'Goi-goian dago.', 'It is right at the top.'), [tx('Al ponerla, todas las piedras se empujan y el arco se sujeta solo.', 'Jartzean, harri guztiek elkar bultzatzen dute eta arkuak bere kabuz eusten dio.', 'When it goes in, all the stones push each other and the arch holds itself up.')]),
-      (r) => { const [n, s] = pick(r, [[9, 'IX'], [14, 'XIV'], [40, 'XL'], [24, 'XXIV'], [51, 'LI']] as const); return make(r, tx(`¿Qué número es ${s}?`, `Zein zenbaki da ${s}?`, `What number is ${s}?`), same(n), [same(n + 2), same(n === 40 ? 60 : n + 10)], tx('Una letra pequeña delante de una grande se resta.', 'Letra txiki bat handi baten aurrean badago, kendu egiten da.', 'A small letter in front of a big one is taken away.'), [same(`${s} = ${n}`)]); },
+      (r) => { const [n, s] = pick(r, [[9, 'IX'], [14, 'XIV'], [40, 'XL'], [24, 'XXIV'], [51, 'LI']] as const).map((x) => (typeof x === 'string' ? apart(x) : x)) as [number, string]; return make(r, tx(`¿Qué número es ${s}?`, `Zein zenbaki da ${s}?`, `What number is ${s}?`), same(n), [same(n + 2), same(n === 40 ? 60 : n + 10)], tx('Una letra pequeña delante de una grande se resta.', 'Letra txiki bat handi baten aurrean badago, kendu egiten da.', 'A small letter in front of a big one is taken away.'), [same(`${s} = ${n}`)]); },
     ],
     [(r) => { const a = pick(r, [12, 20, 36, 30, 18]); return make(r, tx(`Un arco de medio círculo son 180°. Si cada piedra ocupa ${a}°, ¿cuántas caben?`, `Zirkulu erdiko arkuak 180° ditu. Harri bakoitzak ${a}° hartzen baditu, zenbat sartzen dira?`, `A half-circle arch is 180°. If each stone takes up ${a}°, how many fit?`), same(180 / a), [same(180 / a + 1), same(180 / a + 4)], tx(`Divide 180 entre ${a}.`, `Zatitu 180 ${a}rekin.`, `Divide 180 by ${a}.`), [same(`180 ÷ ${a} = ${180 / a}`)]); }],
     [

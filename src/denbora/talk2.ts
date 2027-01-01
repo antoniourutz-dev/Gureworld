@@ -6,7 +6,7 @@ export const aurelia: Speech = {
   who: tx('Aurelia', 'Aurelia', 'Aurelia'),
   role: tx('Maestra de ascensores · personaje inventado', 'Igogailuen maisua · asmatutako pertsonaia', 'Master of lifts · invented character'),
   hello: [
-    tx('¡Cuidado con la trampilla! Hoy solo es entrenamiento: las espadas son de madera. Soy Aurelia, y lo que la gente llama magia sale de mis tornos.', 'Kontuz tranpolarekin! Gaur entrenamendua baino ez da: ezpatak zurezkoak dira. Aurelia naiz, eta jendeak magia deitzen duena nire tornuetatik ateratzen da.', 'Mind the trapdoor! Today is only training: the swords are made of wood. I am Aurelia, and what people call magic comes out of my capstans.'),
+    tx('¡Cuidado con la trampilla! Hoy es un ensayo con público: las espadas son de madera. Soy Aurelia, y lo que la gente llama magia sale de mis tornos.', 'Kontuz tranpolarekin! Gaur publikoarekin egiten den entsegua da: ezpatak zurezkoak dira. Aurelia naiz, eta jendeak magia deitzen duena nire tornuetatik ateratzen da.', 'Mind the trapdoor! Today is a rehearsal with an audience: the swords are made of wood. I am Aurelia, and what people call magic comes out of my capstans.'),
     tx('Cincuenta mil personas miran la arena y nadie piensa en lo que hay debajo. ¿Quieres ver cómo funciona de verdad?', 'Berrogeita hamar mila lagunek arenari begiratzen diote eta inork ez du pentsatzen azpian zer dagoen. Ikusi nahi duzu benetan nola dabilen?', 'Fifty thousand people look at the arena, and nobody thinks about what is underneath. Do you want to see how it really works?'),
   ],
   ask: [
