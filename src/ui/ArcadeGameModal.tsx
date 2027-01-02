@@ -1,10 +1,22 @@
 import '../workshop/workshop.css';
 import { Apply } from '../workshop/Apply';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Coins, Gamepad2, Heart, RotateCcw, Sparkles, Trophy, X, Zap } from 'lucide-react';
+import { WorldCrest } from './WorldCrest';
+import './cabinets.css';
+import { Coins, Gamepad2, Heart, RotateCcw, Sparkles, Trophy, X } from 'lucide-react';
 import { AcademyId, AppLanguage } from '../types/world';
 import { translator } from '../valley/puzzles';
 import { AudioManager } from '../systems/AudioManager';
+
+/** Support a stationary tap as well as dragging, including on touch screens. */
+function trackPointer(ref:{current:number}, pad:number, axis:'x'|'y') {
+  const update=(e:React.PointerEvent<HTMLDivElement>)=>{
+    const rect=e.currentTarget.getBoundingClientRect();
+    const at=axis==='x'?(e.clientX-rect.left)/rect.width:(e.clientY-rect.top)/rect.height;
+    ref.current=Math.max(pad,Math.min(100-pad,100*at));
+  };
+  return {onPointerDown:update,onPointerMove:update};
+}
 
 interface ArcadeGameModalProps {
   academyId: AcademyId;
@@ -304,7 +316,7 @@ const MathMeteorGame: React.FC<{
     <div className="space-y-3">
       <div className="flex items-center justify-between text-xs font-semibold text-slate-200 px-1">
         <div className="flex items-center gap-3">
-          <span className="text-sky-300">SCORE: {score}</span>
+          <span className="text-sky-300">{translator(language)('Puntos','Puntuak','Score')} {score}</span>
           {combo >= 2 && <span className="text-amber-300">COMBO ×{combo}</span>}
         </div>
         <div className="flex items-center gap-3">
@@ -414,17 +426,12 @@ const RhythmStarGame: React.FC<{
   }, [onFinish]);
 
   useEffect(() => {
-    const timer = window.setInterval(() => {
-      setTimeLeft((prev) => {
-        if (prev <= 1) {
-          triggerFinish();
-          return 0;
-        }
-        return prev - 1;
-      });
-    }, 1000);
+    const timer = window.setInterval(() => setTimeLeft((t) => Math.max(0, t - 1)), 1000);
     return () => window.clearInterval(timer);
-  }, [triggerFinish]);
+  }, []);
+  useEffect(() => {
+    if (!timeLeft) triggerFinish();
+  }, [timeLeft, triggerFinish]);
 
   useEffect(() => {
     let last = performance.now();
@@ -540,8 +547,8 @@ const RhythmStarGame: React.FC<{
     <div className="space-y-3">
       <div className="flex items-center justify-between text-xs font-semibold text-slate-200 px-1">
         <div className="flex items-center gap-3">
-          <span className="text-amber-300">SCORE: {score}</span>
-          {combo >= 2 && <span className="text-emerald-300">STREAK ×{combo}</span>}
+          <span className="text-amber-300">{translator(language)('Puntos','Puntuak','Score')} {score}</span>
+          {combo >= 2 && <span className="text-emerald-300">{translator(language)('Racha','Segida','Streak')} ×{combo}</span>}
           {feedback && <span className="text-white">{feedback}</span>}
         </div>
         <span className="font-mono text-slate-300">{timeLeft}s</span>
@@ -610,16 +617,16 @@ interface BasqueWordItem {
 }
 
 const BASQUE_WORDS: BasqueWordItem[] = [
-  { eu: 'Eguzkia', es: 'El Sol', en: 'The Sun', euClue: 'Zeruan argi eta bero ematen duen izarra' },
+  { eu: 'Eguzkia', es: 'El Sol', en: 'The Sun', euClue: 'Lurretik hurbilen dagoen izarra' },
   { eu: 'Ilargia', es: 'La Luna', en: 'The Moon', euClue: 'Gauez zeruan distiratzen duen satelitea' },
   { eu: 'Zuhaitza', es: 'El Árbol', en: 'The Tree', euClue: 'Enborra, adarrak eta hostoak dituena' },
   { eu: 'Ibaia', es: 'El Río', en: 'The River', euClue: 'Menditik itsasora doan ur korrontea' },
-  { eu: 'Txoria', es: 'El Pájaro', en: 'The Bird', euClue: 'Hegoekin hegan egiten duen animalia' },
-  { eu: 'Mendia', es: 'La Montaña', en: 'The Mountain', euClue: 'Lurreko goragune garai eta berdea' },
+  { eu: 'Txoria', es: 'El Pájaro', en: 'The Bird', euClue: 'Lumak, mokoa eta bi hego dituen animalia' },
+  { eu: 'Mendia', es: 'La Montaña', en: 'The Mountain', euClue: 'Gailurra eta magalak dituen lur-goragune handia' },
   { eu: 'Lorea', es: 'La Flor', en: 'The Flower', euClue: 'Petalo koloretsudun landare atala' },
   { eu: 'Liburua', es: 'El Libro', en: 'The Book', euClue: 'Orrialde asko eta istorioak dituena' },
-  { eu: 'Ura', es: 'El Agua', en: 'Water', euClue: 'Edangarria den likido garden eta bizia' },
-  { eu: 'Izarra', es: 'La Estrella', en: 'The Star', euClue: 'Gaueko zeruko argi puntu distiratsua' },
+  { eu: 'Ura', es: 'El Agua', en: 'Water', euClue: 'Hodeietatik euri gisa erortzen den likidoa' },
+  { eu: 'Izarra', es: 'La Estrella', en: 'The Star', euClue: 'Eguzkia bezalako astroa, berezko argia duena' },
   { eu: 'Etxea', es: 'La Casa', en: 'The House', euClue: 'Familia bizi den eraikina' },
   { eu: 'Laguna', es: 'Amigo / Amiga', en: 'Friend', euClue: 'Zurekin jolasten eta laguntzen duen pertsona' },
 ];
@@ -628,8 +635,9 @@ const EuskaraWordDashGame: React.FC<{
   language: AppLanguage;
   onFinish: (score: number) => void;
 }> = ({ language, onFinish }) => {
-  const pickRound = useCallback(() => {
-    const target = BASQUE_WORDS[Math.floor(Math.random() * BASQUE_WORDS.length)];
+  const pickRound = useCallback((last?:BasqueWordItem) => {
+    const candidates = BASQUE_WORDS.filter(w=>w!==last);
+    const target = candidates[Math.floor(Math.random() * candidates.length)];
     const pool = BASQUE_WORDS.filter((w) => w.eu !== target.eu)
       .sort(() => Math.random() - 0.5)
       .slice(0, 3);
@@ -652,17 +660,12 @@ const EuskaraWordDashGame: React.FC<{
   }, [onFinish]);
 
   useEffect(() => {
-    const timer = window.setInterval(() => {
-      setTimeLeft((prev) => {
-        if (prev <= 1) {
-          triggerFinish();
-          return 0;
-        }
-        return prev - 1;
-      });
-    }, 1000);
+    const timer = window.setInterval(() => setTimeLeft((t) => Math.max(0, t - 1)), 1000);
     return () => window.clearInterval(timer);
-  }, [triggerFinish]);
+  }, []);
+  useEffect(() => {
+    if (!timeLeft) triggerFinish();
+  }, [timeLeft, triggerFinish]);
 
   useEffect(() => {
     let last = performance.now();
@@ -675,7 +678,7 @@ const EuskaraWordDashGame: React.FC<{
           const nextDrop = prev.dropPct + 12 * dt;
           if (nextDrop >= 84) {
             setStreak(0);
-            return pickRound();
+            return pickRound(prev.target);
           }
           return { ...prev, dropPct: nextDrop };
         });
@@ -690,7 +693,7 @@ const EuskaraWordDashGame: React.FC<{
     (word: BasqueWordItem) => {
       if (finishedRef.current) return;
       setTranslation(
-        round.target.eu +
+        (word.eu === round.target.eu ? '✓ ' : '✗ ' + word.eu + ' → ') + round.target.eu +
           ' · ' +
           (language === 'eu' ? round.target.euClue : language === 'en' ? round.target.en : round.target.es)
       );
@@ -704,7 +707,7 @@ const EuskaraWordDashGame: React.FC<{
         setStreak(0);
         AudioManager.playPianoNote(196, 0.2, 0.75, 'txalaparta');
       }
-      setRound(pickRound());
+      setRound(pickRound(round.target));
     },
     [pickRound, round.target, streak, language]
   );
@@ -733,8 +736,8 @@ const EuskaraWordDashGame: React.FC<{
     <div className="space-y-3">
       <div className="flex items-center justify-between text-xs font-semibold text-slate-200 px-1">
         <div className="flex items-center gap-3">
-          <span className="text-emerald-300">SCORE: {score}</span>
-          {streak >= 2 && <span className="text-amber-300">RACHA ×{streak}</span>}
+          <span className="text-emerald-300">{translator(language)('Puntos','Puntuak','Score')} {score}</span>
+          {streak >= 2 && <span className="text-amber-300">{translator(language)('Racha','Segida','Streak')} ×{streak}</span>}
         </div>
         <span className="font-mono text-slate-300">{timeLeft}s</span>
       </div>
@@ -788,6 +791,13 @@ interface ScienceOrb {
 
 const SCIENCE_MISSIONS = [
   {
+    title: { es:'Atrapa ELEMENTOS QUÍMICOS', eu:'Harrapatu ELEMENTU KIMIKOAK', en:'Catch CHEMICAL ELEMENTS' },
+    good: {es:['Hierro','Helio','Cobre','Oxígeno'],eu:['Burdina','Helioa','Kobrea','Oxigenoa'],en:['Iron','Helium','Copper','Oxygen']},
+    bad: {es:['Agua','CO₂','NaCl'],eu:['Ura','CO₂','NaCl'],en:['Water','CO₂','NaCl']},
+    reason: {es:'Un elemento tiene un solo tipo de átomo. Los compuestos combinan varios.',eu:'Elementu batek atomo mota bakarra du. Konposatuek mota bat baino gehiago dituzte.',en:'An element has one kind of atom. Compounds contain more than one kind.'},
+  },
+  {
+    reason:{es:'El carbón, el petróleo y el gas natural son combustibles fósiles. Tardan millones de años en formarse.',eu:'Ikatza, petrolioa eta gas naturala erregai fosilak dira. Milioika urte behar dituzte sortzeko.',en:'Coal, oil and natural gas are fossil fuels. They take millions of years to form.'},
     title: {
       es: 'Atrapa ENERGÍAS RENOVABLES',
       eu: 'Harrapatu ENERGIA BERRIZTAGARRIAK',
@@ -799,12 +809,13 @@ const SCIENCE_MISSIONS = [
       en: ['Solar', 'Wind', 'Hydro', 'Geothermal'],
     },
     bad: {
-      es: ['Carbón', 'Humo CO₂', 'Petróleo'],
-      eu: ['Ikatza', 'CO₂ Kea', 'Petrolioa'],
-      en: ['Coal', 'CO₂ Smog', 'Oil'],
+      es: ['Carbón', 'Gas natural', 'Petróleo'],
+      eu: ['Ikatza', 'Gas naturala', 'Petrolioa'],
+      en: ['Coal', 'Natural gas', 'Oil'],
     },
   },
   {
+    reason:{es:'La Luna es un satélite de la Tierra. Los cometas y los asteroides son cuerpos menores.',eu:'Ilargia Lurraren satelitea da. Kometak eta asteroideak gorputz txikiak dira.',en:'The Moon is a satellite of Earth. Asteroids and comets are small bodies.'},
     title: {
       es: 'Atrapa PLANETAS DEL SISTEMA SOLAR',
       eu: 'Harrapatu EGUZKI SISTEMAKO PLANETAK',
@@ -816,9 +827,9 @@ const SCIENCE_MISSIONS = [
       en: ['Mars', 'Jupiter', 'Saturn', 'Venus'],
     },
     bad: {
-      es: ['Cometa', 'Asteroide', 'Basura'],
-      eu: ['Kometa', 'Asteroidea', 'Zaborra'],
-      en: ['Comet', 'Asteroid', 'Debris'],
+      es: ['Cometa', 'Asteroide', 'Luna'],
+      eu: ['Kometa', 'Asteroidea', 'Ilargia'],
+      en: ['Comet', 'Asteroid', 'Moon'],
     },
   },
 ];
@@ -852,17 +863,12 @@ const AtomCatcherGame: React.FC<{
   }, [onFinish]);
 
   useEffect(() => {
-    const timer = window.setInterval(() => {
-      setTimeLeft((prev) => {
-        if (prev <= 1) {
-          triggerFinish();
-          return 0;
-        }
-        return prev - 1;
-      });
-    }, 1000);
+    const timer = window.setInterval(() => setTimeLeft((t) => Math.max(0, t - 1)), 1000);
     return () => window.clearInterval(timer);
-  }, [triggerFinish]);
+  }, []);
+  useEffect(() => {
+    if (!timeLeft) triggerFinish();
+  }, [timeLeft, triggerFinish]);
 
   useEffect(() => {
     const onDown = (e: KeyboardEvent) => {
@@ -921,7 +927,7 @@ const AtomCatcherGame: React.FC<{
             id: idRef.current,
             label: pool[Math.floor(Math.random() * pool.length)],
             isValid,
-            xPct: 12 + Math.random() * 76,
+            xPct: 20 + Math.random() * 60,
             yPct: 0,
             speed: 30 + Math.random() * 14,
           });
@@ -940,18 +946,14 @@ const AtomCatcherGame: React.FC<{
       <div className="flex items-center justify-between text-xs font-semibold text-slate-200 px-1">
         <span className="text-cyan-300">{mission.title[language]}</span>
         <div className="flex items-center gap-3">
-          <span className="text-white">SCORE: {score}</span>
+          <span className="text-white">{translator(language)('Puntos','Puntuak','Score')} {score}</span>
           <span className="font-mono text-slate-300">{timeLeft}s</span>
         </div>
       </div>
 
       <div
         className="relative h-64 rounded-xl overflow-hidden border border-cyan-400/35 bg-[#071829] cursor-ew-resize touch-none select-none"
-        onPointerMove={(e) => {
-          const rect = e.currentTarget.getBoundingClientRect();
-          const pct = Math.max(10, Math.min(90, ((e.clientX - rect.left) / rect.width) * 100));
-          droneXRef.current = pct;
-        }}
+        {...trackPointer(droneXRef,10,'x')}
       >
         {orbs.map((o) => (
           <div
@@ -974,9 +976,10 @@ const AtomCatcherGame: React.FC<{
           className="absolute bottom-3 -translate-x-1/2 w-20 h-7 rounded-xl bg-cyan-400 border-2 border-white flex items-center justify-center text-[11px] font-black text-slate-950 shadow-lg shadow-cyan-400/40"
           style={{ left: `${droneX}%` }}
         >
-          DRON
+          {language==='en'?'DRONE':'DRON'}
         </div>
       </div>
+      <p className="text-sm text-cyan-100 leading-snug">{mission.reason[language]}</p>
     </div>
   );
 };
@@ -1018,17 +1021,12 @@ const PollinatorFlightGame: React.FC<{
   }, [onFinish]);
 
   useEffect(() => {
-    const timer = window.setInterval(() => {
-      setTimeLeft((prev) => {
-        if (prev <= 1) {
-          triggerFinish();
-          return 0;
-        }
-        return prev - 1;
-      });
-    }, 1000);
+    const timer = window.setInterval(() => setTimeLeft((t) => Math.max(0, t - 1)), 1000);
     return () => window.clearInterval(timer);
-  }, [triggerFinish]);
+  }, []);
+  useEffect(() => {
+    if (!timeLeft) triggerFinish();
+  }, [timeLeft, triggerFinish]);
 
   useEffect(() => {
     const onDown = (e: KeyboardEvent) => {
@@ -1105,7 +1103,7 @@ const PollinatorFlightGame: React.FC<{
     <div className="space-y-3">
       <div className="flex items-center justify-between text-xs font-semibold text-slate-200 px-1">
         <div className="flex items-center gap-3">
-          <span className="text-emerald-300">SCORE: {score}</span>
+          <span className="text-emerald-300">{translator(language)('Puntos','Puntuak','Score')} {score}</span>
           <span className="text-amber-200">
             {language === 'eu'
               ? `Loreak: ${pollinated}`
@@ -1119,11 +1117,7 @@ const PollinatorFlightGame: React.FC<{
 
       <div
         className="relative h-64 rounded-xl overflow-hidden border border-emerald-400/35 bg-gradient-to-b from-[#0b2e26] to-[#113d27] cursor-ns-resize touch-none select-none"
-        onPointerMove={(e) => {
-          const rect = e.currentTarget.getBoundingClientRect();
-          const pct = Math.max(12, Math.min(88, ((e.clientY - rect.top) / rect.height) * 100));
-          beeYRef.current = pct;
-        }}
+        {...trackPointer(beeYRef,12,'y')}
       >
         {entities.map((ent) =>
           ent.kind === 'flower' ? (
@@ -1190,9 +1184,9 @@ const TIME_WAVES: {
       en: 'ACTIVE ERA: ANTIQUITY (Egypt & Rome)',
     },
     authenticPool: {
-      es: ['Papiro', 'Acueducto', 'Astrolabio', 'Ánfora'],
-      eu: ['Papiroa', 'Akueduktua', 'Astrolabioa', 'Anfora'],
-      en: ['Papyrus', 'Aqueduct', 'Astrolabe', 'Amphora'],
+      es: ['Papiro', 'Acueducto', 'Mosaico', 'Ánfora'],
+      eu: ['Papiroa', 'Akueduktua', 'Mosaikoa', 'Anfora'],
+      en: ['Papyrus', 'Aqueduct', 'Mosaic', 'Amphora'],
     },
     anachronismPool: {
       es: ['Móvil 5G', 'Cohete', 'Televisor'],
@@ -1213,7 +1207,7 @@ const TIME_WAVES: {
     },
     anachronismPool: {
       es: ['Dron', 'Microondas', 'Laptop'],
-      eu: ['Drona', 'Mikrouhina', 'Ordenagailua'],
+      eu: ['Drona', 'Mikrouhin labea', 'Ordenagailua'],
       en: ['Quad Drone', 'Microwave', 'Laptop'],
     },
   },
@@ -1229,9 +1223,9 @@ const TIME_WAVES: {
       en: ['Handaxe', 'Cave Ochre', 'Hearth', 'Dolmen'],
     },
     anachronismPool: {
-      es: ['Reloj Digital', 'Submarino', 'Satélite'],
-      eu: ['Erloju Digitala', 'Urpekontzia', 'Satelitea'],
-      en: ['Digital Watch', 'Submarine', 'Satellite'],
+      es: ['Reloj Digital', 'Submarino', 'Dron'],
+      eu: ['Erloju Digitala', 'Urpekontzia', 'Drona'],
+      en: ['Digital Watch', 'Submarine', 'Drone'],
     },
   },
 ];
@@ -1340,7 +1334,7 @@ const TimeRunnerGame: React.FC<{
           id: idRef.current,
           label,
           authentic: isAuthentic,
-          xPct: 12 + Math.random() * 76,
+          xPct: 20 + Math.random() * 60,
           yPct: -4,
           speed: 34 + Math.random() * 14,
         });
@@ -1361,7 +1355,7 @@ const TimeRunnerGame: React.FC<{
     <div className="space-y-3">
       <div className="flex items-center justify-between text-xs font-semibold text-slate-200 px-1">
         <div className="flex items-center gap-3">
-          <span className="text-amber-300">SCORE: {score}</span>
+          <span className="text-amber-300">{translator(language)('Puntos','Puntuak','Score')} {score}</span>
           <span className="text-emerald-300">
             {language === 'eu'
               ? `Erlikiak: ${collected}`
@@ -1379,11 +1373,7 @@ const TimeRunnerGame: React.FC<{
 
       <div
         className="relative h-64 rounded-xl overflow-hidden border border-amber-400/35 bg-gradient-to-b from-[#1a130b] to-[#2c1c0f] cursor-ew-resize touch-none select-none"
-        onPointerMove={(e) => {
-          const rect = e.currentTarget.getBoundingClientRect();
-          const pct = Math.max(8, Math.min(92, ((e.clientX - rect.left) / rect.width) * 100));
-          shipXRef.current = pct;
-        }}
+        {...trackPointer(shipXRef,8,'x')}
       >
         {drops.map((d) => (
           <div
@@ -1461,7 +1451,9 @@ export const ArcadeGameModal: React.FC<ArcadeGameModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#041936]/70">
+    <div className="cabinet fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#041936]/70"
+      data-testid={'cabinet-'+academyId} role="dialog" aria-modal="true" aria-label={meta.title[language]}
+      style={{'--cabinet-color':meta.accent} as React.CSSProperties}>
       <div className="w-full max-w-2xl max-h-[94dvh] rounded-[28px] border-4 border-[#10283d] bg-[#fffaf0] game-sheet text-[#35495c] shadow-2xl overflow-y-auto">
         {/* Neon Arcade Marquee Header */}
         <div
@@ -1489,6 +1481,8 @@ export const ArcadeGameModal: React.FC<ArcadeGameModalProps> = ({
             <button
               type="button"
               onClick={onClose}
+              aria-label={translator(language)('Cerrar','Itxi','Close')}
+              data-testid="cabinet-close"
               className="p-2 rounded-lg text-[#35495c] hover:bg-[#10283d]/10 hover:text-[#10283d] transition-colors"
             >
               <X className="w-5 h-5" />
@@ -1499,11 +1493,8 @@ export const ArcadeGameModal: React.FC<ArcadeGameModalProps> = ({
         <div className="p-5">
           {phase === 'ready' && (
             <div className="py-6 text-center space-y-5">
-              <div
-                className="w-16 h-16 mx-auto rounded-2xl flex items-center justify-center text-slate-950 shadow-lg"
-                style={{ backgroundColor: meta.accent }}
-              >
-                <Zap className="w-8 h-8" />
+              <div className="cabinet-art">
+                <WorldCrest id={academyId}/>
               </div>
               <div className="space-y-1.5 max-w-md mx-auto">
                 <p className="text-[16px] text-[#35495c]">{meta.subtitle[language]}</p>
@@ -1511,7 +1502,7 @@ export const ArcadeGameModal: React.FC<ArcadeGameModalProps> = ({
               </div>
               <button
                 type="button"
-                onClick={startRun}
+                onClick={startRun} data-testid="cabinet-start"
                 className="px-12 py-3.5 rounded-2xl font-bold text-slate-950 text-[21px] tracking-wide shadow-lg hover:brightness-110 transition-all"
                 style={{ backgroundColor: meta.accent }}
               >
@@ -1526,7 +1517,7 @@ export const ArcadeGameModal: React.FC<ArcadeGameModalProps> = ({
 
           {phase !== 'playing' && <Apply id={academyId} lang={language} />}
           {phase === 'playing' && (
-            <div key={runKey} className="rounded-2xl bg-[#101a2c] p-4 text-slate-100">
+            <div key={runKey} data-testid="cabinet-play" className="cabinet-play rounded-2xl bg-[#101a2c] p-4 text-slate-100">
               {academyId === 'ku' && <MathMeteorGame language={language} onFinish={handleFinish} />}
               {academyId === 'doinu' && <RhythmStarGame language={language} onFinish={handleFinish} />}
               {academyId === 'bira' && <EuskaraWordDashGame language={language} onFinish={handleFinish} />}

@@ -58,7 +58,8 @@ export function Machines({ id, scenes, rt, lang, p, tags, flat }: QuarterProps &
     hue = isleLook[id].hue;
   return (
     <>
-      {scenes.slice(0, shown).map((Scene, i) => {
+      {scenes.map((Scene, i) => {
+        if(i >= shown && view.open !== i) return null;
         const s = standsOf[id][i],
           e = list[i],
           open = view.open === i,
@@ -187,7 +188,7 @@ export function Quarter({ id, near, ...rest }: QuarterProps & { id: QuarterId; n
   const on = useRef(false);
   useFrame(() => {
     const z = rest.rt.current!.playerPos.z,
-      want = quarter().open !== null || (on.current ? z < 2 : z < -6);
+      want = quarter().browsing || quarter().open !== null || (on.current ? z < 2 : z < -6);
     if (want !== on.current) setAwake((on.current = want));
   });
   const Inner = inner[id];
