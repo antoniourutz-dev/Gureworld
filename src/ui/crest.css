@@ -1,0 +1,35 @@
+.world-crest {width:50px;height:50px;flex:none;filter:drop-shadow(0 2px 0 #09293f55);pointer-events:none;}
+.valley .v-medal svg.world-crest {width:115%;height:115%;max-width:none;position:absolute;inset:-7.5%;}
+.v-pin:is(:focus-visible,:hover) .world-crest {transform:rotate(-7deg);}
+.lab-sheet header .world-crest {width:44px;height:44px;}
+.grand-card .grand-identity,.saber-panel .saber-identity {display:flex;align-items:center;gap:12px;}
+.grand-card .grand-identity .world-crest {width:59px;height:59px;}
+.grand-card:has(.grand-identity) {
+  background:radial-gradient(ellipse 75% 35% at 0% 0%,#ffda88a3,transparent),linear-gradient(140deg,#fff8e4,#fffff9 52%,#e8f4fa);
+  border:3px solid #fff9da;
+}
+.grand-card .grand-levels button {border:1px solid #bdd5de;box-shadow:0 2px #c5d6dd;}
+.grand-card .grand-levels .now {border-color:#e4a241;box-shadow:0 3px #be781a;}
+.grand-card .grand-levels button:disabled {color:#465f72;}
+.studio .st-head {
+  background:
+    repeating-radial-gradient(ellipse 188px 160px at 96% 180%,transparent 0 13px,#fff1 14px,transparent 15px),
+    radial-gradient(ellipse at 2% 110%,color-mix(in srgb,var(--tone) 54%, transparent),transparent 62%),#102c43;
+}
+.studio .st-body {
+  background:linear-gradient(175deg,color-mix(in srgb,var(--tone) 8%,#fffdf5),#fffaf0 40%);
+}
+.studio .st-levels button[aria-pressed=true] {
+  background:linear-gradient(130deg,color-mix(in srgb,var(--tone) 26%,#122b46),#132f43);
+}
+.studio .st-win {border-left:6px solid #168260;}
+.studio .st-task {line-height:1.28;}
+@media (max-width:640px) {
+  .st-head .world-crest,.saber-panel .saber-identity .world-crest {width:36px;height:36px;}
+  .grand-card .grand-identity .world-crest {width:42px;height:42px;}
+  .grand-card .grand-identity h2 {font-size:clamp(21px,6.1vw,26px);overflow-wrap:anywhere;}
+}
+@media (max-width:355px) { .grand-card .grand-identity .world-crest {display:none;} }
+@media (prefers-reduced-motion:no-preference) {
+  .v-pin .world-crest {transition:transform .23s ease-in-out;}
+}

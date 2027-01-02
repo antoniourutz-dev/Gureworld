@@ -1,3 +1,4 @@
+import { WorldCrest } from '../ui/WorldCrest';
 import { MailDoor } from '../airmail/MailDoor';
 import { useLabs } from '../labs/Hub';
 import { stars, labName } from '../labs/progress';
@@ -74,7 +75,7 @@ export function WorldPlay({
   const [run, setRun] = useState(0);
   const t = translator(lang);
   const [title, ...labels] = studioInfo(lang)[id];
-  const { color, Icon } = landmarks[id];
+  const { color } = landmarks[id];
   const Game = games[id];
   function change(next: number) {
     setLevel(next);
@@ -126,9 +127,7 @@ export function WorldPlay({
     <Sheet title={title} lang={lang} onClose={onClose} className={'studio studio-' + id}>
       <div style={{ '--tone': color } as CSSProperties}>
         <div className="st-head">
-          <i>
-            <Icon />
-          </i>
+          <WorldCrest id={id} />
           <div>
             <small>{names(lang)[id]}</small>
             <h1>{title}</h1>

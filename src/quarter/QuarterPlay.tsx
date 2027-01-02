@@ -64,7 +64,7 @@ export function QuarterPlay({ id, stand, p, lang, rt, close, solve, commit }: {
   const v = useQuarter().dials[stand] ?? at?.e.dials.map((d) => d.start);
   let panel: React.ReactNode = null;
   if (at)
-    panel = <Panel key={at.key} e={at.e} had={p.sky.exhibits[at.key] ?? 0} v={v} hue={isleLook[id].hue} lang={lang} set={(i, x) => setQuarterDial(stand, i, x)} start={() => tellQuarter({ runs: quarter().runs.map((r, i) => (i === stand ? r + 1 : r)) })} solve={(g) => solve(at.key, g)} close={close} wide={innerWidth > innerHeight} tale={id === 'historia' && witnesses[stand] ? { who: witnesses[stand].who, text: witnesses[stand].tale } : undefined} />;
+    panel = <Panel subject={id} key={at.key} e={at.e} had={p.sky.exhibits[at.key] ?? 0} v={v} hue={isleLook[id].hue} lang={lang} set={(i, x) => setQuarterDial(stand, i, x)} start={() => tellQuarter({ runs: quarter().runs.map((r, i) => (i === stand ? r + 1 : r)) })} solve={(g) => solve(at.key, g)} close={close} wide={innerWidth > innerHeight} tale={id === 'historia' && witnesses[stand] ? { who: witnesses[stand].who, text: witnesses[stand].tale } : undefined} />;
   else if (id === 'ku') panel = <Workshop stand={stand} p={p} lang={lang} commit={commit} close={close} />;
   else if (id === 'natura') panel = stand === shedAt ? <ShedPanel p={p} lang={lang} commit={commit} close={close} /> : <PlotPanel i={stand} p={p} lang={lang} commit={commit} close={close} />;
   else if (id === 'doinu') panel = stand === stageAt ? <StagePanel p={p} lang={lang} commit={commit} close={close} /> : <InstrumentPanel by={instrumentIds[stand]} p={p} lang={lang} commit={commit} close={close} />;

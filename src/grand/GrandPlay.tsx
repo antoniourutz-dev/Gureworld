@@ -1,3 +1,4 @@
+import { WorldCrest, worldOf } from '../ui/WorldCrest';
 import { hush } from '../systems/sound';
 import { useEffect, useRef, useState } from 'react';
 import { Check, ChevronRight, Languages, Lightbulb, Lock, Pause, Play, RotateCcw, Star, Volume2, X, Gift, Sparkles } from 'lucide-react';
@@ -275,7 +276,10 @@ export function GrandPlay({ id, grand, lang, rt, touch, lock, leave, score, wear
               </>
             ) : (
               <>
-                <h2>{titles[id][lang]}</h2>
+                <div className="grand-identity">
+                  <WorldCrest id={worldOf(id)} />
+                  <h2>{titles[id][lang]}</h2>
+                </div>
                 <p>{how[id][lang]}</p>
                 <div className="grand-levels">
                   {([0, 1, 2] as const).map((l) => {

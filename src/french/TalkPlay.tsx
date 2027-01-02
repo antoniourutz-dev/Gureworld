@@ -1,3 +1,4 @@
+import { WorldCrest } from '../ui/WorldCrest';
 import { MailDoor } from '../airmail/MailDoor';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowRight, Check, Ear, HelpCircle, Lock, Mic, RotateCcw, Snail, Volume2, X } from 'lucide-react';
@@ -155,7 +156,7 @@ export function TalkPlay({ i, p, lang, rt, commit, close }: { i: number; p: P; l
   return (
     <div className="saber" data-testid="talk">
       <section className="saber-panel q-panel talk" role="dialog" aria-label={spotNames[id][lang]} style={{ '--c': '#3f6fe0' } as React.CSSProperties}>
-        <h2>{spotNames[id][lang]}</h2>
+        <div className="saber-identity"><WorldCrest id="french" /><h2>{spotNames[id][lang]}</h2></div>
         <button className="saber-close" aria-label={t('Cerrar', 'Itxi', 'Close')} onClick={close} data-testid="saber-close">
           <X size={22} />
         </button>

@@ -1,3 +1,4 @@
+import { WorldCrest } from '../ui/WorldCrest';
 import { MailDoor } from '../airmail/MailDoor';
 import { lazy, Suspense, useState, useRef, useEffect, Component, type ReactNode } from 'react';
 import {
@@ -16,7 +17,6 @@ import {
   Turtle,
   Footprints,
   FlaskConical,
-  Headphones,
   Undo2,
   RefreshCw,
   Star,
@@ -827,7 +827,7 @@ export default function Lab({ p, update, lang, selection, close, open, visit, co
   return (
     <Sheet title={title} className="lab-sheet" lang={lang} onClose={close}>
       <header>
-        <span>{english ? <Headphones /> : <FlaskConical />}</span>
+        <span><WorldCrest id={english ? 'english' : id} /></span>
         <div>
           <small>
             {english ? es : labels[id]} ·{' '}

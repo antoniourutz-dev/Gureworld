@@ -92,3 +92,14 @@
   .saber-ways button { min-height: 48px; font-size: 16px; }
 }
 @media (prefers-reduced-motion: reduce) { .saber-note { animation: none; } }
+
+.saber-prior {padding:9px 13px;background:#ffedc5;border-radius:14px;color:#51360e;font-size:14px;font-weight:700;}
+.saber-prior div {display:flex;flex-wrap:wrap;gap:4px 10px;}
+.saber-prior [data-changed=true] {color:#075548;text-decoration:underline;}
+.saber-prior i {display:inline-block;width:25px;height:15px;border:1px solid #16304b;border-radius:6px;vertical-align:middle;}
+.saber-tabs button:disabled {opacity:.65;}
+.saber-goal p:focus {outline-offset:3px;}
+.saber-learn > div:has([data-testid=saber-tale]) {grid-template-columns:36px repeat(3,minmax(0,1fr)) 36px;}
+.saber-panel .saber-identity {padding-right:36px;}
+.saber-panel .saber-identity h2 {margin-right:0;min-width:0;overflow-wrap:anywhere;}
+.saber-panel .saber-identity .world-crest {width:39px;height:39px;}

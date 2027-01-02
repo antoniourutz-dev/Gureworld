@@ -92,7 +92,7 @@ export const english: Hall = [
     cards: [
       tx('Cuando aquí es de día, en otro lado es de noche: la Tierra gira y el Sol ilumina solo una mitad.', 'Hemen eguna denean, beste alde batean gaua da: Lurrak biratu egiten du eta Eguzkiak erdia bakarrik argitzen du.', 'When it is day here, it is night somewhere else: the Earth turns and the Sun lights only one half.'),
       tx('«It is eight o’clock in the morning.» Morning es la mañana, afternoon la tarde, evening el anochecer y night la noche.', '«It is eight o’clock in the morning.» Morning: goiza. Afternoon: arratsaldea. Evening: iluntzea. Night: gaua.', '“It is eight o’clock in the morning.” Morning, afternoon, evening and night split the day into four.'),
-      tx('Hay 24 horas y 360°: cada 15° de longitud es una hora. Esta máquina usa la hora de invierno de Londres, sin cambios de verano.', '24 ordu eta 360° daude: 15° longitude ordubete da. Makina honek Londresko neguko ordua erabiltzen du, udako aldaketarik gabe.', 'There are 24 hours and 360°: every 15° of longitude is one hour. This machine uses standard time, without summer changes.'),
+      tx('El reloj usa horas fijas, sin cambios de verano. Empieza en Londres y aplica la diferencia horaria de la ciudad elegida.', 'Erlojuak ordu finkoak erabiltzen ditu, udako aldaketarik gabe. Hasi Londresen eta aplikatu aukeratutako hiriaren ordu-aldea.', 'This clock uses fixed offsets without daylight saving. Start in London and apply the time difference for the selected city.'),
     ],
     goals: [
       goal(tx('Haz que en Tokio sean las nueve de la noche.', 'Egin Tokion gaueko bederatziak izan daitezen.', 'Make it nine o’clock at night in Tokyo.'), [12, 5], ([h, c]) => c === 5 && localHour(h, 5) === 21),

@@ -180,9 +180,9 @@ export function Music({ level, t, won, finish, preferences, onPrefs, song, save 
     if (!won && level === 0 && sequence.length === melody.length)
       finish(
         t(
-          '¡De do a do! Has subido una octava.',
-          'Dotik dora! Zortziduna igo duzu.',
-          'C to C! You climbed an octave.',
+          'Has llegado al do agudo y has vuelto al do inicial. Los dos están a una octava.',
+          'Do alturaino igo eta hasierako dora itzuli zara. Zortzidun bateko tartea dago bien artean.',
+          'You reached high C and came back to the starting C. They are an octave apart.',
         ),
       );
   }, [level, won, sequence, song, finish, t]);
