@@ -1,0 +1,117 @@
+/* Sailing: dial of the wind, sheet and advice */
+.vl-top, .vl-tip, .vl-count, .vl-dial, .vl-sheet, .vl-side { position: absolute; z-index: 5; color: #fff8df; }
+.vl-top { left: 50%; top: calc(14px + env(safe-area-inset-top)); translate: -50% 0; display: grid; gap: 2px; min-width: 250px; max-width: min(520px, calc(100vw - 440px)); padding: 9px 21px 11px; border-radius: 24px; background: #10283de0; text-align: center; pointer-events: none; }
+.vl-top small { font: 700 15px/1.2 Nunito, sans-serif; color: #ffe08a; font-variant-numeric: tabular-nums; }
+.vl-top strong { font: 600 19px/1.18 Fredoka, Nunito, sans-serif; text-wrap: balance; }
+.vl-top .vj-bar { display: block; height: 10px; margin-top: 6px; border-radius: 5px; background: #ffffff38; overflow: hidden; }
+.vl-top .vj-bar u { display: block; height: 100%; border-radius: 5px; background: #4fe08c; transition: width .2s linear; }
+.vl-tip { left: 50%; top: calc(98px + env(safe-area-inset-top)); translate: -50% 0; display: flex; align-items: center; gap: 8px; width: max-content; max-width: min(460px, 88vw); padding: 9px 17px; border-radius: 19px; background: #fffaf0; color: #17324b; font: 700 17px/1.25 Nunito, sans-serif; box-shadow: 0 4px 14px #0b2a3a44; pointer-events: none; animation: saber-in .25s ease-out; }
+.vl-tip svg { flex: none; color: #c98a00; }
+.vl-count { left: 50%; top: 24%; translate: -50% 0; font: 700 92px/1 Fredoka, sans-serif; color: #ffe676; text-shadow: 0 4px 0 #7a4a00, 0 0 22px #0008; font-variant-numeric: tabular-nums; animation: saber-in .25s ease-out; pointer-events: none; }
+.vl-dial { right: calc(104px + env(safe-area-inset-right)); bottom: calc(18px + env(safe-area-inset-bottom)); display: grid; justify-items: center; gap: 5px; pointer-events: none; }
+.vl-dial > svg { width: 186px; height: 186px; filter: drop-shadow(0 4px 9px #0b2a3a55); }
+.vl-dial > div { display: flex; align-items: center; gap: 4px; padding: 4px 14px 4px 7px; border-radius: 17px; background: #10283de0; font: 700 14px/1 Nunito, sans-serif; white-space: nowrap; }
+.vl-dial > div svg { width: 54px; height: 24px; }
+.vl-dial span { margin-left: 7px; color: #ffe08a; }
+.vl-sheet { right: calc(18px + env(safe-area-inset-right)); bottom: calc(18px + env(safe-area-inset-bottom)); display: grid; justify-items: center; gap: 6px; width: 74px; padding: 9px 0; border-radius: 26px; background: #10283de0; }
+.vl-sheet b { font: 700 14px/1 Nunito, sans-serif; }
+.vl-sheet kbd { margin-left: 4px; padding: 1px 5px; border-radius: 5px; background: #fff8df; color: #17324b; font: 700 12px/1.1 Nunito, sans-serif; }
+.vl-sheet [role='slider'] { position: relative; width: 74px; height: 158px; cursor: grab; touch-action: none; outline-offset: -3px; }
+.vl-sheet [role='slider']::before { content: ''; position: absolute; left: 32px; top: -4px; bottom: -4px; width: 10px; border-radius: 5px; background: repeating-linear-gradient(-35deg, #f2b21f 0 6px, #b97f0f 6px 9px); }
+.vl-sheet em { position: absolute; left: 20px; width: 34px; height: 30px; margin-top: -15px; border-radius: 10px; background: #35c27099; box-shadow: inset 0 0 0 3px #4fe08c; transition: top .2s; }
+.vl-sheet i { position: absolute; left: 11px; width: 52px; height: 30px; margin-top: -15px; border-radius: 15px; background: #fffaf0; box-shadow: 0 3px 8px #0007, inset 0 0 0 3px #17324b; }
+.vl-sheet[data-shown] { opacity: .72; pointer-events: none; }
+.vl-side svg { flex: none; }
+.viaje:has(.vl-top) .vj-note { top: calc(150px + env(safe-area-inset-top)); z-index: 6; }
+.vl-side { left: calc(18px + env(safe-area-inset-left)); bottom: calc(20px + env(safe-area-inset-bottom)); display: grid; justify-items: start; gap: 9px; }
+.vl-side button { display: flex; align-items: center; gap: 8px; min-height: 46px; padding: 0 17px 0 13px; border-radius: 23px; background: #10283de0; color: #fff8df; font: 700 16px/1.1 Nunito, sans-serif; text-align: left; }
+.vl-side [aria-pressed='true'] { background: #2f9d66; }
+.vl-side [data-testid='vl-mine'] { background: linear-gradient(#ffe676, #ffb21a); color: #45270d; }
+
+/* Without the sheet, the dial goes to the edge. */
+@media (orientation: landscape) { .viaje:not(:has(.vl-sheet)) .vl-dial { right: calc(14px + env(safe-area-inset-right)); } }
+
+/* Lessons on dry land */
+.vl-bag { display: flex; justify-content: center; gap: 7px; padding: 13px 10px 11px; border-radius: 12px 12px 30px 30px; background: linear-gradient(#ff7a3a, #e4572e); box-shadow: inset 0 9px 0 #ffffff33; }
+.vl-bag i { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 14px; background: #0000002b; font: 27px/1 sans-serif; }
+.vl-bag .on { background: #fffaf0; animation: saber-in .25s ease-out; }
+.vl-things { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.vl-things button { display: flex; align-items: center; gap: 9px; min-height: 54px; padding: 4px 9px; border-radius: 18px; background: #e4f1f8; color: #17324b; font: 700 16px/1.1 Nunito, sans-serif; text-align: left; }
+.vl-things i { font: 27px/1 sans-serif; }
+.vl-things :disabled { opacity: .38; }
+.saber-panel p.saber-note { margin: 0; }
+.vl-dots { position: absolute; inset: 0; overflow: hidden; }
+.vl-dots button { position: absolute; left: 0; top: 0; display: grid; place-items: center; width: 46px; height: 46px; will-change: transform; }
+.vl-dots [hidden] { display: none; }
+.vl-dots i { width: 26px; height: 26px; border-radius: 50%; background: #ffc21f; border: 4px solid #fffaf0; box-shadow: 0 2px 8px #0008; animation: vl-beat 1.5s ease-in-out infinite; }
+.vl-dots .seen i { background: #2f9d66; animation: none; }
+.vl-dots .now i, .vl-dots .yes i { background: #17324b; scale: 1.2; }
+.vl-dots .yes i { background: #2f9d66; }
+.vl-dots .no i { background: #e0432f; animation: none; }
+.vl-dots .now, .vl-dots .yes { z-index: 2; }
+.vl-dots b { position: absolute; left: 50%; bottom: 42px; translate: -50% 0; padding: 6px 13px; border-radius: 14px; background: #17324b; color: #fff8df; font: 700 17px/1 Fredoka, Nunito, sans-serif; white-space: nowrap; pointer-events: none; }
+@keyframes vl-beat { 50% { scale: 1.18; } }
+.vl-seen { font: 700 19px/1 Fredoka, sans-serif; color: #5a6f80; }
+.vl-knot { display: block; width: 100%; max-height: min(250px, 36dvh); border-radius: 20px; background: #d9ecf5; }
+.vl-knot .fresh { animation: saber-in .4s ease-out; }
+.vl-knot .tip { fill: none; stroke: #e0432f; stroke-width: 5; transform-box: fill-box; transform-origin: center; animation: vl-beat 1.2s ease-in-out infinite; }
+.vl-knot.tight { animation: vl-tight .6s ease-in-out; }
+@keyframes vl-tight { 50% { transform: scale(.93); } }
+.vl-two { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+.vl-two button { min-height: 58px; padding: 6px 10px; border-radius: 20px; background: #e4f1f8; color: #17324b; font: 700 17.5px/1.15 Fredoka, Nunito, sans-serif; }
+.vl-sea { display: block; width: 100%; max-height: 40dvh; }
+.vl-boat { cursor: pointer; outline: none; pointer-events: auto; }
+.vl-boat .halo { fill: #ffffff2e; stroke: #fff; stroke-width: 2.5; stroke-dasharray: 7 6; }
+.vl-boat:focus-visible .halo { stroke: #ffd23e; stroke-width: 5; stroke-dasharray: none; }
+.vl-boat.yes .halo { fill: #2f9d66b0; stroke-dasharray: none; }
+.vl-boat.no .halo { fill: #e0432f90; stroke-dasharray: none; }
+.vl-cloths { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
+.vl-cloths button { position: relative; display: grid; place-items: center; min-height: 58px; border-radius: 15px; background: #d9ecf5; border: 3px solid transparent; }
+.vl-cloths svg { width: 30px; }
+.vl-cloths [aria-pressed='true'] { border-color: #1f8f5c; background: #dff3e6; }
+.vl-cloths :disabled svg { opacity: .3; }
+.vl-cloths small { position: absolute; font: 700 14px/1 Nunito, sans-serif; color: #17324b; }
+
+/* Touch */
+.touch .vl-side { left: auto; right: calc(104px + env(safe-area-inset-right)); bottom: calc(222px + env(safe-area-inset-bottom)); justify-items: end; }
+@media (max-width: 760px), (max-height: 540px) {
+  .vl-top { left: calc(60px + env(safe-area-inset-left)); right: calc(108px + env(safe-area-inset-right)); translate: none; top: calc(8px + env(safe-area-inset-top)); min-width: 0; max-width: 400px; padding: 7px 11px 8px; border-radius: 19px; }
+  .vl-top small { font-size: 14px; }
+  .vl-top strong { font-size: 15.5px; }
+  .vl-tip { font-size: 15.5px; padding: 7px 13px; }
+  .vl-dial > svg { width: 142px; height: 142px; }
+  .vl-sheet { width: 64px; right: calc(10px + env(safe-area-inset-right)); }
+  .vl-sheet [role='slider'] { width: 64px; height: 150px; }
+  .vl-sheet [role='slider']::before { left: 27px; }
+  .vl-sheet em { left: 15px; }
+  .vl-sheet i { left: 7px; width: 50px; }
+  .vl-side button { min-height: 44px; font-size: 15px; max-width: 168px; }
+}
+@media (max-width: 760px) and (orientation: portrait) {
+  .vl-tip { top: calc(118px + env(safe-area-inset-top)); }
+  .viaje:has(.vl-top) .vj-note { top: calc(182px + env(safe-area-inset-top)); }
+  .vl-dial { left: calc(50% + 32px); right: auto; translate: -50% 0; bottom: calc(14px + env(safe-area-inset-bottom)); }
+  .touch .vl-side { right: auto; left: calc(10px + env(safe-area-inset-left)); bottom: calc(190px + env(safe-area-inset-bottom)); justify-items: start; }
+  .touch .vj-stick:has(~ .vl-dial), .viaje.touch:has(.vl-dial) .vj-stick { left: calc(12px + env(safe-area-inset-left)); width: 134px; height: 134px; }
+  .vl-dial > svg { width: 134px; height: 134px; }
+  .vl-dial > div { padding: 3px 9px 3px 3px; font-size: 13px; }
+  .vl-dial span { display: none; }
+  .vl-count { top: 27%; font-size: 76px; }
+  body .vl-card.saber-panel { max-height: 34dvh; }
+  .vl-card .q-ask { margin-right: 44px; }
+}
+@media (max-height: 540px) and (orientation: landscape) {
+  .vl-dial { right: calc(84px + env(safe-area-inset-right)); bottom: calc(8px + env(safe-area-inset-bottom)); }
+  .vl-sheet { bottom: calc(8px + env(safe-area-inset-bottom)); padding: 7px 0; }
+  .vl-sheet [role='slider'] { height: 134px; }
+  .vl-tip { top: calc(74px + env(safe-area-inset-top)); max-width: 52vw; }
+  .touch .vl-side { right: auto; left: calc(134px + env(safe-area-inset-left)); bottom: calc(12px + env(safe-area-inset-bottom)); justify-items: start; }
+  .viaje:has(.vl-top) .vj-note { top: 124px; }
+  .vl-count { top: 20%; font-size: 70px; }
+  .vl-knot { max-height: 40dvh; }
+  .vl-sea { max-height: 48dvh; }
+  .vl-things button { min-height: 46px; }
+  .vl-bag { padding: 9px; }
+  .vl-bag i { width: 38px; height: 38px; }
+}
+@media (prefers-reduced-motion: reduce) { .vl-dots i, .vl-knot .tip, .vl-tip, .vl-count, .vl-knot.tight { animation: none; } }

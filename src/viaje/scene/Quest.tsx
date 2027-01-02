@@ -15,7 +15,7 @@ import { shell } from '../../world/shapes';
 
 type G = RefObject<Play>;
 const { damp, clamp, smoothstep } = T.MathUtils;
-const eye = (g: Play) => (g.mode === 'fly' && g.plane ? g.plane : g.mode === 'drive' ? g.car : g.mode === 'sail' ? g.boat : g.mode === 'heli' ? g.heli : g.feet);
+const eye = (g: Play) => (g.mode === 'fly' && g.plane ? g.plane : g.mode === 'drive' ? g.car : g.mode === 'sail' ? g.boat : g.mode === 'heli' ? g.heli : g.mode === 'vela' && g.vela ? g.vela.boat : g.feet);
 const label = (w: string, ring: string) => {
   const c = document.createElement('canvas');
   c.width = 640;

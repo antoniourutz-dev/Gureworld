@@ -14,7 +14,9 @@ import { docks, groundAt, ledges, pads, pierAt, wayBetween, type DockId } from '
 import { chauffeur, cruise, driveCar, fly, topSpeed, walk, wrap, type News } from './motion';
 import { homes, doorOf, parked, pushOut, spotOf, spots, walkable } from './towns';
 import { Blob } from './scene/Models';
+import { partsView } from './scene/Vela';
 import type { Near, Play } from './store';
+import { nextLine, play, type Sign } from './vela/course';
 
 type G = RefObject<Play>;
 /** What the screen shows. It is sent a few times a second. */
@@ -42,7 +44,7 @@ export interface Hud {
   far: boolean;
 }
 /** Things that happen at sea and in the helicopter. */
-export type Event = News | { kind: 'lane'; lane: number | null } | { kind: 'moor'; dock: DockId } | { kind: 'got'; left: number } | { kind: 'meet' } | { kind: 'winched' } | { kind: 'out'; left: number } | { kind: 'down' };
+export type Event = News | { kind: 'lane'; lane: number | null } | { kind: 'moor'; dock: DockId } | { kind: 'got'; left: number } | { kind: 'meet' } | { kind: 'winched' } | { kind: 'out'; left: number } | { kind: 'down' } | { kind: 'vela'; sign: Sign };
 const { damp, clamp, lerp } = T.MathUtils;
 const dockIds = Object.keys(docks) as DockId[];
 const at = new T.Vector3(),
@@ -235,6 +237,27 @@ export function Sim({ g, eye, onHud, onNews, volume }: { g: G; eye: RefObject<{ 
         p.calf.mode = 'home';
         onNews({ kind: 'meet' });
       }
+    } else if (p.mode === 'vela' && p.vela) {
+      const v = p.vela,
+        b = v.boat;
+      // A race waits while something is being read; a boat that has finished slows down by itself.
+      if (free || v.over)
+        for (let i = 0; i < n; i++) {
+          const x = b.x,
+            z = b.z;
+          if (!free) b.v *= 1 - 0.7 * h;
+          for (const sign of play(v, free ? { steer: clamp(-k.x, -1, 1), ease: clamp(-k.y, -1, 1) } : { steer: 0, ease: 1 }, h)) onNews({ kind: 'vela', sign });
+          // Shallow water stops the boat.
+          if (groundAt(b.x, b.z) > -0.7 || groundAt(b.x + Math.sin(b.yaw) * 2.4, b.z + Math.cos(b.yaw) * 2.4) > -0.4) {
+            b.x = x;
+            b.z = z;
+            b.v *= 0.9;
+          }
+        }
+      const next = nextLine(v);
+      p.target = next && !v.over ? { id: 'line' + v.at + v.started, x: next.x, z: next.z, r: 5, go: true } : null;
+      p.feet.x = b.x;
+      p.feet.z = b.z;
     } else if (p.mode === 'heli') {
       const H = p.heli,
         t = p.target;
@@ -319,13 +342,14 @@ export function Sim({ g, eye, onHud, onNews, volume }: { g: G; eye: RefObject<{ 
       c.z += Math.cos(c.yaw) * c.v * dt;
     }
     // What the button would do here
-    const e = p.mode === 'drive' ? p.car : p.mode === 'sail' ? p.boat : p.mode === 'heli' ? p.heli : p.feet,
+    const e = p.mode === 'drive' ? p.car : p.mode === 'sail' ? p.boat : p.mode === 'heli' ? p.heli : p.mode === 'vela' && p.vela ? p.vela.boat : p.feet,
       slow = p.mode !== 'drive' || Math.abs(p.car.v) < 5;
     let near = null as Near;
     p.door = null;
     p.over = -1;
     p.find = null;
-    if (p.mode === 'sail' && free) {
+    if (p.mode === 'vela') near = null;
+    else if (p.mode === 'sail' && free) {
       const b = p.boat,
         t = p.target,
         d = t ? Math.hypot(t.x - b.x, t.z - b.z) : 999;
@@ -387,6 +411,7 @@ export function Sim({ g, eye, onHud, onNews, volume }: { g: G; eye: RefObject<{ 
             if (d0 < 3.2 && !near) near = 'find';
           }
       }
+      if (!near && p.mode === 'walk' && [spots.club, spots.berth].some((o) => Math.hypot(o.x - e.x, o.z - e.z) < 4.5)) near = 'dinghy';
       if (!near && p.mode === 'walk' && Math.hypot(p.car.x - e.x, p.car.z - e.z) < 3.4) near = 'car';
       if (!near && p.mode === 'drive' && Math.abs(p.car.v) < 1.2) near = 'out';
     }
@@ -426,6 +451,30 @@ export function Sim({ g, eye, onHud, onNews, volume }: { g: G; eye: RefObject<{ 
       quick = 5;
       eye.current.wide = 62;
       Object.assign(eye.current, { x: b.x, y: 0, z: b.z });
+    } else if (p.mode === 'vela' && p.vela) {
+      const b = p.vela.boat,
+        l = p.look;
+      if (l.idle > 1.6) {
+        l.yaw = damp(l.yaw, 0, 1.8, dt);
+        l.pitch = damp(l.pitch, 0.27, 1.8, dt);
+      }
+      const yaw = b.yaw + l.yaw,
+        back = (portrait ? 13.5 : 9.2) + b.v * 0.12,
+        aside = p.panel && !portrait ? 3.6 : 0;
+      to.set(b.x - Math.sin(yaw) * back * Math.cos(l.pitch), 1.6 + back * Math.sin(l.pitch), b.z - Math.cos(yaw) * back * Math.cos(l.pitch));
+      look.set(b.x + Math.sin(yaw) * 6 - Math.cos(yaw) * aside, 2.5 - (portrait ? (p.panel ? 3.4 : 1) : 0.1), b.z + Math.cos(yaw) * 6 + Math.sin(yaw) * aside);
+      speedy = Math.max(0, b.v) / 14;
+      quick = 4.6;
+      if (p.shake > 0.02) look.y += Math.sin(clock.elapsedTime * 50) * p.shake * 0.4;
+      eye.current.wide = 46;
+      Object.assign(eye.current, { x: b.x, y: 0, z: b.z });
+    } else if (p.parts) {
+      const o = partsView(camera instanceof T.PerspectiveCamera ? camera.aspect : 1);
+      to.set(...o.eye);
+      look.set(...o.aim);
+      quick = 3;
+      eye.current.wide = 30;
+      Object.assign(eye.current, { x: o.aim[0], y: 4, z: o.aim[2] });
     } else if (p.mode === 'heli' && !p.talk) {
       const H = p.heli,
         l = p.look,
@@ -502,9 +551,9 @@ export function Sim({ g, eye, onHud, onNews, volume }: { g: G; eye: RefObject<{ 
       Object.assign(eye.current, { x: f.x, y: f.y, z: f.z });
     }
     to.y = Math.max(to.y, Math.max(0, groundAt(to.x, to.z)) + 0.55);
-    const scene = p.mode + (p.talk ?? '');
+    const scene = p.mode + (p.parts ? 'parts' : (p.talk ?? ''));
     // A conversation starts and ends with a cut, as in a film.
-    if (q.fresh || (scene !== q.mode && (p.talk || q.mode.length > 5)) || camera.position.distanceTo(to) > 60) {
+    if (q.fresh || (scene !== q.mode && (p.talk || p.parts || p.mode === 'vela' || q.mode.length > 5)) || camera.position.distanceTo(to) > 60) {
       camera.position.copy(to);
       q.aim.copy(look);
       q.fresh = false;
@@ -513,7 +562,7 @@ export function Sim({ g, eye, onHud, onNews, volume }: { g: G; eye: RefObject<{ 
       const e2 = p.mode === 'walk' && !p.talk && scene === q.mode ? 14 : quick;
       camera.position.lerp(to, 1 - Math.exp(-e2 * dt));
       q.aim.lerp(look, 1 - Math.exp(-(e2 + 4) * dt));
-      const limit = p.mode === 'drive' ? 11 : p.mode === 'fly' ? 22 : p.mode === 'sail' ? 27 : p.mode === 'heli' ? 33 : 99;
+      const limit = p.mode === 'drive' ? 11 : p.mode === 'fly' ? 22 : p.mode === 'sail' || p.mode === 'vela' ? 27 : p.mode === 'heli' ? 33 : 99;
       at.copy(camera.position).sub(q.aim);
       if (at.length() > limit) camera.position.copy(q.aim).addScaledVector(at.normalize(), limit);
     }
@@ -522,7 +571,7 @@ export function Sim({ g, eye, onHud, onNews, volume }: { g: G; eye: RefObject<{ 
     if (import.meta.env.DEV) {
       // Close pictures while building: window.__peek = [right, up, ahead, aim height]
       const k = (window as unknown as { __peek?: number[] }).__peek,
-        v = p.mode === 'drive' ? p.car : p.mode === 'sail' ? p.boat : p.mode === 'heli' ? p.heli : (p.plane ?? p.feet);
+        v = p.mode === 'drive' ? p.car : p.mode === 'sail' ? p.boat : p.mode === 'heli' ? p.heli : p.mode === 'vela' && p.vela ? p.vela.boat : (p.plane ?? p.feet);
       if (k) {
         const s1 = Math.sin(v.yaw),
           c1 = Math.cos(v.yaw),
@@ -534,7 +583,7 @@ export function Sim({ g, eye, onHud, onNews, volume }: { g: G; eye: RefObject<{ 
     if (p.mode === 'fly' && p.plane) camera.rotateZ(p.plane.roll * 0.22);
     if (p.mode === 'heli' && !p.talk) camera.rotateZ(p.heli.roll * 0.18);
     if (camera instanceof T.PerspectiveCamera) {
-      const want = (p.talk ? 40 : p.mode === 'walk' ? 52 : 55 + speedy * 13) + (portrait ? 12 : 0);
+      const want = (p.parts ? 42 : p.talk ? 40 : p.mode === 'walk' ? 52 : 55 + speedy * 13) + (portrait ? 12 : 0);
       q.fov = damp(q.fov, want, 3.5, dt);
       if (Math.abs(camera.fov - q.fov) > 0.02) {
         camera.fov = q.fov;
@@ -544,6 +593,7 @@ export function Sim({ g, eye, onHud, onNews, volume }: { g: G; eye: RefObject<{ 
     // ---- Sound ----
     if (engine) {
       const now = engine.a.currentTime,
+        dinghy = p.mode === 'vela' ? p.vela : null,
         c = p.car,
         plane = p.mode === 'fly' && p.plane && p.plane.phase !== 'stop',
         boat = p.mode === 'sail',
@@ -558,8 +608,13 @@ export function Sim({ g, eye, onHud, onNews, volume }: { g: G; eye: RefObject<{ 
       engine.gain.gain.setTargetAtTime(loud, now, 0.15);
       engine.deep.gain.setTargetAtTime(heli ? loud * 0.85 : plane ? loud * 0.4 : boat ? loud * 0.25 : 0, now, 0.2);
       engine.lfo.frequency.setTargetAtTime(heli ? 4 + p.heli.rotor * 8 : 21, now, 0.2);
-      engine.wg.gain.setTargetAtTime((plane || heli ? 0.012 + v * 0.0008 : boat ? 0.008 + v * 0.0011 : on ? v * 0.0009 : 0.004) * volume, now, 0.3);
-      engine.wf.frequency.setTargetAtTime(320 + v * 16, now, 0.3);
+      // Under sail only the wind and the cloth are heard: it shakes when it is loose.
+      if (dinghy) {
+        const b = dinghy.boat;
+        engine.wg.gain.setTargetAtTime((0.011 + b.v * 0.0016 + b.flap * 0.03 * (0.55 + 0.45 * Math.sin(clock.elapsedTime * 34))) * volume, now, 0.02);
+        engine.wf.frequency.setTargetAtTime(380 + b.v * 30 + b.flap * 420, now, 0.06);
+      } else engine.wg.gain.setTargetAtTime((plane || heli ? 0.012 + v * 0.0008 : boat ? 0.008 + v * 0.0011 : on ? v * 0.0009 : 0.004) * volume, now, 0.3);
+      if (!dinghy) engine.wf.frequency.setTargetAtTime(320 + v * 16, now, 0.3);
     }
     if ((q.send += raw) > 0.1) {
       q.send = 0;
@@ -648,6 +703,13 @@ export function Walker({ g, avatar }: { g: G; avatar: AvatarCustomization }) {
       K.kimuPos.x += Math.sin(b.yaw) * b.v * dt * 0.9;
       K.kimuPos.z += Math.cos(b.yaw) * b.v * dt * 0.9;
       K.isRunning = K.isMoving = b.v > 3;
+    } else if (p.mode === 'vela' && p.vela) {
+      // On the bow, away from the sail.
+      const b = p.vela.boat;
+      put(K, b.x + Math.sin(b.yaw) * 2.6 - Math.cos(b.yaw) * b.side * 0.9, 1.9, b.z + Math.cos(b.yaw) * 2.6 + Math.sin(b.yaw) * b.side * 0.9);
+      K.kimuPos.x += Math.sin(b.yaw) * b.v * dt * 0.9;
+      K.kimuPos.z += Math.cos(b.yaw) * b.v * dt * 0.9;
+      K.isRunning = K.isMoving = b.v > 3;
     } else if (p.mode === 'heli') {
       const h = p.heli;
       put(K, h.x - Math.cos(h.yaw) * 3.4 + Math.sin(h.yaw) * 3, h.y + 2.2, h.z + Math.sin(h.yaw) * 3.4 + Math.cos(h.yaw) * 3);
@@ -699,5 +761,5 @@ const put = (K: WorldRuntimeState, x: number, y: number, z: number) => {
   K.playerPos.set(x + 1.424, y - 1.68, z + 0.833);
 };
 const none: string[] = [];
-const folk = ['hangar', 'market', 'press', 'bell', 'lab', 'camp', 'pad'] as const;
+const folk = ['hangar', 'market', 'press', 'bell', 'lab', 'camp', 'pad', 'club'] as const;
 export { lerp };

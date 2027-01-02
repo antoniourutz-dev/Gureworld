@@ -22,6 +22,7 @@ export const looks: Record<Exclude<Who, 'kimu'>, Look> = {
   edurne: { gender: 'chica', hairStyle: 'braids', hairColor: '#22242c', jacketColor: '#c8452f', scarfColor: '#ffffff', headScale: 0.88, hat: 'beanie', lashes: true } as Look,
   maren: { gender: 'chica', hairStyle: 'ponytail', hairColor: '#c2522a', jacketColor: '#1f7f8c', scarfColor: '#ffe08a', headScale: 0.88, lashes: true, hat: 'straw' } as Look,
   oier: { gender: 'chico', hairStyle: 'short', hairColor: '#2a1c14', jacketColor: '#dc3a28', scarfColor: '#ffffff', skinColor: '#d9a47c', headScale: 0.88, hat: 'rescue' } as Look,
+  garazi: { gender: 'chica', hairStyle: 'bob', hairColor: '#d8a24a', jacketColor: '#ff6a2a', scarfColor: '#1f6fa8', headScale: 0.88, lashes: true } as Look,
   amets: { gender: 'chica', hairStyle: 'curly', hairColor: '#1c1512', jacketColor: '#f0ece2', scarfColor: '#ff7a3c', skinColor: '#8d5a3a', headScale: 0.88, glasses: true, lashes: true } as Look,
 };
 const strollers: Look[] = [
@@ -30,7 +31,7 @@ const strollers: Look[] = [
   { gender: 'chico', hairStyle: 'short', hairColor: '#d8b06a', jacketColor: '#e8412f', scarfColor: '#ffffff' },
   { gender: 'chica', hairStyle: 'long', hairColor: '#20222c', jacketColor: '#ffb21a', scarfColor: '#2f7fe6', skinColor: '#c98f64', lashes: true },
 ];
-const eyeOf = (g: Play) => (g.mode === 'fly' && g.plane ? g.plane : g.mode === 'drive' ? g.car : g.mode === 'sail' ? g.boat : g.mode === 'heli' ? g.heli : g.feet);
+const eyeOf = (g: Play) => (g.mode === 'fly' && g.plane ? g.plane : g.mode === 'drive' ? g.car : g.mode === 'sail' ? g.boat : g.mode === 'heli' ? g.heli : g.mode === 'vela' && g.vela ? g.vela.boat : g.feet);
 
 /** Exists only while the player is near enough to see it. */
 function Near({ g, x, z, r, children }: { g: G; x: number; z: number; r: number; children: React.ReactNode }) {
@@ -115,12 +116,13 @@ const homesOf: [Exclude<Who, 'kimu'>, SpotId][] = [
   ['amets', 'lab'],
   ['maren', 'camp'],
   ['oier', 'pad'],
+  ['garazi', 'club'],
 ];
-export function People({ g, low }: { g: G; low: boolean }) {
+export function People({ g, low, teacher }: { g: G; low: boolean; teacher: 'club' | 'berth' }) {
   return (
     <>
-      {homesOf.map(([id, at]) => (
-        <Near key={id} g={g} x={spots[at as 'market'].x} z={spots[at as 'market'].z} r={low ? 60 : 95}>
+      {homesOf.map(([id, home]) => [id, id === 'garazi' ? teacher : home] as const).map(([id, at]) => (
+        <Near key={id + at} g={g} x={spots[at as 'market'].x} z={spots[at as 'market'].z} r={low ? 60 : 95}>
           <Neighbour g={g} id={id} at={at} />
         </Near>
       ))}
