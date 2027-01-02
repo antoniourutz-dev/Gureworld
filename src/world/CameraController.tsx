@@ -18,6 +18,7 @@ const MIN_PITCH = 0.08;
 const MAX_PITCH = 1.12;
 const MIN_DIST = 4.4;
 const MAX_DIST = 14.5;
+const zoomLimit = () => stage.on ? 18 : MAX_DIST;
 
 function shortestAngleDelta(from: number, to: number): number {
   let delta = (to - from) % (Math.PI * 2);
@@ -92,7 +93,7 @@ export const CameraController: React.FC<CameraControllerProps> = ({
     const onWheel = (e: WheelEvent) => {
       if (runtimeRef.current.controlsLocked) return;
       const next = runtimeRef.current.cameraDistance + e.deltaY * 0.005;
-      runtimeRef.current.cameraDistance = THREE.MathUtils.clamp(next, MIN_DIST, MAX_DIST);
+      runtimeRef.current.cameraDistance = THREE.MathUtils.clamp(next, MIN_DIST, zoomLimit());
     };
 
     const onContextMenu = (e: MouseEvent) => e.preventDefault();
@@ -140,7 +141,7 @@ export const CameraController: React.FC<CameraControllerProps> = ({
       rt.cameraDistance = THREE.MathUtils.clamp(
         rt.cameraDistance + rt.input.cameraZoomDelta,
         MIN_DIST,
-        MAX_DIST
+        zoomLimit()
       );
       rt.input.cameraZoomDelta = 0;
     }

@@ -119,6 +119,12 @@ export function LandingPad({rt,y}:Props & {y:number}) {
       {[-1,0,1].map(s=><mesh key={s} position={[s*.92,.012,0]}>
         <boxGeometry args={s?[.44,.015,3.36]:[1.9,.015,.44]}/><meshBasicMaterial color="#fff4dd"/>
       </mesh>)}
+      {[0,1,2,3].map(i=><group key={i} rotation-y={Math.PI/4+i*half}>
+        <mesh position={[0,.11,3.48]}>
+          <cylinderGeometry args={[.092,.14,.22,8]}/>
+          <meshStandardMaterial color="#ffca41" emissive="#ff9e22" emissiveIntensity={1.3}/>
+        </mesh>
+      </group>)}
       <Helicopter rt={rt} parked/>
     </group>
   );

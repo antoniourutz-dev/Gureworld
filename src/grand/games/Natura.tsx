@@ -5,7 +5,7 @@ import { AudioManager } from '../../systems/AudioManager';
 import { living, naturaWebs, still, type Being } from '../logic/natura';
 import { shuffle, tx } from '../logic/util';
 import { burst, cheer, Deck, Goal, Label, Model, oops, useLater, type GameProps } from '../Kit';
-import { openStage } from '../stage';
+import { openStage, stageY } from '../stage';
 import { show } from '../store';
 
 const rowZ = -8.3;
@@ -14,6 +14,7 @@ export function Natura({ rt, level, misses, round }: GameProps) {
   const webs = useMemo(() => naturaWebs(level, misses, Math.random), []);
   const [n, setN] = useState(0);
   const web = webs[n];
+  const chainKey = web.back ? web.chain[0] : web.chain[web.chain.length - 1];
   const cast = useMemo(() => shuffle(Math.random, [...web.chain, ...web.others]), [web]);
   const groups = useRef<(THREE.Group | null)[]>([]);
   const later = useLater();
@@ -32,14 +33,15 @@ export function Natura({ rt, level, misses, round }: GameProps) {
   const row = () => show({ row: web.chain.map((b, i) => ({ label: i < got.current ? name(b) : '?', color: '#2f9143', on: i < got.current })) });
   const ask = () => {
     const last = name(web.chain[got.current - 1]);
+
     show({
       prompt: web.back
         ? round.t(web.chain[got.current] === 'sun' ? tx(`${last}: ¿de dónde saca su energía?`, `${last}: nondik hartzen du energia?`, `${last}: where does its energy come from?`) : tx(`${last}: ¿de qué se alimenta?`, `${last}: zer jaten du?`, `${last}: what does it feed on?`))
-        : round.t(web.chain[got.current - 1] === 'sun' ? tx('Sol: ¿quién aprovecha su luz para crecer?', 'Eguzkia: nork erabiltzen du haren argia hazteko?', 'Sun: who uses its light to grow?') : tx(`¿Quién come ${last.toLowerCase()}?`, `${last}: nork jaten du?`, `Who eats ${last.toLowerCase()}?`)),
+        : round.t(web.chain[got.current - 1] === 'sun' ? tx('Sol: ¿quién aprovecha su luz para crecer?', 'Eguzkia: nork erabiltzen du haren argia hazteko?', 'Sun: who uses its light to grow?') : tx(`¿Quién sigue en esta cadena? · ${last} → …`, `Zein da kateko hurrengoa? · ${last} → …`, `Who eats this next in our chain? · ${last} → …`)),
     });
   };
   useEffect(() => {
-    if (!n) openStage({ rim: 11.4, spawn: [0, 5] });
+    if (!n) openStage({ rim: 11.4, spawn: [0, 5], lift: 0.4, follow: 0.68 });
     got.current = 1;
     busy.current = false;
     touched.current = -1;
@@ -90,7 +92,7 @@ export function Natura({ rt, level, misses, round }: GameProps) {
       g.position.x = b.x;
       g.position.z = b.z;
       if (touched.current === i && d > 2) touched.current = -1;
-      if (d > 1.15 || busy.current || touched.current === i || p.y - rt.current.playerPos.y > 1) return;
+      if (d > 1.15 || busy.current || touched.current === i || Math.abs(p.y - stageY) > 1) return;
       touched.current = i;
       if (place === got.current) {
         got.current++;
@@ -99,9 +101,9 @@ export function Natura({ rt, level, misses, round }: GameProps) {
         burst(rt, b.x, b.z, '#a6f07a');
         if (got.current < web.chain.length) return ask();
         busy.current = true;
-        if (!round.missed.has(web.chain[web.chain.length - 1])) round.good(web.chain[web.chain.length - 1]);
+        if (!round.missed.has(chainKey)) round.good(chainKey);
         cheer(rt, true);
-        round.note(true, level ? round.t(tx('En cada paso solo pasa cerca del 10 % de la energía. Por eso hay pocos cazadores.', 'Urrats bakoitzean energiaren % 10 inguru baino ez da pasatzen. Horregatik daude ehiztari gutxi.', 'Only about 10% of the energy moves on at each step. That is why hunters are few.')) : web.chain.map(name).join(' → '));
+        round.note(true, (web.back ? [...web.chain].reverse() : web.chain).map(name).join(' → '));
         later(3, () => (n + 1 === webs.length ? round.end() : setN(n + 1)));
       } else {
         oops();
@@ -109,10 +111,10 @@ export function Natura({ rt, level, misses, round }: GameProps) {
         const last = name(web.chain[got.current - 1]),
           it = name(b.id);
         round.bad(
-          web.chain[web.chain.length - 1],
+          chainKey,
           place > 0
             ? round.t(tx(`${it} está en esta cadena, pero antes falta otro ser vivo.`, `${it} kate honetan dago, baina aurretik beste izaki bat falta da.`, `${it} is in this chain, but another living thing comes first.`))
-            : round.t(tx(`${last} y ${it} no se alimentan uno del otro.`, `${last} eta ${it}: ez du batak bestea jaten.`, `${last} and ${it} do not feed on each other.`)),
+            : round.t(tx(`En este modelo no hay un enlace directo entre ${last} y ${it}.`, `Eredu honetan ez dago lotura zuzenik bi hauen artean · ${last} eta ${it}.`, `This model has no direct link between ${last} and ${it}.`)),
         );
       }
     });

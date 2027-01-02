@@ -239,8 +239,8 @@ export function Bridge({ t, level, finish, won }: GameProps) {
                   ) + goal
                 : blocked
                   ? t(
-                      'Queda ' + gap + ' para ' + remaining + ' tabla(s). Prueba a cambiar la última y compara el hueco con las divisiones.',
-                      'Falta da ' + gap + '. Geratzen diren oholak: ' + remaining + '. Aldatu azkena eta begiratu markei.',
+                      'Queda ' + gap + '. Aún necesitas ' + remaining + (remaining === 1 ? ' tabla.' : ' tablas.') + ' Cambia la última y cuenta las divisiones.',
+                      'Falta da ' + gap + '. Oraindik ' + remaining + ' ohol behar dituzu. Aldatu azkena eta begiratu markei.',
                       'Gap ' + gap + ', planks left ' + remaining + '. Replace the last plank and count the divisions.',
                     )
                   : t('Faltan ', 'Falta da ', 'Remaining ') +

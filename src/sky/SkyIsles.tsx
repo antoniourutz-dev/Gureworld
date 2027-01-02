@@ -14,7 +14,7 @@ import { isleLook } from './look';
 import { courseNames, isleNames } from './names';
 import { courses, isleDoor, isles, ringR, rootDepth, skyIds, type Course, type Isle } from './plan';
 import { courseStars, dragonAge, solvedAt, type Sky } from './progress';
-import { skyView, tellSky, useSkyView } from './store';
+import { tellSky, useSkyView } from './store';
 import { chapters, traitOf } from './story';
 
 type Rt = RefObject<WorldRuntimeState>;
@@ -283,6 +283,7 @@ const facing = (c: Course, i: number) => {
   return Math.atan2(b[0] - a[0], b[2] - a[2]);
 };
 function Rings({ rt, sky, lang, finish }: { rt: Rt; sky: Sky; lang: AppLanguage; finish: (c: Course, seconds: number) => void }) {
+  const { course: activeCourse } = useSkyView();
   const groups = useRef<Record<string, T.Group | null>>({});
   const run = useRef<{ c: Course; at: number; start: number; last: number } | null>(null);
   const needle = useRef<T.Group>(null);
@@ -371,7 +372,7 @@ function Rings({ rt, sky, lang, finish }: { rt: Rt; sky: Sky; lang: AppLanguage;
               <mesh key={i} position={p} rotation-y={facing(c, i)} geometry={ringGeo} dispose={null} />
             ))}
           </group>
-          {skyView().course === null && <Label text={courseNames[c.id][lang]} bg={c.color} fg="#1b2b3a" size={1.5} position={[c.rings[0][0], c.rings[0][1] + ringR + 1.7, c.rings[0][2]]} />}
+          {activeCourse === null && <Label text={courseNames[c.id][lang]} bg={c.color} fg="#1b2b3a" size={1.5} position={[c.rings[0][0], c.rings[0][1] + ringR + 1.7, c.rings[0][2]]} />}
         </group>
       ))}
       <group ref={needle} visible={false}>
