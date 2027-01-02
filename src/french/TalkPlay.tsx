@@ -1,3 +1,4 @@
+import { MailDoor } from '../airmail/MailDoor';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowRight, Check, Ear, HelpCircle, Lock, Mic, RotateCcw, Snail, Volume2, X } from 'lucide-react';
 import { hand } from '../grand/store';
@@ -175,6 +176,7 @@ export function TalkPlay({ i, p, lang, rt, commit, close }: { i: number; p: P; l
         ) : !talk ? (
           <>
             <p className="q-lead">{hosts[id]} · {spotHints[id][lang]}</p>
+            <MailDoor id="french" lang={lang} p={p} update={next => commit(() => ({next}))} />
             {([0, 1, 2] as const).map((l) => (
               <button key={l} className="q-level" disabled={!talkOpen(f, id, l)} onClick={() => start(l)} data-testid={'talk-' + l}>
                 <b>{talkOpen(f, id, l) ? l + 1 : <Lock size={18} />}</b>
