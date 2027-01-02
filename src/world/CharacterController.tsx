@@ -19,6 +19,7 @@ import { vehicleById } from '../systems/vehicles';
 import { forRider, seatOf } from './rides';
 import { onTrail } from './villagePlan';
 import { Flyers } from './Flyers';
+import { aboard, around, girth, tend } from './heli';
 import { type DragonTone } from '../figure/Dragon';
 import { StepTrail } from './StepTrail';
 import { VehicleModels } from './VehicleModels';
@@ -151,6 +152,11 @@ export const CharacterController: React.FC<CharacterControllerProps> = ({
 
     if (rt.teleportQueue) {
       const tp = rt.teleportQueue;
+      // Whoever travels away leaves the helicopter where it was.
+      if (aboard(rt)) {
+        rt.vehicle = rt.own;
+        tend(rt, 0);
+      }
       if (rt.perch?.free) rt.perch = null;
       rt.playerPos.set(tp.x, tp.y, tp.z);
       rt.playerVel.set(0, 0, 0);
@@ -269,7 +275,7 @@ export const CharacterController: React.FC<CharacterControllerProps> = ({
 
     if (flyer) {
       // Space climbs, Q dives, and letting go keeps the height.
-      if (rt.isGrounded && ask.lift > 0) {
+      if (rt.isGrounded && ask.lift > 0 && (!rotorcraft || rt.heli.rpm > 0.8)) {
         rt.isGrounded = false;
         rt.hasMovedOrJumped = true;
         AudioManager.playJump();
@@ -320,9 +326,10 @@ export const CharacterController: React.FC<CharacterControllerProps> = ({
       nextX,
       nextZ,
       rt.playerPos.y,
-      PLAYER_RADIUS,
+      rotorcraft ? girth : PLAYER_RADIUS,
       rt.scene
     );
+    if (rt.scene === 'exterior' && !stage.on && !rotorcraft && !rt.perch) Object.assign(resolved, around(rt.heli, resolved.x, resolved.z, rt.playerPos.y, PLAYER_RADIUS, rt.heli.to ? dt * 7 : undefined));
     const distance=Math.hypot(resolved.x-rt.playerPos.x,resolved.z-rt.playerPos.z);
     const speed=dt>0?Math.min(horizontalSpeed,distance/dt):0;
     rt.isMoving=speed>.3;
@@ -366,7 +373,7 @@ export const CharacterController: React.FC<CharacterControllerProps> = ({
 
     // Exterior interactive physics toys: Bounce Pads & Musical Stepping Stones!
     if (rt.scene === 'exterior') {
-      if (bounceCooldown.current <= 0) {
+      if (bounceCooldown.current <= 0 && !rotorcraft) {
         for (let i = 0; i < BOUNCE_PADS.length; i++) {
           const pad = BOUNCE_PADS[i];
           const dx = rt.playerPos.x - pad.x;
@@ -447,7 +454,7 @@ export const CharacterController: React.FC<CharacterControllerProps> = ({
       rt.isMoving = rt.isRunning = false;
     }
     let rawTurnRate = 0;
-    if (inputMag > 0.08 && _moveDir.lengthSq() > 0.01) {
+    if (inputMag > 0.08 && !(rotorcraft && rt.isGrounded) && _moveDir.lengthSq() > 0.01) {
       const targetYaw = Math.atan2(_moveDir.x, _moveDir.z);
       let deltaYaw = (targetYaw - rt.playerYaw) % (Math.PI * 2);
       if (deltaYaw > Math.PI) deltaYaw -= Math.PI * 2;
@@ -458,6 +465,7 @@ export const CharacterController: React.FC<CharacterControllerProps> = ({
     }
     turnBank.current = THREE.MathUtils.damp(turnBank.current, rawTurnRate, 9.5, dt);
     rt.steer = turnBank.current;
+    tend(rt, dt);
 
     if (doubleJumpRingTimer.current > 0) {
       doubleJumpRingTimer.current = Math.max(0, doubleJumpRingTimer.current - dt);

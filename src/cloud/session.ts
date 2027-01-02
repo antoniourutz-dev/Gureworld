@@ -115,8 +115,8 @@ export function isPositionOnlyChange(prev: Game | undefined, next: Game): boolea
   if (prev === next) return true;
   if (prev.pedagogical !== next.pedagogical || prev.preferences !== next.preferences) return false;
   if (prev.narrative === next.narrative) return true;
-  const { playerPosition: _ap, playerYaw: _ay, ...a } = prev.narrative;
-  const { playerPosition: _bp, playerYaw: _by, ...b } = next.narrative;
+  const { playerPosition: _ap, playerYaw: _ay, heli: _ah, ...a } = prev.narrative;
+  const { playerPosition: _bp, playerYaw: _by, heli: _bh, ...b } = next.narrative;
   return JSON.stringify(a) === JSON.stringify(b);
 }
 function restore(state: unknown): Game {

@@ -265,6 +265,8 @@ export interface NarrativeProgress {
   heroId?: HeroId;
   playerName?: string;
   vehicle?: import('../systems/vehicles').VehicleId;
+  /** Where the helicopter was left. Missing while it has never moved. */
+  heli?: import('../world/spot').Spot;
   /** Trails already completed on this day. */
   trailDay?: { dateKey: string; ids: string[] };
   scene: SceneId;

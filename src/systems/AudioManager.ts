@@ -650,6 +650,42 @@ class AudioManagerService {
     osc.stop(now + 0.055);
   }
 
+  private blades: { chop: OscillatorNode; gain: GainNode; ctx: AudioContext } | null = null;
+  /** The beat of the helicopter. It fades by itself if nobody keeps calling. */
+  public rotor(level: number, speed: number): void {
+    if (!this.enabled || !wasTouched()) return;
+    const ctx = this.ensureContext();
+    const bus = this.getBus();
+    if (!ctx || !bus) return;
+    const now = ctx.currentTime;
+    if (this.blades?.ctx !== ctx) {
+      const source = ctx.createBufferSource();
+      source.buffer = this.getPinkNoiseBuffer(ctx);
+      source.loop = true;
+      const low = ctx.createBiquadFilter();
+      low.type = 'lowpass';
+      low.frequency.value = 340;
+      const beat = ctx.createGain();
+      beat.gain.value = 0.5;
+      const chop = ctx.createOscillator();
+      chop.type = 'sine';
+      const depth = ctx.createGain();
+      depth.gain.value = 0.5;
+      const gain = ctx.createGain();
+      gain.gain.value = 0;
+      chop.connect(depth).connect(beat.gain);
+      source.connect(low).connect(beat).connect(gain).connect(bus);
+      source.start(now);
+      chop.start(now);
+      this.blades = { chop, gain, ctx };
+    }
+    const { chop, gain } = this.blades;
+    chop.frequency.setTargetAtTime(3 + speed * 10, now, 0.15);
+    gain.gain.cancelScheduledValues(now);
+    gain.gain.setTargetAtTime(Math.max(0, Math.min(1, level)) * 0.34, now, 0.12);
+    gain.gain.setTargetAtTime(0, now + 0.45, 0.15);
+  }
+
   public playHoverToggle(activating: boolean): void {
     const ctx = this.ensureContext();
     const bus = this.getBus();

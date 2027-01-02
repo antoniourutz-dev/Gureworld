@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import type { VehicleId } from '../systems/vehicles';
+import { createHeli, type Heli } from './heli';
 import { PlayerInputState, SceneId } from '../types/world';
 
 export interface FxBurstEvent {
@@ -25,6 +26,10 @@ export interface WorldRuntimeState {
   /** Riding any vehicle. The name predates the other three. */
   hoverboardActive: boolean;
   vehicle: VehicleId;
+  /** What the player chose to ride. It comes back after leaving the helicopter. */
+  own: VehicleId;
+  /** The only helicopter in the valley, wherever it was left. */
+  heli: Heli;
   /** Off the ground on something that flies. */
   flying: boolean;
   /** Hanging from the parachute. */
@@ -93,7 +98,8 @@ export function createWorldRuntimeState(
   x: number,
   y: number,
   z: number,
-  yaw: number
+  yaw: number,
+  heli?: unknown
 ): WorldRuntimeState {
   return {
     scene: initialScene,
@@ -105,6 +111,8 @@ export function createWorldRuntimeState(
     isMoving: false,
     hoverboardActive: false,
     vehicle: 'patinete',
+    own: 'patinete',
+    heli: createHeli(heli),
     steer: 0,
     flying: false,
     chute: false,
