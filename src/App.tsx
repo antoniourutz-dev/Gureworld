@@ -24,7 +24,7 @@ import { tellQuarter, usePlaying } from './quarter/store';
 import { spots, type SpotId } from './french/talks';
 import { QuarterPlay } from './quarter/QuarterPlay';
 import { stage, stageY } from './grand/stage';
-import { airfield } from './world/villagePlan';
+import { airfield, atHelipad, helipad } from './world/villagePlan';
 import { dressWith } from './systems/closet';
 import { keepBest, payFun, scoreGrand, scorePost, type GrandId } from './grand/progress';
 /**
@@ -1005,7 +1005,8 @@ export default function App({ gameState, setGameState, onMap,onPickHero,initialR
         rt.npcPositions,
         rt.playerPos.y
       );
-      const nearestTarget = rawTarget ? localizeInteractable(rawTarget, curLang) : null;
+      const aboard = rt.hoverboardActive && rt.vehicle === 'helikoptero';
+      const nearestTarget = rawTarget && !(aboard && rawTarget.id === 'valley_helipad') ? localizeInteractable(rawTarget, curLang) : null;
 
       let zoneTitle = getUiCopy(curLang).valleyLabel;
       if (rt.scene === 'exterior') {
@@ -1079,6 +1080,35 @@ export default function App({ gameState, setGameState, onMap,onPickHero,initialR
     };
   }, [showToast, savePosition]);
 
+  // Both the hangar button and the 3D interaction use the same physical boarding check.
+  const boardHelicopter = useCallback((fromGarage: boolean) => {
+    const rt = runtimeRef.current;
+    if (rt.scene !== 'exterior' || (rt.hoverboardActive && rt.vehicle === 'helikoptero')) return;
+    const t = translator(gameStateRef.current.preferences.language ?? 'es');
+    const title = t('Helicóptero · H', 'Helikopteroa · H', 'Helicopter · H');
+    if (!atHelipad(rt.playerPos) || !rt.isGrounded) {
+      if (fromGarage && rt.isGrounded) {
+        rt.hoverboardActive = false;
+        rt.auto = null;
+        rt.teleportQueue = { x: helipad.x + 3.2, y: 0.1, z: helipad.z, yaw: -Math.PI / 2 };
+      }
+      showToast(title, rt.isGrounded
+        ? t('Acércate a la H del aeródromo y pulsa Interactuar.', 'Hurbildu aerodromoko H-ra eta sakatu Elkarreragin.', 'Approach the H at the airfield and press Interact.')
+        : t('Aterriza antes de subir.', 'Lurreratu igo aurretik.', 'Land before boarding.'), 4400);
+      return;
+    }
+    rt.auto = null;
+    rt.teleportQueue = { x: helipad.x, y: 0.1, z: helipad.z, yaw: 0 };
+    rt.vehicle = 'helikoptero';
+    rt.hoverboardActive = true;
+    setOnboardingUsedSkill(true);
+    AudioManager.playHoverToggle(true);
+    setGameState(prev => ({ ...prev, narrative: { ...prev.narrative, vehicle: 'helikoptero' } }));
+    showToast(title, t('Mantén Subir o Espacio hasta el aro turquesa. Suelta para flotar. Baja con ↓ o Q.',
+      'Eutsi Igo botoiari edo zuriune-barrari uztai turkesaraino. Askatu altuerari eusteko. Jaitsi ↓ edo Q erabiliz.',
+      'Hold Up or Space to the turquoise ring. Release to hover. Descend with ↓ or Q.'), 6500);
+  }, [setGameState, showToast]);
+
   const handleToggleHoverboard = useCallback(() => {
     const rt = runtimeRef.current;
     const curLang: AppLanguage = gameStateRef.current.preferences.language ?? 'es';
@@ -1098,6 +1128,10 @@ export default function App({ gameState, setGameState, onMap,onPickHero,initialR
     const saved = vehicleById(gameStateRef.current.narrative.vehicle);
     const ride = vehicleProgress(saved, gameStateRef.current).open ? saved : vehicles[0];
     const next = !rt.hoverboardActive;
+    if (next && ride.id === 'helikoptero' && rt.scene === 'exterior') return boardHelicopter(false);
+    if (!next && rt.vehicle === 'helikoptero' && rt.isGrounded && atHelipad(rt.playerPos)) {
+      rt.teleportQueue = { x: helipad.x + 3.2, y: 0.1, z: helipad.z, yaw: -Math.PI / 2 };
+    }
     rt.vehicle = ride.id;
     rt.hoverboardActive = next;
     setOnboardingUsedSkill(true);
@@ -1114,10 +1148,11 @@ export default function App({ gameState, setGameState, onMap,onPickHero,initialR
         2800
       );
     }
-  }, [showToast]);
+  }, [showToast, boardHelicopter]);
 
   const handlePickVehicle = useCallback(
     (id: VehicleId) => {
+      if (id === 'helikoptero') return boardHelicopter(true);
       if (!vehicleProgress(vehicleById(id), gameStateRef.current).open) return;
       const rt = runtimeRef.current;
       rt.vehicle = id;
@@ -1126,7 +1161,7 @@ export default function App({ gameState, setGameState, onMap,onPickHero,initialR
       AudioManager.playHoverToggle(true);
       setGameState((prev) => ({ ...prev, narrative: { ...prev.narrative, vehicle: id } }));
     },
-    [setGameState]
+    [setGameState, boardHelicopter]
   );
 
   const handleCourse = useCallback((c: Course, seconds: number) => {
@@ -1182,7 +1217,7 @@ export default function App({ gameState, setGameState, onMap,onPickHero,initialR
     if (!rt.hoverboardActive && !stage.on) return handleGesture(talk.get().last);
     if (rt.hoverboardActive && rt.scene === 'exterior' && rt.vehicle !== 'patinete') {
       // The bell, the pony's hooves or the horn
-      const tune = { bici: [1568, 1568], pottoka: [196, 220, 196], kotxe: [392, 494], hegazkina: [330, 415, 494], herensuge: [98, 131, 147] }[rt.vehicle];
+      const tune = { bici: [1568, 1568], pottoka: [196, 220, 196], kotxe: [392, 494], hegazkina: [330, 415, 494], helikoptero: [440, 440], herensuge: [98, 131, 147] }[rt.vehicle];
       tune.forEach((f, i) => AudioManager.playPianoNote(f, 0.35, 0.3, rt.vehicle === 'pottoka' ? 'txalaparta' : 'crystal', i * 0.13));
     }
     rt.emoteTimer = 1.4;
@@ -1725,6 +1760,10 @@ export default function App({ gameState, setGameState, onMap,onPickHero,initialR
           break;
         case 'flight':
           setActiveMenu(null);
+          if (target.id === 'valley_helipad') {
+            boardHelicopter(false);
+            break;
+          }
           setViaje(true);
           break;
         case 'lamps':
@@ -1870,7 +1909,7 @@ export default function App({ gameState, setGameState, onMap,onPickHero,initialR
         }
       }
     },
-    [handleOpenExplainer, openKimuDialogue, showToast, startArenaRace, transitionToScene]
+    [boardHelicopter, handleOpenExplainer, openKimuDialogue, showToast, startArenaRace, transitionToScene]
   );
 
   const handleInteract = useCallback(() => {

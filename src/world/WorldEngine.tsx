@@ -461,7 +461,7 @@ const SceneContents: React.FC<{
       )}
       {sceneId === 'exterior' && (
         <React.Suspense fallback={null}>
-          <ValleyAirfield />
+          <ValleyAirfield rt={runtimeRef} />
         </React.Suspense>
       )}
       {sceneId === 'exterior' && <StoryScene rt={runtimeRef} lang={language} low={isSoftwareGl || graphicsQuality === 'low'} shadow={textures.contactShadow} />}

@@ -287,7 +287,14 @@ function Rings({ rt, sky, lang, finish }: { rt: Rt; sky: Sky; lang: AppLanguage;
   const run = useRef<{ c: Course; at: number; start: number; last: number } | null>(null);
   const needle = useRef<T.Group>(null);
   const rest = useRef(0);
-  const open = courses.filter((c) => c.id === 'haizea' || (c.id === 'hodeiak' ? courseStars(courses[0], sky.courses.haizea) > 0 : sky.dragon.crowned));
+  const open = courses.filter((c) => {
+    switch (c.id) {
+      case 'posta': case 'haizea': return true;
+      case 'soros': return !!sky.courses.posta;
+      case 'hodeiak': return courseStars(courses[0], sky.courses.haizea) > 0;
+      case 'herensuge': return sky.dragon.crowned;
+    }
+  });
   const mats = useMemo(() => Object.fromEntries(courses.map((c) => [c.id, [1.3, 0.12].map((e) => new T.MeshStandardMaterial({ color: c.color, emissive: c.color, emissiveIntensity: e, roughness: 0.3, transparent: e < 1, opacity: e < 1 ? 0.4 : 1 }))])), []);
   useEffect(
     () => () => {
@@ -314,12 +321,13 @@ function Rings({ rt, sky, lang, finish }: { rt: Rt; sky: Sky; lang: AppLanguage;
     if (!k) {
       if (r.flying && now > rest.current)
         for (const c of open)
-          if (inside(c, 0)) {
+          if ((!c.rotorOnly || r.vehicle === 'helikoptero') && inside(c, 0)) {
             run.current = { c, at: 1, start: now, last: now };
             tellSky({ course: c.id, at: 1, total: c.rings.length, since: now, done: null });
             chime(c, 0);
+            break;
           }
-    } else if (!r.hoverboardActive || now - k.last > 26000) {
+    } else if (!r.hoverboardActive || (k.c.rotorOnly && r.vehicle !== 'helikoptero') || now - k.last > (k.c.rotorOnly ? 60000 : 26000)) {
       run.current = null;
       rest.current = now + 2500;
       tellSky({ course: null });
@@ -337,6 +345,7 @@ function Rings({ rt, sky, lang, finish }: { rt: Rt; sky: Sky; lang: AppLanguage;
     for (const c of courses) {
       const g = groups.current[c.id];
       if (!g) continue;
+      if (c.rotorOnly && g.parent) g.parent.visible = r.vehicle === 'helikoptero' && r.hoverboardActive;
       const on = run.current?.c === c;
       g.children.forEach((o, i) => {
         o.visible = on ? i >= run.current!.at && i < run.current!.at + 3 : !run.current && i === 0;

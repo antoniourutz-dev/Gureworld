@@ -212,8 +212,10 @@ export const CharacterController: React.FC<CharacterControllerProps> = ({
     }
     const led = !!guided && !!rt.auto;
     const wantsRun = !rt.controlsLocked && inputMag > 0.2 && (input.sprint || led);
-    const baseSpeed = flyer
-      ? airSpeed(flyer, ask)
+    const rotorcraft = !!flyer && ride.id === 'helikoptero';
+    // Skids stay planted. Near the pad ease forward slowly so a pilot can pinpoint a landing.
+    const baseSpeed = rotorcraft && rt.isGrounded ? 0 : flyer
+      ? airSpeed(flyer, ask) * (rotorcraft ? Math.min(1, 0.23 + over * 0.18) : 1)
       : ridingBoard
       ? wantsRun
         ? ride.boost * pace3
@@ -235,7 +237,7 @@ export const CharacterController: React.FC<CharacterControllerProps> = ({
     }
 
     const isStopping = inputMag <= 0.05;
-    const accel = ridingBoard
+    const accel = rotorcraft ? (isStopping ? 7 : 3.6) : ridingBoard
       ? isStopping
         ? 5.2
         : 5.6
@@ -306,7 +308,7 @@ export const CharacterController: React.FC<CharacterControllerProps> = ({
       airJumpsLeft.current = 1;
     }
 
-    if (flyer && !rt.isGrounded) rt.playerVel.y = THREE.MathUtils.damp(rt.playerVel.y, climbRate(flyer, ask), 3.4, dt);
+    if (flyer && !rt.isGrounded) rt.playerVel.y = THREE.MathUtils.damp(rt.playerVel.y, climbRate(flyer, ask), rotorcraft ? (ask.lift ? 5 : 8) : 3.4, dt);
     else rt.playerVel.y += GRAVITY * dt;
     // Stepping off high up opens a parachute.
     rt.chute = !ridingBoard && !stage.on && rt.scene === 'exterior' && !rt.isGrounded && over > (rt.chute ? 1.2 : chuteAt) && rt.playerVel.y < 0.5;
@@ -473,7 +475,7 @@ export const CharacterController: React.FC<CharacterControllerProps> = ({
       rootRef.current.position.copy(rt.playerPos);
       rootRef.current.rotation.set(perch?.tilt ?? 0, rt.playerYaw, 0, 'YXZ');
       // The rider leans with whatever is flying.
-      const tilt = rt.flying ? 1 : 0;
+      const tilt = rt.flying ? (rotorcraft ? 0.4 : 1) : 0;
       leanRef.current.x = THREE.MathUtils.damp(leanRef.current.x, tilt * THREE.MathUtils.clamp(-rt.playerVel.y * 0.04, -0.5, 0.5), 5, dt);
       leanRef.current.z = THREE.MathUtils.damp(leanRef.current.z, tilt * -turnBank.current * 0.62, 5, dt);
     }

@@ -1,4 +1,6 @@
-import { useMemo, useRef } from 'react';
+import { LandingPad } from './Helicopter';
+import type { WorldRuntimeState } from './RuntimeBridge';
+import { useMemo, useRef, type RefObject } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as T from 'three';
 import { groundHeightAt } from '../systems/CollisionSystem';
@@ -9,7 +11,7 @@ import { Biplane } from '../viaje/scene/Models';
 import { airfield as f } from './villagePlan';
 
 /** The mown strip north of the square, with the plane that flies to Haizealde. */
-export default function ValleyAirfield() {
+export default function ValleyAirfield({rt}: {rt: RefObject<WorldRuntimeState>}) {
   const y = groundHeightAt(f.x, f.z, 'exterior', 0);
   // The plane only needs to know where it stands.
   const g = useRef({ mode: 'walk', cheer: 0, field: 'harana', plane: { x: f.x, y, z: f.z + 8, yaw: Math.PI, pitch: 0, roll: 0, v: 0, prop: 0.5, phase: 'stop' } } as unknown as Play);
@@ -48,6 +50,7 @@ export default function ValleyAirfield() {
       <mesh position={[f.x, y + 0.035, f.z]} rotation-x={-Math.PI / 2} material={strip} renderOrder={1}>
         <planeGeometry args={[9.4, 34.4]} />
       </mesh>
+      <LandingPad rt={rt} y={y} />
       <Biplane g={g} avatar={heroes[0].avatar as AvatarCustomization} empty />
       <group position={[f.x - 5.4, y, f.z - 4]}>
         <mesh position-y={2} castShadow>

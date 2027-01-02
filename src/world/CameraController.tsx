@@ -174,7 +174,7 @@ export const CameraController: React.FC<CameraControllerProps> = ({
     // Clamp distance only inside Nire Etxea; keep full open-air view in Valley & 4 Portal Worlds
     const isOpenAir = rt.scene !== 'etxea';
     const maxAllowedDist = isOpenAir ? MAX_DIST : 6.8;
-    const hoverDistBoost = rt.flying ? (rt.vehicle === 'herensuge' ? 5.4 : 3.2) : rt.chute ? 3 : rt.hoverboardActive && isOpenAir ? 0.85 : 0;
+    const hoverDistBoost = rt.flying ? (rt.vehicle === 'herensuge' ? 5.4 : rt.vehicle === 'helikoptero' ? 4.7 : 3.2) : rt.chute ? 3 : rt.hoverboardActive && isOpenAir ? (rt.vehicle === 'helikoptero' && rt.scene === 'exterior' ? 3.6 : 0.85) : 0;
     wide.current = THREE.MathUtils.damp(wide.current, hoverDistBoost, 2.4, dt);
     // A narrow screen steps back to keep the sides of a game board in view.
     const step = (stage.on || rt.shot) && camera instanceof THREE.PerspectiveCamera ? THREE.MathUtils.clamp(1.1 / camera.aspect, 1, 1.4) : 1;

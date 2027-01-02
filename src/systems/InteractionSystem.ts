@@ -14,7 +14,7 @@ import { WorldId, AcademyId, AppLanguage, InteractableTarget, SceneId } from '..
 import { TREASURE_CHESTS } from './CollisionSystem';
 import { NPCSystem, WORLD_NPCS } from './NPCSystem';
 import { SCHOOL_REGISTRY } from './SchoolRegistry';
-import { sonora, square, airfield, byClock } from '../world/villagePlan';
+import { sonora, square, airfield, helipad, byClock } from '../world/villagePlan';
 
 export interface WorldRelicDefinition {
   id: string;
@@ -288,6 +288,16 @@ const STATIC_INTERACTABLES: InteractableTarget[] = [
     position: [square.shop[0] - 2.4, 0, square.shop[2]],
     radius: 3.5,
     payload: 'shop',
+  },
+  {
+    id: 'valley_helipad',
+    scene: 'exterior',
+    type: 'flight',
+    label: 'Pilotar el helicóptero',
+    sublabel: 'Sube hasta el aro turquesa',
+    position: [helipad.x, 0, helipad.z],
+    radius: helipad.radius,
+    payload: 'helikoptero',
   },
   {
     id: 'valley_airfield',
@@ -1103,6 +1113,10 @@ export function localizeInteractable(
   if (target.type === 'seat') return { ...target, label: { es: 'El banco de las curiosidades', eu: 'Bitxikerien eserlekua', en: 'The curiosity bench' }[lang], sublabel: { es: 'Siéntate y Kimu te cuenta una', eu: 'Eseri eta Kimuk bat kontatuko dizu', en: 'Sit down and Kimu tells you one' }[lang] };
   if (target.type === 'toy') return { ...target, label: toyNames[target.payload as ToyId][lang], sublabel: toyHints[target.payload as ToyId][lang] };
   if (target.type === 'time') return { ...target, label: translator(lang)('La máquina del tiempo', 'Denboraren makina', 'The time machine'), sublabel: translator(lang)('Viaja al pasado con Eneritz', 'Bidaiatu iraganera Eneritzekin', 'Travel to the past with Eneritz') };
+  if (target.id === 'valley_helipad') return {
+    ...target, label: translator(lang)('Pilotar el helicóptero', 'Helikopteroa gidatu', 'Fly the helicopter'),
+    sublabel: translator(lang)('Sube hasta el aro turquesa', 'Igo uztai turkesaraino', 'Climb to the turquoise ring'),
+  };
   if (target.type === 'flight') return { ...target, label: translator(lang)('Volar a Haizealde', 'Haizealdera hegan', 'Fly to Haizealde'), sublabel: translator(lang)('Avión, pueblos, coche y recados', 'Hegazkina, herriak, autoa eta mandatuak', 'A plane, villages, a car and errands') };
   if (target.type === 'lamps') return { ...target, label: translator(lang)('Tus luces', 'Zure argiak', 'Your lights'), sublabel: translator(lang)('Lo que has aprendido', 'Ikasi duzuna', 'What you have learnt') };
   if (target.type === 'quarter') {
@@ -1181,6 +1195,7 @@ export class InteractionSystem {
         ty = live.y;
         tz = live.z;
       }
+      if (target.id === 'valley_helipad' && Math.abs(playerY - ty) >= 1.5) continue;
       if (Math.abs(playerY - ty) > 9) continue;
       const dx = playerX - tx;
       const dz = playerZ - tz;

@@ -633,6 +633,9 @@ button:not(:disabled) { cursor: pointer; }
   }
   .vehicle-picker {
     flex-wrap: nowrap;
+    max-width: 95vw;
+    overflow-x: auto;
+    justify-content: flex-start;
     gap: 5px;
     padding: 7px;
     margin-bottom: 6px;

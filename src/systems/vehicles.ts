@@ -1,7 +1,7 @@
 import { scales } from '../sky/progress';
 import type { AppLanguage, SavedGameState } from '../types/world';
 
-export type VehicleId = 'patinete' | 'bici' | 'pottoka' | 'kotxe' | 'hegazkina' | 'herensuge';
+export type VehicleId = 'patinete' | 'bici' | 'pottoka' | 'kotxe' | 'hegazkina' | 'helikoptero' | 'herensuge';
 export interface Vehicle {
   id: VehicleId;
   name: Record<AppLanguage, string>;
@@ -38,6 +38,11 @@ export const vehicles: Vehicle[] = [
     need: { count: 3, kind: 'worlds' },
   },
   { id: 'hegazkina', name: { es: 'Avioneta', eu: 'Hegazkintxoa', en: 'Little plane' }, cruise: 21, boost: 32, jump: 7, seat: 0.27, climb: 9 },
+  {
+    id: 'helikoptero',
+    name: { es: 'Helicóptero', eu: 'Helikopteroa', en: 'Helicopter' },
+    cruise: 15, boost: 26, jump: 0, seat: 0.26, climb: 11,
+  },
   {
     id: 'herensuge',
     name: { es: 'Dragón', eu: 'Herensugea', en: 'Dragon' },

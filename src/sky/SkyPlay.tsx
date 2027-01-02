@@ -84,7 +84,7 @@ export function SkyPlay({ sky, lang, rt, hidden, outdoors, nest, closeNest, lock
     return () => clearTimeout(id);
   }, [v.done]);
   // The keys for flying are shown until the player has flown for a while.
-  const flying = riding === 'hegazkina' || riding === 'herensuge';
+  const flying = riding === 'helikoptero' || riding === 'hegazkina' || riding === 'herensuge';
   useEffect(() => {
     if (!flying || told) return;
     const id = window.setTimeout(() => setTold(true), 14000);
@@ -126,7 +126,9 @@ export function SkyPlay({ sky, lang, rt, hidden, outdoors, nest, closeNest, lock
         <div className="sky-race won" style={{ '--c': course.color } as React.CSSProperties} role="status">
           <b>{'★'.repeat(v.done.stars)}{'☆'.repeat(3 - v.done.stars)}</b>
           <span>{v.done.seconds.toFixed(1)} s</span>
-          <span>{v.done.record ? t('¡Mejor tiempo!', 'Denborarik onena!', 'Best time!') : t('¡Vuelta completa!', 'Itzuli osoa!', 'Lap complete!')}</span>
+          {course.id === 'posta' ? <span>{t('¡Correo entregado! Sigue el aro naranja río arriba.', 'Posta entregatuta! Jarraitu uztai laranjari ibaian gora.', 'Mail delivered! Follow the orange ring upriver.')}</span>
+            : course.id === 'soros' ? <span>{t('¡El equipo está a salvo!', 'Taldea salbu dago!', 'The team is safe!')}</span>
+            : <span>{v.done.record ? t('¡Mejor tiempo!', 'Denborarik onena!', 'Best time!') : t('¡Vuelta completa!', 'Itzuli osoa!', 'Lap complete!')}</span>}
         </div>
       )}
       {!hidden && !page && flying && !told && outdoors && !matchMedia('(pointer: coarse)').matches && (

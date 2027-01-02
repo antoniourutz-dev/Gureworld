@@ -42,6 +42,11 @@ export function seatOf(id: VehicleId, turn: number, go: number): Seat {
       };
     return { up, back: -0.16, hands: { L: hold(-1), R: hold(1) }, across: 0.35 };
   }
+  if (id === 'helikoptero') return {
+    up, back: 0.02, across: 0.23,
+    hands: { L: [-0.27, 1.06, 0.24], R: [0.08 + turn * 0.07, 1.18, 0.38] },
+    feet: { L: [-0.16, 0.57, 0.57], R: [0.16, 0.57, 0.57] },
+  };
   if (id === 'hegazkina') return { up, back: -0.06, hands: { L: [-0.04 + turn * 0.05, 1.17, 0.27], R: [0.04 + turn * 0.05, 1.25, 0.28] }, across: 0.2 };
   if (id === 'herensuge') return { up, back: 0, across: 0.4 };
   return { up, back: 0, across: 1 };
