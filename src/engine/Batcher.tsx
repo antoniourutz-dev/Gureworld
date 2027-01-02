@@ -37,6 +37,13 @@ function state(o: THREE.Object3D, scene: THREE.Object3D) {
   }
   return q ? shown : 0;
 }
+/** A new exercise may replace its displayed pieces without a preceding animation. */
+function liveGroup(mesh: THREE.Object3D) {
+  for (let node: THREE.Object3D | null = mesh; node; node = node.parent) {
+    if (node.userData.liveExercise) return true;
+  }
+  return false;
+}
 type Fibered = { __r3f?: { eventCount?: number } };
 
 /**
@@ -74,7 +81,7 @@ export function Batcher() {
       const e = mesh.matrixWorld.elements,
         old = w.seen.get(mesh);
       if (!old || old.sig !== sig) {
-        w.seen.set(mesh, { at: Float32Array.from(e), sig, live: false });
+        w.seen.set(mesh, { at: Float32Array.from(e), sig, live: liveGroup(mesh) });
         return;
       }
       if (!same(old.at, e)) old.live = true;
