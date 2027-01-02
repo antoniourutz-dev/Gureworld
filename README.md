@@ -119,6 +119,9 @@ Columpios (el tiempo depende solo de la cuerda), balancín (peso × distancia), 
 ## Rendimiento (`src/engine`)
 
 - `Batcher.tsx` une las piezas sueltas por material. Empieza a actuar a los pocos segundos: para medir hay que dejar pasar unos 170 fotogramas.
+- `Opening.tsx` y `warm.ts`: al entrar en la ciudad, la pantalla «Preparando la ciudad…» no se abre hasta que las piezas están unidas, los sombreadores compilados y las imágenes en la tarjeta. Detrás de ella se mide el aparato y se elige cuánto puede dibujar; se recuerda una semana en `gureworld_pace` (no es parte de la partida). Pase lo que pase, se abre a los 20 segundos.
+- Con efectos y sin ellos los sombreadores son distintos: quitarlos de golpe paraba el juego más de dos segundos. `Plainer` prepara antes los nuevos, poco a poco.
+- `world/ahead.ts` descarga el valle y pinta su suelo mientras se mira el mapa.
 - `Economy.tsx`: `Scattered` dibuja muchas piezas iguales con una forma fina cerca y otra simple lejos; `Distant` quita lo que ocuparía menos de cuatro píxeles; `ShadowPace` calcula las sombras una de cada dos veces salvo en calidad alta.
 - Las personas a más de 12 metros se dibujan en una sola pieza (`plainBody`), y nadie a la espalda de la cámara se dibuja.
 - Presupuesto por fotograma en calidad media: 450 llamadas de dibujo y 1,3 millones de triángulos en la plaza; 350 y 0,7 millones en las demás zonas.

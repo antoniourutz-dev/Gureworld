@@ -7,6 +7,7 @@ import { AskBox } from '../aventura/AskBox';
 import { askFor, lampNames, type Ask, type LampId, subjectOf } from '../aventura/lamps';
 import { dim, levelOf, today } from '../aventura/progress';
 import { Pace } from '../engine/Pace';
+import { Plainer } from '../engine/Opening';
 import { seeded, shuffle, tx, type Text } from '../grand/logic/util';
 import { HeroFace } from '../hero/HeroFace';
 import { KimuButton, KimuDock } from '../kimu/KimuButton';
@@ -121,6 +122,7 @@ export default function Viaje({ p, lang, avatar, quality, volume, commit, close,
     [dark, setDark] = useState(false),
     [res, setRes] = useState(1),
     [fx, setFx] = useState(quality === 'high'),
+    [plain, setPlain] = useState(false),
     [soft, setSoft] = useState(false),
     [ready, setReady] = useState(false),
     [party, setParty] = useState(false);
@@ -1026,7 +1028,8 @@ export default function Viaje({ p, lang, avatar, quality, volume, commit, close,
           <Beacon g={g} />
           <Guide g={g} />
           {party && <Fireworks />}
-          {!soft && <Pace res={res} setRes={setRes} onSlow={() => setFx(false)} />}
+          {!soft && <Pace res={res} setRes={setRes} onSlow={() => setPlain(true)} />}
+          {plain && fx && !soft && <Plainer ready={() => setFx(false)} />}
           {fx && !soft && <PostFX />}
         </Canvas>
       </div>

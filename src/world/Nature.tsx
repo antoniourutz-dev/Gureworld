@@ -26,8 +26,25 @@ function noise(x: number, y: number) {
 
 /** Ground colours painted from the plan. Alpha stores how much grass may grow at each point. */
 let painted: T.DataTexture | null = null;
+let painting: Generator<void, T.DataTexture> | null = null;
+const strokes = () => {
+  const { done, value } = (painting ??= paint()).next();
+  if (done) painted = value;
+};
+/** Paints a few rows at a time while the player is still on the map. It takes more than a second in all. */
+export function paintAhead() {
+  const turn = () => {
+    const end = performance.now() + 7;
+    while (!painted && performance.now() < end) strokes();
+    if (!painted) setTimeout(turn, 30);
+  };
+  setTimeout(turn, 30);
+}
 export function groundTexture() {
-  if (painted) return painted;
+  while (!painted) strokes();
+  return painted;
+}
+function* paint(): Generator<void, T.DataTexture> {
   const data = new Uint8Array(size * size * 4);
   const meadow = new T.Color('#86bf4e').convertLinearToSRGB(),
     lush = new T.Color('#5fa345').convertLinearToSRGB(),
@@ -43,7 +60,8 @@ export function groundTexture() {
   const open = Array.from({ length: wideCells * wideCells }, (_, n) =>
     clearance(((n % wideCells) + 0.5) * cell * step - reach, (Math.floor(n / wideCells) + 0.5) * cell * step - reach) > cell * step * 0.72 + 2,
   );
-  for (let j = 0; j < size; j++)
+  for (let j = 0; j < size; j++) {
+    yield;
     for (let i = 0; i < size; i++) {
       const x = ((i + 0.5) / size) * 2 * reach - reach,
         z = ((j + 0.5) / size) * 2 * reach - reach;
@@ -67,7 +85,8 @@ export function groundTexture() {
       data[k + 2] = Math.min(255, c.b * 255);
       data[k + 3] = Math.min(255, Math.max(0, grass * (0.62 + 0.38 * wide)) * 255);
     }
-  painted = new T.DataTexture(data, size, size);
+  }
+  const painted = new T.DataTexture(data, size, size);
   painted.colorSpace = T.SRGBColorSpace;
   painted.magFilter = T.LinearFilter;
   painted.minFilter = T.LinearMipmapLinearFilter;

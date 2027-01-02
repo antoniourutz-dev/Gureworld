@@ -49,6 +49,10 @@ import { JuiceFX3D } from './JuiceFX3D';
 import { Batcher } from '../engine/Batcher';
 import { Distant, ShadowPace } from '../engine/Economy';
 import { Pace } from '../engine/Pace';
+import { Opening, Plainer } from '../engine/Opening';
+import { gate as newGate, type Gate } from '../engine/warm';
+import { recall, remember } from '../engine/judge';
+import { Curtain } from '../ui/Curtain';
 import { WorldTriggers60Hz } from './WorldTriggers60Hz';
 
 import { InteractableMarkers3D } from './InteractableMarkers3D';
@@ -244,7 +248,18 @@ const EnvironmentAndLightingRig: React.FC<{
   );
 };
 
+/** Tells that the world around it has finished mounting. */
+function Arrived({ id, gate }: { id: string; gate: React.RefObject<Gate> }) {
+  useEffect(() => {
+    const g = gate.current;
+    g.world = id;
+    return () => void (g.world = null);
+  }, [id, gate]);
+  return null;
+}
+
 const SceneContents: React.FC<{
+  gate: React.RefObject<Gate>;
   lush: 0 | 1 | 2;
   grand: GrandId | 'post' | InsideId | `past_${EraId}` | GelaKey | null;
   sky: Sky;
@@ -295,6 +310,7 @@ const SceneContents: React.FC<{
   onBiomeToyToast?: (title: string, message: string) => void;
   learned: import('../types/world').SavedGameState['pedagogical'];
 }> = ({
+  gate,
   lush,
   grand,
   trailsDone,
@@ -373,6 +389,7 @@ const SceneContents: React.FC<{
         <KimuCompanion runtimeRef={runtimeRef} crystals={crystals} />
         <JuiceFX3D runtimeRef={runtimeRef} />
         <React.Suspense fallback={null}>
+          <Arrived id={sceneId} gate={gate} />
           {gela ? (
             <HouseScene id={gela} rt={runtimeRef} lang={language} low={isSoftwareGl || graphicsQuality === 'low'} />
           ) : era ? (
@@ -479,6 +496,7 @@ const SceneContents: React.FC<{
       {sceneId === 'exterior' && grand !== 'post' && <SkyIsles rt={runtimeRef} sky={sky} lang={language} low={isSoftwareGl || graphicsQuality === 'low'} finish={onCourse} />}
 
       <React.Suspense fallback={null}>
+        <Arrived id={sceneId} gate={gate} />
         {sceneId === 'exterior' ? (
           <BasqueCityScene
             lush={lush}
@@ -608,8 +626,31 @@ export const WorldEngine: React.FC<WorldEngineProps> = ({
     [],
   );
   // Each step trades one effect for speed: glow, then grass, then leaves and resolution.
-  const [slow, setSlow] = useState(0);
-  const [res, setRes] = useState(1);
+  const known = useMemo(() => recall(graphicsQuality), [graphicsQuality]);
+  const [slow, setSlow] = useState(known?.slow ?? 0);
+  const [res, setRes] = useState(known?.res ?? 1);
+  const gate = useRef(newGate());
+  // The world is prepared behind a curtain, and nothing is played until it opens.
+  const [opening, setOpening] = useState(true);
+  const openingRef = useRef(opening);
+  openingRef.current = opening;
+  const [share, setShare] = useState(0);
+  const [plain, setPlain] = useState(false);
+  const open = React.useCallback(() => {
+    gate.current.hold = gate.current.rush = false;
+    setOpening(false);
+  }, []);
+  useEffect(() => {
+    if (!opening) return;
+    // Whatever happens, the game starts.
+    const n = window.setTimeout(open, 20000);
+    return () => window.clearTimeout(n);
+  }, [opening, open]);
+  const judged = !isSoftwareGl && !import.meta.env.DEV;
+  useEffect(() => {
+    if (judged && !opening) remember(graphicsQuality, { res, slow });
+  }, [judged, opening, graphicsQuality, res, slow]);
+  const fxOn = !isSoftwareGl && graphicsQuality === 'high' && slow === 0;
   if (isSoftwareGl === null) throw new Error('WebGL 2 unavailable');
   const [contextLost, setContextLost] = useState(false);
 
@@ -658,6 +699,7 @@ export const WorldEngine: React.FC<WorldEngineProps> = ({
         return;
       }
 
+      if (openingRef.current) return;
       const code = e.code;
       const key = e.key.toLowerCase();
       const input = runtimeRef.current.input;
@@ -824,8 +866,9 @@ export const WorldEngine: React.FC<WorldEngineProps> = ({
         e.currentTarget.focus({ preventScroll: true });
       }}
     >
+      <Curtain open={!opening} share={share} language={language} />
       <Canvas
-        frameloop={paused ? 'never' : 'always'}
+        frameloop={paused && !opening ? 'never' : 'always'}
         shadows={!isSoftwareGl && graphicsQuality !== 'low'}
         dpr={dpr}
         camera={{ fov: 52, near: 0.2, far: farPlane, position: [0, 4.5, 16] }}
@@ -848,16 +891,30 @@ export const WorldEngine: React.FC<WorldEngineProps> = ({
           });
         }}
       >
-        {!isSoftwareGl && !import.meta.env.DEV && <Pace key={sceneId} res={res} setRes={setRes} onSlow={() => setSlow((n) => Math.min(3, n + 1))} />}
-        <Batcher key={'batch-' + sceneId + (grand ?? '')} />
+        {opening && (
+          <Opening
+            gate={gate}
+            scene={sceneId}
+            level={{ res, slow }}
+            effects={!isSoftwareGl && graphicsQuality === 'high'}
+            measure={judged && !known}
+            setLevel={(l) => (setRes(l.res), setSlow(l.slow))}
+            step={setShare}
+            done={open}
+          />
+        )}
+        {judged && !opening && <Pace key={sceneId} res={res} setRes={setRes} onSlow={() => (fxOn ? setPlain(true) : setSlow((n) => Math.min(3, n + 1)))} />}
+        {plain && fxOn && <Plainer ready={() => (setPlain(false), setSlow((n) => Math.max(1, n)), setRes(0.84))} />}
+        <Batcher key={'batch-' + sceneId + (grand ?? '')} gate={gate} />
         <Distant key={'far-' + sceneId + (grand ?? '')} />
         <ShadowPace every={graphicsQuality === 'high' && slow === 0 ? 1 : 2} />
-        {!isSoftwareGl && graphicsQuality === 'high' && slow === 0 && (
+        {fxOn && (
           <React.Suspense fallback={null}>
-            <PostFX />
+            <PostFX gate={gate} />
           </React.Suspense>
         )}
         <SceneContents
+          gate={gate}
           lush={lush}
           grand={grand}
           sky={sky}
