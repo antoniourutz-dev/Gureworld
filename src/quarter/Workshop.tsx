@@ -196,11 +196,11 @@ export function Workshop({ stand, p, lang, commit, close }: { stand: number; p: 
           ) : (
             <>
               <output className="q-answer" data-empty={!text} data-testid="q-answer">
-                {text || '?'} <small>{now.unit}</small>
+                {text ? lang==='en'?text.replace(',','.'):text : '?'} <small>{now.unit}</small>
               </output>
               <div className="q-keys">
                 {['7', '8', '9', '4', '5', '6', '1', '2', '3', ',', '0', '⌫'].map((k) => (
-                  <button key={k} onClick={() => type(k)} aria-label={k === '⌫' ? t('Borrar', 'Ezabatu', 'Delete') : k} data-testid={'key-' + k}>{k === '⌫' ? <Delete size={22} /> : k}</button>
+                  <button key={k} onClick={() => type(k)} aria-label={k === '⌫' ? t('Borrar', 'Ezabatu', 'Delete') : k===',' && lang==='en'?'.':k} data-testid={'key-' + k}>{k === '⌫' ? <Delete size={22} /> : k===',' && lang==='en'?'.':k}</button>
                 ))}
               </div>
               <button className="saber-go" onClick={check} disabled={!text} data-testid="q-check">{t('Comprobar', 'Egiaztatu', 'Check')}</button>
