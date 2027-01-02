@@ -8,7 +8,7 @@
 .gela-rooms button:focus-visible { outline: 3px solid #2f7fe6; outline-offset: 2px; }
 .gela-won { text-align: center; }
 .gela-won p { display: flex; align-items: center; justify-content: center; gap: 8px; }
-@media (max-width: 620px) {
+@media (max-width: 620px), (orientation: portrait) {
   .gela-rooms { grid-template-columns: 1fr; gap: 6px; }
   .gela-rooms button { min-height: 52px; padding: 6px 10px; }
 }

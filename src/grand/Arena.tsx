@@ -42,9 +42,9 @@ export const paris = (w = 5, shop = '#8a2f3a'): Q => (p) => {
     for (let i = 0; i < n; i++) {
       const x = (i - (n - 1) / 2) * 1.2,
         y = 2.95 + f * 1.65;
-      p.add((i + f) % 3 ? 'glow:#cfe4f4' : 'glow:#ffe2a4', rbox(0.56, 1.05, 0.04, 0.01), [x, y, 0.02]).add('plain:#f8f4ea', rbox(0.05, 1.05, 0.06), [x, y, 0.04]);
-      for (const s of [-1, 1]) p.add('wood:#8fa6b8', rbox(0.2, 1.08, 0.06, 0.01), [x + s * 0.4, y, 0.05]);
-      p.add('metal:#2c343e', rbox(0.9, 0.05, 0.05), [x, y - 0.18, 0.28]);
+      p.add((i + f) % 3 ? 'glow:#cfe4f4' : 'glow:#ffe2a4', new T.BoxGeometry(0.56, 1.05, 0.04), [x, y, 0.02]).add('plain:#f8f4ea', new T.BoxGeometry(0.05, 1.05, 0.06), [x, y, 0.04]);
+      for (const s of [-1, 1]) p.add('wood:#8fa6b8', new T.BoxGeometry(0.2, 1.08, 0.06), [x + s * 0.4, y, 0.05]);
+      p.add('metal:#2c343e', new T.BoxGeometry(0.9, 0.05, 0.05), [x, y - 0.18, 0.28]);
       for (let k = 0; k < 6; k++) p.bar('metal:#2c343e', [x - 0.42 + k * 0.17, y - 0.56, 0.28], [x - 0.42 + k * 0.17, y - 0.18, 0.28], 0.014, 0.014, 5);
     }
   }
@@ -180,9 +180,9 @@ const flowers = (a: string, b: string): Q => (p) => {
     const x = (seedy(i) - 0.5) * 3,
       z = (seedy(i + 40) - 0.5) * 1.6,
       h = 0.3 + seedy(i + 9) * 0.35;
-    p.bar('plain:#4f8a3f', [x, 0, z], [x, h, z], 0.02, 0.02, 5).add('plain:' + (i % 3 ? a : b), orb(0.1), [x, h, z], [0, 0, 0], [1, 0.7, 1]);
+    p.bar('plain:#4f8a3f', [x, 0, z], [x, h, z], 0.02, 0.02, 5).add('plain:' + (i % 3 ? a : b), new T.IcosahedronGeometry(0.1, 1), [x, h, z], [0, 0, 0], [1, 0.7, 1]);
   }
-  for (let i = 0; i < 12; i++) p.add('plain:#5f9a48', orb(0.3), [(seedy(i + 3) - 0.5) * 3, 0.1, (seedy(i + 77) - 0.5) * 1.6], [0, 0, 0], [1, 0.55, 1]);
+  for (let i = 0; i < 12; i++) p.add('plain:#5f9a48', new T.IcosahedronGeometry(0.3, 1), [(seedy(i + 3) - 0.5) * 3, 0.1, (seedy(i + 77) - 0.5) * 1.6], [0, 0, 0], [1, 0.55, 1]);
 };
 const waterfall: Q = (p) => {
   for (let i = 0; i < 26; i++) p.add('rock:#8a9084', new T.IcosahedronGeometry(1.3 + seedy(i) * 0.9, 1), [(seedy(i + 5) - 0.5) * 9, seedy(i + 20) * 6, -1.6 - seedy(i + 31) * 1.6], [i, i * 2, 0]);

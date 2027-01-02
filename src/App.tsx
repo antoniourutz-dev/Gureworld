@@ -3143,7 +3143,7 @@ export default function App({ gameState, setGameState, onMap,onPickHero,initialR
       :inside?<Suspense fallback={null}><SaberPlay id={inside} sky={gameState.pedagogical.sky} lang={language} rt={runtimeRef} touch={gameState.preferences.showTouchControls}
           lock={setAtlasLocked} leave={leaveGrand}
           solve={(key,goal)=>{
-            const id=inside.slice(6);
+            const id:string=inside;
             // The first experiment done on an isle is the hands-on lab of its world.
             if(id in gameState.pedagogical.activities&&!gameState.narrative.completedLabs?.includes(id as AcademyId))handleCompleteLab(id as AcademyId);
             return handleSolve(key,goal);}}
