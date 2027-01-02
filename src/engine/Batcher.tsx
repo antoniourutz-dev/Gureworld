@@ -1,7 +1,8 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, type RefObject } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { batchable, glowing, glowOf, metal, rough, signature, uniform } from './signature';
+import type { Gate } from './warm';
 
 /** Pieces drawn by a batch stay in the scene, on a layer the camera does not see. */
 const away = 31;
@@ -51,7 +52,7 @@ type Fibered = { __r3f?: { eventCount?: number } };
  * What stays still is checked now and then; what moves is copied on every frame, right before it is drawn.
  * A piece that changes its material goes back to being drawn alone, so nobody has to say what is static.
  */
-export function Batcher() {
+export function Batcher({ gate }: { gate?: RefObject<Gate> }) {
   const { scene } = useThree();
   const work = useRef({ wait: 1.6, idle: 0, seen: new WeakMap<THREE.Mesh, Seen>(), pieces: [] as Piece[], movers: [] as Piece[], next: 0, next2: 0, batches: [] as THREE.BatchedMesh[], back: new WeakMap<THREE.Mesh, number>() });
   useEffect(
@@ -184,6 +185,8 @@ export function Batcher() {
   useFrame((_, raw) => {
     const w = work.current;
     w.wait -= Math.min(raw, 0.1);
+    // Behind the curtain there is no need to spread the work out.
+    if (gate?.current.rush) w.wait = Math.min(w.wait, gate.current.world ? 0.2 : 1);
     if (w.wait <= 0) {
       w.idle = gather() ? 0 : w.idle + 1;
       w.wait = w.idle > 4 ? 12 : 2.4;

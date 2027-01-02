@@ -10,6 +10,7 @@ import { arrive, type Assignment, type Island } from './voyage/progress';
 
 import { ValleyMap } from './valley/Map';
 import { translator } from './valley/puzzles';
+import { prepareCity } from './world/ahead';
 import type { Run } from './systems/Atlas';
 import { AtlasBook } from './ui/AtlasBook';
 import { applyPostalReward } from './postals/rewards';
@@ -85,6 +86,11 @@ function Game({ session }: { session: Session | null }) {
   useEffect(() => {
     document.documentElement.lang = language;
   }, [language]);
+  useEffect(() => {
+    // First the map, calmly.
+    const n = setTimeout(() => void prepareCity(), 1200);
+    return () => clearTimeout(n);
+  }, []);
   useEffect(() => {
     AudioManager.setSettings(soundEnabled, masterVolume);
   }, [soundEnabled, masterVolume]);

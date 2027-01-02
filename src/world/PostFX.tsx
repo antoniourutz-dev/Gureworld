@@ -1,4 +1,5 @@
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, type RefObject } from 'react';
+import type { Gate } from '../engine/warm';
 import { useFrame, useThree } from '@react-three/fiber';
 import * as T from 'three';
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
@@ -24,7 +25,7 @@ const grade = {
 };
 
 /** Glow, a light colour grade and multisampled edges. Used at high quality only. */
-export function PostFX() {
+export function PostFX({ gate }: { gate?: RefObject<Gate> }) {
   const { gl, scene, camera, size, viewport } = useThree();
   const composer = useMemo(() => {
     const target = new T.WebGLRenderTarget(1, 1, { type: T.HalfFloatType, samples: 4 });
@@ -45,6 +46,12 @@ export function PostFX() {
   }, [composer, size, viewport.dpr]);
   useEffect(() => () => composer.dispose(), [composer]);
   // A positive priority hands the final draw to the composer.
-  useFrame((_, dt) => composer.render(dt), 1);
+  useFrame((_, dt) => void (gate?.current.hold || composer.render(dt)), 1);
+  useEffect(() => {
+    const g = gate?.current;
+    if (!g) return;
+    g.fx = true;
+    return () => void (g.fx = false);
+  }, [gate]);
   return null;
 }
