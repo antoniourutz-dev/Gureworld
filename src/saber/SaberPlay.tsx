@@ -163,6 +163,7 @@ export function SaberPlay({ id, sky, lang, rt, touch, lock, leave, solve, decide
       {v.open !== null && 
         <Panel
           key={v.open}
+          subject={id}
           e={halls[id][v.open]}
           had={sky.exhibits[`${id}.${halls[id][v.open].id}`] ?? 0}
           v={v.dials[v.open]}

@@ -1,3 +1,4 @@
+import { WorldCrest } from '../ui/WorldCrest';
 import { MailDoor } from '../airmail/MailDoor';
 import { GradeButtons } from '../aventura/ModePicker';
 import { dim, today, type Grade } from '../aventura/progress';
@@ -8,7 +9,7 @@ import { Sprite } from '../voyage/Sprite';
 import { islands, spoken } from '../voyage/progress';
 import { useLabs } from '../labs/Hub';
 import { portStars, labName, plan, ports } from '../labs/progress';
-import { ArrowLeftRight, Sparkles, Headphones, Mic, FlaskConical } from 'lucide-react';
+import { ArrowLeftRight, Sparkles, Mic, FlaskConical } from 'lucide-react';
 import { itinerary, treasures, fragments } from '../beacon/progress';
 import { Compass, ChartNoAxesColumn } from 'lucide-react';
 import { studioInfo } from '../play/model';
@@ -342,7 +343,7 @@ export function ValleyMap({
             English Harbour
           </span>
           <span className="v-medal">
-            <Headphones />
+            <WorldCrest id="english" />
           </span>
           <span className="v-sign">
             {t('Inglés', 'Ingelesa', 'English')}
@@ -366,7 +367,7 @@ export function ValleyMap({
             Place des Amis
           </span>
           <span className="v-medal">
-            <MessagesSquare />
+            <WorldCrest id="french" />
           </span>
           <span className="v-sign">
             {t('Francés', 'Frantsesa', 'French')}
@@ -379,7 +380,7 @@ export function ValleyMap({
           </span>
         </button>
         {subjects.map((id) => {
-          const { x, y, mx, my, Icon, color } = landmarks[id];
+          const { x, y, mx, my, color } = landmarks[id];
           const count = lights(journey, id);
           const isLit = p.lanterns[id] !== undefined;
           const gameTitle = studioInfo(lang)[id][0];
@@ -429,7 +430,7 @@ export function ValleyMap({
                 </i>
               )}
               <span className="v-medal">
-                <Icon />
+                <WorldCrest id={id} />
               </span>
               <span className="v-sign">
                 {labels[id]}

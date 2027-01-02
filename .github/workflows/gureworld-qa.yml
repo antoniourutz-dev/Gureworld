@@ -6,6 +6,10 @@ permissions:
   contents: read
 jobs:
   verify:
+    strategy:
+      fail-fast: false
+      matrix:
+        group: [a,b]
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -24,6 +28,8 @@ jobs:
         if: always()
       - name: Walk the compiled game in Chromium
         if: always()
+        env:
+          GROUP: ${{ matrix.group }}
         run: |
           npm install --prefix .qa --ignore-scripts --no-save playwright-core@1.56.1
           npm run preview -- --host 127.0.0.1 --port 4173 --strictPort &

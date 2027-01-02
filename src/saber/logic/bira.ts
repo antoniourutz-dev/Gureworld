@@ -37,11 +37,11 @@ export const bira: Hall = [
     dials: [dial(tx('Palabra', 'Hitza', 'Word'), 0, 3, 0, 1, (v) => same(words[v])), dial(tx('Terminación', 'Atzizkia', 'Ending'), 0, 4, 0, 1, (v) => same(endings[v]))],
     cards: [
       tx('En euskera las palabras se enganchan como vagones. «Etxe» es casa y «etxera» es a casa.', 'Euskaraz hitzak bagoien moduan lotzen dira: etxe + ra = etxera.', 'In Basque, words hook on like wagons. “Etxe” is house and “etxera” is to the house.'),
-      tx('-an dice dónde estás. -ra dice adónde vas. -tik dice de dónde vienes. Si la palabra acaba en a, e, i, o, u, se pega directamente.', '-an: non zauden. -ra: nora zoazen. -tik: nondik zatozen.', '-an says where you are. -ra says where you are going. -tik says where you come from.'),
+      tx('Con etxe, mendi, baso e itsaso, usa -an para indicar lugar, -ra para el destino y -tik para el origen.', 'Etxe, mendi, baso eta itsaso hitzekin erabili -an kokalekua adierazteko, -ra helmugarako eta -tik jatorrirako.', 'For etxe, mendi, baso and itsaso, use -an for location, -ra for destination and -tik for origin.'),
       tx('Hay dos «de»: -tik es movimiento («itsasotik nator», vengo del mar) y -ko es de qué lugar es algo («itsasoko haizea», el viento del mar).', '-tik mugimendua da («itsasotik nator»), eta -ko nongoa den esateko («itsasoko haizea»).', 'There are two kinds of “from/of”: -tik is movement (“itsasotik nator”, I come from the sea) and -ko says where something belongs (“itsasoko haizea”, the sea wind).'),
     ],
     goals: [
-      goal(tx('Di que estás en el bosque.', 'Esan basoan zaudela: non zaude?', 'Say that you are in the forest.'), [2, 1], ([w, e]) => w === 2 && e === 1),
+      goal(tx('Di que estás en el bosque.', 'Zuhaitzez inguratuta zaude baso batean. Osatu «… nago».', 'Say that you are in the forest.'), [2, 1], ([w, e]) => w === 2 && e === 1),
       goal(tx('Di que vas al monte.', 'Osatu: «… noa», helmuga mendia da.', 'Say that you are going to the mountain.'), [1, 2], ([w, e]) => w === 1 && e === 2),
       goal(tx('Completa «el viento del mar»: … haizea.', 'Osatu: «… haizea», itsasoan jotzen duena.', 'Complete “the sea wind”: … haizea.'), [3, 4], ([w, e]) => w === 3 && e === 4),
     ],
