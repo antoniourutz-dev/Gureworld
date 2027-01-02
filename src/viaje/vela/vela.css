@@ -9,7 +9,7 @@
 .vl-tip svg { flex: none; color: #c98a00; }
 .vl-count { left: 50%; top: 24%; translate: -50% 0; font: 700 92px/1 Fredoka, sans-serif; color: #ffe676; text-shadow: 0 4px 0 #7a4a00, 0 0 22px #0008; font-variant-numeric: tabular-nums; animation: saber-in .25s ease-out; pointer-events: none; }
 .vl-dial { right: calc(104px + env(safe-area-inset-right)); bottom: calc(18px + env(safe-area-inset-bottom)); display: grid; justify-items: center; gap: 5px; pointer-events: none; }
-.vl-dial > svg { width: 164px; height: 164px; filter: drop-shadow(0 4px 9px #0b2a3a55); }
+.vl-dial > svg { width: 186px; height: 186px; filter: drop-shadow(0 4px 9px #0b2a3a55); }
 .vl-dial > div { display: flex; align-items: center; gap: 4px; padding: 4px 14px 4px 7px; border-radius: 17px; background: #10283de0; font: 700 14px/1 Nunito, sans-serif; white-space: nowrap; }
 .vl-dial > div svg { width: 54px; height: 24px; }
 .vl-dial span { margin-left: 7px; color: #ffe08a; }
@@ -21,6 +21,8 @@
 .vl-sheet em { position: absolute; left: 20px; width: 34px; height: 30px; margin-top: -15px; border-radius: 10px; background: #35c27099; box-shadow: inset 0 0 0 3px #4fe08c; transition: top .2s; }
 .vl-sheet i { position: absolute; left: 11px; width: 52px; height: 30px; margin-top: -15px; border-radius: 15px; background: #fffaf0; box-shadow: 0 3px 8px #0007, inset 0 0 0 3px #17324b; }
 .vl-sheet[data-shown] { opacity: .72; pointer-events: none; }
+.vl-side svg { flex: none; }
+.viaje:has(.vl-top) .vj-note { top: calc(150px + env(safe-area-inset-top)); z-index: 6; }
 .vl-side { left: calc(18px + env(safe-area-inset-left)); bottom: calc(20px + env(safe-area-inset-bottom)); display: grid; justify-items: start; gap: 9px; }
 .vl-side button { display: flex; align-items: center; gap: 8px; min-height: 46px; padding: 0 17px 0 13px; border-radius: 23px; background: #10283de0; color: #fff8df; font: 700 16px/1.1 Nunito, sans-serif; text-align: left; }
 .vl-side [aria-pressed='true'] { background: #2f9d66; }
@@ -74,7 +76,7 @@
   .vl-top small { font-size: 14px; }
   .vl-top strong { font-size: 15.5px; }
   .vl-tip { font-size: 15.5px; padding: 7px 13px; }
-  .vl-dial > svg { width: 128px; height: 128px; }
+  .vl-dial > svg { width: 142px; height: 142px; }
   .vl-sheet { width: 64px; right: calc(10px + env(safe-area-inset-right)); }
   .vl-sheet [role='slider'] { width: 64px; height: 150px; }
   .vl-sheet [role='slider']::before { left: 27px; }
@@ -84,14 +86,16 @@
 }
 @media (max-width: 760px) and (orientation: portrait) {
   .vl-tip { top: calc(118px + env(safe-area-inset-top)); }
+  .viaje:has(.vl-top) .vj-note { top: calc(182px + env(safe-area-inset-top)); }
   .vl-dial { left: calc(50% + 32px); right: auto; translate: -50% 0; bottom: calc(14px + env(safe-area-inset-bottom)); }
   .touch .vl-side { right: auto; left: calc(10px + env(safe-area-inset-left)); bottom: calc(190px + env(safe-area-inset-bottom)); justify-items: start; }
-  .touch .vj-stick:has(~ .vl-dial), .viaje.touch:has(.vl-dial) .vj-stick { left: calc(12px + env(safe-area-inset-left)); width: 116px; height: 116px; }
-  .vl-dial > svg { width: 116px; height: 116px; }
+  .touch .vj-stick:has(~ .vl-dial), .viaje.touch:has(.vl-dial) .vj-stick { left: calc(12px + env(safe-area-inset-left)); width: 134px; height: 134px; }
+  .vl-dial > svg { width: 134px; height: 134px; }
   .vl-dial > div { padding: 3px 9px 3px 3px; font-size: 13px; }
   .vl-dial span { display: none; }
   .vl-count { top: 27%; font-size: 76px; }
   body .vl-card.saber-panel { max-height: 34dvh; }
+  .vl-card .q-ask { margin-right: 44px; }
 }
 @media (max-height: 540px) and (orientation: landscape) {
   .vl-dial { right: calc(84px + env(safe-area-inset-right)); bottom: calc(8px + env(safe-area-inset-bottom)); }
@@ -99,6 +103,7 @@
   .vl-sheet [role='slider'] { height: 134px; }
   .vl-tip { top: calc(74px + env(safe-area-inset-top)); max-width: 52vw; }
   .touch .vl-side { right: auto; left: calc(134px + env(safe-area-inset-left)); bottom: calc(12px + env(safe-area-inset-bottom)); justify-items: start; }
+  .viaje:has(.vl-top) .vj-note { top: 124px; }
   .vl-count { top: 20%; font-size: 70px; }
   .vl-knot { max-height: 40dvh; }
   .vl-sea { max-height: 48dvh; }

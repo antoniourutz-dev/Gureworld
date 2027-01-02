@@ -459,7 +459,7 @@ export function Sim({ g, eye, onHud, onNews, volume }: { g: G; eye: RefObject<{ 
         l.pitch = damp(l.pitch, 0.27, 1.8, dt);
       }
       const yaw = b.yaw + l.yaw,
-        back = (portrait ? 15.5 : 11.4) + b.v * 0.12,
+        back = (portrait ? 13.5 : 9.2) + b.v * 0.12,
         aside = p.panel && !portrait ? 3.6 : 0;
       to.set(b.x - Math.sin(yaw) * back * Math.cos(l.pitch), 1.6 + back * Math.sin(l.pitch), b.z - Math.cos(yaw) * back * Math.cos(l.pitch));
       look.set(b.x + Math.sin(yaw) * 6 - Math.cos(yaw) * aside, 2.5 - (portrait ? (p.panel ? 3.4 : 1) : 0.1), b.z + Math.cos(yaw) * 6 + Math.sin(yaw) * aside);

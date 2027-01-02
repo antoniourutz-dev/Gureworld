@@ -171,13 +171,18 @@ Región aparte, a la que solo se llega en avión desde la pista del valle (al no
 - `scene/`: `Land.tsx` (tierra, mar, bosque, cielo), `buildings.ts` y `kit.ts` (cada pueblo es una sola pieza con un solo material dibujado por la tarjeta gráfica, sin imágenes), `Models.tsx` (coche y avión) y `Life.tsx` (vecinos, carteles, niebla, aros).
 - Se aprende: rumbos, distancia y tiempo, precios, cargas, volcanes y palabras que se unen. Cada tema enciende su luz (`src/aventura/travels.ts`).
 
-- `tales.ts`: las tres aventuras. «Los nombres que se llevó la niebla» (avión y coche), «La canción de la ballena» (barco) y «Alerta en la cumbre» (helicóptero). Cada una guarda su paso y se cambia de una a otra tocando el objetivo. La del barco se abre cuando Portuzar recupera su nombre, y la del helicóptero, cuando lo recupera Elurtza.
+- `tales.ts`: las cuatro aventuras. «Los nombres que se llevó la niebla» (avión y coche), «La canción de la ballena» (barco) y «Alerta en la cumbre» (helicóptero). Cada una guarda su paso y se cambia de una a otra tocando el objetivo. La del barco se abre cuando Portuzar recupera su nombre, y la del helicóptero, cuando lo recupera Elurtza.
 - `craft.ts`: barco, helicóptero, rutas por mar que rodean las islas y el piloto automático de Kimu. `tests/kimu.test.ts` navega entre todos los muelles y vuela a todos los helipuertos, repisas y fuegos.
 - En el mar, cada canal entre boyas es una respuesta. En la montaña, el mensaje de radio da una altura y hay que elegir la señal de humo correcta. El cubo contra incendios se llena hasta una fracción.
 - El barco, el avión y el helicóptero siempre esperan en la isla en la que está el jugador (`gather` en `store.ts`).
 - `finds.ts`: los 24 descubrimientos del Cuaderno de Kimu. Cada uno tiene un dato, una pregunta y su porqué. Al añadir uno, la prueba comprueba que se puede llegar hasta él.
 
 En desarrollo, `/trip.html?step=5&grade=6&lang=eu` abre la historia en ese paso, `/trip.html?step=18&tale=whale&whale=4` abre la aventura del barco en su paso 4 (`tale=summit&summit=2` la del helicóptero) y `/viaje.html` enseña solo el paisaje.
+- **Cursillo de vela** (`src/viaje/vela`, dibujo en `scene/Vela.tsx`). La escuela de Garazi está en la playa del sureste, con su pantalán. El cursillo es una aventura más (`tales.vela`): bolsa de a bordo, partes del velero, nudo en ocho, cinco prácticas en el agua, quién cede el paso y una regata contra tres barcos. Se puede empezar antes del primer vuelo. Al terminar quedan tres regatas, navegar por gusto y velas de colores que se ganan con estrellas.
+  - `sailing.ts` es la física: ángulo con el viento, zona en la que no se puede navegar, ajuste de la vela, escora, virada y trasluchada. `course.ts` son las prácticas, las regatas y los rivales; no dibuja nada, y `tests/vela.test.ts` las navega enteras con un piloto.
+  - El mando es solo el timón. La escota va en la barra de la derecha: abajo se caza y arriba se larga (flechas arriba y abajo en el teclado). Quien empieza puede pedir a Kimu que lleve la vela en las regatas, y que le enseñe cada práctica.
+  - En el progreso: `viaje.vela` (pasos), `cups` y `times` (estrellas y mejor tiempo de cada regata) y `cloth` (vela). Las partidas anteriores los reciben a cero.
+  - Para probar: `/trip.html?tale=vela&vela=3`, o `&vela=11&cups=3,3,0` con el cursillo acabado.
 
 ## Kimu, el ayudante (`src/kimu`)
 

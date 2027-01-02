@@ -42,9 +42,9 @@ export const partAt: Record<PartId, [number, number, number]> = {
   stern: [0.5, 0.42, -2.1],
   port: [0.84, 0.46, 0.25],
   starboard: [-0.84, 0.46, 0.25],
-  mast: [0, 3.4, mastZ],
+  mast: [0, 4.5, mastZ],
   boom: [0, boomY, mastZ - 1.45],
-  sail: [0, 2.9, mastZ - 0.95],
+  sail: [0, 2.7, mastZ - 1.0],
   sheet: [0, 0.86, mastZ - 1.72],
   rudder: [0, 0.68, -1.5],
   board: [0, -0.72, 0.12],
@@ -70,7 +70,7 @@ const hull = once(() => {
   k.box(1.5, 0.05, 0.24, 0, 0.34, 0.3, '#a9743f', 'planks');
   for (let i = 0; i < 7; i++) {
     const t = 0.64 + i * 0.05;
-    k.box(Math.max(0.08, beam(t + 0.025) * 1.94), 0.04, 0.215, 0, edge(t) - 0.03, run(t) + 0.1, i % 2 ? '#d9b27c' : '#cfa56c', 'planks');
+    k.box(Math.max(0.08, beam(t + 0.05) * 1.9), 0.04, 0.215, 0, edge(t) - 0.03, run(t) + 0.1, i % 2 ? '#d9b27c' : '#cfa56c', 'planks');
   }
   k.box(1.42, 0.66, 0.06, 0, -0.2, -2.08, '#fbf7ec', 'planks', true);
   // Case of the centreboard, and the block where the sheet turns
@@ -81,7 +81,8 @@ const hull = once(() => {
     low: skin(cut(0, 0.62), 22, 7, false, run, 0.1),
     band: skin(cut(0.62, 0.74), 22, 3, false, run, 0.1),
     high: skin(cut(0.74, 1), 22, 4, false, run, 0.1),
-    inner: skin((t, s) => [beam(t) * (0.86 + s * 0.11), 0.0 + edge(t) * s], 22, 3, true, run, 0),
+    // The lining ends under the fore deck, where the hull gets too narrow for it.
+    inner: skin((t, s) => [beam(t * 0.68) * (0.73 + s * 0.24), edge(t * 0.68) * s], 18, 3, true, (t) => run(t * 0.68), 0),
     rail,
     wood: k.build(),
     blade: (() => {
@@ -523,7 +524,7 @@ export function CourseMarks({ s, at, lang }: { s: Sailing; at: number; lang: 'es
             <Buoy {...R} color={past ? '#b9c3ca' : '#1f9d57'} />
             {l.name && !past && (
               <group position={[l.x, 0, l.z]}>
-                <Tag text={l.name[lang]} color="#ffc21f" y={6.4} />
+                <Tag text={l.name[lang]} color="#ffc21f" y={9.4} />
               </group>
             )}
           </group>
@@ -534,7 +535,7 @@ export function CourseMarks({ s, at, lang }: { s: Sailing; at: number; lang: 'es
           <Buoy x={l.x} z={l.z} color="#ff6a1f" big />
           {l.name && now && Math.hypot(now.x - l.x, now.z - l.z) < 1 && (
             <group position={[l.x, 0, l.z]}>
-              <Tag text={l.name[lang]} color="#ff6a1f" y={7} />
+              <Tag text={l.name[lang]} color="#ff6a1f" y={9.8} />
             </group>
           )}
         </group>
@@ -581,10 +582,10 @@ function Breeze({ g }: { g: G }) {
       vertexShader: `attribute vec3 aSeed; uniform float uTime, uV; uniform vec2 uAt, uDir; varying vec2 vU; varying float vA;
         void main(){ vec2 side = vec2(-uDir.y, uDir.x), box = vec2(130.0); float life = fract(uTime * 0.16 + aSeed.z);
           vec2 c = aSeed.xy * box + uDir * uV * uTime * (0.9 + aSeed.z * 0.3); c = mod(c - uAt + box * 0.5, box) - box * 0.5 + uAt;
-          float l = 5.0 + aSeed.x * 5.0, u = position.x; vec2 p = c + uDir * u * l + side * (position.z * 0.11 + sin(u * 5.0 + uTime * 2.0 + aSeed.y * 9.0) * 0.35);
+          float l = 5.0 + aSeed.x * 5.0, u = position.x; vec2 p = c + uDir * u * l + side * sin(u * 5.0 + uTime * 2.0 + aSeed.y * 9.0) * 0.35;
           vU = vec2(u + 0.5, position.z + 0.5); vA = sin(life * 3.1416) * (1.0 - smoothstep(38.0, 62.0, length(c - uAt)));
-          gl_Position = projectionMatrix * viewMatrix * vec4(p.x, 0.7 + aSeed.y * 3.2, p.y, 1.0); }`,
-      fragmentShader: 'varying vec2 vU; varying float vA; void main(){ float a = smoothstep(0.0, 0.55, vU.x) * (1.0 - smoothstep(0.86, 1.0, vU.x)) * vA * 0.62; if (a < 0.01) discard; gl_FragColor = vec4(vec3(1.0), a); }',
+          gl_Position = projectionMatrix * viewMatrix * vec4(p.x, 0.9 + aSeed.y * 3.4 + position.z * 0.1 + sin(u * 4.0 + uTime * 1.6 + aSeed.z * 9.0) * 0.16, p.y, 1.0); }`,
+      fragmentShader: 'varying vec2 vU; varying float vA; void main(){ float a = smoothstep(0.0, 0.55, vU.x) * (1.0 - smoothstep(0.86, 1.0, vU.x)) * vA * 0.8; if (a < 0.01) discard; gl_FragColor = vec4(vec3(1.0), a); }',
     });
     return [q, m] as const;
   }, []);
@@ -678,6 +679,11 @@ const school = once(() => {
   // Bunting between two poles on the sand
   const P = [atClub(12, -11), atClub(12, 12)];
   for (const p of P) k.cyl(0.08, 0.06, 5.4, p.x, groundAt(p.x, p.z), p.z, '#fbf7ec', 'plain', 9);
+  const cord = Array.from({ length: 13 }, (_, i) => {
+    const t = i / 12;
+    return new T.Vector3(lerp(P[0].x, P[1].x, t), lerp(groundAt(P[0].x, P[0].z), groundAt(P[1].x, P[1].z), t) + 5.2 - Math.sin(t * Math.PI) * 1.1, lerp(P[0].z, P[1].z, t));
+  });
+  k.add(new T.TubeGeometry(new T.CatmullRomCurve3(cord), 40, 0.022, 5), 0, 0, 0, '#fbf7ec');
   for (let i = 0; i < 17; i++) {
     const t = (i + 0.5) / 17,
       x = lerp(P[0].x, P[1].x, t),
@@ -741,12 +747,12 @@ const pos = new T.Vector3();
 export function partsView(aspect: number) {
   const y = groundAt(rigged.x, rigged.z) + showUp,
     a = showYaw + 2.2,
-    far = aspect < 0.8 ? 13.2 : 8.6,
+    far = aspect < 0.8 ? 13.2 : 10.4,
     // The sheet of paper with the words takes a side of the screen.
-    aside = aspect < 0.8 ? 0 : 1.9;
+    aside = aspect < 0.8 ? 0 : 2.3;
   return {
     eye: [rigged.x + Math.sin(a) * far, y + 1.7, rigged.z + Math.cos(a) * far] as const,
-    aim: [rigged.x + Math.cos(a) * aside, y + (aspect < 0.8 ? -0.3 : 1.55), rigged.z - Math.sin(a) * aside] as const,
+    aim: [rigged.x + Math.cos(a) * aside, y + (aspect < 0.8 ? -0.3 : 1.9), rigged.z - Math.sin(a) * aside] as const,
   };
 }
 /** Carries the buttons of the page to where each piece is on the screen. */

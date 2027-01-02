@@ -6,10 +6,11 @@ import { seeded } from '../src/grand/logic/util';
 import { ProgressManager } from '../src/systems/ProgressManager';
 import { closet } from '../src/systems/closet';
 import { joinJob, loadJob, names, roadJob, solve, sumJob } from '../src/viaje/jobs';
-import { groundAt, onStrip, parked, roadAt, roadHalf, roads, strips, trips, villageIds, villages, wayBetween, type AirId } from '../src/viaje/land';
+import { berth, club, groundAt, onStrip, parked, roadAt, roadHalf, roads, strips, trips, villageIds, villages, wayBetween, type AirId } from '../src/viaje/land';
 import { chauffeur, driveCar, fly, newCar, newFeet, newPlane, routeOf, walk } from '../src/viaje/motion';
-import { finishErrand, finishStep, landed, named, over, paints, practise, repaint, restoreViaje } from '../src/viaje/progress';
+import { choose, finishErrand, finishStep, hoist, landed, named, over, paints, practise, raced, raceOpen, repaint, restoreViaje, sailor } from '../src/viaje/progress';
 import { errand, letterHelp, letters, steps } from '../src/viaje/story';
+import { tales } from '../src/viaje/tales';
 import { homes, letterHomes, pushOut, spotOf, spots, trees, walkable, type SpotId } from '../src/viaje/towns';
 
 const fresh = () => ProgressManager.loadSync().pedagogical;
@@ -178,4 +179,37 @@ test('progress counts once, survives bad data and pays the prize at the end', ()
   assert.deepEqual(restoreViaje({ step: -4, errands: 'x' as never, paint: 99, landing: 8, tale: 'whale', whale: 99, finds: ['light', 'light', 'nothing', 3] as never }), { step: 0, errands: 0, flights: 0, landing: 0, paint: 0, tale: 'names', whale: 0, summit: 0, vela: 0, cups: [0, 0, 0], times: [0, 0, 0], cloth: 0, finds: ['light'] });
   assert.equal(restoreViaje({ errands: 0, paint: paints.length - 1 }).paint, 0);
   assert.equal(over(restoreViaje({ step: steps.length })), true);
+});
+test('the sailing course pays once, its races open one by one, and older saves keep what they had', () => {
+  let p = fresh();
+  p = choose(p, 'vela').next;
+  assert.equal(p.viaje.tale, 'vela');
+  for (let i = 0; i < tales.vela.steps.length; i++) {
+    const out = finishStep(p, i, 'vela');
+    assert.ok(out.xp > 0);
+    assert.equal(finishStep(out.next, i, 'vela').xp, 0);
+    p = out.next;
+  }
+  // The first story waits where it was.
+  assert.ok(sailor(p.viaje) && p.viaje.tale === 'names' && p.viaje.step === 0);
+  assert.equal(raced(p, 1, 3, 90).next, p);
+  const first = raced(p, 0, 2, 95.4);
+  assert.deepEqual([first.next.viaje.cups, first.next.viaje.times], [[2, 0, 0], [95, 0, 0]]);
+  const worse = raced(first.next, 0, 1, 120);
+  assert.deepEqual([worse.next.viaje.cups, worse.next.viaje.times], [[2, 0, 0], [95, 0, 0]]);
+  assert.ok(worse.xp < first.xp && raceOpen(worse.next.viaje, 1) && !raceOpen(worse.next.viaje, 2));
+  assert.equal(hoist(worse.next, 1).next.viaje.cloth, 1);
+  assert.equal(hoist(worse.next, 5).next, worse.next);
+  const old = { step: 9, errands: 0, flights: 4, landing: 2, paint: 1, tale: 'whale' as const, whale: 3, summit: 0, finds: ['light'] };
+  assert.deepEqual(restoreViaje(old), { ...old, vela: 0, cups: [0, 0, 0], times: [0, 0, 0], cloth: 0 });
+  const now = hoist(worse.next, 1).next.viaje;
+  assert.deepEqual(restoreViaje(JSON.parse(JSON.stringify(now))), now);
+});
+test('the sailing school can be walked to, and its pier leads to the dinghy', () => {
+  for (const id of ['club', 'berth'] as const) {
+    const s = spots[id];
+    assert.ok(walkable(s.x, s.z) && pushOut(s.x, s.z, 0.4).hit < 0.01, id);
+  }
+  assert.ok(groundAt(berth.x, berth.z) < -0.8, 'the dinghy floats');
+  for (let d = 12; d < 62; d++) assert.ok(walkable(club.x + Math.sin(club.yaw) * d, club.z + Math.cos(club.yaw) * d), 'step ' + d);
 });

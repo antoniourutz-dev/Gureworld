@@ -264,7 +264,7 @@ function Boat({ b, i, lang, state, tap, right }: { b: Meeting['boats'][number]; 
   return (
     <g transform={`translate(${b.x} ${b.y})`} role="button" tabIndex={0} aria-label={name} onClick={tap} onKeyDown={(k) => (k.key === 'Enter' || k.key === ' ') && (k.preventDefault(), tap())} className={'vl-boat ' + state} data-right={right || undefined}>
       <circle r="38" className="halo" />
-      <g transform={`rotate(${b.yaw})`}>
+      <g transform={`rotate(${b.yaw}) scale(1.3)`}>
         <path d="M-5 27Q-9 44 -13 60M5 27Q9 44 13 60" stroke="#fff" strokeWidth="3.5" fill="none" opacity=".75" strokeLinecap="round" />
         <path d={hull} fill={c} stroke="#17324b" strokeWidth="3" />
         {/* Red and green, as in the lights of any boat */}

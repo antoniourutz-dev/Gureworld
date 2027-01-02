@@ -4,6 +4,7 @@ import { tx, type Text } from '../../grand/logic/util';
 import { AudioManager } from '../../systems/AudioManager';
 import type { AppLanguage } from '../../types/world';
 import { translator } from '../../valley/puzzles';
+import { wrap } from '../motion';
 import type { Play } from '../store';
 import { coach, drills, holdFor, names, nextLine, place, races, type Sailing } from './course';
 import { clockOf } from './Panels';
@@ -13,6 +14,9 @@ const arc = (a: number, b: number, r: number, r0: number) => {
   const p = (t: number, d: number) => `${(Math.sin(t * rad) * d).toFixed(1)} ${(-Math.cos(t * rad) * d).toFixed(1)}`;
   return `M${p(a, r)}A${r} ${r} 0 0 1 ${p(b, r)}L${p(b, r0)}A${r0} ${r0} 0 0 0 ${p(a, r0)}Z`;
 };
+/** The knob never covers the words at both ends. */
+const edge = 15,
+  along = (sheet: number) => `calc(${edge}px + (100% - ${edge * 2}px) * ${(1 - sheet).toFixed(3)})`;
 interface Seen {
   small: string;
   text: Text;
@@ -58,6 +62,7 @@ export function Helm({ g, lang, touch, back }: { g: RefObject<Play>; lang: AppLa
     knob = useRef<HTMLElement>(null),
     fit = useRef<HTMLElement>(null),
     track = useRef<HTMLDivElement>(null),
+    mark = useRef<SVGPathElement>(null),
     hold = useRef<number | null>(null);
   const [seen, setSeen] = useState<Seen | null>(null);
   useEffect(() => {
@@ -75,6 +80,10 @@ export function Helm({ g, lang, touch, back }: { g: RefObject<Play>; lang: AppLa
         best = bestBoom(a),
         lee = a >= 0 ? -1 : 1;
       wind.current?.setAttribute('transform', `rotate(${(-a / rad).toFixed(1)})`);
+      // A yellow tip on the rim shows the way to the next buoy.
+      const to = s.over ? null : nextLine(s);
+      mark.current?.setAttribute('opacity', to ? '1' : '0');
+      if (to) mark.current?.setAttribute('transform', `rotate(${(-wrap(Math.atan2(to.x - b.x, to.z - b.z) - b.yaw) / rad).toFixed(1)})`);
       // The boom points backwards, so its zone is drawn from the stern.
       const mid = 180 + (lee * best) / rad;
       zone.current?.setAttribute('d', Math.abs(a) < 36 * rad ? '' : arc(mid - 9, mid + 9, 52, 10));
@@ -85,8 +94,8 @@ export function Helm({ g, lang, touch, back }: { g: RefObject<Play>; lang: AppLa
       sail.current?.setAttribute('stroke', b.trim > 0.93 && Math.abs(a) > 36 * rad ? '#4fe08c' : '#fffaf0');
       if (speed.current) speed.current.textContent = Math.max(0, b.v * 0.8).toFixed(1).replace('.', lang === 'en' ? '.' : ',');
       if (course.current) course.current.textContent = names[courseOf(a)][lang];
-      if (knob.current) knob.current.style.top = `${(1 - b.sheet) * 100}%`;
-      if (fit.current) fit.current.style.cssText = `top:${(1 - sheetFor(best)) * 100}%;opacity:${Math.abs(a) < 36 * rad ? 0 : 1}`;
+      if (knob.current) knob.current.style.top = along(b.sheet);
+      if (fit.current) fit.current.style.cssText = `top:${along(sheetFor(best))};opacity:${Math.abs(a) < 36 * rad ? 0 : 1}`;
       if (now - sent < 160) return;
       sent = now;
       const c = g.current.busy ? null : coach(s);
@@ -121,7 +130,7 @@ export function Helm({ g, lang, touch, back }: { g: RefObject<Play>; lang: AppLa
   const pull = (e: React.PointerEvent) => {
     const s = g.current.vela,
       r = track.current!.getBoundingClientRect();
-    if (s) s.sheet = Math.max(0, Math.min(1, 1 - (e.clientY - r.top) / r.height));
+    if (s) s.sheet = Math.max(0, Math.min(1, 1 - (e.clientY - r.top - edge) / (r.height - edge * 2)));
   };
   return (
     <>
@@ -145,12 +154,13 @@ export function Helm({ g, lang, touch, back }: { g: RefObject<Play>; lang: AppLa
         </div>
       )}
       <div className="vl-dial">
-        <svg viewBox="-70 -70 140 140" aria-hidden="true">
+        <svg viewBox="-82 -82 164 164" aria-hidden="true">
           <circle r="66" fill="#10283de6" stroke="#fff0cf" strokeWidth="3" />
           <g ref={wind}>
             <path d={arc(-38, 38, 62, 12)} fill="#e0432f" opacity=".72" />
             <path d="M-8 -66H8V-50H15L0 -33L-15 -50H-8Z" fill="#fffaf0" stroke="#17324b" strokeWidth="2.5" strokeLinejoin="round" />
           </g>
+          <path ref={mark} d="M0 -82L12 -63Q0 -67 -12 -63Z" fill="#ffc21f" stroke="#17324b" strokeWidth="2.5" strokeLinejoin="round" />
           <path ref={zone} fill="#35c270" opacity=".85" />
           <path d="M0 -38C13 -20 14 6 10 32H-10C-14 6 -13 -20 0 -38Z" fill="none" stroke="#fffaf0" strokeWidth="3.4" />
           <path ref={sail} fill="none" stroke="#fffaf0" strokeWidth="6.5" strokeLinecap="round" />
