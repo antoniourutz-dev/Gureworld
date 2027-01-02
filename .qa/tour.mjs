@@ -1,5 +1,5 @@
 async function district(w){
- const phone=w==='arcade';
+ const phone=w==='arcade'||w==='fun';
  const p=await session(phone?412:1170,phone?875:780);
  p.setDefaultTimeout(16000);
  const el=id=>p.getByTestId(id);
@@ -8,7 +8,7 @@ async function district(w){
  const skip=async()=>{const btn=p.locator('[data-testid="onboarding-guide"] button').first();if(await btn.isVisible())await btn.click();await p.waitForTimeout(1000)};
  await test(p,'world-district-'+w,async()=>{
   await p.waitForTimeout(700);
-  if(['zientzia','natura','historia','arcade'].includes(w)){
+  if(['zientzia','natura','historia','arcade','fun'].includes(w)){
     await p.evaluate(()=>{const k='ikasigune_world_v01_state';const game=JSON.parse(localStorage.getItem(k));if(!game)return;game.pedagogical.grand.stars={zientzia:[3,3,0],natura:[3,3,0],historia:[3,3,0],ku:[3,3,0],bira:[3,3,0]};game.pedagogical.grand.fun.tokens=5;localStorage.setItem(k,JSON.stringify(game));});
     await p.reload();await el('play-free').waitFor();
   }
@@ -16,9 +16,39 @@ async function district(w){
    await hit('play-free');await el('phone-menu').waitFor({timeout:75000});await skip();
    await hit('phone-menu');await hit('phone-travel');await hit('trip-arcade');
    await el('phone-guide').waitFor({timeout:65000});await p.waitForTimeout(3100);await hit('phone-guide');
+   if(w==='fun'){
+   for(const id of ['blokeak','zerura','pilota','rallya']){
+    await hit('arcade-'+id);
+    await el('fun-arcade').waitFor({timeout:35000});
+    if(await el('fun-play').isVisible()){await hit('fun-play');await el('fun-score').waitFor({timeout:40000});await p.waitForTimeout(2500);await shot(p,'fun'+id);console.log('SKILL',id,await el('fun-score').innerText());if(!(await el('fun-close').isVisible()))await act(p.locator('.fun-round:not(.close)').first())}
+    else {console.log('LOCKED',id);await shot(p,'locked'+id)}
+    await hit('fun-close');await el('fun-arcade').waitFor({state:'hidden'});
+    await hit('phone-guide');
+   }
+   return;
+   }
    await hit('arcade-more');await p.locator('.field-guide[open]').waitFor();await shot(p,'arcade');
    assert.equal(await p.locator('.field-stops button').count(),7);
-   await hit('arcade_cabinet_ku');await p.waitForTimeout(2700);await shot(p,'arcadeku');
+      for (const id of ['ku','bira','natura','zientzia','doinu','historia']){
+    await hit('arcade_cabinet_'+id);
+    await el('cabinet-start').waitFor();
+    if(id==='ku')await shot(p,'arcadeku');
+    await hit('cabinet-start');
+    await el('cabinet-play').waitFor();
+    await p.waitForTimeout(1400);
+    if(['zientzia','natura','historia'].includes(id)){
+      const rect=await el('cabinet-play').locator('.touch-none').boundingBox();
+      await p.touchscreen.tap(rect.x+rect.width*.65,rect.y+rect.height*.62);
+      await p.waitForTimeout(450);
+    }
+    await shot(p,'play'+id);
+    console.log('CABINET',id,(await el('cabinet-play').innerText()).slice(0,100));
+    await hit('cabinet-close');
+    await el('cabinet-play').waitFor({state:'hidden'});
+    await hit('phone-guide');await hit('arcade-more');
+   }
+   await hit('arcade_cabinet_korrika');await el('korrika-arcade-modal').waitFor();await p.waitForTimeout(3600);await shot(p,'korrika');
+   console.log('CABINET Korrika');
    return;
   }
   await act(p.locator('.v-pin-'+w));
@@ -43,7 +73,7 @@ async function district(w){
     console.log('READ',id,await el('observation').innerText());
    } else if(w==='ku'){await hit('q-level-0');await el('q-ask').waitFor();}
    else if(id.startsWith("talk_")){await hit("talk-0");await el("talk-hear").waitFor();}
-   if(!i||i===ids.length-1)await shot(p,'stand'+w+i);
+   if(!i||i===ids.length-1){await p.waitForTimeout(2400);await shot(p,'stand'+w+i)}
    await hit('saber-close');await panel.waitFor({state:'hidden'});
   }
   if(['zientzia','natura','historia'].includes(w)){await hit('world-trip');await hit('grand-level-0');await p.locator('.grand-top').waitFor();await p.waitForTimeout(2200);await shot(p,'trip'+w)}
@@ -252,7 +282,7 @@ async function session(width,height){
   return p;
 }
 async function shot(p,n){
- const b=await p.screenshot({type:'jpeg',quality:57,animations:'disabled',timeout:16000});
+ const b=await p.screenshot({type:'jpeg',quality:73,animations:'disabled',timeout:16000});
  const chunks=b.toString('base64').match(/.{1,6000}/g);
  chunks.forEach((s,i)=>console.log('SNAP_'+n+'_'+i+' '+s));
 }
@@ -303,7 +333,7 @@ async function tour(p,mobile=false) {
   }
 }
 try {
-  if(process.env.GROUP.startsWith('field')){for(const w of ({field1:['ku','natura'],field2:['zientzia'],field3:['historia'],field4:['french','doinu'],field5:['arcade']})[process.env.GROUP])await district(w)} else if(process.env.GROUP.startsWith('tour')){
+  if(process.env.GROUP.startsWith('field')){for(const w of ({field1:['ku','natura'],field2:['zientzia'],field3:['historia'],field4:['french','doinu'],field5:['arcade'],field6:['fun']})[process.env.GROUP])await district(w)} else if(process.env.GROUP.startsWith('tour')){
     for (const world of ({tour1:['ku','zientzia'],tour2:['natura','bira'],tour3:['doinu','historia'],tour4:['arte','french'],tour5:['english']})[process.env.GROUP])await extras(world);
   } else if (process.env.GROUP==='citiesA'||process.env.GROUP==='citiesB') {
     for(const w of (process.env.GROUP==='citiesA' ? worlds.slice(0,4):[...worlds.slice(4),'french'])) await three(w);

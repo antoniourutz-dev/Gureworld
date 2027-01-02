@@ -1,3 +1,5 @@
+import { useEffect } from 'react';
+import { tellQuarter } from '../quarter/store';
 import { ArrowRight, CheckCircle, Footprints, Gamepad2, MessagesSquare } from 'lucide-react';
 import type { SavedGameState, InteractableTarget } from '../types/world';
 import { InteractionSystem, localizeInteractable } from '../systems/InteractionSystem';
@@ -16,6 +18,11 @@ export default function FieldGuide({ id, game, close, choose, walk }: {
   id:QuarterId|'arcade'; game:SavedGameState; close:()=>void;
   choose:(target:InteractableTarget)=>void; walk:()=>void;
 }) {
+  useEffect(()=>{
+    if(id==='arcade')return;
+    tellQuarter({browsing:true});
+    return ()=>tellQuarter({browsing:false});
+  },[id]);
   const lang=game.preferences.language, p=game.pedagogical, t=translator(lang);
   const title=id==='arcade'?t('Salón recreativo','Jolas aretoa','Arcade'):quarterNames[id][lang];
   const all=InteractionSystem.getInteractablesForScene(id);
@@ -35,7 +42,7 @@ export default function FieldGuide({ id, game, close, choose, walk }: {
           const machine=id==='arcade'?null:exhibitAt(id,i);
           const bed=id==='natura'&&i<12;
           const crop=bed ? p.quarters.garden.plots[i]?.crop : null;
-          const name=bed ? (crop ? crops[crop].name[lang] : t('Parcela libre','Lursail librea','Empty plot')) : localizeInteractable(target,lang)!.label;
+          const name=bed ? (crop ? crops[crop].name[lang] : t('Parcela libre','Lursail librea','Empty plot')) : localizeInteractable(target,lang)!.label.replace(/^Arcade:\s*/i,'');
           const progress=machine?bits(p.sky.exhibits[machine.key]):
             id==='ku'&&i<workshopIds.length?[0,1,2].filter(l=>p.quarters.workshop[workshopIds[i]+'.'+l]).length:null;
           return <button key={target.id} data-testid={target.id} onClick={()=>choose(target)}>
