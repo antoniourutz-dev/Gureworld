@@ -193,7 +193,8 @@ export default function Viaje({ p, lang, avatar, quality, volume, commit, close,
     if (v.tale === 'names') for (let i = 0; i < (free ? part : v.step); i++) if (list[i].cargo !== undefined) cargo = list[i].cargo ?? null;
     q.cargo = cargo;
     setSlip(0);
-  }, [step, nameSet, hud?.mode, flight === null, trip, left, wet, v.finds]);
+    // The curtain counts too: behind it the player is taken to another island.
+  }, [step, nameSet, hud?.mode, flight === null, trip, left, wet, v.finds, dark]);
   const busy = !!panel || helper.open;
   useEffect(() => {
     g.current.busy = busy;
@@ -1631,8 +1632,8 @@ function Chart({ hud, g, named }: { hud: Hud; g: React.RefObject<Play>; named: S
         <rect key={s.id} x={-14 * Math.max(1, u * 0.6)} y={-s.half} width={28 * Math.max(1, u * 0.6)} height={s.half * 2} rx="8" fill="#4a5363" transform={`translate(${s.x} ${s.z}) rotate(${s.course})`} />
       ))}
       {race &&
-        g.current.vela!.lines.map((l, i) => <circle key={i} cx={l.x} cy={l.z} r="9" fill={l.kind === 'mark' ? '#ff6a1f' : '#ffd23e'} stroke="#17324b" strokeWidth="3" opacity={i < g.current.vela!.at ? 0.35 : 1} />)}
-      {race && g.current.vela!.rivals.map((q, i) => <circle key={i} cx={q.boat.x} cy={q.boat.z} r="8" fill={q.color} stroke="#fff" strokeWidth="3" />)}
+        g.current.vela?.lines.map((l, i) => <circle key={i} cx={l.x} cy={l.z} r="9" fill={l.kind === 'mark' ? '#ff6a1f' : '#ffd23e'} stroke="#17324b" strokeWidth="3" opacity={i < (g.current.vela?.at ?? 0) ? 0.35 : 1} />)}
+      {race && g.current.vela?.rivals.map((q, i) => <circle key={i} cx={q.boat.x} cy={q.boat.z} r="8" fill={q.color} stroke="#fff" strokeWidth="3" />)}
       {way && <polyline points={way} fill="none" stroke="#ff9d1f" strokeWidth="17" strokeLinejoin="round" strokeLinecap="round" />}
       {sea && r && <polyline points={[r.start, r.out, ...r.gates, r.line, r.touch].map((q) => `${q.x.toFixed(0)},${q.z.toFixed(0)}`).join(' ')} fill="none" stroke="#fffaf0" strokeWidth="24" strokeDasharray="50 46" strokeLinejoin="round" />}
       {villageIds.map((id) => (

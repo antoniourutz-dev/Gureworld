@@ -345,7 +345,8 @@ function RivalBoat({ g, i, r }: { g: G; i: number; r: Rival }) {
       <DinghyBoat
         of={() => {
           const q = mine();
-          return q ? Object.assign(live.current, { boat: q.boat, wind: g.current.vela!.wind, cheer: q.done !== null && g.current.vela!.t - q.done < 4 }) : null;
+          const s = g.current.vela;
+          return q && s ? Object.assign(live.current, { boat: q.boat, wind: s.wind, cheer: q.done !== null && s.t - q.done < 4 }) : null;
         }}
         look={looks[r.name.toLowerCase() as 'maren']}
         a="#fbf7ec"
