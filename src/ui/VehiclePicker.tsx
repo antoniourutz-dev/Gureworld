@@ -25,16 +25,14 @@ export function VehiclePicker({
   const t = translator(lang);
   return (
     <div className="storybook-card vehicle-picker" data-testid="vehicle-picker">
-      {vehicles.map((v) => {
+      {vehicles.filter((v) => !v.found).map((v) => {
         const { open, have } = vehicleProgress(v, state);
-        if (v.id === 'helikoptero' && state.narrative.scene !== 'exterior') return null;
         const Icon = vehicleIcons[v.id];
         const active = riding && (state.narrative.vehicle ?? 'patinete') === v.id;
         return (
           <button key={v.id} disabled={!open} aria-pressed={active} data-testid={'vehicle-' + v.id} onClick={() => onPick(v.id)}>
             <Icon size={26} />
             <strong>{v.name[lang]}</strong>
-            {v.id === 'helikoptero' && !active && <small>{t('Ir a la H', 'Joan H-ra', 'Go to H')}</small>}
             {!open && (
               <small>
                 <Lock size={11} />

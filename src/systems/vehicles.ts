@@ -13,6 +13,8 @@ export interface Vehicle {
   seat: number;
   /** Metres per second of climb. Only the ones that fly have it. */
   climb?: number;
+  /** It waits somewhere in the valley, so nobody picks it from a menu. */
+  found?: boolean;
   need?: { count: number; kind: 'stars' | 'worlds' | 'scales' };
 }
 
@@ -41,7 +43,7 @@ export const vehicles: Vehicle[] = [
   {
     id: 'helikoptero',
     name: { es: 'Helicóptero', eu: 'Helikopteroa', en: 'Helicopter' },
-    cruise: 15, boost: 26, jump: 0, seat: 0.26, climb: 11,
+    cruise: 15, boost: 26, jump: 0, seat: 0.26, climb: 11, found: true,
   },
   {
     id: 'herensuge',
