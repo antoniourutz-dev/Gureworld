@@ -50,7 +50,8 @@ test('the first choice settles in a few steps, and is remembered for a week', ()
   assert.deepEqual(play(0.004, 0.003, 0.004), { res: 1, slow: 0 }, 'a good device keeps everything');
   const weak = play(0.004, 0.012, 0.06);
   assert.ok(weak.slow === 1 && weak.res > 0.8, 'without the effects the picture can stay sharp');
-  assert.equal(guess(0.09, { res: lowest, slow: 1 }, true), null);
+  assert.equal(guess(0.09, { res: lowest, slow: 1 }, true)!.slow, 2, 'then the grass');
+  assert.equal(guess(0.09, { res: lowest, slow: 3 }, true), null);
   assert.equal(guess(0.05, { res: 1, slow: 0 }, false)!.slow, 0, 'no effects to take away');
 
   const kept = new Map<string, string>();

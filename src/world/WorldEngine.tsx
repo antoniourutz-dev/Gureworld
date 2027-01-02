@@ -636,19 +636,22 @@ export const WorldEngine: React.FC<WorldEngineProps> = ({
   openingRef.current = opening;
   const [share, setShare] = useState(0);
   const [plain, setPlain] = useState(false);
-  const open = React.useCallback(() => {
+  // A bad moment while playing (another program, a download) must not leave the valley without grass for a week.
+  const proven = useRef(known?.slow ?? null);
+  const open = React.useCallback((found?: { slow: number }) => {
+    if (found) proven.current = found.slow;
     gate.current.hold = gate.current.rush = false;
     setOpening(false);
   }, []);
   useEffect(() => {
     if (!opening) return;
     // Whatever happens, the game starts.
-    const n = window.setTimeout(open, 20000);
+    const n = window.setTimeout(() => open(), 20000);
     return () => window.clearTimeout(n);
   }, [opening, open]);
   const judged = !isSoftwareGl && !import.meta.env.DEV;
   useEffect(() => {
-    if (judged && !opening) remember(graphicsQuality, { res, slow });
+    if (judged && !opening && proven.current !== null) remember(graphicsQuality, { res, slow: Math.min(slow, Math.max(1, proven.current)) });
   }, [judged, opening, graphicsQuality, res, slow]);
   const fxOn = !isSoftwareGl && graphicsQuality === 'high' && slow === 0;
   if (isSoftwareGl === null) throw new Error('WebGL 2 unavailable');
