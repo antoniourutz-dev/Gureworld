@@ -1,5 +1,8 @@
 import { bell, box2, clamp, curve, cut, egg, join, meet, mix, noise, step, stick, type Box, type Field } from './field';
-import { pose, type Cut } from '../../src/figure/mesh';
+import { pose, type Cut as AnyCut } from '../../src/figure/mesh';
+
+/** The first five cuts. The rest are in outfits.ts. */
+export type Cut = Extract<AnyCut, 'tunic' | 'jacket' | 'dress' | 'coat' | 'gown'>;
 
 /** The body is modelled with the arms away from the sides and the legs apart, so nothing touches what it should not. */
 
@@ -18,14 +21,14 @@ export const inLeg = (x: number, y: number) => {
     dy = y - hip[1];
   return [cl * dx + sl * dy, -sl * dx + cl * dy + hip[1]];
 };
-const oval = (x: number, z: number, a: number, b: number) => {
+export const oval = (x: number, z: number, a: number, b: number) => {
   const k0 = Math.hypot(x / a, z / b),
     k1 = Math.hypot(x / (a * a), z / (b * b));
   return k1 < 1e-6 ? -Math.min(a, b) : (k0 * (k0 - 1)) / k1;
 };
-const side = (x: number) => (x < 0 ? -1 : 1);
+export const side = (x: number) => (x < 0 ? -1 : 1);
 
-const chest = [[0.99, 0.207, 0.162, 0.002], [1.1, 0.211, 0.163, 0.006], [1.19, 0.207, 0.152, 0.004], [1.265, 0.196, 0.136, -0.002], [1.325, 0.157, 0.118, -0.006], [1.375, 0.116, 0.104, -0.008], [1.44, 0.1, 0.098, -0.008]];
+export const chest = [[0.99, 0.207, 0.162, 0.002], [1.1, 0.211, 0.163, 0.006], [1.19, 0.207, 0.152, 0.004], [1.265, 0.196, 0.136, -0.002], [1.325, 0.157, 0.118, -0.006], [1.375, 0.116, 0.104, -0.008], [1.44, 0.1, 0.098, -0.008]];
 const low: Record<Cut, number[][]> = {
   jacket: [[0.66, 0.218, 0.176, 0], [0.7, 0.223, 0.181, 0], [0.735, 0.243, 0.198, 0], [0.79, 0.241, 0.197, 0], [0.89, 0.219, 0.176, 0]],
   tunic: [[0.53, 0.318, 0.288, 0], [0.61, 0.287, 0.252, 0], [0.7, 0.251, 0.212, 0], [0.76, 0.224, 0.18, 0], [0.8, 0.203, 0.161, 0], [0.84, 0.203, 0.163, 0], [0.9, 0.208, 0.166, 0]],
@@ -34,10 +37,10 @@ const low: Record<Cut, number[][]> = {
   coat: [[0.39, 0.292, 0.262, 0], [0.55, 0.268, 0.236, 0], [0.7, 0.236, 0.2, 0], [0.8, 0.216, 0.177, 0], [0.9, 0.213, 0.17, 0]],
 };
 export const hemOf: Record<Cut, number> = { jacket: 0.7, tunic: 0.565, dress: 0.3, coat: 0.42, gown: 0.07 };
-const sleeve = curve([[-0.06, 0.05], [0, 0.07], [0.06, 0.081], [0.14, 0.074], [0.234, 0.07], [0.3, 0.071], [0.345, 0.077], [0.375, 0.071], [0.4, 0.055], [0.43, 0.05]]);
+export const sleeve = curve([[-0.06, 0.05], [0, 0.07], [0.06, 0.081], [0.14, 0.074], [0.234, 0.07], [0.3, 0.071], [0.345, 0.077], [0.375, 0.071], [0.4, 0.055], [0.43, 0.05]]);
 
 /** Cloth gathers where it bends and where it is held. */
-function sleeveFolds(phi: number, t: number, s: number) {
+export function sleeveFolds(phi: number, t: number, s: number) {
   const inner = 0.55 + 0.45 * Math.cos(phi - 0.4);
   const wave = (f: number, k: number) => (0.5 + 0.5 * Math.sin(t * f + k + 1.5 * Math.sin(phi + s) + 0.8 * Math.sin(phi * 2 + s * 2))) ** 1.5;
   return 0.0066 * bell(t, 0.232, 0.062) * inner * wave(92, s * 1.3) + 0.0056 * bell(t, 0.345, 0.034) * wave(118, 2 + s) + 0.0034 * bell(t, 0.07, 0.05) * wave(70, 4 + s) * (0.5 - 0.5 * Math.cos(phi));
@@ -157,7 +160,7 @@ export const metal = (coat: Field, kind: Cut): Field => {
   };
 };
 
-const thigh = curve([[0.1, 0.07, 0.074], [0.2, 0.077, 0.08], [0.29, 0.083, 0.088], [0.35, 0.083, 0.088], [0.407, 0.086, 0.094], [0.47, 0.087, 0.095], [0.58, 0.096, 0.107], [0.69, 0.102, 0.12], [0.77, 0.098, 0.12]]);
+export const thigh = curve([[0.1, 0.07, 0.074], [0.2, 0.077, 0.08], [0.29, 0.083, 0.088], [0.35, 0.083, 0.088], [0.407, 0.086, 0.094], [0.47, 0.087, 0.095], [0.58, 0.096, 0.107], [0.69, 0.102, 0.12], [0.77, 0.098, 0.12]]);
 export const trousers: Field = (x, y, z) => {
   const s = side(x),
     [lx, h] = inLeg(x, y),
@@ -174,7 +177,7 @@ export const trousers: Field = (x, y, z) => {
 };
 /** A band of colour round the hem of skirts. */
 export const band = (coat: Field, kind: Cut): Field => (x, y, z) => Math.max(coat(x, y, z) - 0.0062, y - hemOf[kind] - 0.034 - 0.0025 * Math.sin(Math.atan2(x, z) * 26));
-const boot: Field = (x, y, z) => {
+export const boots: Field = (x, y, z) => {
   const [lx, h] = inLeg(x, y);
   const s = curveShaft(clamp(h, 0.06, 0.29));
   let d = oval(lx, z - s[2], s[0], s[1]);
@@ -187,7 +190,6 @@ const boot: Field = (x, y, z) => {
   return meet(d, 0.022 - h, 0.008);
 };
 const curveShaft = curve([[0.06, 0.076, 0.088, 0.004], [0.12, 0.075, 0.084, 0], [0.18, 0.082, 0.09, -0.002], [0.24, 0.091, 0.098, 0], [0.29, 0.096, 0.102, 0]]);
-export const boots = boot;
 export const sole: Field = (x, y, z) => {
   const [lx, h] = inLeg(x, y);
   const waist = 1 - 0.13 * bell(z, 0.012, 0.045);
@@ -205,12 +207,12 @@ export const lacing: Field = (x, y, z) => {
   if (z > 0)
     for (let i = 0; i < 4; i++) {
       const y0 = 0.115 + i * 0.031,
-        lift = boot(x, y, z) - 0.0068,
+        lift = boots(x, y, z) - 0.0068,
         band = Math.abs(h - y0 - Math.abs(lx) * (i % 2 ? 0.28 : -0.28));
       d = Math.min(d, Math.max(Math.hypot(lift, band) - 0.0058, Math.abs(lx) - 0.034));
     }
   if (z > 0) {
-    const l = boot(x, y, z) - 0.013,
+    const l = boots(x, y, z) - 0.013,
       u = Math.abs(lx) - 0.026,
       w = h - 0.222;
     d = Math.min(d, Math.hypot(Math.hypot(u, w * 1.25) - 0.017, l) - 0.005);

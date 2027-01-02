@@ -109,13 +109,17 @@ float starInk(vec2 p, float r) { float a = atan(p.x, p.y); float k = 1.2566; a =
 export function hairPaint(color: THREE.ColorRepresentation) {
   const m = new THREE.MeshStandardMaterial({ color, roughness: 0.55, metalness: 0, envMapIntensity: 0.4 });
   const sway = { value: new THREE.Vector3() },
-    pack = { value: 0 };
+    pack = { value: 0 },
+    skin = { value: new THREE.Color('#ffdcc3') };
+  /** What shows between the hairs where the clippers went through. */
+  m.userData.skin = skin.value;
   m.userData.sway = sway.value;
   /** Long hair falls over a backpack instead of through it. */
   m.userData.pack = pack;
   m.onBeforeCompile = (s) => {
     s.uniforms.uSway = sway;
     s.uniforms.uPack = pack;
+    s.uniforms.uSkin = skin;
     s.vertexShader = s.vertexShader
       .replace('#include <common>', '#include <common>\nuniform vec3 uSway;\nuniform float uPack;\nattribute vec3 flow; attribute vec3 lock; attribute float shade; varying vec3 vFlow; varying vec4 vLock;')
       .replace('#include <begin_vertex>', `#include <begin_vertex>
@@ -125,13 +129,15 @@ export function hairPaint(color: THREE.ColorRepresentation) {
           transformed.z -= uPack * smoothstep(-0.13, -0.3, position.y) * smoothstep(0.02, -0.1, position.z); }`);
     s.fragmentShader = s.fragmentShader
       .replace('#include <common>', `#include <common>
-        varying vec3 vFlow; varying vec4 vLock;
+        varying vec3 vFlow; varying vec4 vLock; uniform vec3 uSkin;
         float h1(float n){ return fract(sin(n * 91.345) * 47453.5453); }
         float n1(float x){ float i = floor(x), f = fract(x); return mix(h1(i), h1(i + 1.0), f * f * (3.0 - 2.0 * f)); }`)
       .replace('#include <color_fragment>', `#include <color_fragment>
         float strand = n1(vLock.x * 6.0 + vLock.y * 91.0) * 0.55 + n1(vLock.x * 15.0 + vLock.y * 37.0 + vLock.z * 0.7) * 0.45;
         strand = mix(0.5, strand, 1.0 - smoothstep(5.0, 15.0, length(vViewPosition)));
-        diffuseColor.rgb *= (0.86 + 0.24 * vLock.y) * (0.8 + 0.4 * strand) * (0.9 + 0.2 * vLock.z) * mix(vec3(1.0), vec3(0.2, 0.17, 0.2), vLock.w);`)
+        diffuseColor.rgb *= (0.86 + 0.24 * vLock.y) * (0.8 + 0.4 * strand) * (0.9 + 0.2 * vLock.z) * mix(vec3(1.0), vec3(0.2, 0.17, 0.2), vLock.w);
+        float clipped = step(0.985, vLock.y) * (1.0 - vLock.z);
+        diffuseColor.rgb = mix(diffuseColor.rgb, uSkin * mix(vec3(1.0), vec3(0.3, 0.24, 0.3), vLock.w), clipped * (0.82 + 0.3 * strand));`)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
         { vec3 v = normalize(vViewPosition); float edge = 1.0 - saturate(dot(v, normal));
           totalEmissiveRadiance += (diffuseColor.rgb + 0.02) * pow(edge, 2.6) * 0.35;
@@ -143,6 +149,6 @@ export function hairPaint(color: THREE.ColorRepresentation) {
           #endif
         }`);
   };
-  m.customProgramCacheKey = () => 'figure-hair-3';
+  m.customProgramCacheKey = () => 'figure-hair-4';
   return m;
 }

@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 
-export type Hair = 'short' | 'bob' | 'long' | 'long_fringe' | 'ponytail' | 'curly' | 'braids' | 'bun' | 'pigtails' | 'spiky' | 'afro' | 'crest';
+export type Hair = 'short' | 'bob' | 'long' | 'long_fringe' | 'ponytail' | 'curly' | 'braids' | 'bun' | 'pigtails' | 'spiky' | 'afro' | 'crest' | 'buzz' | 'fade' | 'quiff' | 'curtain' | 'sidepart' | 'topcurls' | 'mullet' | 'surfer' | 'samurai' | 'dreads' | 'pixie' | 'wavy' | 'sidebraid' | 'spacebuns' | 'halfup';
 /** One lock of hair: a flat ribbon with body that follows a curve and thins to a point. */
 export function lockGeometry(points: THREE.Vector3[], width: number, thick: number, tipAt = 0.55, seg = 8, rows = 12, outward?: THREE.Vector3) {
   const curve = new THREE.CatmullRomCurve3(points);

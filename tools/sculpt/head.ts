@@ -1,5 +1,7 @@
 import { CatmullRomCurve3, Vector3 } from 'three';
 import { bell, clamp, curve, cut, egg, join, meet, noise, step, stick, type Field } from './field';
+import type { Hair } from '../../src/figure/head';
+import { salon, shave, shaved } from './styles';
 
 /** Head space: the origin sits between the ears and the scale of the head bone comes later. */
 export const face: Field = (x, y, z) => {
@@ -44,7 +46,7 @@ export const dir = (yaw: number, pitch: number) => [Math.sin(yaw) * Math.cos(pit
 /** Skull without nose or ears: hair grows from here. */
 export const skull: Field = (x, y, z) => join(egg(x, y - 0.034, z + 0.014, 0.2085, 0.2, 0.2115), egg(x, y + 0.062, z - 0.03, 0.166, 0.158, 0.163), 0.09);
 const V = (x: number, y: number, z: number) => new Vector3(x, y, z);
-const root = (yaw: number, pitch: number, k = 1.08) => {
+export const root = (yaw: number, pitch: number, k = 1.08) => {
   const [a, b, c] = dir(yaw, pitch),
     r = cast(skull, a, b, c) * k;
   return V(a * r, b * r, c * r);
@@ -111,9 +113,9 @@ export const beard: Field = (x, y, z) => {
 };
 
 // ---- Hair ----
-export type Hair = 'short' | 'bob' | 'long' | 'long_fringe' | 'ponytail' | 'curly' | 'braids' | 'bun' | 'pigtails' | 'spiky' | 'afro' | 'crest';
-export const styles: Hair[] = ['short', 'bob', 'long', 'long_fringe', 'ponytail', 'curly', 'braids', 'bun', 'pigtails', 'spiky', 'afro', 'crest'];
-interface Lock {
+export type { Hair };
+export const styles: Hair[] = ['short', 'bob', 'long', 'long_fringe', 'ponytail', 'curly', 'braids', 'bun', 'pigtails', 'spiky', 'afro', 'crest', 'buzz', 'fade', 'quiff', 'curtain', 'sidepart', 'topcurls', 'mullet', 'surfer', 'samurai', 'dreads', 'pixie', 'wavy', 'sidebraid', 'spacebuns', 'halfup'];
+export interface Lock {
   q: Vector3[];
   t: Vector3[];
   b: Vector3[];
@@ -125,7 +127,7 @@ interface Lock {
   id: number;
 }
 const span = 40;
-function lock(points: Vector3[], width: number, thick: number, tip = 0.55, outward?: Vector3): Lock {
+export function lock(points: Vector3[], width: number, thick: number, tip = 0.55, outward?: Vector3): Lock {
   const c = new CatmullRomCurve3(points),
     k: Lock = { q: [], t: [], b: [], n: [], w: [], h: [], mid: V(0, 0, 0), reach: 0, id: Math.random() };
   for (let i = 0; i <= span; i++) {
@@ -183,7 +185,7 @@ function toLock(k: Lock, x: number, y: number, z: number, out?: { u: number; v: 
   }
   return egg(u, v, l, w, h, h);
 }
-function fringe(kind: 'swept' | 'straight' | 'boy') {
+export function fringe(kind: 'swept' | 'straight' | 'boy') {
   const out: Lock[] = [];
   if (kind === 'straight')
     for (let i = -4; i <= 4; i++) {
@@ -336,8 +338,10 @@ export function hair(kind: Hair): HairField {
         u = V(-d.z, 0.4, d.x).normalize();
       list.push(lock(Array.from({ length: 6 }, (_, k) => at.clone().addScaledVector(u, Math.sin(k * 1.35) * 0.045).addScaledVector(d, 0.018 + k * 0.007).add(V(Math.cos(k * 1.35) * 0.034, -k * 0.011, 0))), 0.031, 0.026, 0.8));
     }
+  salon[kind]?.({ list, balls });
   list.forEach((k, i) => (k.id = ((i * 0.618) % 1) * 0.9 + 0.05));
-  const big = kind === 'afro';
+  const big = kind === 'afro',
+    short = shaved(kind);
   // Where the hair begins, from the forehead round to the nape
   const line = curve([[0, 0.158], [0.45, 0.148], [0.85, 0.105], [1.15, 0.035], [1.42, 0.0], [1.7, -0.052], [2.1, -0.112], [3.15, -0.142]]);
   const thick = { curly: 0.016, afro: 0.02 }[kind as string] ?? 0.0165;
@@ -345,7 +349,7 @@ export function hair(kind: Hair): HairField {
     const a = Math.atan2(x, z),
       comb = 0.0012 * Math.sin(a * 19) * step(0.7, 1.2, Math.abs(a)) * step(0.14, 0.05, y);
     const edge = line(Math.abs(a))[0] - y - (Math.hypot(x, z) < 0.05 ? 1 : 0);
-    let d = meet(skull(x, y, z) - thick - comb, edge, 0.022);
+    let d = meet(skull(x, y, z) - (short ? shave(kind, y, a).thick : thick + comb), edge, short ? 0.008 : 0.022);
     if (big) {
       const puff = egg(x, y - 0.062, z + 0.04, 0.325, 0.312, 0.312) - 0.02 * noise(x * 17, y * 17, z * 17) - 0.009 * noise(x * 41, y * 41, z * 41);
       // The face stays open
@@ -366,7 +370,8 @@ export function hair(kind: Hair): HairField {
       d = join(d, egg(px * c + py * s, -px * s + py * c, z - b.at.z, b.r.x, b.r.y * 0.82, b.r.z), 0.007);
     }
     // The hair never pokes through the face
-    return cut(d, face(x, y, z) + 0.004, 0.004);
+    // Clipped hair is too thin to be a shell of its own, so it goes on under the skin.
+    return cut(d, face(x, y, z) + (short && y > -0.16 && z < 0.12 ? 0.016 : 0.004), 0.004);
   };
   const o = { u: 0, v: 0, t: V(0, 0, 0) };
   const flow: HairField['flow'] = (x, y, z, own) => {
@@ -375,6 +380,8 @@ export function hair(kind: Hair): HairField {
       n = Math.hypot(x, y, z) || 1,
       down = V(-x * y, x * x + z * z, -z * y).multiplyScalar(-1 / (n * n)).normalize();
     let r: Flow = [down.x, down.y, down.z, Math.sin(a * 11.5), 0.5, clamp(0.34 - y * 1.6), 0];
+    // A tone of 1 says that clippers went through here, and the last number how much skin they left covered.
+    if (short) r = [down.x, down.y, down.z, 0, 1, shave(kind, y, a).cover, 0];
     if (own === 0) return r;
     list.forEach((k, i) => {
       if (own !== undefined ? own !== i + 1 : Math.hypot(x - k.mid.x, y - k.mid.y, z - k.mid.z) > k.reach + 0.02) return;

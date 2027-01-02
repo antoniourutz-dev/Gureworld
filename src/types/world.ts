@@ -49,7 +49,7 @@ export type SkyPreset = 'morning' | 'noon' | 'sunset' | 'night';
 
 export type AvatarGender = 'chico' | 'chica';
 
-export type AvatarHairStyle = 'short' | 'bob' | 'ponytail' | 'curly' | 'braids' | 'long' | 'long_fringe' | 'bun' | 'pigtails' | 'spiky' | 'afro' | 'crest';
+export type AvatarHairStyle = 'short' | 'bob' | 'ponytail' | 'curly' | 'braids' | 'long' | 'long_fringe' | 'bun' | 'pigtails' | 'spiky' | 'afro' | 'crest' | 'buzz' | 'fade' | 'quiff' | 'curtain' | 'sidepart' | 'topcurls' | 'mullet' | 'surfer' | 'samurai' | 'dreads' | 'pixie' | 'wavy' | 'sidebraid' | 'spacebuns' | 'halfup';
 export type ExtraId = 'none' | 'glasses' | 'notes' | 'eguzkilore' | 'goggles' | 'flowers' | 'cape' | 'brushes' | 'medal' | 'sailor' | 'nemes' | 'antenna' | 'wings';
 
 export type HeroId = 'rubia' | 'peque' | 'morena' | 'rubio' | 'irati' | 'oihan';
@@ -94,10 +94,15 @@ export type AvatarHatId =
   | 'party'
   | 'captain'
   | 'rescue'
-  | 'sprout';
+  | 'sprout'
+  | 'cap_back'
+  | 'bucket'
+  | 'headband';
 export type FaceId = 'none' | 'sun' | 'heart' | 'star' | 'patch' | 'moustache' | 'clown' | 'mask';
 export type HandId = 'none' | 'lantern' | 'balloon' | 'wand' | 'flag' | 'bouquet' | 'lens' | 'watch' | 'spyglass';
-export type ShoesId = 'none' | 'red' | 'wellies' | 'light' | 'winged' | 'gold';
+export type ShoesId = 'none' | 'red' | 'wellies' | 'light' | 'winged' | 'gold' | 'sneakers' | 'runners' | 'skate' | 'espartinak' | 'bare';
+export type BottomId = 'trousers' | 'jeans' | 'shorts' | 'cargo' | 'joggers' | 'skirt';
+export type NeckId = 'scarf' | 'none' | 'kerchief';
 export type PrintId = 'none' | 'stripes' | 'dots' | 'stars' | 'checks' | 'waves' | 'rainbow';
 export type TrailId = 'none' | 'stars' | 'leaves' | 'bubbles' | 'notes' | 'hearts' | 'sparks';
 
@@ -116,7 +121,12 @@ export interface AvatarCustomization {
   headScale?: number;
   skinColor?: string;
   /** Shape of the clothes. Without it, the usual one for each. */
-  cut?: 'tunic' | 'jacket' | 'dress' | 'coat' | 'gown';
+  cut?: 'tunic' | 'jacket' | 'dress' | 'coat' | 'gown' | 'hoodie' | 'tee' | 'shirt' | 'bomber' | 'puffer' | 'overalls' | 'sash' | 'gi';
+  /** What goes from the waist down, and its colour. */
+  bottom?: BottomId;
+  legs?: string;
+  /** Round the neck. Without it, a scarf with winter clothes and nothing with the rest. */
+  neck?: NeckId;
   hat: AvatarHatId;
   /** Souvenir of a big game. See systems/wardrobe. */
   extra?: ExtraId;

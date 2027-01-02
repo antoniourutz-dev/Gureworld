@@ -58,7 +58,7 @@ export const covers = (era?: EraId | null) => !!era && !!wear[era].covers;
 /** The player, dressed for the time. Face, hair and height stay their own. */
 export function dressFor<A extends Look>(avatar: A, era: EraId | null): A {
   if (!era) return avatar;
-  return { ...avatar, ...wear[era][avatar.gender === 'chico' ? 'chico' : 'chica'], era, hat: 'none', extra: 'none', face: avatar.face === 'none' ? 'none' : undefined, hand: 'none', print: 'none', trail: 'none', shoes: 'none' };
+  return { ...avatar, ...wear[era][avatar.gender === 'chico' ? 'chico' : 'chica'], era, hat: 'none', extra: 'none', face: avatar.face === 'none' ? 'none' : undefined, hand: 'none', print: 'none', trail: 'none', shoes: 'none', bottom: 'trousers', neck: 'none' };
 }
 
 const paints = new Map<string, THREE.MeshStandardMaterial>();

@@ -1,14 +1,18 @@
 // Sculpts every body, head and hairdo and writes them to public/figure. Run: npx tsx tools/sculpt/bake.ts [names...]
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { gzipSync } from 'fflate';
-import { cloths, jointNames, type Cloth, type Cut, type Joint } from '../../src/figure/mesh';
-import { band, belt, boots, boxes, digits, garment, hand, hemOf, inArm, inLeg, lacing, metal, neck, ribs, scarf, scarfTail, sole, straps, trousers, zip } from './body';
+import { cloths, jointNames, type Cloth, type Feet, type Joint, type Legs } from '../../src/figure/mesh';
+import { band, belt, boots, boxes, digits, garment, hand, hemOf, inArm, inLeg, lacing, metal, neck, ribs, scarf, scarfTail, sole, straps, trousers, zip, type Cut } from './body';
 import { bell, clamp, light, mesh, step, type Box, type Field, type Mesh } from './field';
+import { bottoms, kerchief, shoes, suits, type Bit } from './outfits';
 import { beard, brow, decal, face, hair, styles, type Hair, type HairField } from './head';
 
 const out = new URL('../../public/figure/', import.meta.url);
 mkdirSync(out, { recursive: true });
-const only = process.argv.slice(2),
+// LOD=near or LOD=far makes one of the two versions, so that several can be made at once. DRAFT=1 is quick and coarse, to look at a shape.
+const lodOnly = process.env.LOD,
+  rough = process.env.DRAFT ? 1.7 : 1,
+  only = process.argv.slice(2),
   wanted = (n: string) => !only.length || only.some((o) => n.startsWith(o));
 
 type Kind = 'f32' | 'u16' | 'i8' | 'u8' | 'u32';
@@ -68,7 +72,7 @@ class Crate {
 
 type W = Partial<Record<Joint, number>>;
 /** Which bones pull a point. Seams between bones are wide, so nothing creases like paper. */
-function weigh(cloth: Cloth, x: number, y: number, z: number): W {
+function weigh(cloth: Cloth, x: number, y: number, z: number, limb = false): W {
   const S = x < 0 ? 'L' : 'R';
   const [lx, t] = inArm(x, y),
     [gx, h] = inLeg(x, y);
@@ -86,7 +90,7 @@ function weigh(cloth: Cloth, x: number, y: number, z: number): W {
     }
     return w;
   };
-  if (cloth === 'trousers' || cloth === 'boots') return legs(step(0.785, 0.63, h));
+  if (limb || cloth === 'boots' || (cloth === 'trousers' && y < 0.87)) return legs(step(0.785, 0.63, h));
   if (cloth === 'leather' && y < 0.4) return legs(1);
   if (cloth === 'trim' && y < 0.35) return legs(1);
   const trunk = (): W => {
@@ -203,6 +207,83 @@ async function person(cut: Cut) {
     box.save(`body-${cut}-${lod ? 'far' : 'near'}.bin`);
   }
 }
+type Parts = Partial<Record<Cloth, Mesh>>;
+const budget: Record<'near' | 'far', Record<Cloth, number>> = { near: { ...near, trim: 1700, accent: 1700, metal: 420 }, far: { ...far, trim: 200, accent: 260, metal: 40 } };
+/** Shapes of one cloth, each with its share of the triangles. */
+async function sew(bits: Bit[], n: number, lod: 0 | 1) {
+  const all = bits.reduce((a, b) => a + (b.share ?? 1), 0);
+  return join2(await Promise.all(bits.flatMap((b) => b.at.map((box) => mesh(b.f, box, b.cell * rough * (lod ? 1.5 : 1), Math.max(lod ? 8 : 60, Math.round((n * (b.share ?? 1)) / all / b.at.length)), lod ? 0.004 : 0.0006)))));
+}
+/** Packs the cloths of a body, or of a piece of one, in the order of the groups. */
+function crate(box: Crate, name: string, parts: Parts, all: Field, limb: (c: Cloth, y: number) => boolean) {
+  const list: Mesh[] = [], groups: number[][] = [], si: number[] = [], sw: number[] = [], sh: number[] = [];
+  let at = 0;
+  for (const [g, c] of cloths.entries()) {
+    const m = parts[c];
+    if (!m) continue;
+    groups.push([at, m.i.length, g]);
+    at += m.i.length;
+    list.push(m);
+    for (let i = 0; i < m.p.length; i += 3) {
+      const [x, y, z] = [m.p[i], m.p[i + 1], m.p[i + 2]],
+        [a, b] = pack(weigh(c, x, y, z, limb(c, y)));
+      si.push(...a);
+      sw.push(...b);
+      sh.push(Math.round(255 * light(all, x, y, z, [m.n[i], m.n[i + 1], m.n[i + 2]])));
+    }
+  }
+  box.add(name, join2(list), { skinIndex: { k: 'u8', n: 4, v: si }, skinWeight: { k: 'u8', n: 4, v: sw }, light: { k: 'u8', n: 1, v: sh } }, groups);
+}
+/** The clothes of outfits.ts, with the usual trousers and boots underneath. */
+async function suited(cut: keyof typeof suits) {
+  const s = suits[cut]!(),
+    { coat } = s,
+    legs: Field = (x, y, z) => Math.max(trousers(x, y, z), y > s.trousersTo + 0.02 ? coat(x, y, z) + 0.007 - 0.1 * step(s.trousersTo + 0.08, s.trousersTo + 0.02, y) : -1),
+    mine = cloths.flatMap((c) => s[c] ?? []),
+    all: Field = (x, y, z) => Math.min(coat(x, y, z), y < 0.92 ? trousers(x, y, z) : 1, y < 0.34 ? Math.min(boots(x, y, z), sole(x, y, z)) : 1, Math.abs(x) > 0.36 ? hand(x, y, z) : 1, y > 1.28 && Math.abs(x) < 0.15 ? neck(x, y, z) : 1);
+  const both = (b: Box): Box[] => [b, [-b[3], b[1], b[2], -b[0], b[4], b[5]]];
+  for (const lod of [0, 1] as const) {
+    const name = lod ? 'far' : 'near';
+    if (lodOnly && lodOnly !== name) continue;
+    const n = budget[name],
+      box = new Crate(),
+      parts: Parts = {};
+    const under: Partial<Record<Cloth, Bit[]>> = {
+      trousers: [{ f: legs, at: [[-0.32, 0.14, -0.2, 0.32, 0.93, 0.2]], cell: 0.0075 }],
+      boots: [{ f: boots, at: both([0.02, 0.0, -0.13, 0.31, 0.31, 0.24]), cell: 0.0052 }],
+      leather: [{ f: sole, at: both([0.02, -0.03, -0.14, 0.31, 0.07, 0.25]), cell: 0.0042 }],
+      trim: [{ f: lacing, at: both([0.02, 0.04, -0.14, 0.32, 0.3, 0.17]), cell: 0.0036 }],
+    };
+    for (const c of cloths) {
+      const pieces = [...(under[c] ? [await sew(under[c]!, c === 'trim' ? (lod ? 150 : 1100) : n[c], lod)] : []), ...(s[c] ? [await sew(s[c]!, c === 'jacket' || c === 'skin' || !under[c] ? n[c] : c === 'trousers' ? (lod ? 360 : 2200) : n[c] * 0.8, lod)] : [])];
+      if (pieces.length) parts[c] = join2(pieces);
+    }
+    // What is sewn on the body does not follow the thighs as trousers do, but the end of a sash lies on one of them.
+    crate(box, name, parts, all, (c, y) => cut === 'sash' && c === 'accent' && y < 0.775);
+    if (!lod) {
+      const wide: Field = (x, y, z) => mine.reduce((d, b) => (b.at.some((q) => x > q[0] && x < q[3] && y > q[1] && y < q[4] && z > q[2] && z < q[5]) ? Math.min(d, b.f(x, y, z)) : d), coat(x, y, z)),
+        m = await mesh(straps(cut === 'overalls' ? wide : cut === 'hoodie' ? (x, y, z) => Math.max(coat(x, y, z), y - 1.36) : coat), [-0.17, 0.95, -0.28, 0.17, 1.47, 0.29], 0.0036 * rough, 1500, 0.0003);
+      box.add('straps', m, { light: { k: 'u8', n: 1, v: shade(m, all).map((v) => 170 + v / 3) } });
+    }
+    box.save(`body-${cut}-${name}.bin`);
+  }
+}
+/** Trousers, skirts and shoes that go with any of the bodies. */
+async function piece(kind: 'legs' | 'feet', id: string, make: () => Partial<Record<Cloth, Bit[]>>) {
+  const p = make(),
+    mine = cloths.flatMap((c) => p[c] ?? []),
+    all: Field = (x, y, z) => mine.reduce((d, b) => (b.at.some((q) => x > q[0] && x < q[3] && y > q[1] && y < q[4] && z > q[2] && z < q[5]) ? Math.min(d, b.f(x, y, z)) : d), 0.3);
+  for (const lod of [0, 1] as const) {
+    const name = lod ? 'far' : 'near';
+    if (lodOnly && lodOnly !== name) continue;
+    const n = { ...budget[name], skin: lod ? 260 : id === 'bare' ? 2200 : 1100, trousers: lod ? 520 : id === 'skirt' ? 3600 : 2300, trim: lod ? 260 : kind === 'feet' ? 2600 : 700, accent: lod ? 120 : 1000, boots: lod ? 320 : 1700 },
+      box = new Crate(),
+      parts: Parts = {};
+    for (const c of cloths) if (p[c]) parts[c] = await sew(p[c]!, n[c], lod);
+    crate(box, name, parts, all, () => true);
+    box.save(`${kind}-${id}-${name}.bin`);
+  }
+}
 const shade = (m: Mesh, f: Field, reach?: number) => Array.from({ length: m.p.length / 3 }, (_, i) => Math.round(255 * light(f, m.p[i * 3], m.p[i * 3 + 1], m.p[i * 3 + 2], [m.n[i * 3], m.n[i * 3 + 1], m.n[i * 3 + 2]], reach)));
 
 async function heads() {
@@ -261,10 +342,11 @@ function split(m: Mesh, flow: HairField['flow']) {
 async function hairdo(kind: Hair) {
   const { f, flow } = hair(kind),
     under: Field = (x, y, z) => Math.min(f(x, y, z), face(x, y, z));
-  const box: Box = kind.startsWith('long') ? [-0.34, -0.68, -0.38, 0.34, 0.3, 0.32] : kind === 'afro' ? [-0.4, -0.36, -0.44, 0.4, 0.44, 0.36] : kind === 'ponytail' ? [-0.32, -0.42, -0.5, 0.32, 0.32, 0.32] : kind === 'pigtails' ? [-0.46, -0.42, -0.34, 0.46, 0.32, 0.32] : kind === 'braids' ? [-0.32, -0.52, -0.32, 0.32, 0.32, 0.32] : kind === 'bun' ? [-0.32, -0.34, -0.44, 0.32, 0.36, 0.32] : [-0.4, -0.34, -0.42, 0.4, 0.48, 0.4];
-  for (const [name, n, cell, e] of [['near', kind === 'curly' || kind === 'spiky' ? 9000 : /bob|long/.test(kind) ? 12500 : 7600, 0.0058, 0.0004], ['far', /braids|curly|afro|spiky|long|bob/.test(kind) ? 2100 : 1400, 0.0085, 0.0015]] as const) {
+  const box: Box = /wavy|halfup|sidebraid/.test(kind) ? [-0.36, -0.7, -0.4, 0.36, 0.32, 0.34] : kind.startsWith('long') ? [-0.34, -0.68, -0.38, 0.34, 0.3, 0.32] : kind === 'afro' ? [-0.4, -0.36, -0.44, 0.4, 0.44, 0.36] : kind === 'ponytail' ? [-0.32, -0.42, -0.5, 0.32, 0.32, 0.32] : kind === 'pigtails' ? [-0.46, -0.42, -0.34, 0.46, 0.32, 0.32] : kind === 'braids' ? [-0.32, -0.52, -0.32, 0.32, 0.32, 0.32] : kind === 'bun' ? [-0.32, -0.34, -0.44, 0.32, 0.36, 0.32] : [-0.4, -0.34, -0.42, 0.4, 0.48, 0.4];
+  for (const [name, n, cell, e] of [['near', /curl|spiky|dreads|surfer/.test(kind) ? 9000 : kind === 'buzz' ? 2600 : /bob|long|wavy|halfup/.test(kind) ? 12500 : 7600, 0.0058, 0.0004], ['far', kind === 'buzz' ? 500 : /braid|curl|afro|spiky|long|bob|dreads|wavy|halfup|surfer/.test(kind) ? 2100 : 1400, 0.0085, 0.0015]] as const) {
+    if (lodOnly && lodOnly !== name) continue;
     const c = new Crate();
-    const m = split(await mesh(f, box, cell, n, e), flow);
+    const m = split(await mesh(f, box, cell * rough, n, e), flow);
     const run: number[] = [],
       lock: number[] = [];
     for (let i = 0; i < m.p.length; i += 3) {
@@ -284,7 +366,17 @@ async function wool() {
   c.add('tail', t, { light: { k: 'u8', n: 1, v: shade(t, scarfTail, 0.03) } });
   c.save('scarf.bin');
 }
+async function party() {
+  const c = new Crate(),
+    k = await mesh(kerchief, [-0.25, 1.1, -0.26, 0.25, 1.46, 0.24], 0.0042 * rough, 2200, 0.0004);
+  c.add('kerchief', k, { light: { k: 'u8', n: 1, v: shade(k, kerchief, 0.05) } });
+  c.save('kerchief.bin');
+}
 if (wanted('head')) await heads();
 if (wanted('scarf')) await wool();
 for (const c of ['jacket', 'tunic', 'dress', 'coat', 'gown'] as const) if (wanted(`body-${c}`)) await person(c);
+for (const c of Object.keys(suits) as (keyof typeof suits)[]) if (wanted(`body-${c}`)) await suited(c);
+for (const [id, make] of Object.entries(bottoms) as [Legs, (typeof bottoms)['jeans']][]) if (wanted(`legs-${id}`)) await piece('legs', id, make);
+for (const [id, make] of Object.entries(shoes) as [Feet, (typeof shoes)['sneaker']][]) if (wanted(`feet-${id}`)) await piece('feet', id, make);
+if (wanted('kerchief')) await party();
 for (const h of styles) if (wanted(`hair-${h}`)) await hairdo(h);

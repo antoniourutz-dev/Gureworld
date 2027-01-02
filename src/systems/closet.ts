@@ -2,14 +2,18 @@ import { tx, type Text } from '../grand/logic/util';
 import type { AvatarCustomization, SavedGameState } from '../types/world';
 import { AVATAR_BACKPACKS, AVATAR_HAIR_STYLES, AVATAR_HAIR_SWATCHES, AVATAR_HATS, AVATAR_JACKET_SWATCHES, AVATAR_SCARF_SWATCHES, getLocalizedHat, HOVERBOARD_SKINS, SHOP_CATALOG } from './InventorySystem';
 import { over, told } from '../viaje/progress';
+import { cutOf, neckOf } from '../figure/usual';
+import { outfits } from './outfits';
 import { howTo, onHead, owned as wonPrize, prizes } from './wardrobe';
 
 type P = SavedGameState['pedagogical'];
-export type Shelf = 'hat' | 'face' | 'extra' | 'back' | 'hand' | 'hair' | 'jacket' | 'shoes' | 'trail' | 'ride';
+export type Shelf = 'hat' | 'face' | 'extra' | 'back' | 'hand' | 'hair' | 'outfit' | 'jacket' | 'legs' | 'shoes' | 'trail' | 'ride';
 export const shelves: { id: Shelf; name: Text }[] = [
   { id: 'hat', name: tx('Cabeza', 'Burua', 'Head') },
   { id: 'face', name: tx('Cara', 'Aurpegia', 'Face') },
+  { id: 'outfit', name: tx('Conjuntos', 'Jantziak', 'Outfits') },
   { id: 'jacket', name: tx('Ropa', 'Arropa', 'Clothes') },
+  { id: 'legs', name: tx('Piernas', 'Hankak', 'Legs') },
   { id: 'back', name: tx('Espalda', 'Bizkarra', 'Back') },
   { id: 'hand', name: tx('Mano', 'Eskua', 'Hand') },
   { id: 'shoes', name: tx('Pies', 'Oinak', 'Feet') },
@@ -29,12 +33,38 @@ export interface Garment {
   how?: Text;
   open?: (p: P) => boolean;
   swatch?: string;
+  /** Heading it goes under, in shelves that hold several kinds of things. */
+  part?: Part;
 }
+export type Part = 'top' | 'neck' | 'print' | 'ready' | 'short' | 'long' | 'up' | 'dye';
+export const parts: Record<Part, Text> = {
+  top: tx('Prendas', 'Jantziak', 'Garments'),
+  neck: tx('Cuello', 'Lepoa', 'Neck'),
+  print: tx('Estampados', 'Estanpatuak', 'Prints'),
+  ready: tx('Colores hechos', 'Kolore-sortak', 'Colour sets'),
+  short: tx('Corto', 'Motza', 'Short'),
+  long: tx('Media melena y largo', 'Ertaina eta luzea', 'Medium and long'),
+  up: tx('Recogido', 'Bildua', 'Tied up'),
+  dye: tx('Tintes', 'Tinduak', 'Dyes'),
+};
+const lengths: Partial<Record<Part, string[]>> = {
+  short: ['short', 'fade', 'quiff', 'sidepart', 'buzz', 'topcurls', 'spiky', 'crest', 'curly', 'afro', 'pixie'],
+  long: ['curtain', 'surfer', 'mullet', 'dreads', 'bob', 'wavy', 'long', 'long_fringe'],
+};
+const partOf = (x: Garment): Part | undefined => {
+  if (x.shelf === 'jacket') return x.wear.print ? 'print' : x.wear.neck ? 'neck' : x.wear.cut ? 'top' : 'ready';
+  if (x.shelf !== 'hair') return undefined;
+  const h = x.wear.hairStyle;
+  return !h ? 'dye' : lengths.short!.includes(h) ? 'short' : lengths.long!.includes(h) ? 'long' : 'up';
+};
 const g = (shelf: Shelf, id: string, price: number, name: Text, wear: Garment['wear']): Garment => ({ id: 'w_' + shelf + '_' + id, shelf, price, name, wear });
 /** Things that were not in the old shop. */
 export const novelties: Garment[] = [
   g('hat', 'party', 25, tx('Gorro de fiesta', 'Festa-txanoa', 'Party hat'), { hat: 'party' }),
   g('hat', 'beanie', 40, tx('Gorro de lana', 'Artilezko txanoa', 'Woolly hat'), { hat: 'beanie' }),
+  g('hat', 'cap_back', 30, tx('Gorra hacia atrás', 'Bisera atzerantz', 'Backwards cap'), { hat: 'cap_back' }),
+  g('hat', 'headband', 25, tx('Cinta de deporte', 'Kirol-zinta', 'Sweatband'), { hat: 'headband' }),
+  g('hat', 'bucket', 40, tx('Gorro de pescador', 'Arrantzale-txanoa', 'Bucket hat'), { hat: 'bucket' }),
   g('hat', 'straw', 45, tx('Sombrero de paja', 'Lastozko kapela', 'Straw hat'), { hat: 'straw' }),
   g('hat', 'chef', 50, tx('Gorro de cocina', 'Sukaldari-txanoa', 'Chef’s hat'), { hat: 'chef' }),
   g('hat', 'helmet', 55, tx('Casco de bici', 'Bizikletako kaskoa', 'Bike helmet'), { hat: 'helmet' }),
@@ -63,11 +93,27 @@ export const novelties: Garment[] = [
   g('hand', 'bouquet', 45, tx('Ramo de flores', 'Lore-sorta', 'Bunch of flowers'), { hand: 'bouquet' }),
   g('hand', 'lens', 55, tx('Lupa', 'Lupa', 'Magnifying glass'), { hand: 'lens' }),
   g('hand', 'wand', 80, tx('Varita de estrella', 'Izar-makila', 'Star wand'), { hand: 'wand' }),
+  g('shoes', 'espartinak', 35, tx('Alpargatas', 'Espartinak', 'Espadrilles'), { shoes: 'espartinak' }),
+  g('shoes', 'runners', 40, tx('Zapatillas de correr', 'Korrika egiteko zapatilak', 'Running shoes'), { shoes: 'runners' }),
+  g('shoes', 'skate', 45, tx('Zapatillas negras', 'Zapatila beltzak', 'Skate shoes'), { shoes: 'skate' }),
   g('shoes', 'red', 30, tx('Botas rojas', 'Bota gorriak', 'Red boots'), { shoes: 'red' }),
   g('shoes', 'wellies', 35, tx('Botas de agua', 'Katiuskak', 'Wellies'), { shoes: 'wellies' }),
   g('shoes', 'light', 90, tx('Botas de luz', 'Argizko botak', 'Light-up boots'), { shoes: 'light' }),
   g('shoes', 'gold', 100, tx('Botas doradas', 'Urrezko botak', 'Golden boots'), { shoes: 'gold' }),
   g('shoes', 'winged', 120, tx('Botas con alas', 'Hegodun botak', 'Winged boots'), { shoes: 'winged' }),
+  g('jacket', 'dress', 45, tx('Vestido', 'Soinekoa', 'Dress'), { cut: 'dress' }),
+  g('jacket', 'shirt', 45, tx('Camisa abierta', 'Alkandora irekia', 'Open shirt'), { cut: 'shirt' }),
+  g('jacket', 'overalls', 55, tx('Peto', 'Petoa', 'Overalls'), { cut: 'overalls' }),
+  g('jacket', 'sash', 55, tx('Camisa con faja', 'Alkandora eta gerrikoa', 'Shirt and sash'), { cut: 'sash' }),
+  g('jacket', 'coat', 60, tx('Abrigo largo', 'Beroki luzea', 'Long coat'), { cut: 'coat' }),
+  g('jacket', 'puffer', 65, tx('Plumífero', 'Lumazko jaka', 'Puffer jacket'), { cut: 'puffer' }),
+  g('jacket', 'bomber', 70, tx('Cazadora bicolor', 'Bi koloreko jaka', 'Varsity jacket'), { cut: 'bomber' }),
+  g('jacket', 'gi', 70, tx('Kimono de judo', 'Judo-kimonoa', 'Judo jacket'), { cut: 'gi' }),
+  g('jacket', 'gown', 75, tx('Vestido largo', 'Soineko luzea', 'Long dress'), { cut: 'gown' }),
+  g('jacket', 'kerchief', 25, tx('Pañuelo de fiestas', 'Festetako zapia', 'Festival kerchief'), { neck: 'kerchief' }),
+  g('legs', 'joggers', 35, tx('Pantalón de chándal', 'Txandal-prakak', 'Joggers'), { bottom: 'joggers' }),
+  g('legs', 'cargo', 45, tx('Pantalón con bolsillos', 'Poltsikodun prakak', 'Cargo trousers'), { bottom: 'cargo' }),
+  ...outfits.map((o): Garment => ({ id: 'set_' + o.id, shelf: 'outfit', name: o.name, price: o.price, wear: o.wear })),
   g('jacket', 'stripes', 40, tx('Rayas', 'Marrak', 'Stripes'), { print: 'stripes' }),
   g('jacket', 'dots', 40, tx('Lunares', 'Pikak', 'Dots'), { print: 'dots' }),
   g('jacket', 'checks', 45, tx('Cuadros', 'Koadroak', 'Checks'), { print: 'checks' }),
@@ -108,6 +154,18 @@ export const closet: Garment[] = [
   all('Nada', 'Ezer ez', 'Nothing', 'face', 'face_none', { face: 'none' }),
   all('Nada', 'Ezer ez', 'Nothing', 'hand', 'hand_none', { hand: 'none' }),
   all('Botas de siempre', 'Betiko botak', 'Everyday boots', 'shoes', 'shoes_none', { shoes: 'none' }),
+  all('Zapatillas blancas', 'Zapatila zuriak', 'White trainers', 'shoes', 'shoes_sneakers', { shoes: 'sneakers' }),
+  all('Descalzo', 'Oinutsik', 'Barefoot', 'shoes', 'shoes_bare', { shoes: 'bare' }),
+  all('Chaqueta de aventura', 'Abentura-jaka', 'Adventure jacket', 'jacket', 'cut_jacket', { cut: 'jacket' }),
+  all('Túnica con cinturón', 'Tunika gerrikoarekin', 'Belted tunic', 'jacket', 'cut_tunic', { cut: 'tunic' }),
+  all('Camiseta', 'Kamiseta', 'T-shirt', 'jacket', 'cut_tee', { cut: 'tee' }),
+  all('Sudadera', 'Txanodun jertsea', 'Hoodie', 'jacket', 'cut_hoodie', { cut: 'hoodie' }),
+  all('Bufanda de lana', 'Artilezko bufanda', 'Woolly scarf', 'jacket', 'neck_scarf', { neck: 'scarf' }),
+  all('Cuello libre', 'Lepoa libre', 'Nothing', 'jacket', 'neck_none', { neck: 'none' }),
+  all('Pantalón de aventura', 'Abentura-prakak', 'Adventure trousers', 'legs', 'legs_trousers', { bottom: 'trousers' }),
+  all('Vaqueros', 'Bakeroak', 'Jeans', 'legs', 'legs_jeans', { bottom: 'jeans' }),
+  all('Pantalón corto', 'Praka motzak', 'Shorts', 'legs', 'legs_shorts', { bottom: 'shorts' }),
+  all('Falda', 'Gona', 'Skirt', 'legs', 'legs_skirt', { bottom: 'skirt' }),
   all('Liso', 'Laua', 'Plain', 'jacket', 'print_none', { print: 'none' }),
   all('Sin estela', 'Arrastorik ez', 'No trail', 'trail', 'trail_none', { trail: 'none' }),
   all('Sin premio', 'Saririk ez', 'No prize', 'extra', 'extra_none', { extra: 'none' }),
@@ -139,6 +197,7 @@ export const closet: Garment[] = [
     swatch: s.category === 'hoverboard' || s.category === 'outfit' ? s.accentColor : undefined,
   })),
 ];
+for (const x of closet) x.part = partOf(x);
 const badgeHats: Record<string, string> = Object.fromEntries(AVATAR_HATS.filter((h) => h.requiredBadge && h.shopItemId).map((h) => [h.shopItemId!, h.requiredBadge!]));
 const gates = Object.fromEntries(SHOP_CATALOG.map((s) => [s.id, s]));
 /** Whether it is already in the wardrobe. */
@@ -152,22 +211,25 @@ export function barred(g: Garment, w: Purse): Text | null {
   if (s?.requiredQuests && w.quests < s.requiredQuests) return need(s.requiredQuests, 'quests');
   return null;
 }
-export const wearing = (g: Garment, a: AvatarCustomization) => (Object.entries(g.wear) as [keyof AvatarCustomization, unknown][]).every(([k, v]) => (a[k] ?? (k === 'backpack' ? 'classic' : k === 'hoverboardSkin' ? 'cyan' : 'none')) === v);
+const usual = (k: keyof AvatarCustomization, a: AvatarCustomization) => (k === 'backpack' ? 'classic' : k === 'hoverboardSkin' ? 'cyan' : k === 'cut' ? cutOf(a) : k === 'neck' ? neckOf(a) : k === 'bottom' ? 'trousers' : 'none');
+export const wearing = (g: Garment, a: AvatarCustomization) => (Object.entries(g.wear) as [keyof AvatarCustomization, unknown][]).every(([k, v]) => (a[k] ?? usual(k, a)) === v);
 /** Puts something on. There is only room for one thing on the head. */
 export function dressWith(a: AvatarCustomization, wear: Garment['wear']): AvatarCustomization {
   const next = { ...a, ...wear };
   if (wear.hat && wear.hat !== 'none' && onHead.includes(next.extra)) next.extra = 'none';
   return next;
 }
+/** The tailor asks for half to whoever has answered the question of an outfit. */
+export const costs = (g: Garment, half = false) => Math.ceil((g.price ?? 0) / (half && g.shelf === 'outfit' ? 2 : 1));
 /** Buys and puts it on. Null when it is not possible. */
-export function buy(s: SavedGameState, id: string): SavedGameState | null {
+export function buy(s: SavedGameState, id: string, half = false): SavedGameState | null {
   const item = closet.find((x) => x.id === id),
     w = purse(s);
-  if (!item?.price || have(item, w) || barred(item, w) || s.pedagogical.coins < item.price) return null;
+  if (!item?.price || have(item, w) || barred(item, w) || s.pedagogical.coins < costs(item, half)) return null;
   return {
     ...s,
     narrative: { ...s.narrative, customizedStyleOnce: true, avatar: dressWith(s.narrative.avatar, item.wear) },
-    pedagogical: { ...s.pedagogical, coins: s.pedagogical.coins - item.price, ownedShopIds: [...s.pedagogical.ownedShopIds, id] },
+    pedagogical: { ...s.pedagogical, coins: s.pedagogical.coins - costs(item, half), ownedShopIds: [...s.pedagogical.ownedShopIds, id] },
   };
 }
 const same = (list: { label: Text; color: string }[]) => list.map((x) => ({ name: x.label, color: x.color }));
@@ -177,4 +239,5 @@ export const colours = {
   jacketColor: [...same(AVATAR_JACKET_SWATCHES), more('Rojo', 'Gorria', 'Red', '#c9302c'), more('Rosa', 'Arrosa', 'Pink', '#e0609a'), more('Amarillo', 'Horia', 'Yellow', '#e3b21f'), more('Turquesa', 'Turkesa', 'Turquoise', '#17a2a8'), more('Verde lima', 'Lima berdea', 'Lime', '#7fb52e'), more('Negro', 'Beltza', 'Black', '#23262f')],
   scarfColor: [...same(AVATAR_SCARF_SWATCHES), more('Violeta', 'Morea', 'Violet', '#8a5fd0'), more('Rosa', 'Arrosa', 'Pink', '#f08ab8'), more('Marino', 'Itsas urdina', 'Navy', '#23406f')],
   hairColor: same(AVATAR_HAIR_SWATCHES),
+  legs: [more('Azul noche', 'Gau-urdina', 'Night blue', '#34495f'), more('Vaquero', 'Bakero-urdina', 'Denim', '#3f6494'), more('Negro', 'Beltza', 'Black', '#262932'), more('Gris', 'Grisa', 'Grey', '#8b929c'), more('Blanco', 'Zuria', 'White', '#f2f0e8'), more('Arena', 'Harea', 'Sand', '#b89a68'), more('Verde monte', 'Mendi-berdea', 'Hill green', '#4b5f43'), more('Granate', 'Granatea', 'Maroon', '#8a2f3c'), more('Morado', 'Morea', 'Purple', '#7446b8'), more('Naranja', 'Laranja', 'Orange', '#f0703f')],
 } satisfies Partial<Record<keyof AvatarCustomization, { name: Text; color: string }[]>>;
