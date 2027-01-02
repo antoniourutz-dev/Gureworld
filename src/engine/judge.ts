@@ -49,9 +49,11 @@ export function guess(mean: number, at: Level, effects: boolean): Level | null {
   if (mean <= 0.0205) return null;
   if (effects && at.slow === 0 && mean > 0.028) return { ...at, slow: 1 };
   const res = Math.max(lowest, Math.round(at.res * Math.sqrt(0.0155 / mean) * 50) / 50);
-  return res < at.res - 0.01 ? { ...at, res } : null;
+  if (res < at.res - 0.01) return { ...at, res };
+  // Not even so: less grass, and then fewer leaves. The first step is the effects, already gone.
+  return mean > 0.03 && at.slow < 3 ? { ...at, slow: Math.max(1, at.slow) + 1 } : null;
 }
-const key = 'gureworld_pace_2',
+const key = 'gureworld_pace_3',
   week = 7 * 864e5;
 /** Seconds the effects may take by themselves. More than this leaves no room for the world. */
 export const dear = 0.009;

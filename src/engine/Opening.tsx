@@ -104,14 +104,14 @@ export function Opening({ gate, scene: id, level, effects, measure, setLevel, st
       upload(gl, scene as THREE.Scene, camera, fx());
       gate.current.hold = false;
       await frames(3);
-      for (let k = 0; measure && live && k < 4; k++) {
-        step(0.8 + k * 0.05);
+      for (let k = 0; measure && live && k < 6; k++) {
+        step(0.8 + k * 0.03);
         now.current.spent = [];
         await frames(8);
         const next = guess(middle(now.current.spent.slice(1)), now.current.level, effects);
         now.current.spent = null;
         if (!next || !live) break;
-        if (next.slow !== now.current.level.slow) {
+        if (fx() && next.slow) {
           gate.current.hold = true;
           await prepare(gl, scene as THREE.Scene, camera, false, frame, going);
           if (!live) return;
