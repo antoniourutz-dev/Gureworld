@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { afloat } from '../src/viaje/craft';
-import { coach, drillIds, drills, givesWay, launch, play, raceCount, type Run } from '../src/viaje/vela/course';
-import { bestBoom, newDinghy, pull, rad, sailOn, sheetFor, toWind, topFor } from '../src/viaje/vela/sailing';
+import { aim, coach, drillIds, drills, givesWay, launch, nextLine, play, raceCount, type Run, type Sign } from '../src/viaje/vela/course';
+import { bestBoom, newDinghy, newMind, pilot, pull, rad, sailOn, sheetFor, toWind, topFor } from '../src/viaje/vela/sailing';
 
 const wind = { from: 0, knots: 11 },
   dt = 1 / 30;
@@ -102,4 +102,14 @@ test('the coach says what to do with the sail', () => {
   assert.match(coach(s)!.es, /caza/);
   for (let i = 0; i < 90; i++) ((s.sheet = 0), play(s, { steer: 0, ease: 0 }, dt));
   assert.match(coach(s)!.es, /larga/);
+});
+test('with Kimu on the sheet, a beginner who only steers starts and finishes every race', () => {
+  for (const i of [0, 1, 2]) {
+    const s = launch({ kind: 'race', i, level: 0, seed: 5 }, true),
+      mind = newMind();
+    let end: Sign | undefined;
+    for (let t = 0; t < 400 && !end; t += 0.05) end = play(s, { steer: nextLine(s) && s.t > -4 ? pilot(s.boat, s.wind, aim(nextLine(s)!), mind).steer : 0, ease: 0 }, 0.05).find((e) => e.kind === 'finish');
+    assert.ok(end, 'race ' + i);
+    assert.ok(!s.early, 'the boat waits for the horn');
+  }
 });

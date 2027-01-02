@@ -232,7 +232,8 @@ export function play(s: Sailing, k: Touch, dt: number): Sign[] {
     // Waits behind the line until it is time.
     if (!s.started && next && s.t < 1 - Math.hypot(b.x - next.x, b.z - next.z) / (topFor(w.knots) * 0.62)) [steer, s.sheet] = [steerTo(b, w, 58 * rad), 1];
   } else if (d?.helps === 'sheet') s.sheet = sheetFor(bestBoom(toWind(b, w)));
-  else if (s.auto && d?.helps !== 'rudder' && s.started) s.sheet = sheetFor(bestBoom(toWind(b, w)));
+  // Loose while waiting for the horn, and full just in time to cross the line.
+  else if (s.auto && d?.helps !== 'rudder' && s.t > -4) s.sheet = sheetFor(bestBoom(toWind(b, w)));
   const help = s.auto && !s.shown && !d && s.run.kind === 'race';
   const turned = sailOn(b, w, { steer, sheet: s.sheet }, dt, help ? 0.93 : 1);
   if (turned) {
