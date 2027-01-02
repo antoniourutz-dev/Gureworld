@@ -1,3 +1,5 @@
+import { fromGate, houses, type GelaId } from '../gelak/plan';
+import { tx } from '../grand/logic/util';
 import { fieldOf } from '../ball/field';
 import { isleDoor, isles, skyIds, type SkyId } from '../sky/plan';
 import { inPark, spots as toySpots, toyHints, toyNames, toys, type ToyId } from '../parkea/plan';
@@ -15,6 +17,16 @@ import { TREASURE_CHESTS } from './CollisionSystem';
 import { NPCSystem, WORLD_NPCS } from './NPCSystem';
 import { SCHOOL_REGISTRY } from './SchoolRegistry';
 import { sonora, square, airfield, helipad, byClock } from '../world/villagePlan';
+
+const isleHint = tx('Experimentos y maquetas para tocar', 'Ukitzeko esperimentuak eta maketak', 'Experiments and models to touch');
+const bigGame = tx('Gran juego · tres niveles', 'Joko handia · hiru maila', 'Big game · three levels');
+const sixRooms = tx('Seis salas: supera una para abrir la siguiente', 'Sei gela: gainditu bat hurrengoa irekitzeko', 'Six rooms: pass one to open the next');
+/** The door of a house of rooms. */
+const desk = (id: string, world: GelaId): InteractableTarget => {
+  const [x, z] = fromGate(world, 0, 1.9);
+  return { id, scene: world, type: 'activity', label: houses[world].name.es, sublabel: sixRooms.es, position: [x, 0, z], radius: 3.2, payload: world };
+};
+const deskWords = (world: GelaId) => ({ eu: { label: houses[world].name.eu, sublabel: sixRooms.eu }, en: { label: houses[world].name.en, sublabel: sixRooms.en } });
 
 export interface WorldRelicDefinition {
   id: string;
@@ -152,6 +164,8 @@ const STATIC_INTERACTABLES: InteractableTarget[] = [
   ...spots.map((id): InteractableTarget => ({ id: 'talk_' + id, scene: 'french', type: 'talk', label: spotNames[id].es, sublabel: spotHints[id].es, position: [spotAt[id].you[0], 0, spotAt[id].you[1]], radius: 3.6, payload: id })),
  {id:'door_english',scene:'exterior',type:'door_enter',label:'English Harbour',sublabel:'Speak with Pip',position:SCHOOL_REGISTRY.english.doorPosition!,radius:3.65,payload:'english'},
  {id:'exit_english',scene:'english',type:'door_exit',label:'Volver al valle',position:[0,0,15.8],radius:3.04,payload:'english'},
+ desk('gela_english_door', 'english'),
+ desk('gela_french_door', 'french'),
  ...portStops.map(({id,name,p}):InteractableTarget=>({id:'port_'+id,scene:'english',type:'workbench',label:name,sublabel:'Speak with Pip',position:[...p],radius:4.15,payload:id})),
  ...subjects.map((id):InteractableTarget=>({id:'lab_'+id,scene:id,type:'workbench',label:'Laboratorio 3D',sublabel:'Predice y experimenta',position:tablePosition,radius:4.6,payload:id})),
   ...subjects.map((id):InteractableTarget=>({
@@ -393,22 +407,13 @@ const STATIC_INTERACTABLES: InteractableTarget[] = [
     radius: 3.8,
     payload: 'ku',
   },
-  {
-    id: 'activity_ku_terminal',
-    scene: 'ku',
-    type: 'activity',
-    label: 'Puente Matemático (Reto Principal)',
-    sublabel: 'Calcula vigas, decimales y perímetros',
-    position: [0, 0, -10.4],
-    radius: 3.8,
-    payload: 'ku',
-  },
+  desk('activity_ku_terminal', 'ku'),
   {
     id: 'activity_ku_geometry',
     scene: 'ku',
     type: 'explainer',
-    label: 'Máquina de Mates en la Vida Real',
-    sublabel: 'Puentes con camión, pizzas y GPS interactivo',
+    label: isleNames.ku.es,
+    sublabel: isleHint.es,
     position: [10.4, 0, -2.5],
     radius: 3.8,
     payload: 'ku',
@@ -441,8 +446,8 @@ const STATIC_INTERACTABLES: InteractableTarget[] = [
     id: 'activity_doinu_piano',
     scene: 'doinu',
     type: 'activity',
-    label: 'Piano Gigante y Estudio Musical',
-    sublabel: 'Piano, Txalaparta y Retos Melódicos',
+    label: grandTitles.doinu.es,
+    sublabel: bigGame.es,
     position: [0, 0, -10.4],
     radius: 3.8,
     payload: 'doinu',
@@ -451,8 +456,8 @@ const STATIC_INTERACTABLES: InteractableTarget[] = [
     id: 'activity_doinu_instruments',
     scene: 'doinu',
     type: 'explainer',
-    label: 'Máquina de Partituras e Instrumentos',
-    sublabel: 'Pentagrama vivo, ondas e instrumentos tocables',
+    label: isleNames.doinu.es,
+    sublabel: isleHint.es,
     position: [10.4, 0, -2.5],
     radius: 3.8,
     payload: 'doinu',
@@ -481,22 +486,13 @@ const STATIC_INTERACTABLES: InteractableTarget[] = [
     radius: 3.8,
     payload: 'bira',
   },
-  {
-    id: 'activity_bira_terminal',
-    scene: 'bira',
-    type: 'activity',
-    label: 'Monolito de Frases en Euskera',
-    sublabel: 'Taller de Euskera y Glosario Vivo',
-    position: [0, 0, -10.4],
-    radius: 3.8,
-    payload: 'bira',
-  },
+  desk('activity_bira_terminal', 'bira'),
   {
     id: 'activity_bira_library',
     scene: 'bira',
     type: 'explainer',
-    label: 'Teatro de Mitología Vasca',
-    sublabel: 'Mari de Anboto, Basajaun y las Lamiak',
+    label: isleNames.bira.es,
+    sublabel: isleHint.es,
     position: [10.4, 0, -2.5],
     radius: 3.8,
     payload: 'bira',
@@ -525,22 +521,13 @@ const STATIC_INTERACTABLES: InteractableTarget[] = [
     radius: 3.8,
     payload: 'zientzia_gunea',
   },
-  {
-    id: 'activity_zientzia_console',
-    scene: 'zientzia',
-    type: 'activity',
-    label: 'Laboratorio de Energía Limpia',
-    sublabel: 'Simulador eólico, solar e hidráulico',
-    position: [0, 0, -10.4],
-    radius: 3.8,
-    payload: 'zientzia',
-  },
+  desk('activity_zientzia_console', 'zientzia'),
   {
     id: 'activity_zientzia_machine',
     scene: 'zientzia',
     type: 'explainer',
-    label: 'Máquina de Energía y Astronomía',
-    sublabel: 'Experimenta con viento, sol, agua y estaciones',
+    label: isleNames.zientzia.es,
+    sublabel: isleHint.es,
     position: [10.4, 0, -2.5],
     radius: 3.8,
     payload: 'zientzia',
@@ -554,26 +541,6 @@ const STATIC_INTERACTABLES: InteractableTarget[] = [
     position: [-10.4, 0, -2.5],
     radius: 3.8,
     payload: 'zientzia',
-  },
-  {
-    id: 'minigame_zientzia_astronomy',
-    scene: 'zientzia',
-    type: 'minigame',
-    label: 'Jugar: Planetario Solar y Fases Lunares',
-    sublabel: 'Astronomía · Ordena planetas, gira la Luna y usa el telescopio',
-    position: [-9.6, 0, 6.2],
-    radius: 3.8,
-    payload: 'zientzia_astronomy',
-  },
-  {
-    id: 'minigame_zientzia_energy_grid',
-    scene: 'zientzia',
-    type: 'minigame',
-    label: 'Jugar: Red Eléctrica Inteligente 24h',
-    sublabel: 'Energía · Gestiona sol, viento, río y baterías todo el día',
-    position: [9.6, 0, 6.2],
-    radius: 3.8,
-    payload: 'zientzia_energy_grid',
   },
 
   // =========================================================================
@@ -593,8 +560,8 @@ const STATIC_INTERACTABLES: InteractableTarget[] = [
     id: 'activity_natura_biosphere',
     scene: 'natura',
     type: 'activity',
-    label: 'Guardián de la Biosfera (Reto Principal)',
-    sublabel: 'Equilibra cadenas tróficas, agua, fotosíntesis y hábitats',
+    label: grandTitles.natura.es,
+    sublabel: bigGame.es,
     position: [0, 0, -10.4],
     radius: 3.8,
     payload: 'natura',
@@ -603,8 +570,8 @@ const STATIC_INTERACTABLES: InteractableTarget[] = [
     id: 'activity_natura_machine',
     scene: 'natura',
     type: 'explainer',
-    label: 'Máquina Viva de la Naturaleza',
-    sublabel: 'Fotosíntesis, ciclo del agua, cadena trófica y polinización',
+    label: isleNames.natura.es,
+    sublabel: isleHint.es,
     position: [10.4, 0, -2.5],
     radius: 3.8,
     payload: 'natura',
@@ -637,8 +604,8 @@ const STATIC_INTERACTABLES: InteractableTarget[] = [
     id: 'activity_historia_timeline',
     scene: 'historia',
     type: 'activity',
-    label: 'El Telar del Tiempo (Reto Principal)',
-    sublabel: 'Ordena las grandes eras, inventos y momentos históricos',
+    label: grandTitles.historia.es,
+    sublabel: bigGame.es,
     position: [0, 0, -10.4],
     radius: 3.8,
     payload: 'historia',
@@ -647,8 +614,8 @@ const STATIC_INTERACTABLES: InteractableTarget[] = [
     id: 'activity_historia_machine',
     scene: 'historia',
     type: 'explainer',
-    label: 'Máquina de las 5 Eras de la Historia',
-    sublabel: 'Viaja desde la Prehistoria y Roma hasta el siglo XXI',
+    label: isleNames.historia.es,
+    sublabel: isleHint.es,
     position: [10.4, 0, -2.5],
     radius: 3.8,
     payload: 'historia',
@@ -926,70 +893,34 @@ const LOCALIZED_TARGETS: Record<
     eu: { label: 'Irten Lorategira', sublabel: 'Itzuli Nire Etxearen aurrera' },
     en: { label: 'Step Outside', sublabel: 'Return to Nire Etxea garden' },
   },
-  activity_ku_terminal: {
-    eu: { label: 'Zubi Matematikoa (Erronka Nagusia)', sublabel: 'Kalkulatu habeak, hamartarrak eta perimetroak' },
-    en: { label: 'Math Bridge (Main Challenge)', sublabel: 'Calculate beams, decimals & perimeters' },
-  },
-  activity_ku_geometry: {
-    eu: { label: 'Benetako Bizitzako Mates Makina', sublabel: 'Zubiak, pizzak eta GPS interaktiboa' },
-    en: { label: 'Real-World Math Machine', sublabel: 'Bridges, pizzas & interactive GPS' },
-  },
+  gela_english_door: deskWords('english'),
+  gela_french_door: deskWords('french'),
+  activity_ku_terminal: deskWords('ku'),
+  activity_ku_geometry: { eu: { label: isleNames.ku.eu, sublabel: isleHint.eu }, en: { label: isleNames.ku.en, sublabel: isleHint.en } },
   minigame_ku_tower: {
     eu: { label: grandTitles.jauzi_ku.eu, sublabel: 'Kalkulatu eta egin salto plataforma zuzenera' },
     en: { label: grandTitles.jauzi_ku.en, sublabel: 'Work it out and leap to the right platform' },
   },
-  activity_doinu_piano: {
-    eu: { label: 'Piano Erraldoia eta Musika Estudioa', sublabel: 'Pianoa, Txalaparta eta Melodiak' },
-    en: { label: 'Giant Piano & Music Studio', sublabel: 'Piano, Txalaparta & Melodic Challenges' },
-  },
-  activity_doinu_instruments: {
-    eu: { label: 'Partitura eta Instrumentu Makina', sublabel: 'Pentagrama bizia, uhinak eta instrumentuak' },
-    en: { label: 'Sheet Music & Instruments Machine', sublabel: 'Live staff, sound waves & playable voices' },
-  },
+  activity_doinu_piano: { eu: { label: grandTitles.doinu.eu, sublabel: bigGame.eu }, en: { label: grandTitles.doinu.en, sublabel: bigGame.en } },
+  activity_doinu_instruments: { eu: { label: isleNames.doinu.eu, sublabel: isleHint.eu }, en: { label: isleNames.doinu.en, sublabel: isleHint.en } },
   minigame_doinu_ear: {
     eu: { label: grandTitles.jauzi_doinu.eu, sublabel: 'Entzun eta egin salto erantzunera' },
     en: { label: grandTitles.jauzi_doinu.en, sublabel: 'Listen and leap to the answer' },
   },
-  activity_bira_terminal: {
-    eu: { label: 'Euskarazko Esaldien Monolitoa', sublabel: 'Euskara Tailerra eta Glosario Bizia' },
-    en: { label: 'Basque Sentence Monolith', sublabel: 'Basque Workshop & Live Glossary' },
-  },
-  activity_bira_library: {
-    eu: { label: 'Euskal Mitologiaren Antzokia', sublabel: 'Anbotoko Mari, Basajaun eta Lamiak' },
-    en: { label: 'Basque Mythology Theater', sublabel: 'Mari of Anboto, Basajaun & the Lamiak' },
-  },
+  activity_bira_terminal: deskWords('bira'),
+  activity_bira_library: { eu: { label: isleNames.bira.eu, sublabel: isleHint.eu }, en: { label: isleNames.bira.en, sublabel: isleHint.en } },
   minigame_bira_memory: {
     eu: { label: grandTitles.jauzi_bira.eu, sublabel: 'Hitzak, lekuak eta aditzak' },
     en: { label: grandTitles.jauzi_bira.en, sublabel: 'Basque words, places and verbs' },
   },
-  activity_zientzia_console: {
-    eu: { label: 'Energia Garbiaren Laborategia', sublabel: 'Haize, eguzki eta ur simulatzailea' },
-    en: { label: 'Clean Energy Laboratory', sublabel: 'Wind, solar & hydro simulator' },
-  },
-  activity_zientzia_machine: {
-    eu: { label: 'Energia eta Astronomia Makina', sublabel: 'Esperimentatu haizea, eguzkia, ura eta urtaroak' },
-    en: { label: 'Energy & Astronomy Machine', sublabel: 'Experiment with wind, sun, water & seasons' },
-  },
+  activity_zientzia_console: deskWords('zientzia'),
+  activity_zientzia_machine: { eu: { label: isleNames.zientzia.eu, sublabel: isleHint.eu }, en: { label: isleNames.zientzia.en, sublabel: isleHint.en } },
   minigame_zientzia_lab: {
     eu: { label: grandTitles.jauzi_zientzia.eu, sublabel: 'Espazioa, materia, gorputza eta energia' },
     en: { label: grandTitles.jauzi_zientzia.en, sublabel: 'Space, matter, the body and energy' },
   },
-  minigame_zientzia_astronomy: {
-    eu: { label: 'Jokatu: Eguzki Planetarioa eta Ilargia', sublabel: 'Astronomia · Ordenatu planetak eta erabili teleskopioa' },
-    en: { label: 'Play: Solar Planetarium & Moon Phases', sublabel: 'Astronomy · Order planets, spin the Moon & stargaze' },
-  },
-  minigame_zientzia_energy_grid: {
-    eu: { label: 'Jokatu: 24h Sare Elektriko Adimenduna', sublabel: 'Energia · Kudeatu eguzkia, haizea, ibaia eta bateriak' },
-    en: { label: 'Play: 24h Smart Clean Energy Grid', sublabel: 'Energy · Balance sun, wind, hydro & batteries all day' },
-  },
-  activity_natura_biosphere: {
-    eu: { label: 'Biosferaren Zaindaria (Erronka Nagusia)', sublabel: 'Orekatu elikadura-kateak, ura, fotosintesia eta habitatak' },
-    en: { label: 'Biosphere Guardian (Main Challenge)', sublabel: 'Balance food chains, water, photosynthesis & habitats' },
-  },
-  activity_natura_machine: {
-    eu: { label: 'Naturaren Makina Bizia', sublabel: 'Fotosintesia, uraren zikloa, kate trofikoa eta polinizazioa' },
-    en: { label: 'Living Nature Machine', sublabel: 'Photosynthesis, water cycle, food web & pollination' },
-  },
+  activity_natura_biosphere: { eu: { label: grandTitles.natura.eu, sublabel: bigGame.eu }, en: { label: grandTitles.natura.en, sublabel: bigGame.en } },
+  activity_natura_machine: { eu: { label: isleNames.natura.eu, sublabel: isleHint.eu }, en: { label: isleNames.natura.en, sublabel: isleHint.en } },
   minigame_natura_wildlife: {
     eu: { label: grandTitles.jauzi_natura.eu, sublabel: 'Animaliak, landareak eta ekosistemak' },
     en: { label: grandTitles.jauzi_natura.en, sublabel: 'Animals, plants and ecosystems' },
@@ -998,14 +929,8 @@ const LOCALIZED_TARGETS: Record<
     eu: { label: 'Itzuli Kimu Plazara', sublabel: 'Euskal Haranera itzultzeko ataria' },
     en: { label: 'Return to Kimu Plaza', sublabel: 'Portal back to the Basque Valley' },
   },
-  activity_historia_timeline: {
-    eu: { label: 'Denboraren Ehungailua (Erronka Nagusia)', sublabel: 'Ordenatu historiako aroak eta asmakizunak' },
-    en: { label: 'Timeline Loom (Main Challenge)', sublabel: 'Order historical eras, inventions & milestones' },
-  },
-  activity_historia_machine: {
-    eu: { label: 'Historiako 5 Aroen Makina', sublabel: 'Bidaiatu Historiaurretik XXI. mendera' },
-    en: { label: '5-Era History Time Machine', sublabel: 'Explore from Prehistory & Rome to the 21st Century' },
-  },
+  activity_historia_timeline: { eu: { label: grandTitles.historia.eu, sublabel: bigGame.eu }, en: { label: grandTitles.historia.en, sublabel: bigGame.en } },
+  activity_historia_machine: { eu: { label: isleNames.historia.eu, sublabel: isleHint.eu }, en: { label: isleNames.historia.en, sublabel: isleHint.en } },
   minigame_historia_relics: {
     eu: { label: grandTitles.jauzi_historia.eu, sublabel: 'Kobazuloetatik Ilargira iritsi arte' },
     en: { label: grandTitles.jauzi_historia.en, sublabel: 'From the caves to the Moon landing' },

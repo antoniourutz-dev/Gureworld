@@ -77,7 +77,7 @@ export const lighthouse: Q = (p) => {
   p.add('metal:#2c3f52', hoop(1.22, 0.035), [0, 9.75, 0], [PI / 2, 0, 0]).add('wood:#2f5f7a', rbox(0.9, 1.7, 0.1, 0.04), [0, 0.85, 1.66]);
   for (const y of [3.2, 5.6]) p.add('glow:#ffe6ac', rbox(0.4, 0.66, 0.1, 0.04), [0, y, 1.62 - y * 0.105]);
 };
-const cottage = (wall: string, roof: string): Q => (p) => {
+export const cottage = (wall: string, roof: string): Q => (p) => {
   const s = new T.Shape().moveTo(-1.9, 2.4).lineTo(0, 4).lineTo(1.9, 2.4).lineTo(-1.9, 2.4);
   p.add('planks:' + wall, rbox(3.8, 2.4, 3, 0.04), [0, 1.2, -1.5]).add('planks:' + wall, new T.ExtrudeGeometry(s, { depth: 3, bevelEnabled: false }), [0, 0, -3]);
   for (const k of [-1, 1]) p.add('planks:' + roof, rbox(2.75, 0.12, 3.5, 0.03), [k * 1.08, 3.28, -1.5], [0, 0, -k * 0.7]);
@@ -95,14 +95,14 @@ const ruin = (h = 5): Q => (p) => {
   for (let i = 0; i < 4; i++) put(p, (i - 1.5) * 1.7, 0.5, -0.3, 0, column('rock:#e2d2ac', i === 3 ? h * 0.55 : h));
   p.add('rock:#d2c098', rbox(7.4, 0.25, 2, 0.04), [0, 0.13, 0]).add('rock:#d2c098', rbox(6.9, 0.25, 1.6, 0.04), [0, 0.38, 0]).add('rock:#d9c9a0', rbox(4.5, 0.6, 1, 0.05), [-0.85, h + 0.8, 0.05]).add('rock:#cdbb92', new T.CylinderGeometry(0, 2.5, 1.1, 3, 1), [-0.85, h + 1.6, 0.05], [0, PI, 0], [1, 1, 0.3]).add('rock:#cdbb92', rbox(0.7, 0.6, 0.7, 0.08), [2.9, 0.75, 1], [0.3, 0.5, 0.1]);
 };
-const tower = (c = '#b8ab94'): Q => (p) => {
+export const tower = (c = '#b8ab94'): Q => (p) => {
   p.add('brick:' + c, turned([[0, 0], [1.9, 0], [1.65, 0.7], [1.6, 7], [1.95, 7.5], [1.95, 8.2], [0, 8.2]], 26));
   for (let i = 0; i < 9; i++) p.add('brick:' + c, rbox(0.66, 0.7, 0.44, 0.03), [Math.cos(i * 0.698) * 1.75, 8.5, Math.sin(i * 0.698) * 1.75], [0, -i * 0.698 + PI / 2, 0]);
   for (const y of [2.6, 5]) p.add('plain:#2b2420', rbox(0.3, 0.95, 0.2, 0.08), [0, y, 1.55]);
   p.add('wood:#6a4526', rbox(1, 1.7, 0.2, 0.1), [0, 0.9, 1.72]).bar('wood:#6a4526', [0, 8.2, 0], [0, 11, 0], 0.05).add('cloth:#c8402f', rbox(1.3, 0.75, 0.03, 0.01), [0.66, 10.5, 0]);
 };
 const obelisk: Q = (p) => void p.add('rock:#d9bd84', rbox(1.5, 0.5, 1.5, 0.05), [0, 0.25, 0]).add('rock:#e3c992', new T.CylinderGeometry(0.44, 0.72, 5.4, 4), [0, 3.2, 0], [0, PI / 4, 0]).add('metal:#e0b040', new T.ConeGeometry(0.46, 0.75, 4), [0, 6.25, 0], [0, PI / 4, 0]);
-const solidOn = (k: number, c: string): Q => (p) => {
+export const solidOn = (k: number, c: string): Q => (p) => {
   const g = [new T.BoxGeometry(1.5, 1.5, 1.5), new T.IcosahedronGeometry(1.05), new T.ConeGeometry(0.95, 1.8, 4), new T.DodecahedronGeometry(1), new T.OctahedronGeometry(1.15), new T.TorusGeometry(0.8, 0.3, 14, 30)][k % 6];
   p.add('rock:#e9dfc6', turned([[0, 0], [0.95, 0], [0.9, 0.25], [0.6, 0.4], [0.55, 1.5], [0.9, 1.7], [0.95, 1.9], [0, 1.9]], 28)).add('gloss:' + c, g, [0, 3.1, 0], [0.5, 0.7, 0.15]);
 };

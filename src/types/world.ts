@@ -39,7 +39,6 @@ export type ArcadeCabinetId = AcademyId | 'korrika' | FunId;
 // The six original academies also have arcade cabinets and Atlas expeditions.
 export type WorldId = AcademyId | 'arte';
 
-export type MiniGameId = 'zientzia_astronomy' | 'zientzia_energy_grid';
 
 export type DifficultyLevel = 'basico' | 'avanzado';
 

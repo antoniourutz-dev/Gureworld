@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ChevronDown, ChevronRight, FlaskConical, Footprints, Gamepad2, Lock, Mail, PackageOpen, Palette, Plane, Signpost, Sparkles, Star, Telescope, Trophy } from 'lucide-react';
+import { ChevronDown, ChevronRight, DoorOpen, FlaskConical, Footprints, Gamepad2, Lock, Mail, PackageOpen, Palette, Plane, Signpost, Sparkles, Star, Telescope, Trophy } from 'lucide-react';
 import type { AppLanguage, SavedGameState, WorldId } from '../types/world';
 import { studioInfo } from '../play/model';
 import { lights } from '../valley/learning';
@@ -7,6 +7,8 @@ import { storyFor } from '../valley/stories';
 import { labName, stars } from '../labs/progress';
 import { fragments } from '../beacon/progress';
 import { starSum, starsOf, tripNeeds, tripOpen, type GrandId } from '../grand/progress';
+import { houses, isGela, roomCount, roomNames, type GelaId, type GelaKey } from '../gelak/plan';
+import { passed, type GelakProgress } from '../gelak/progress';
 import { titles } from '../grand/titles';
 import { isQuarter, quarterHints, quarterNames } from '../quarter/plan';
 import { quarterDone } from '../quarter/progress';
@@ -32,6 +34,24 @@ export function worldSteps(id: WorldId, p: SavedGameState['pedagogical'], lang: 
 }
 const icons = { grand: Trophy, jump: Footprints, studio: Gamepad2, story: Star, lab: FlaskConical, chest: PackageOpen };
 
+/** The way into the house of rooms, with the room that comes next. */
+export function HouseButton({ id, gelak, lang, open }: { id: GelaId; gelak: GelakProgress; lang: AppLanguage; open: () => void }) {
+  const n = passed(gelak, id),
+    t = translator(lang);
+  return (
+    <button className="world-guide-next" data-testid="world-gela" onClick={open}>
+      <DoorOpen size={24} />
+      <span>
+        <small>
+          {houses[id].name[lang]} · {n}/{roomCount}
+        </small>
+        {n < roomCount ? roomNames[id][n][lang] : t('¡Casa completa!', 'Etxea osatuta!', 'House complete!')}
+      </span>
+      <ChevronRight size={20} />
+    </button>
+  );
+}
+
 export function WorldGuide({
   id,
   lang,
@@ -48,7 +68,7 @@ export function WorldGuide({
   onStep: (step: Step) => void;
   onStations: () => void;
   onPostals: () => void;
-  onGrand: (id: GrandId | InsideId) => void;
+  onGrand: (id: GrandId | InsideId | GelaKey) => void;
   onQuarter: () => void;
 }) {
   const [open, setOpen] = useState(false);
@@ -69,13 +89,14 @@ export function WorldGuide({
         ))}
         <b>{total}/18</b>
       </div>
-      <button className="world-guide-next" data-testid="world-next" onClick={() => (next ? onStep(next.id) : onStations())}>
+      {isGela(id) && <HouseButton id={id} gelak={p.gelak} lang={lang} open={() => onGrand(`gela_${id}`)} />}
+      <button className={isGela(id) ? 'world-guide-trip' : 'world-guide-next'} data-testid="world-next" onClick={() => (next ? onStep(next.id) : onStations())}>
         <Icon size={24} />
         <span>
           <small>{next ? next.verb : t('¡Mundo completo!', 'Mundua osatuta!', 'World complete!')}</small>
           {next ? next.title : t('Sigue jugando', 'Jarraitu jolasten', 'Keep playing')}
         </span>
-        <ChevronRight size={20} />
+        {!isGela(id) && <ChevronRight size={20} />}
       </button>
       {trip && (
         <button className={'world-guide-trip' + (ready ? '' : ' shut') + (open ? ' open' : '')} data-testid="world-trip" onClick={() => onGrand(ready ? trip : id)}>

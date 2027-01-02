@@ -44,7 +44,6 @@ export default function Realm({
   onBiomeToySolved,
   onBiomeToyToast,
   heroLandmarkRef,
-  stationSpinNorthRef,
   stationSpinEastRef,
   stationSpinWestRef,
   floatingIslandsRef,
@@ -293,31 +292,6 @@ export default function Realm({
             </mesh>
           </group>
         ))}
-      </group>
-
-      {/* NORTH STATION: Puente Matemático (Main Challenge) */}
-      <group position={[0, 0, -12.2]}>
-        <mesh position={[0, 0.55, 0]} material={mats.cobalt} castShadow receiveShadow>
-          <cylinderGeometry args={[2.2, 2.6, 1.1, 6]} />
-        </mesh>
-        {/* Mini glowing blueprint suspension bridge model */}
-        <mesh position={[0, 1.45, 0]} material={mats.cyanGlow} castShadow>
-          <boxGeometry args={[3.4, 0.22, 1.1]} />
-        </mesh>
-        {[-1.2, 1.2].map((bx, i) => (
-          <mesh key={i} position={[bx, 2.15, 0]} material={mats.gold} castShadow>
-            <boxGeometry args={[0.24, 1.5, 0.24]} />
-          </mesh>
-        ))}
-        <group ref={stationSpinNorthRef} position={[0, 2.85, 0]}>
-          <mesh material={mats.cyanGlow}>
-            <octahedronGeometry args={[0.52, 0]} />
-          </mesh>
-        </group>
-        <mesh position={[0, 4.15, 0.2]}>
-          <planeGeometry args={[4.4, 1.28]} />
-          <meshStandardMaterial map={signs.north} roughness={0.35} />
-        </mesh>
       </group>
 
       {/* EAST STATION: Máquina de Mates Reales (Explainer) */}

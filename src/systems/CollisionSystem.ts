@@ -1,3 +1,4 @@
+import { gelaIds, isGela, wallsOf, type GelaId } from '../gelak/plan';
 import { isleGround, isleWalls } from '../sky/plan';
 import { placeBoxes } from '../french/plan';
 import { keepOn } from '../quarter/plan';
@@ -411,15 +412,16 @@ const THEMED_WORLD_BOXES: BoxCollider[] = [
   { id: 'station_west', minX: -12.6, maxX: -10.6, minY: 0, maxY: 2.0, minZ: -3.8, maxZ: -1.6 },
 ];
 
+/** The houses of rooms stand where the north station used to be, or to one side. */
+const withHouse = THEMED_WORLD_BOXES.filter((b) => b.id !== 'station_north');
+const NONE: CylinderCollider[] = [];
+const HOUSES = Object.fromEntries(gelaIds.map((id) => [id, wallsOf(id).map((w, i) => ({ id: `gela_${i}`, x: w.x, z: w.z, radius: w.r, minY: 0, maxY: 7, blocksCamera: true }))])) as Record<GelaId, CylinderCollider[]>;
+
 const INTERIOR_COLLIDERS: Record<Exclude<SceneId, 'exterior'>, BoxCollider[]> = {
-  ku: THEMED_WORLD_BOXES,
+  ku: withHouse,
   doinu: THEMED_WORLD_BOXES,
-  bira: THEMED_WORLD_BOXES,
-  zientzia: [
-    ...THEMED_WORLD_BOXES,
-    { id: 'station_zientzia_astro', minX: -12.8, maxX: -9.2, minY: 0, maxY: 2.4, minZ: 5.4, maxZ: 9.0 },
-    { id: 'station_zientzia_grid', minX: 9.2, maxX: 12.8, minY: 0, maxY: 2.4, minZ: 5.4, maxZ: 9.0 },
-  ],
+  bira: withHouse,
+  zientzia: withHouse,
   natura: THEMED_WORLD_BOXES,
   historia: THEMED_WORLD_BOXES,
   french: placeBoxes.map((b, i) => ({ id: 'place_' + i, minX: b[0], maxX: b[1], minZ: b[2], maxZ: b[3], minY: 0, maxY: b[4], blocksCamera: b[4] > 2 })),
@@ -468,7 +470,7 @@ export class CollisionSystem {
   }
 
   static getCylinders(scene: SceneId): CylinderCollider[] {
-    return scene === 'exterior' ? EXTERIOR_CYLINDERS : [];
+    return scene === 'exterior' ? EXTERIOR_CYLINDERS : isGela(scene) ? HOUSES[scene] : NONE;
   }
 
   static resolveHorizontal(

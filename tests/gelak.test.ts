@@ -105,3 +105,18 @@ test('walls hold, and the door lets a walker through to the next room', () => {
     assert.ok(p.z > c.z - hall.d, 'only by the door');
   }
 });
+
+test('every house has a door in its world that can be reached and nothing stands in front of it', async () => {
+  const { InteractionSystem } = await import('../src/systems/InteractionSystem');
+  const { CollisionSystem } = await import('../src/systems/CollisionSystem');
+  for (const id of gelaIds) {
+    const all = InteractionSystem.getInteractablesForScene(id),
+      door = all.find((t) => t.type === 'activity' && t.payload === id)!;
+    assert.ok(door, id);
+    const [x, , z] = door.position,
+      at = CollisionSystem.resolveHorizontal(x, z, 0, 0.45, id);
+    assert.ok(Math.hypot(at.x - x, at.z - z) < 0.05, id + ' door is blocked');
+    assert.ok(Math.hypot(x, z) < 21, id);
+    for (const t of all) if (t !== door) assert.ok(Math.hypot(t.position[0] - x, t.position[2] - z) > 3, `${id}: ${t.id} on the doorstep`);
+  }
+});

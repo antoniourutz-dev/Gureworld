@@ -102,11 +102,18 @@ export function keepIn(i: number, open: boolean, posts: Post[], x: number, z: nu
   }
   return all.reduce((a, b) => (Math.hypot(b.x - x, b.z - z) < Math.hypot(a.x - x, a.z - z) ? b : a));
 }
-/** The gate of each house in its world, and the way it faces. */
+/** The door of each house in its world, and the way it faces. */
 export const gates: Record<GelaId, { x: number; z: number; yaw: number }> = {
-  ku: { x: 0, z: -10.4, yaw: 0 },
-  zientzia: { x: 0, z: -10.4, yaw: 0 },
-  bira: { x: 0, z: -10.4, yaw: 0 },
-  french: { x: 0, z: -10.4, yaw: 0 },
-  english: { x: 0, z: -10.4, yaw: 0 },
+  ku: { x: 0, z: -11.6, yaw: 0 },
+  zientzia: { x: 0, z: -11.6, yaw: 0 },
+  bira: { x: 0, z: -11.6, yaw: 0 },
+  french: { x: -7.6, z: -12.6, yaw: 0.5 },
+  english: { x: -9.8, z: -11.6, yaw: 0.62 },
 };
+/** A point seen from a gate: to its side and in front. */
+export const fromGate = (id: GelaId, side: number, front: number): [number, number] => {
+  const g = gates[id];
+  return [g.x + Math.cos(g.yaw) * side + Math.sin(g.yaw) * front, g.z - Math.sin(g.yaw) * side + Math.cos(g.yaw) * front];
+};
+/** What the house takes up: nobody walks through it. */
+export const wallsOf = (id: GelaId) => [-1.75, 0, 1.75].map((side) => fromGate(id, side, -1.5)).map(([x, z]) => ({ x, z, r: 1.55 }));

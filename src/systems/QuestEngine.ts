@@ -298,9 +298,9 @@ export class QuestEngine {
         id: 'try_explainer_machine',
         label: pick(
           lang,
-          `Experimenta con una Máquina Interactiva (${Math.min(1, narrative.exploredExplainers?.length ?? 0)}/1)`,
-          `Esperimentatu Makina Interaktibo batekin (${Math.min(1, narrative.exploredExplainers?.length ?? 0)}/1)`,
-          `Try an Interactive Learning Machine (${Math.min(1, narrative.exploredExplainers?.length ?? 0)}/1)`
+          `Visita una isla de experimentos (${Math.min(1, narrative.exploredExplainers?.length ?? 0)}/1)`,
+          `Bisitatu esperimentuen uharte bat (${Math.min(1, narrative.exploredExplainers?.length ?? 0)}/1)`,
+          `Visit an isle of experiments (${Math.min(1, narrative.exploredExplainers?.length ?? 0)}/1)`
         ),
         completed: machineTried,
       },
@@ -380,18 +380,18 @@ export class QuestEngine {
       } else if (!machineTried) {
         currentStepHint = pick(
           lang,
-          'Cruza el Portal de Naturaleza al sur (o Ciencia al este) y prueba una Máquina Interactiva.',
-          'Zeharkatu hegoaldeko Natura Ataria (edo Zientzia) eta probatu Makina Interaktibo bat.',
-          'Step through the Nature Portal (South) or Science Portal (East) and try an Interactive Machine.'
+          'Cruza el Portal de Naturaleza al sur (o Ciencia al este) y entra por la estación del este en su isla de experimentos.',
+          'Zeharkatu hegoaldeko Natura Ataria (edo Zientzia) eta sartu ekialdeko gunetik esperimentuen uhartera.',
+          'Step through the Nature Portal (South) or Science Portal (East) and use the east station to reach its isle of experiments.'
         );
         targetPosition = SCHOOL_REGISTRY.natura.doorPosition ?? [0, 0, 29.8];
         targetLabel = pick(lang, 'Portal Natura', 'Natura Ataria', 'Nature Portal');
       } else if (!zientziaDone) {
         currentStepHint = pick(
           lang,
-          'Cruza el Portal de Ciencia al este y equilibra el Laboratorio de Energía Limpia.',
-          'Zeharkatu ekialdeko Zientzia Ataria eta orekatu Energia Garbiaren Laborategia.',
-          'Cross the Science Portal to the east and balance the Clean Energy Lab.'
+          'Cruza el Portal de Ciencia al este y supera la primera sala de la casa de los experimentos.',
+          'Zeharkatu ekialdeko Zientzia Ataria eta gainditu esperimentuen etxeko lehen gela.',
+          'Cross the Science Portal to the east and pass the first room of the House of Experiments.'
         );
         targetPosition = SCHOOL_REGISTRY.zientzia_gunea.doorPosition ?? [60.8, 0, 0];
         targetLabel = pick(lang, 'Portal Ciencia', 'Zientzia Ataria', 'Science Portal');
@@ -681,9 +681,9 @@ export class QuestEngine {
         id: 'complete_2_labs',
         label: pick(
           lang,
-          `Completa 2 Laboratorios Prácticos de Pioneras (${Math.min(2, labs.length)}/2)`,
-          `Osatu Aitzindarien 2 Laborategi Praktiko (${Math.min(2, labs.length)}/2)`,
-          `Complete 2 Hands-On Pioneer Labs (${Math.min(2, labs.length)}/2)`
+          `Resuelve un experimento en 2 islas (${Math.min(2, labs.length)}/2)`,
+          `Ebatzi esperimentu bana 2 uhartetan (${Math.min(2, labs.length)}/2)`,
+          `Solve an experiment on 2 isles (${Math.min(2, labs.length)}/2)`
         ),
         completed: labsGoal,
       },
@@ -747,12 +747,12 @@ export class QuestEngine {
       } else if (!labsGoal) {
         currentStepHint = pick(
           lang,
-          `Abre la pestaña «Laboratorio Práctico» en cualquier máquina o desde el diálogo de una pionera (${labs.length}/2).`,
-          `Ireki «Laborategi Praktikoa» fitxa edozein makinatan edo aitzindari baten elkarrizketatik (${labs.length}/2).`,
-          `Open the "Hands-On Pioneer Lab" tab at any learning machine or from a pioneer’s dialogue (${labs.length}/2).`
+          `Viaja a la isla de un mundo desde su estación del este, o con una pionera, y resuelve un experimento (${labs.length}/2).`,
+          `Joan mundu baten uhartera ekialdeko gunetik, edo aitzindari batekin, eta ebatzi esperimentu bat (${labs.length}/2).`,
+          `Travel to the isle of a world from its east station, or with a pioneer, and solve an experiment (${labs.length}/2).`
         );
         targetPosition = SCHOOL_REGISTRY.natura.doorPosition ?? [0, 0, 29.8];
-        targetLabel = pick(lang, 'Laboratorio Práctico', 'Laborategi Praktikoa', 'Hands-On Lab');
+        targetLabel = pick(lang, 'Experimentos', 'Esperimentuak', 'Experiments');
       } else {
         currentStepHint = pick(
           lang,
@@ -885,27 +885,27 @@ export class QuestEngine {
       } else if (!kuLab) {
         currentStepHint = pick(
           lang,
-          'Entra al mundo Ku y completa el Geoboard de Simetría en «Laboratorio Práctico».',
-          'Sartu Ku munduan eta osatu Simetria Laborategia.',
-          'Enter Ku World and complete Ada’s Symmetry Geoboard Lab.'
+          'Entra al mundo Ku, viaja desde el este a la Isla de las formas y resuelve un experimento.',
+          'Sartu Ku munduan, joan ekialdetik Formen uhartera eta ebatzi esperimentu bat.',
+          'Enter Ku World, travel from the east to the Isle of Shapes and solve an experiment.'
         );
         targetPosition = SCHOOL_REGISTRY.ku.doorPosition ?? [-28, 0, -22];
         targetLabel = 'Lab · Ku';
       } else if (!doinuLab) {
         currentStepHint = pick(
           lang,
-          'Entra al mundo Doinu y compón tu melodía de 8 tiempos en el Laboratorio de Clara.',
-          'Sartu Doinu munduan eta konposatu 8 denborako melodia Clararen Laborategian.',
-          'Enter Doinu World and compose an 8-beat loop in Clara’s Studio Lab.'
+          'Entra al mundo Doinu, viaja desde el este a la Isla del sonido y resuelve un experimento.',
+          'Sartu Doinu munduan, joan ekialdetik Soinuaren uhartera eta ebatzi esperimentu bat.',
+          'Enter Doinu World, travel from the east to the Isle of Sound and solve an experiment.'
         );
         targetPosition = SCHOOL_REGISTRY.doinu.doorPosition ?? [26, 0, -22];
         targetLabel = 'Lab · Doinu';
       } else if (!zientziaOrNaturaLab) {
         currentStepHint = pick(
           lang,
-          'Completa el Laboratorio de Rayos X de Marie Curie (Zientzia) o el Terrario de Jane Goodall (Natura).',
-          'Osatu Marie Curieren X Izpien Laborategia (Zientzia) edo Jane Goodallen Terrarioa (Natura).',
-          'Complete Marie Curie’s X-Ray Lab (Zientzia) or Jane Goodall’s Terrarium Lab (Natura).'
+          'Resuelve un experimento en la Isla del cosmos (Zientzia) o en la Isla de la vida (Natura).',
+          'Ebatzi esperimentu bat Kosmosaren uhartean (Zientzia) edo Bizitzaren uhartean (Natura).',
+          'Solve an experiment on the Isle of the Cosmos (Zientzia) or the Isle of Life (Natura).'
         );
         targetPosition = SCHOOL_REGISTRY.zientzia_gunea.doorPosition ?? [60.8, 0, 0];
         targetLabel = 'Lab · Zientzia / Natura';
@@ -1003,9 +1003,9 @@ export class QuestEngine {
         id: 'lab_historia',
         label: pick(
           lang,
-          'Completa el Laboratorio Arqueológico de Hipatia',
-          'Osatu Hipatiaren Indusketa Laborategia',
-          'Complete Hypatia’s Archaeological Excavation Lab'
+          'Resuelve un experimento en la Isla del tiempo',
+          'Ebatzi esperimentu bat Denboraren uhartean',
+          'Solve an experiment on the Isle of Time'
         ),
         completed: historiaLab,
       },
@@ -1013,9 +1013,9 @@ export class QuestEngine {
         id: 'timeline_historia',
         label: pick(
           lang,
-          'Ordena las eras en El Telar del Tiempo',
-          'Ordenatu aroak Denboraren Ehungailuan',
-          'Order the Eras in the Timeline Loom'
+          'Supera un nivel de «El puente del tiempo»',
+          'Gainditu «Denboraren zubia» jokoaren maila bat',
+          'Pass a level of “The Bridge of Time”'
         ),
         completed: historiaTimeline,
       },
@@ -1062,21 +1062,21 @@ export class QuestEngine {
       } else if (!historiaLab) {
         currentStepHint = pick(
           lang,
-          'Abre el Laboratorio Arqueológico de Hipatia en la Máquina de las Eras.',
-          'Ireki Hipatiaren Indusketa Laborategia Aroen Makinan.',
-          'Open Hypatia’s Archaeological Lab from the 5-Era Time Machine.'
+          'Viaja a la Isla del tiempo desde la estación del este y resuelve un experimento.',
+          'Joan Denboraren uhartera ekialdeko gunetik eta ebatzi esperimentu bat.',
+          'Travel to the Isle of Time from the east station and solve an experiment.'
         );
         targetPosition = SCHOOL_REGISTRY.historia.doorPosition ?? [0, 0, 53.8];
         targetLabel = 'Lab · Historia';
       } else if (!historiaTimeline) {
         currentStepHint = pick(
           lang,
-          'Supera El Telar del Tiempo (estación norte de la Ciudadela).',
-          'Gainditu Denboraren Ehungailua (Ziudadelako iparraldeko gunea).',
-          'Complete the Timeline Loom challenge at the North pedestal.'
+          'Supera un nivel de «El puente del tiempo» en la estación del norte.',
+          'Gainditu «Denboraren zubia» jokoaren maila bat iparraldeko gunean.',
+          'Pass a level of “The Bridge of Time” at the north station.'
         );
         targetPosition = SCHOOL_REGISTRY.historia.doorPosition ?? [0, 0, 53.8];
-        targetLabel = pick(lang, 'Telar del Tiempo', 'Denboraren Ehungailua', 'Timeline Loom');
+        targetLabel = pick(lang, 'El puente del tiempo', 'Denboraren zubia', 'The Bridge of Time');
       } else if (!relicOrArcade) {
         currentStepHint = pick(
           lang,

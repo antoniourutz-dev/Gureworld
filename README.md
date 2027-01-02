@@ -56,6 +56,17 @@ Cada jugador tiene un código de una palabra y cuatro números. Con él sigue su
 
 La tabla `public.gureworld_saves` es del guardado anterior con correo. Está vacía y ya no se usa.
 
+## Casas de estancias (`src/gelak`)
+
+Ku, Zientzia, Bira, Place des Amis y English Harbour tienen una casa con seis salas seguidas, de 1.º de Primaria a Bachillerato. La puerta de cada sala se abre al superar la anterior y las salas ya abiertas se pueden repetir. La fachada enciende una lámpara por sala superada.
+
+- [plan.ts](src/gelak/plan.ts) tiene los nombres, los cursos, las medidas de las salas y el lugar de cada casa en su mundo. Las colisiones, los carteles y los viajes leen de ahí.
+- Los retos están en [logic](src/gelak/logic) y se generan en cada visita. [gelak.test.ts](tests/gelak.test.ts) comprueba que todos tienen solución.
+- Hay cuatro mecánicas para toda la casa ([Games.tsx](src/gelak/scene/Games.tsx)): llevar cosas, cinta, ruedas y balanza. Las estrellas se guardan en `pedagogical.gelak`.
+- Superar la primera sala cuenta como la actividad principal del mundo en las misiones; la cuarta, como su nivel avanzado.
+
+Los demás juegos de los portales ocurren en un lugar completo, descrito en [Arena.tsx](src/grand/Arena.tsx).
+
 ## Grandes juegos (`src/grand`)
 
 Cada mundo tiene un juego 3D con tres niveles, y el valle tiene el Correo.

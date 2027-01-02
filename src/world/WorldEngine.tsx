@@ -10,7 +10,7 @@ import { dressFor } from './Costume';
 import type { Sky } from '../sky/progress';
 import { traitOf } from '../sky/story';
 import { Follower, SkyIsles } from '../sky/SkyIsles';
-import { gelaOf, type GelaKey } from '../gelak/plan';
+import { gelaOf, isGela, type GelaKey } from '../gelak/plan';
 import type { GrandId } from '../grand/progress';
 import { Growth } from './Growth';
 import type { Voyage } from '../voyage/progress';
@@ -76,6 +76,7 @@ const InteriorScene = React.lazy(() => import('./InteriorScene').then((m) => ({ 
 const BasqueCityScene = React.lazy(() =>
   import('./BasqueCityScene').then((m) => ({ default: m.BasqueCityScene })),
 );
+const Gate = React.lazy(() => import('../gelak/Gate').then((m) => ({ default: m.Gate })));
 const ThemedWorldsScene = React.lazy(() =>
   import('./ThemedWorldsScene').then((m) => ({ default: m.ThemedWorldsScene })),
 );
@@ -457,6 +458,11 @@ const SceneContents: React.FC<{
         />
       )}
 
+      {isGela(sceneId) && (
+        <React.Suspense fallback={null}>
+          <Gate id={sceneId} lang={language} />
+        </React.Suspense>
+      )}
       <Follower rt={runtimeRef} sky={sky} />
       {!run && (skyIds as readonly string[]).includes(sceneId) && (
         <React.Fragment key={'play-' + sceneId}>

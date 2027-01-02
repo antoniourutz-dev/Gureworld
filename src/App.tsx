@@ -28,7 +28,8 @@ import { airfield, helipad } from './world/villagePlan';
 import { aboard, awayFromPad, bearing, callBack, createHeli, fits, homeSpot, reach, savedSpot, stepOff, tend } from './world/heli';
 import { chuteAt } from './sky/flight';
 import { dressWith } from './systems/closet';
-import { gelaOf, type GelaKey } from './gelak/plan';
+import { tellGelak } from './gelak/saved';
+import { gelaIds, gelaOf, type GelaKey } from './gelak/plan';
 import { passRoom } from './gelak/progress';
 import { keepBest, payFun, scoreGrand, scorePost, type GrandId } from './grand/progress';
 /**
@@ -65,7 +66,6 @@ import {
   DistrictId,
   HomeThemeId,
   InteractableTarget,
-  MiniGameId,
   QuestId,
   SavedGameState,
   SceneId,
@@ -249,6 +249,7 @@ export default function App({ gameState, setGameState, onMap,onPickHero,initialR
   const inside=insideOf(grand);
   const era=eraOf(grand);
   const gela=gelaOf(grand);
+  tellGelak(gameState.pedagogical.gelak);
   // Going to another time, or coming back (null).
   const [trip,setTrip]=useState<{to:EraId|null;from:EraId|null}|null>(null);
   const yearNow=new Date().getFullYear();
@@ -286,10 +287,6 @@ export default function App({ gameState, setGameState, onMap,onPickHero,initialR
   const waterStage=waterSong.results.length;
   const guide=waterSong.tracking?route[waterStage]:undefined;
   const [activeMenu, setActiveMenu] = useState<ActiveMenuTab | null>(null);
-  const [activeActivity, setActiveActivity] = useState<AcademyId | null>(null);
-  const [activeExplainer, setActiveExplainer] = useState<AcademyId | null>(null);
-  const [explainerInitialTab, setExplainerInitialTab] = useState<'machine' | 'lab'>('machine');
-  const [activeMiniGame, setActiveMiniGame] = useState<MiniGameId | null>(null);
   const [activeArcadeGame, setActiveArcadeGame] = useState<ArcadeCabinetId | null>(null);
   const [postalStudioOpen, setPostalStudioOpen] = useState(false);
   const [postalStudioInitialPhoto, setPostalStudioInitialPhoto] = useState<{
@@ -481,9 +478,6 @@ export default function App({ gameState, setGameState, onMap,onPickHero,initialR
     runtimeRef.current.controlsLocked = Boolean(kimuOpen || atlasOpen || atlasLocked || trip || skyLocked || stand ||
       songIndex!==null || dedication!==null ||
       activeMenu ||
-        activeActivity ||
-        activeExplainer ||
-        activeMiniGame ||
         activeArcadeGame ||
         postalStudioOpen ||
         dailyAdventureOpen ||
@@ -505,9 +499,6 @@ export default function App({ gameState, setGameState, onMap,onPickHero,initialR
     }
   }, [
     kimuOpen,stand,songIndex,waterStage,dedication,activeMenu,atlasOpen,atlasLocked,trip,skyLocked,run,posing,
-    activeActivity,
-    activeExplainer,
-    activeMiniGame,
     activeArcadeGame,
     postalStudioOpen,
     dailyAdventureOpen,
@@ -563,8 +554,6 @@ export default function App({ gameState, setGameState, onMap,onPickHero,initialR
       AudioManager.playUiClick();
       setIsTransitioning(true);
       setActiveMenu(null);
-      setActiveExplainer(null);
-      setActiveMiniGame(null);
       setActiveArcadeGame(null);
       setPostalStudioOpen(false);
       setPostalStudioInitialPhoto(null);
@@ -1596,10 +1585,10 @@ export default function App({ gameState, setGameState, onMap,onPickHero,initialR
   }, [showToast]);
 
   const handleOpenExplainer = useCallback(
-    (academyId: AcademyId, initialTab: 'machine' | 'lab' = 'machine') => {
-      AudioManager.playUiClick();
-      setExplainerInitialTab(initialTab);
-      setActiveExplainer(academyId);
+    (academyId: AcademyId) => {
+      AudioManager.playDiscovery();
+      runtimeRef.current.hoverboardActive = false;
+      setGrand(`saber_${academyId}`);
 
       const cur = gameStateRef.current;
       const t = translator(cur.preferences.language ?? 'es');
@@ -1638,11 +1627,11 @@ export default function App({ gameState, setGameState, onMap,onPickHero,initialR
             id: `badge_curious_${Date.now()}`,
             kind: 'badge_unlocked',
             subtitle: t('Insignia Desbloqueada', 'Domina Desblokeatuta', 'Badge Unlocked'),
-            title: t('Mente Curiosa · 4 Máquinas', 'Burmuin Jakin-mina · 4 Makina', 'Curious Mind · 4 Machines'),
+            title: t('Mente Curiosa · 4 islas', 'Burmuin Jakin-mina · 4 uharte', 'Curious Mind · 4 isles'),
             rewardText: t(
-              '+120 XP por experimentar en las máquinas interactivas',
-              '+120 XP makina interaktiboetan esperimentatzeagatik',
-              '+120 XP for experimenting with the interactive machines'
+              '+120 XP por visitar cuatro islas de experimentos',
+              '+120 XP esperimentuen lau uharte bisitatzeagatik',
+              '+120 XP for visiting four isles of experiments'
             ),
             accentColor: '#38bdf8',
           });
@@ -1654,9 +1643,9 @@ export default function App({ gameState, setGameState, onMap,onPickHero,initialR
               'Interactive Discovery! (+40 XP)'
             ),
             t(
-              `Has probado ${nextExplored.length}/6 máquinas vivas del valle. ¡Explora 4 para ganar "Mente Curiosa"!`,
-              `Haraneko ${nextExplored.length}/6 makina probatu dituzu. Esploratu 4 "Burmuin Jakin-mina" lortzeko!`,
-              `You tried ${nextExplored.length}/6 living machines. Explore 4 to earn "Curious Mind"!`
+              `Has visitado ${nextExplored.length}/6 islas de experimentos. ¡Explora 4 para ganar "Mente Curiosa"!`,
+              `Esperimentuen ${nextExplored.length}/6 uharte bisitatu dituzu. Esploratu 4 "Burmuin Jakin-mina" lortzeko!`,
+              `You visited ${nextExplored.length}/6 isles of experiments. Explore 4 to earn "Curious Mind"!`
             ),
             4200
           );
@@ -1665,6 +1654,12 @@ export default function App({ gameState, setGameState, onMap,onPickHero,initialR
     },
     [showToast]
   );
+
+  /** The main desk of a world: its house of rooms or its big game. */
+  const openDesk = useCallback((id: string) => {
+    runtimeRef.current.hoverboardActive = false;
+    setGrand((gelaIds as readonly string[]).includes(id) ? (`gela_${id}` as GelaKey) : (id as GrandId));
+  }, []);
 
   const handleCompleteLab = useCallback(
     (academyId: AcademyId) => {
@@ -1775,7 +1770,7 @@ export default function App({ gameState, setGameState, onMap,onPickHero,initialR
         }
         case 'activity': {
           AudioManager.playUiClick();
-          setActiveActivity(target.payload as AcademyId);
+          openDesk(target.payload!);
           break;
         }
         case 'explainer': {
@@ -1784,8 +1779,7 @@ export default function App({ gameState, setGameState, onMap,onPickHero,initialR
         }
         case 'minigame': {
           AudioManager.playUiClick();
-          if (target.payload === 'zientzia_astronomy' || target.payload === 'zientzia_energy_grid') setActiveMiniGame(target.payload);
-          else setGrand(`jauzi_${target.payload as AcademyId}`);
+          setGrand(`jauzi_${target.payload as AcademyId}`);
           break;
         }
         case 'saber':
@@ -1933,9 +1927,9 @@ export default function App({ gameState, setGameState, onMap,onPickHero,initialR
           const session = NPCSystem.getDialogue(
             npcId,
             curState.pedagogical,
-            (actId) => setActiveActivity(actId),
+            openDesk,
             curLang,
-            (labId) => handleOpenExplainer(labId, 'lab'),
+            handleOpenExplainer,
             () => setActiveMenu('shop')
           );
           setDialogue(session);
@@ -1980,9 +1974,6 @@ export default function App({ gameState, setGameState, onMap,onPickHero,initialR
     if(songIndex!==null||dedication!==null)return;
     if (
       activeMenu ||
-      activeActivity ||
-      activeExplainer ||
-      activeMiniGame ||
       activeArcadeGame ||
       postalStudioOpen ||
       dailyAdventureOpen ||
@@ -2020,11 +2011,8 @@ export default function App({ gameState, setGameState, onMap,onPickHero,initialR
     if (!target) return;
     executeInteractable(target);
   }, [
-    activeActivity,
     activeArcadeGame,
-    activeExplainer,
     activeMenu,
-    activeMiniGame,
     challengeOpen,
     dailyAdventureOpen,
     dialogue,
@@ -2041,9 +2029,6 @@ export default function App({ gameState, setGameState, onMap,onPickHero,initialR
     (target: InteractableTarget) => {
       if (
         activeMenu ||
-        activeActivity ||
-        activeExplainer ||
-        activeMiniGame ||
         activeArcadeGame ||
         postalStudioOpen ||
         dailyAdventureOpen ||
@@ -2084,11 +2069,8 @@ export default function App({ gameState, setGameState, onMap,onPickHero,initialR
       }
     },
     [
-      activeActivity,
       activeArcadeGame,
-      activeExplainer,
       activeMenu,
-      activeMiniGame,
       challengeOpen,
       dailyAdventureOpen,
       dialogue,
@@ -2155,73 +2137,12 @@ export default function App({ gameState, setGameState, onMap,onPickHero,initialR
     [creditDailyGoal, showToast]
   );
 
-  const handleCompleteMiniGame = useCallback(
-    (gameId: MiniGameId, score: number, xpEarned: number) => {
-      runtimeRef.current.kimuCelebrateTimer = 2.2;
-      const academyId: AcademyId =
-        gameId === 'zientzia_astronomy' || gameId === 'zientzia_energy_grid' ? 'zientzia' : gameId;
-      const badgeToUnlock =
-        gameId === 'zientzia_astronomy'
-          ? 'astronomy_navigator'
-          : gameId === 'zientzia_energy_grid'
-            ? 'energy_architect'
-            : null;
-
-      const alreadyHadBadge = badgeToUnlock
-        ? gameStateRef.current.pedagogical.earnedBadges.includes(badgeToUnlock)
-        : true;
-
-      setGameState((prev) => {
-        const prevDone = prev.narrative.completedMiniGames ?? [];
-        const nextDone = prevDone.includes(academyId) ? prevDone : [...prevDone, academyId];
-        const addBadge =
-          badgeToUnlock && !prev.pedagogical.earnedBadges.includes(badgeToUnlock);
-        return {
-          ...prev,
-          narrative: {
-            ...prev.narrative,
-            completedMiniGames: nextDone,
-          },
-          pedagogical: {
-            ...prev.pedagogical,
-            earnedBadges: addBadge
-              ? [...prev.pedagogical.earnedBadges, badgeToUnlock]
-              : prev.pedagogical.earnedBadges,
-            totalPoints: prev.pedagogical.totalPoints + xpEarned + (addBadge ? 80 : 0),
-            coins: (prev.pedagogical.coins ?? 0) + 40,
-          },
-        };
-      });
-
-      if (badgeToUnlock && !alreadyHadBadge) {
-        setCelebration({
-          id: `${badgeToUnlock}_${Date.now()}`,
-          kind: 'badge_unlocked',
-          subtitle: 'Insignia de Ciencia Desbloqueada',
-          title:
-            badgeToUnlock === 'astronomy_navigator'
-              ? 'Astrónomo del Cosmos'
-              : 'Maestro de la Red Limpia',
-          rewardText: `+${xpEarned + 80} XP en el Observatorio Cósmico`,
-          accentColor: badgeToUnlock === 'astronomy_navigator' ? '#818cf8' : '#34d399',
-        });
-      }
-
-      showToast(
-        gameId === 'zientzia_astronomy'
-          ? `¡Misión de Astronomía completada (${score}%)!`
-          : gameId === 'zientzia_energy_grid'
-            ? `¡Red Eléctrica 24h equilibrada (${score}%)!`
-            : `¡Minijuego completado (${score}%)!`,
-        gameId === 'zientzia_astronomy' || gameId === 'zientzia_energy_grid'
-          ? `+${xpEarned} XP ganados en el Observatorio Cósmico.`
-          : `+${xpEarned} XP ganados en este mundo dimensional.`,
-        4600
-      );
-      creditDailyGoal('study');
-    },
-    [creditDailyGoal, showToast]
-  );
+  /** Two rooms of the science house keep the badges of the old observatory. */
+  const earnScienceBadge = useCallback((room: number) => {
+    const badge = room === 2 ? 'astronomy_navigator' : room === 5 ? 'energy_architect' : null;
+    if (!badge || gameStateRef.current.pedagogical.earnedBadges.includes(badge)) return;
+    setGameState((g) => ({ ...g, pedagogical: { ...g.pedagogical, earnedBadges: [...new Set([...g.pedagogical.earnedBadges, badge])] } }));
+  }, []);
 
   const handleUpdateAvatar = useCallback((patch: Partial<AvatarCustomization>) => {
     AudioManager.playUiClick();
@@ -2812,9 +2733,6 @@ export default function App({ gameState, setGameState, onMap,onPickHero,initialR
     ProgressManager.saveSync(fresh);
     setGameState(fresh);
     setActiveMenu(null);
-    setActiveActivity(null);
-    setActiveExplainer(null);
-    setActiveMiniGame(null);
     setActiveArcadeGame(null);
     setPostalStudioOpen(false);
     setPostalStudioInitialPhoto(null);
@@ -2844,9 +2762,7 @@ export default function App({ gameState, setGameState, onMap,onPickHero,initialR
   const handlePauseKey = useCallback(() => {
     if(songIndex!==null){setSongIndex(null);return;}
     if(dedication!==null){endFestival();return;}
-    if (activeExplainer) {
-      setActiveExplainer(null);
-    } else if (activeArcadeGame) {
+    if (activeArcadeGame) {
       setActiveArcadeGame(null);
     } else if (postalStudioOpen) {
       setPostalStudioOpen(false);
@@ -2855,13 +2771,11 @@ export default function App({ gameState, setGameState, onMap,onPickHero,initialR
       setDailyAdventureOpen(false);
     } else if (storybookOpen) {
       setStorybookOpen(false);
-    } else if (activeMiniGame) {
-      setActiveMiniGame(null);
+
     } else if (challengeOpen) {
       setCache(-1);
       setChallenge(null);
-    } else if (activeActivity) {
-      setActiveActivity(null);
+
     } else if (dialogue) {
       setDialogue(null);
     } else if (activeMenu) {
@@ -2870,11 +2784,9 @@ export default function App({ gameState, setGameState, onMap,onPickHero,initialR
       setActiveMenu('settings');
     }
   }, [
-    songIndex,dedication,endFestival,activeActivity,
+    songIndex,dedication,endFestival,
     activeArcadeGame,
-    activeExplainer,
     activeMenu,
-    activeMiniGame,
     challengeOpen,
     dailyAdventureOpen,
     dialogue,
@@ -2934,9 +2846,6 @@ export default function App({ gameState, setGameState, onMap,onPickHero,initialR
     !hub.active &&
     !run &&
     songIndex === null &&
-    !activeActivity &&
-    !activeExplainer &&
-    !activeMiniGame &&
     !activeArcadeGame &&
     !postalStudioOpen &&
     !challengeOpen &&
@@ -2984,6 +2893,11 @@ export default function App({ gameState, setGameState, onMap,onPickHero,initialR
     creditDailyGoal('study');
     return out;
   };
+  /** The first pass of the main game of a world moves its missions, and its people notice. */
+  const creditDesk = (id: string, stars: number, level: number) => {
+    const act = gameState.pedagogical.activities[id as AcademyId];
+    if (act && (!act.completed || (level === 2 && !act.completedAdvanced))) handleCompleteActivity(id as AcademyId, [60, 80, 100][stars - 1], level === 2 ? 'avanzado' : 'basico');
+  };
   const handleSolve = (key: string, goal: 0 | 1 | 2) => {
     const out = solveExhibit(gameStateRef.current.pedagogical, key, goal);
     if (out.fresh) {
@@ -2995,9 +2909,6 @@ export default function App({ gameState, setGameState, onMap,onPickHero,initialR
   const overlayOpen = Boolean(
           hub.active ||
             activeMenu ||
-            activeActivity ||
-            activeExplainer ||
-            activeMiniGame ||
             activeArcadeGame ||
             postalStudioOpen ||
             dailyAdventureOpen ||
@@ -3052,21 +2963,7 @@ export default function App({ gameState, setGameState, onMap,onPickHero,initialR
         runtimeRef={runtimeRef}
         activeMenu={activeMenu}
         onOpenMenu={setActiveMenu}
-        activeActivity={activeActivity}
-        onCloseActivity={() => setActiveActivity(null)}
-        onCompleteActivity={handleCompleteActivity}
-        activeExplainer={activeExplainer}
-        explainerInitialTab={explainerInitialTab}
         onOpenExplainer={handleOpenExplainer}
-        onCloseExplainer={() => setActiveExplainer(null)}
-        onCompleteLab={handleCompleteLab}
-        onLaunchActivityFromExplainer={(id) => {
-          setActiveExplainer(null);
-          setActiveActivity(id);
-        }}
-        activeMiniGame={activeMiniGame}
-        onCloseMiniGame={() => setActiveMiniGame(null)}
-        onCompleteMiniGame={handleCompleteMiniGame}
         activeArcadeGame={activeArcadeGame}
         onCloseArcadeGame={() => setActiveArcadeGame(null)}
         onCompleteArcadeGame={handleCompleteArcadeGame}
@@ -3245,13 +3142,18 @@ export default function App({ gameState, setGameState, onMap,onPickHero,initialR
           lock={setAtlasLocked} leave={()=>setTrip(t=>t??{from:era,to:null})} commit={commitLearning} items={insideItems} away={!!activeMenu}/>{activeMenu&&worldUi}</Suspense>
       :inside?<Suspense fallback={null}><SaberPlay id={inside} sky={gameState.pedagogical.sky} lang={language} rt={runtimeRef} touch={gameState.preferences.showTouchControls}
           lock={setAtlasLocked} leave={leaveGrand}
-          solve={handleSolve}
+          solve={(key,goal)=>{
+            const id=inside.slice(6);
+            // The first experiment done on an isle is the hands-on lab of its world.
+            if(id in gameState.pedagogical.activities&&!gameState.narrative.completedLabs?.includes(id as AcademyId))handleCompleteLab(id as AcademyId);
+            return handleSolve(key,goal);}}
           decide={choice=>setGameState(g=>({...g,pedagogical:decide(g.pedagogical,inside,choice)}))} items={insideItems} away={!!activeMenu}/>{activeMenu&&worldUi}</Suspense>
       :gela?<Suspense fallback={null}><GelaPlay id={gela} gelak={gameState.pedagogical.gelak} lang={language} rt={runtimeRef} touch={gameState.preferences.showTouchControls}
           lock={setAtlasLocked} leave={leaveGrand} score={(room,stars,missed,solved)=>{
             const out=commitLearning(p=>passRoom(p,gela,room,stars,missed,solved));
             // Crossing rooms is the work of this world: its missions and its people notice.
-            if(out.first&&(gela==='ku'||gela==='zientzia'||gela==='bira')&&(room===0||room===3))handleCompleteActivity(gela,[60,80,100][stars-1],room?'avanzado':'basico');
+            if(stars)creditDesk(gela,stars,room<3?0:2);
+            if(stars&&gela==='zientzia')earnScienceBadge(room);
             return out;}}/></Suspense>
       :grand?<Suspense fallback={null}>{grand==='post'?
         <PostPlay grand={gameState.pedagogical.grand} lang={language} rt={runtimeRef} touch={gameState.preferences.showTouchControls}
@@ -3259,7 +3161,7 @@ export default function App({ gameState, setGameState, onMap,onPickHero,initialR
           score={r=>{const out=scorePost(gameStateRef.current.pedagogical,r);setGameState(g=>({...g,pedagogical:scorePost(g.pedagogical,r).next}));creditDailyGoal('explore');return out;}}/>
         :<GrandPlay id={grand as GrandId} grand={gameState.pedagogical.grand} lang={language} rt={runtimeRef} touch={gameState.preferences.showTouchControls}
           lock={setAtlasLocked} leave={leaveGrand}
-          score={r=>{const out=scoreGrand(gameStateRef.current.pedagogical,r);setGameState(g=>({...g,pedagogical:scoreGrand(g.pedagogical,r).next}));creditDailyGoal('study');return out;}} wear={handleUpdateAvatar}/>}
+          score={r=>{const out=scoreGrand(gameStateRef.current.pedagogical,r);setGameState(g=>({...g,pedagogical:scoreGrand(g.pedagogical,r).next}));if(r.stars&&!(gelaIds as readonly string[]).includes(r.id))creditDesk(r.id,r.stars,r.level);creditDailyGoal('study');return out;}} wear={handleUpdateAvatar}/>}
       </Suspense>:stand?.id==='talk'?<Suspense fallback={null}><TalkPlay i={stand.i} p={gameState.pedagogical} lang={language} rt={runtimeRef} commit={commitLearning} close={leaveQuarterStand}/></Suspense>:stand?.id==='time'?<Suspense fallback={null}><TimeDesk p={gameState.pedagogical} lang={language} rt={runtimeRef} commit={commitLearning} close={leaveQuarterStand} travel={id=>setTrip({from:null,to:id})}/></Suspense>:stand?.id==='park'?<Suspense fallback={null}><ParkPlay key={stand.i} i={stand.i} p={gameState.pedagogical} lang={language} rt={runtimeRef} commit={commitLearning} close={leaveQuarterStand}/></Suspense>:stand?.id==='story'||stand?.id==='lamps'?<Suspense fallback={null}>{stand.id==='story'?<StoryPlay {...storyProps}/>:<LampPlay {...storyProps}/>}</Suspense>:stand?<QuarterPlay id={stand.id} stand={stand.i} p={gameState.pedagogical} lang={language} rt={runtimeRef} close={leaveQuarterStand} solve={handleSolve} commit={commitLearning}/>
       :run?(!isTransitioning&&gameState.narrative.scene===expeditionScene&&
       <AtlasPlay key={run.n+'-'+run.day} rt={runtimeRef} run={run} atlas={atlas} lang={language}
