@@ -8,10 +8,12 @@ export interface Gate {
   world: string | null;
   /** The effects are in place. */
   fx: boolean;
+  /** Draws one picture through the effects. */
+  draw: (() => void) | null;
   /** The batches should gather their pieces without waiting. */
   rush: boolean;
 }
-export const gate = (): Gate => ({ hold: true, world: null, fx: false, rush: true });
+export const gate = (): Gate => ({ hold: true, world: null, fx: false, draw: null, rush: true });
 
 /** Shaders differ when the picture goes through the effects, so they are prepared against a target like theirs. */
 let stand: THREE.WebGLRenderTarget | null = null;

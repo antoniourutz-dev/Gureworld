@@ -51,7 +51,11 @@ export function PostFX({ gate }: { gate?: RefObject<Gate> }) {
     const g = gate?.current;
     if (!g) return;
     g.fx = true;
-    return () => void (g.fx = false);
-  }, [gate]);
+    g.draw = () => composer.render(1 / 60);
+    return () => {
+      g.fx = false;
+      g.draw = null;
+    };
+  }, [gate, composer]);
   return null;
 }

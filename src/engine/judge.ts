@@ -51,8 +51,10 @@ export function guess(mean: number, at: Level, effects: boolean): Level | null {
   const res = Math.max(lowest, Math.round(at.res * Math.sqrt(0.0155 / mean) * 50) / 50);
   return res < at.res - 0.01 ? { ...at, res } : null;
 }
-const key = 'gureworld_pace',
+const key = 'gureworld_pace_2',
   week = 7 * 864e5;
+/** Seconds the effects may take by themselves. More than this leaves no room for the world. */
+export const dear = 0.009;
 /** What suited this device last time. It is tried afresh every week, in case that day it was busy. */
 export function recall(quality: string, now = Date.now()): Level | null {
   try {
