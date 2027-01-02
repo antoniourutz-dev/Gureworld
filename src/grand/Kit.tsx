@@ -253,7 +253,7 @@ export function Sky({ id, shadows }: { id: keyof typeof looks; shadows: boolean 
   );
 }
 /** Soft rings and brushwork so a big floor never reads as one flat colour. */
-function floorTexture(id: keyof typeof looks) {
+export function floorTexture(id: keyof typeof looks) {
   const { floor:color, edge } = looks[id];
   const c = document.createElement('canvas');
   c.width = c.height = 1024;

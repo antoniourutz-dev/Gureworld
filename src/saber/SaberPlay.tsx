@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Hand, LogOut, X } from 'lucide-react';
+import { Hand, LogOut, X, Waypoints } from 'lucide-react';
 import { hand } from '../grand/store';
 import { stage, stageY } from '../grand/stage';
 import { EggDial } from '../sky/SkyPlay';
@@ -93,6 +93,7 @@ export function SaberPlay({ id, sky, lang, rt, touch, lock, leave, solve, decide
   const [talk, setTalk] = useState(false);
   const n = solvedAt(sky, id);
   function open(m: number) {
+    if (saber().id !== id) return;
     const s = stands[m],
       big = m === 3,
       r = rt.current,
@@ -131,6 +132,12 @@ export function SaberPlay({ id, sky, lang, rt, touch, lock, leave, solve, decide
     lock(busy);
     return () => lock(false);
   }, [busy, lock]);
+  const machines: PhoneItem[] = busy ? [] : halls[id].map((machine, i) => ({
+    id: 'machine-' + i,
+    icon: <Waypoints />,
+    label: machine.name[lang] + ' · ' + bits(sky.exhibits[id + '.' + machine.id]) + '/3',
+    go: () => open(i),
+  }));
   const act = v.near === 'guardian' ? speak : v.near === 'exit' ? leave : v.near !== null ? () => open(v.near as number) : null;
   useEffect(() => {
     hand.act = busy ? null : act;
@@ -144,7 +151,7 @@ export function SaberPlay({ id, sky, lang, rt, touch, lock, leave, solve, decide
         <button className="saber-round" aria-label={t('Salir de la isla', 'Uhartetik irten', 'Leave the island')} onClick={leave} data-testid="saber-leave">
           <LogOut size={21} />
         </button>
-        <PlaceMenu lang={lang} place={isleNames[id][lang]} items={[...items, { id: 'leave', main: true, icon: <LogOut />, label: t('Volver al valle', 'Haranera itzuli', 'Back to the valley'), go: leave }]} />
+        <PlaceMenu lang={lang} place={isleNames[id][lang]} items={[...machines, ...items, { id: 'leave', main: true, icon: <LogOut />, label: t('Volver al valle', 'Haranera itzuli', 'Back to the valley'), go: leave }]} />
         <div className="saber-name">
           {isleNames[id][lang]}
           <div className="saber-dots" role="img" aria-label={`${n}/12`}>
@@ -159,7 +166,7 @@ export function SaberPlay({ id, sky, lang, rt, touch, lock, leave, solve, decide
           {label}
         </button>
       )}
-      {!busy && !act && n === 0 && <div className="saber-tip">{t('Acércate a una máquina y ponla en marcha. ¡Aquí se toca todo!', 'Hurbildu makina batera eta jarri martxan. Hemen dena ukitzen da!', 'Walk up to a machine and start it. Here you can touch everything!')}</div>}
+      {!busy && !act && n === 0 && <div className="saber-tip">{t('Acércate a una máquina o elígela en el menú.', 'Hurbildu makina batera edo aukeratu menuan.', 'Walk up to a machine or choose one from the menu.')}</div>}
       {v.open !== null && 
         <Panel
           key={v.open}

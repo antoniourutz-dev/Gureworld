@@ -1252,19 +1252,19 @@ export default function App({ gameState, setGameState, onMap,onPickHero,initialR
           curLang === 'eu'
             ? [
                 'Ongi etorri IkasiGune World-era! Kimu naiz eta haranean zehar esploratzen, jolasten eta ikasten lagunduko dizut.',
-                '8 mundu dituzu zain haranean: Matematika (Ku), Musika (Doinu), Euskara (Bira), Zientzia, Natura, Historia, Arte Galeria eta English Harbour.',
-                'Sakatu V aeropatinetea aktibatzeko edo aldatu hizkuntza (ES/EU/EN) beheko barran nahi duzunean!',
+                'Bederatzi mundu dituzu zain haranean. Matematika, Musika, Euskara, Zientzia, Natura, Historia, Artea, Ingelesa eta Frantsesa landuko ditugu.',
+                'Iparraldeko aerodromoan helikopteroa duzu zain. Hurbildu H letrara eta aukeratu helikopteroa pilotatzeko aukera.',
               ]
             : curLang === 'en'
               ? [
                   'Welcome to IkasiGune World! I am Kimu, your companion across the valley as you explore, play, and learn.',
-                  'Eight worlds await around the valley: Math (Ku), Music (Doinu), Basque (Bira), Science, Nature, History, the Art Gallery, and English Harbour!',
-                  'Press V for your Eco-Hoverboard or switch between Spanish, Basque, and English anytime from the bottom bar!',
+                  'Explore nine worlds across the valley. Try maths, music, Basque, science, nature, history, art, English and French.',
+                  'Look for the helicopter at the northern airfield. Walk up to the H and choose Fly the helicopter.',
                 ]
               : [
                   `¡Ongi etorri, ${cur.narrative.playerName ?? 'explorador'}! Soy Kimu y te acompañaré mientras exploras, juegas y aprendes por todo el valle.`,
-                  'Hay cuatro barrios: la Colina de los retos al norte, la Ribera al este, el Bosque al sur y el barrio de Juegos al oeste. Cada sendero tiene el color de su mundo.',
-                  'Está lejos para ir a pie: elige un vehículo. Y si ves una oveja latxa, salúdala con F.',
+                  'Los senderos de colores llevan a nueve mundos. Al norte están la Colina de los retos y el aeródromo. Al este verás la Ribera, al sur el Bosque y al oeste el barrio de Juegos.',
+                  'Busca la H en el aeródromo y acércate al helicóptero para pilotarlo. Y si ves una oveja latxa, salúdala con F.',
                 ],
       });
       setDialogueIndex(0);
