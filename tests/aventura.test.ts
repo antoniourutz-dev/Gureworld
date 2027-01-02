@@ -145,7 +145,7 @@ test('the dressing room: names, pictures, prices and one thing on the head', () 
     assert.ok(g.swatch || existsSync(`public/wear/${g.id}.webp`), 'falta la imagen de ' + g.id);
     assert.ok(g.price === undefined || (g.price >= 20 && g.price <= 260), g.id);
   }
-  for (const s of shelves) assert.ok(closet.some((g) => g.shelf === s.id && have(g, purse(fresh()))) || s.id === 'extra', s.id);
+  for (const s of shelves) assert.ok(closet.some((g) => g.shelf === s.id && have(g, purse(fresh()))) || s.id === 'extra' || s.id === 'outfit', s.id);
   let s = fresh();
   s = { ...s, pedagogical: { ...s.pedagogical, coins: 65 } };
   const after = buy(s, 'w_hat_cat')!;

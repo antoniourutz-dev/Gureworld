@@ -1,4 +1,6 @@
 import { restoreGelak } from '../gelak/progress';
+import { readSpot } from '../world/spot';
+import { vehicles } from './vehicles';
 import { restoreGrand } from '../grand/progress';
 import { restoreFrench } from '../french/progress';
 import { restoreAventura } from '../aventura/progress';
@@ -273,6 +275,9 @@ export class ProgressManager {
           ...(parsed.narrative ?? {}),
           heroId: heroById(parsed.narrative?.heroId)?.id,
           playerName: cleanName(parsed.narrative?.playerName) || undefined,
+          // The helicopter used to be picked like the rest. Now it waits in the valley.
+          vehicle: vehicles.some((v) => v.id === parsed.narrative?.vehicle && !v.found) ? parsed.narrative!.vehicle : undefined,
+          heli: readSpot(parsed.narrative?.heli),
           trailDay: Array.isArray(parsed.narrative?.trailDay?.ids) ? parsed.narrative.trailDay : undefined,
           playerPosition: {
             ...fallback.narrative.playerPosition,

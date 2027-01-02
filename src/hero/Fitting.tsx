@@ -15,6 +15,8 @@ const frames: Record<Shelf | 'home', [y: number, tall: number, turn: number]> = 
   hair: [1.7, 1.35, 0.55],
   extra: [1.35, 2.3, 0.35],
   jacket: [1.15, 1.7, 0.25],
+  outfit: [1.06, 2.5, 0.35],
+  legs: [0.55, 1.45, 0.45],
   back: [1.25, 2.1, 2.6],
   hand: [1.25, 2.6, -0.45],
   shoes: [0.45, 1.3, 0.6],
@@ -55,7 +57,7 @@ export function Model({ avatar, shelf, spin, still, frame }: { avatar: AvatarCus
     cam.updateProjectionMatrix();
     root.current!.rotation.y = n.turn + spin.current + (still ? 0 : Math.sin(t * 0.7) * 0.16);
     const run = shelf === 'trail' ? 6.4 : 0;
-    animate(rig, { speed: run, grounded: true, vy: 0, turn: 0, land: 0, push: 0, act: !still && tried.current < 1 && shelf !== 'trail' && shelf !== 'back' ? 'cheer' : 'none', lookY: 0, lookX: 0, vx: 0, vz: run, yaw: 0, ride: shelf === 'ride' ? 'patinete' : null }, still ? 0.05 : dt, t);
+    animate(rig, { speed: run, grounded: true, vy: 0, turn: 0, land: 0, push: 0, act: !still && tried.current < 1 && shelf !== 'trail' && shelf !== 'back' && shelf !== 'legs' && shelf !== 'shoes' ? 'cheer' : 'none', lookY: 0, lookX: 0, vx: 0, vz: run, yaw: 0, ride: shelf === 'ride' ? 'patinete' : null }, still ? 0.05 : dt, t);
     // The floor runs backwards under the runner, and what falls stays on it.
     if (path.current) {
       rt.current.playerPos.z += run * dt;

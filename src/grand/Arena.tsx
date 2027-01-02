@@ -277,14 +277,15 @@ void main(){ float a = h(w.xz + vec2(0.0, t * 1.4)); float foam = smoothstep(1.1
 }
 const polar = (a: number, r: number): [number, number, number] => [Math.sin(a) * r, -Math.cos(a) * r, -a];
 /** A game on the ground, with its world all around it. `r` is where the player can walk. */
-export const Arena = memo(function Arena({ id, r }: { id: Id; r: number }) {
+export const Arena = memo(function Arena({ id, r, bare }: { id: Id; r: number; bare: boolean }) {
   const s = settings[id]!,
-    sea = id === 'english';
+    sea = id === 'english' && !bare;
   const made = useParts((p) => {
     p.add(s.band, new T.RingGeometry(r - 1.1, r - 0.55, 72), [0, 0.008, 0], [-PI / 2, 0, 0]).add(s.band, new T.RingGeometry(3.1, 3.35, 60), [0, 0.008, 0], [-PI / 2, 0, 0]);
     p.add(s.rim, turned([[r + 0.45, -0.5], [r + 1.1, -0.5], [r + 1.05, 0.16], [r + 0.5, 0.22], [r + 0.45, 0]], 72));
     // Small lights along the edge show where it ends.
     for (let i = 0; i < 24; i++) p.add('glow:#fff0b8', orb(0.11), [Math.sin(i * 0.2618 + 0.13) * (r + 0.78), 0.24, Math.cos(i * 0.2618 + 0.13) * (r + 0.78)]);
+    if (bare) return void p.add('rock:#a39680', turned([[r - 2, -12], [r - 0.6, -4], [r + 0.9, -0.5]], 40));
     const stand = (a: number, d: number, f: Q, y = -0.3, size = 1) => {
       const [x, z, yaw] = polar(a, d);
       put(p, x, y, z, yaw, f, size);
@@ -297,15 +298,17 @@ export const Arena = memo(function Arena({ id, r }: { id: Id; r: number }) {
     });
     for (let i = 0; i < 12; i++) stand(-1.75 + i * 0.318, r + 14 + (i % 3) * 2.4, s.far[i % s.far.length], sea ? -1.2 : -0.3, 1.15);
     for (let i = 0; i < 6; i++) stand(PI + (i - 2.5) * 0.5, r + 2.6 + (i % 2) * 0.7, s.low[i % s.low.length]);
-  }, [id, r]);
+  }, [id, r, bare]);
   return (
     <>
       <mesh rotation-x={-PI / 2} position-y={0.002} material={stuff(s.deck)} receiveShadow>
         <circleGeometry args={[r + 0.5, 72]} />
       </mesh>
-      <mesh rotation-x={-PI / 2} position-y={-0.3} material={stuff(s.ground)} receiveShadow>
-        <circleGeometry args={[sea ? r + 11 : 95, 64]} />
-      </mesh>
+      {!bare && (
+        <mesh rotation-x={-PI / 2} position-y={-0.3} material={stuff(s.ground)} receiveShadow>
+          <circleGeometry args={[sea ? r + 11 : 95, 64]} />
+        </mesh>
+      )}
       {sea && (
         <>
           <mesh position-y={-1.3} material={stuff('wood:#6a4526')}>

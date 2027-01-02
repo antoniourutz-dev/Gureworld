@@ -24,7 +24,9 @@ import { tellQuarter, usePlaying } from './quarter/store';
 import { spots, type SpotId } from './french/talks';
 import { QuarterPlay } from './quarter/QuarterPlay';
 import { stage, stageY } from './grand/stage';
-import { airfield, atHelipad, helipad } from './world/villagePlan';
+import { airfield, helipad } from './world/villagePlan';
+import { aboard, awayFromPad, bearing, callBack, createHeli, fits, homeSpot, reach, savedSpot, stepOff, tend } from './world/heli';
+import { chuteAt } from './sky/flight';
 import { dressWith } from './systems/closet';
 import { gelaOf, type GelaKey } from './gelak/plan';
 import { passRoom } from './gelak/progress';
@@ -82,7 +84,7 @@ import {
 } from './systems/DailyAdventureSystem';
 import type { OnboardingProgress } from './ui/OnboardingGuide';
 import { ALL_DISTRICTS, SCHOOL_REGISTRY } from './systems/SchoolRegistry';
-import {
+import { groundHeightAt,
   COLLECTIBLE_STARS,
   GALTZAGORRI_HIDEOUTS,
   TREASURE_CHESTS,
@@ -319,7 +321,8 @@ export default function App({ gameState, setGameState, onMap,onPickHero,initialR
       gameState.narrative.playerPosition.x,
       gameState.narrative.playerPosition.y,
       gameState.narrative.playerPosition.z,
-      gameState.narrative.playerYaw
+      gameState.narrative.playerYaw,
+      gameState.narrative.heli
     )
   );
 
@@ -697,10 +700,12 @@ export default function App({ gameState, setGameState, onMap,onPickHero,initialR
     if (rt.teleportQueue || stage.on) return;
     const { x, y, z } = rt.playerPos;
     const yaw = rt.playerYaw;
+    const heli = savedSpot(rt.heli);
     setGameState(prev => {
       const pos = prev.narrative.playerPosition;
-      if (Math.hypot(pos.x - x, pos.z - z) < 0.1 && Math.abs(prev.narrative.playerYaw - yaw) < 0.05) return prev;
-      return {...prev, narrative:{...prev.narrative, playerPosition:{x,y,z}, playerYaw:yaw}};
+      const was = prev.narrative.heli ?? homeSpot;
+      if (Math.hypot(was.x - heli.x, was.y - heli.y, was.z - heli.z) < 0.05 && Math.hypot(pos.x - x, pos.z - z) < 0.1 && Math.abs(prev.narrative.playerYaw - yaw) < 0.05) return prev;
+      return {...prev, narrative:{...prev.narrative, playerPosition:{x,y,z}, playerYaw:yaw, heli}};
     });
   }, [setGameState]);
 
@@ -1007,10 +1012,18 @@ export default function App({ gameState, setGameState, onMap,onPickHero,initialR
         pz,
         rt.kimuPos,
         rt.npcPositions,
-        rt.playerPos.y
+        rt.playerPos.y,
+        rt.heli
       );
-      const aboard = rt.hoverboardActive && rt.vehicle === 'helikoptero';
-      const nearestTarget = rawTarget && !aboard ? localizeInteractable(rawTarget, curLang) : null;
+      const inHeli = aboard(rt);
+      let nearestTarget = rawTarget && !inHeli ? localizeInteractable(rawTarget, curLang) : null;
+      if (inHeli && rt.isGrounded) {
+        const t = translator(curLang);
+        nearestTarget = { id: 'heli_leave', scene: 'exterior', type: 'flight', position: [px, 0, pz], radius: reach, label: t('Bajar del helicóptero', 'Helikopterotik jaitsi', 'Get out of the helicopter'), sublabel: t('Se queda aquí', 'Hemen geratuko da', 'It stays here') };
+      } else if (nearestTarget?.id === 'valley_helipad') {
+        const where = bearing(helipad, rt.heli, curLang);
+        nearestTarget.sublabel = translator(curLang)(`Está ${where}`, `${where} dago`, `It is ${where}`);
+      }
 
       let zoneTitle = getUiCopy(curLang).valleyLabel;
       if (rt.scene === 'exterior') {
@@ -1084,37 +1097,85 @@ export default function App({ gameState, setGameState, onMap,onPickHero,initialR
     };
   }, [showToast, savePosition]);
 
-  // Both the hangar button and the 3D interaction use the same physical boarding check.
-  const boardHelicopter = useCallback((fromGarage: boolean) => {
-    const rt = runtimeRef.current;
-    if (rt.scene !== 'exterior' || (rt.hoverboardActive && rt.vehicle === 'helikoptero')) return;
+  /** What the helicopter says only once per visit. */
+  const heliTold = useRef(new Set<string>());
+  const heliSays = useCallback((id: string, title: string, text: string, ms: number, always = false) => {
+    if (!always && heliTold.current.has(id)) return;
+    heliTold.current.add(id);
+    showToast(title, text, ms);
+  }, [showToast]);
+
+  const boardHelicopter = useCallback(() => {
+    const rt = runtimeRef.current, h = rt.heli;
+    if (rt.scene !== 'exterior' || aboard(rt) || h.to) return;
     const t = translator(gameStateRef.current.preferences.language ?? 'es');
-    const title = t('Helicóptero · H', 'Helikopteroa · H', 'Helicopter · H');
-    if (!atHelipad(rt.playerPos) || !rt.isGrounded) {
-      if (fromGarage && rt.isGrounded) {
-        rt.hoverboardActive = false;
-        rt.auto = null;
-        rt.teleportQueue = { x: helipad.x + 3.2, y: 0.1, z: helipad.z, yaw: -Math.PI / 2 };
-      }
-      showToast(title, rt.isGrounded
-        ? t('Acércate a la H del aeródromo y pulsa Interactuar.', 'Hurbildu aerodromoko H-ra eta sakatu Elkarreragin.', 'Approach the H at the airfield and press Interact.')
-        : t('Aterriza antes de subir.', 'Lurreratu igo aurretik.', 'Land before boarding.'), 4400);
+    if (Math.hypot(rt.playerPos.x - h.x, rt.playerPos.z - h.z) > reach || Math.abs(rt.playerPos.y - h.y) > 1.5) {
+      // Tapped from a few steps away: walk up to the door.
+      rt.auto = [stepOff(h)];
       return;
     }
+    if (!rt.isGrounded) return;
     rt.auto = null;
-    rt.teleportQueue = { x: helipad.x, y: 0.1, z: helipad.z, yaw: 0 };
+    rt.perch = null;
+    rt.playerPos.set(h.x, h.y, h.z);
+    rt.playerVel.set(0, 0, 0);
+    rt.playerYaw = h.yaw;
+    rt.cameraRecenterTimer = 0.48;
     rt.vehicle = 'helikoptero';
     rt.hoverboardActive = true;
+    rt.mounted = 0;
     setOnboardingUsedSkill(true);
     AudioManager.playHoverToggle(true);
-    setGameState(prev => ({ ...prev, narrative: { ...prev.narrative, vehicle: 'helikoptero' } }));
-    showToast(title, t('Mantén Subir o Espacio hasta el aro turquesa. Suelta para flotar. Usa Bajar o Q para descender.',
-      'Eutsi Igo botoiari edo zuriune-barrari uztai turkesaraino. Askatu altuerari eusteko. Erabili Jaitsi edo Q.',
-      'Hold Up or Space to the turquoise ring. Release to hover. Descend with Down or Q.'), 6500);
-  }, [setGameState, showToast]);
+    heliSays('fly', t('Helicóptero', 'Helikopteroa', 'Helicopter'), t('Mantén Subir o Espacio para despegar. Con el aro verde en el suelo puedes aterrizar y dejarlo ahí.',
+      'Eutsi Igo edo zuriune-barrari aireratzeko. Lurreko uztaia berdea bada, lurreratu eta bertan utz dezakezu.',
+      'Hold Up or Space to take off. Where the ring on the ground is green you can land and leave it there.'), 6500);
+  }, [heliSays]);
+
+  const leaveHelicopter = useCallback(() => {
+    const rt = runtimeRef.current, h = rt.heli;
+    if (!aboard(rt)) return;
+    const t = translator(gameStateRef.current.preferences.language ?? 'es');
+    const title = t('Helicóptero', 'Helikopteroa', 'Helicopter');
+    const { x, y, z } = rt.playerPos;
+    const jump = !rt.isGrounded;
+    if (jump && y - groundHeightAt(x, z, 'exterior', y) < chuteAt + 1) {
+      heliSays('low', title, t('Aterriza para bajar, o sube más para saltar en paracaídas.', 'Lurreratu jaisteko, edo igo gehiago jauzgailuz salto egiteko.', 'Land to get out, or climb higher to jump with a parachute.'), 3200, true);
+      return;
+    }
+    const room = jump || fits(x, z, y);
+    rt.hoverboardActive = false;
+    rt.vehicle = rt.own;
+    Object.assign(h, { x, y, z, yaw: rt.playerYaw });
+    tend(rt, 0);
+    const spot = h.to ?? h;
+    // Step out on the side that is free. In the air, far enough from the blades.
+    const [sx, sz] = jump ? [x + Math.cos(rt.playerYaw) * 3.6, z - Math.sin(rt.playerYaw) * 3.6] : stepOff(room ? spot : h);
+    rt.playerPos.set(sx, y, sz);
+    rt.playerVel.set(0, 0, 0);
+    AudioManager.playHoverToggle(false);
+    savePosition();
+    if (jump) heliSays('jump', t('¡A saltar!', 'Salto!', 'Jump!'), t('El helicóptero baja solo: el aire que sube hace girar las palas y lo frena. Se llama autorrotación.',
+      'Helikopteroa bakarrik jaisten da: gora datorren aireak palak biratzen ditu eta balaztatu egiten du. Autorrotazioa deitzen da.',
+      'The helicopter comes down alone: the rising air turns its blades and slows it. That is called autorotation.'), 6500);
+    else if (!room) heliSays('tight', title, t('Aquí no cabía. Se ha apartado al hueco libre más cercano.', 'Hemen ez zen sartzen. Hurbilen dagoen leku librera joan da.', 'There was no room here. It has moved to the nearest free spot.'), 4200, true);
+    else heliSays('stay', title, t('Se queda aquí esperándote. Búscalo en el mapa redondo.', 'Hemen geratuko da zure zain. Bilatu mapa biribilean.', 'It will wait for you here. Look for it on the round map.'), 4600);
+  }, [heliSays, savePosition]);
+
+  const callHelicopter = useCallback(() => {
+    const rt = runtimeRef.current;
+    if (aboard(rt) || rt.heli.to || !awayFromPad(rt.heli)) return;
+    const lang = gameStateRef.current.preferences.language ?? 'es';
+    const t = translator(lang);
+    const where = bearing(helipad, rt.heli, lang);
+    callBack(rt.heli);
+    AudioManager.playKimuChirp();
+    savePosition();
+    showToast(t('Kimu lo trae', 'Kimuk dakar', 'Kimu brings it back'), t(`Estaba ${where}. Ya viene por control remoto.`, `${where} zegoen. Urrutiko agintez dator.`, `It was ${where}. It is on its way by remote control.`), 4600);
+  }, [savePosition, showToast]);
 
   const handleToggleHoverboard = useCallback(() => {
     const rt = runtimeRef.current;
+    if (aboard(rt)) return leaveHelicopter();
     const curLang: AppLanguage = gameStateRef.current.preferences.language ?? 'es';
     const t = translator(curLang);
     if (rt.scene === 'etxea') {
@@ -1132,11 +1193,7 @@ export default function App({ gameState, setGameState, onMap,onPickHero,initialR
     const saved = vehicleById(gameStateRef.current.narrative.vehicle);
     const ride = vehicleProgress(saved, gameStateRef.current).open ? saved : vehicles[0];
     const next = !rt.hoverboardActive;
-    if (next && ride.id === 'helikoptero' && rt.scene === 'exterior') return boardHelicopter(false);
-    if (!next && rt.vehicle === 'helikoptero' && rt.isGrounded && atHelipad(rt.playerPos)) {
-      rt.teleportQueue = { x: helipad.x + 3.2, y: 0.1, z: helipad.z, yaw: -Math.PI / 2 };
-    }
-    rt.vehicle = ride.id;
+    rt.own = rt.vehicle = ride.id;
     rt.hoverboardActive = next;
     setOnboardingUsedSkill(true);
     AudioManager.playHoverToggle(next);
@@ -1152,20 +1209,19 @@ export default function App({ gameState, setGameState, onMap,onPickHero,initialR
         2800
       );
     }
-  }, [showToast, boardHelicopter]);
+  }, [showToast, leaveHelicopter]);
 
   const handlePickVehicle = useCallback(
     (id: VehicleId) => {
-      if (id === 'helikoptero') return boardHelicopter(true);
-      if (!vehicleProgress(vehicleById(id), gameStateRef.current).open) return;
+      if (vehicleById(id).found || !vehicleProgress(vehicleById(id), gameStateRef.current).open) return;
       const rt = runtimeRef.current;
-      rt.vehicle = id;
+      rt.own = rt.vehicle = id;
       rt.hoverboardActive = rt.scene !== 'etxea';
       setOnboardingUsedSkill(true);
       AudioManager.playHoverToggle(true);
       setGameState((prev) => ({ ...prev, narrative: { ...prev.narrative, vehicle: id } }));
     },
-    [setGameState, boardHelicopter]
+    [setGameState]
   );
 
   const handleCourse = useCallback((c: Course, seconds: number) => {
@@ -1257,18 +1313,18 @@ export default function App({ gameState, setGameState, onMap,onPickHero,initialR
             ? [
                 'Ongi etorri IkasiGune World-era! Kimu naiz eta haranean zehar esploratzen, jolasten eta ikasten lagunduko dizut.',
                 'Bederatzi mundu dituzu zain haranean. Matematika, Musika, Euskara, Zientzia, Natura, Historia, Artea, Ingelesa eta Frantsesa landuko ditugu.',
-                'Iparraldeko aerodromoan helikopteroa duzu zain. Hurbildu H letrara eta aukeratu helikopteroa pilotatzeko aukera.',
+                'Iparraldeko aerodromoan helikopteroa duzu zain. Igo, hegan egin eta utzi nahi duzun lekuan: bertan itxarongo dizu.',
               ]
             : curLang === 'en'
               ? [
                   'Welcome to IkasiGune World! I am Kimu, your companion across the valley as you explore, play, and learn.',
                   'Explore nine worlds across the valley. Try maths, music, Basque, science, nature, history, art, English and French.',
-                  'Look for the helicopter at the northern airfield. Walk up to the H and choose Fly the helicopter.',
+                  'Look for the helicopter at the northern airfield. Climb in, fly, and leave it wherever you like: it will wait for you there.',
                 ]
               : [
                   `¡Ongi etorri, ${cur.narrative.playerName ?? 'explorador'}! Soy Kimu y te acompañaré mientras exploras, juegas y aprendes por todo el valle.`,
                   'Los senderos de colores llevan a nueve mundos. Al norte están la Colina de los retos y el aeródromo. Al este verás la Ribera, al sur el Bosque y al oeste el barrio de Juegos.',
-                  'Busca la H en el aeródromo y acércate al helicóptero para pilotarlo. Y si ves una oveja latxa, salúdala con F.',
+                  'En el aeródromo espera un helicóptero. Súbete, vuela y déjalo donde quieras: te esperará allí. Y si ves una oveja latxa, salúdala con F.',
                 ],
       });
       setDialogueIndex(0);
@@ -1764,8 +1820,12 @@ export default function App({ gameState, setGameState, onMap,onPickHero,initialR
           break;
         case 'flight':
           setActiveMenu(null);
+          if (target.id === 'valley_heli') {
+            boardHelicopter();
+            break;
+          }
           if (target.id === 'valley_helipad') {
-            boardHelicopter(false);
+            callHelicopter();
             break;
           }
           setViaje(true);
@@ -1913,7 +1973,7 @@ export default function App({ gameState, setGameState, onMap,onPickHero,initialR
         }
       }
     },
-    [boardHelicopter, handleOpenExplainer, openKimuDialogue, showToast, startArenaRace, transitionToScene]
+    [boardHelicopter, callHelicopter, handleOpenExplainer, openKimuDialogue, showToast, startArenaRace, transitionToScene]
   );
 
   const handleInteract = useCallback(() => {
@@ -1944,14 +2004,18 @@ export default function App({ gameState, setGameState, onMap,onPickHero,initialR
     }
 
     const rt = runtimeRef.current;
-    if (rt.hoverboardActive && rt.vehicle === 'helikoptero' && rt.scene === 'exterior') return;
+    if (aboard(rt)) {
+      if (rt.isGrounded) leaveHelicopter();
+      return;
+    }
     const target = InteractionSystem.findNearest(
       rt.scene,
       rt.playerPos.x,
       rt.playerPos.z,
       rt.kimuPos,
       rt.npcPositions,
-      rt.playerPos.y
+      rt.playerPos.y,
+      rt.heli
     );
     if (!target) return;
     executeInteractable(target);
@@ -1967,6 +2031,7 @@ export default function App({ gameState, setGameState, onMap,onPickHero,initialR
     dialogueIndex,
     songIndex,dedication,
     executeInteractable,
+    leaveHelicopter,
     isTransitioning,
     postalStudioOpen,
     storybookOpen,
@@ -1991,10 +2056,14 @@ export default function App({ gameState, setGameState, onMap,onPickHero,initialR
       }
       if(runtimeRef.current.controlsLocked)return;
       const rt = runtimeRef.current;
-      if (rt.hoverboardActive && rt.vehicle === 'helikoptero' && rt.scene === 'exterior') return;
+      if (aboard(rt)) return;
       const p = rt.playerPos;
       let tx = target.position[0];
       let tz = target.position[2];
+      if (target.id === 'valley_heli') {
+        tx = rt.heli.x;
+        tz = rt.heli.z;
+      }
       if (target.type === 'npc' && target.payload) {
         const live = runtimeRef.current.npcPositions[target.payload];
         if (live) {
@@ -2758,6 +2827,8 @@ export default function App({ gameState, setGameState, onMap,onPickHero,initialR
     setDialogue(null);
     runtimeRef.current.arenaRaceActive = false;
     runtimeRef.current.hoverboardActive = false;
+    runtimeRef.current.own = runtimeRef.current.vehicle = 'patinete';
+    runtimeRef.current.heli = createHeli();
     runtimeRef.current.hasMovedOrJumped = false;
     transitionToScene('exterior', [0, 0, 9.2], Math.PI);
     showToast(

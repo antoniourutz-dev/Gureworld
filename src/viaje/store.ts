@@ -4,9 +4,10 @@ import { docks, isleAt, type AirId, type DockId, type IsleId, type VillageId } f
 import { fires, out, parked, spots, type SpotId } from './towns';
 import type { Cargo, Step } from './story';
 import type { TaleId } from './tales';
+import { launch, type Run, type Sailing } from './vela/course';
 
-export type Mode = 'walk' | 'drive' | 'fly' | 'sail' | 'heli';
-export type Near = 'talk' | 'car' | 'out' | 'plane' | 'letter' | 'boat' | 'ashore' | 'heli' | 'leave' | 'winch' | 'fill' | 'drop' | 'find' | null;
+export type Mode = 'walk' | 'drive' | 'fly' | 'sail' | 'heli' | 'vela';
+export type Near = 'talk' | 'car' | 'out' | 'plane' | 'letter' | 'boat' | 'ashore' | 'heli' | 'leave' | 'winch' | 'fill' | 'drop' | 'find' | 'dinghy' | null;
 /** Everything that moves. It is read in every frame, so React never sees it. */
 export interface Play {
   mode: Mode;
@@ -43,6 +44,10 @@ export interface Play {
   step: Step | null;
   boat: Boat;
   heli: Heli;
+  /** What goes on with the sailing dinghy, while it is out. */
+  vela: Sailing | null;
+  /** The boat on its trolley fills the picture, to look at its parts. */
+  parts: boolean;
   /** Channels between buoys on this crossing, the next one, and the one that was chosen. */
   lanes: Lane[];
   laneAt: number;
@@ -105,6 +110,8 @@ export const newPlay = (field: AirId, isle: IsleId = field): Play => {
     step: null,
     boat: newBoat(d),
     heli: newHeli(d),
+    vela: null,
+    parts: false,
     lanes: [],
     laneAt: 0,
     pick: null,
@@ -151,6 +158,34 @@ export function moor(g: Play, id: DockId) {
   g.pick = null;
   gather(g, id);
 }
+/** Out on the water under sail, with the marks of an exercise or a race. */
+export function castOff(g: Play, run: Run, auto = false) {
+  g.vela = launch(run, auto);
+  g.mode = 'vela';
+  g.auto = false;
+  g.way = [];
+  g.look = { yaw: 0, pitch: 0.2, idle: 9 };
+  g.feet.x = g.vela.boat.x;
+  g.feet.z = g.vela.boat.z;
+}
+/** On foot at the sailing school: at its pier, or in front of the teacher. */
+export function atSchool(g: Play, where: 'club' | 'berth' = 'club') {
+  const s = spots[where],
+    out = where === 'club' ? 5 : 0,
+    x = s.x + Math.sin(s.yaw) * out,
+    z = s.z + Math.cos(s.yaw) * out;
+  g.mode = 'walk';
+  g.vela = null;
+  g.plane = null;
+  g.route = null;
+  g.auto = false;
+  g.lanes = [];
+  g.feet = newFeet(x, z, s.yaw + Math.PI);
+  g.look = { yaw: where === 'club' ? s.yaw + 0.5 : s.yaw, pitch: 0.24, idle: 0 };
+  gather(g, 'haizealde');
+}
+/** Back to the runway of the valley, where the first adventure begins. */
+export const goHome = (g: Play) => void Object.assign(g, newPlay('harana'));
 /** Out of the helicopter, on the left side. */
 export function stepOut(g: Play) {
   const h = g.heli,

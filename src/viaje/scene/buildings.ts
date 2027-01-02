@@ -7,7 +7,7 @@ const port = ['#e8b64a', '#d9694f', '#5b9bc4', '#e9e2d2', '#7fb08a', '#d98b9a'],
   farm = ['#f4eee0', '#f1e8d6', '#efe9dc'],
   wood = ['#7c2f28', '#2f5a3c', '#7c2f28', '#29506e', '#5d3a22', '#7c2f28'];
 /** A window with frame, bars, sill and shutters. The wall looks towards +z. */
-function pane(k: Kit, x: number, y: number, z: number, w: number, h: number, frame: string, shutter?: string, flowers?: string) {
+export function pane(k: Kit, x: number, y: number, z: number, w: number, h: number, frame: string, shutter?: string, flowers?: string) {
   k.box(w + 0.22, h + 0.22, 0.09, x, y - 0.11, z + 0.02, frame);
   k.quad([x - w / 2, y, z + 0.075], [x + w / 2, y, z + 0.075], [x + w / 2, y + h, z + 0.075], [x - w / 2, y + h, z + 0.075], '#ffffff', 'glass');
   k.box(0.055, h, 0.04, x, y, z + 0.09, frame);
@@ -19,7 +19,7 @@ function pane(k: Kit, x: number, y: number, z: number, w: number, h: number, fra
     for (let i = 0; i < 5; i++) k.ball(0.13, x - w / 2 + (i + 0.5) * (w / 5), y + 0.16 + (i % 2) * 0.05, z + 0.24, i % 2 ? flowers : '#4d8f3c', 'plain', [1, 0.9, 1], 6);
   }
 }
-function door(k: Kit, x: number, z: number, w: number, h: number, color: string, arch = false) {
+export function door(k: Kit, x: number, z: number, w: number, h: number, color: string, arch = false) {
   k.box(w + 0.34, h + 0.2, 0.12, x, 0, z + 0.02, '#cfc4ae', 'stone');
   k.box(w, h, 0.12, x, 0, z + 0.07, color, 'planks');
   k.ball(0.055, x + w * 0.36, h * 0.48, z + 0.16, '#e7c25a', 'metal', [1, 1, 1], 8);

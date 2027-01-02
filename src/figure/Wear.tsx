@@ -2,6 +2,7 @@ import { useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import type { AvatarBackpackId, AvatarHatId, FaceId, HandId, ShoesId } from '../types/world';
+import type { Feet } from './mesh';
 
 // Everything the dressing room adds to the body. Heads are 0.24 wide, before the scale of the head bone.
 const paints = new Map<string, THREE.MeshStandardMaterial>();
@@ -102,9 +103,9 @@ function make() {
     basket: lathe([[0, -0.2], [0.14, -0.2], [0.17, -0.1], [0.2, 0.06], [0.215, 0.1], [0.19, 0.1], [0.17, 0.02]], 28),
   };
 }
-const wearable: AvatarHatId[] = ['beanie', 'pilot', 'straw', 'helmet', 'miner', 'cat', 'bunny', 'pirate', 'wizard', 'chef', 'space', 'dragon', 'party', 'captain', 'rescue', 'sprout'];
+const wearable: AvatarHatId[] = ['beanie', 'pilot', 'straw', 'helmet', 'miner', 'cat', 'bunny', 'pirate', 'wizard', 'chef', 'space', 'dragon', 'party', 'captain', 'rescue', 'sprout', 'cap_back', 'bucket', 'headband'];
 /** Hats that leave the hair as it is. */
-export const airy = (h: string) => h === 'cat' || h === 'bunny' || h === 'space' || h === 'party' || h === 'sprout';
+export const airy = (h: string) => h === 'cat' || h === 'bunny' || h === 'space' || h === 'party' || h === 'sprout' || h === 'headband';
 
 export function Headwear({ id, tint }: { id: AvatarHatId; tint: string }) {
   if (!wearable.includes(id)) return null;
@@ -196,6 +197,36 @@ export function Headwear({ id, tint }: { id: AvatarHatId; tint: string }) {
             <M key={s} g={k.ball} m={paint('#4cd386', 0.45)} p={[s * 0.078, 0.142, 0]} r={[0.2, 0, s * -0.85]} s={[0.036, 0.098, 0.018]} />
           ))}
           <M g={k.ball} m={paint('#b8ffd6', 0.3, 0, 0.8)} p={[0, 0.122, 0]} s={0.024} />
+        </group>
+      );
+    case 'cap_back':
+      // Worn back to front: the peak shades the neck and the strap crosses the forehead.
+      return (
+        <group position={[0, 0.088, -0.006]} rotation-x={-0.1}>
+          <M g={k.dome} m={paint(tint, 0.78)} s={[0.256, 0.216, 0.262]} />
+          <M g={k.ring} m={paint('#23262f', 0.8)} p={[0, 0.008, 0]} r={[Math.PI / 2, 0, 0]} s={[0.239, 0.245, 0.15]} />
+          <M g={k.ball} m={paint('#23262f', 0.7)} p={[0, -0.006, -0.285]} r={[-0.3, 0, 0]} s={[0.185, 0.014, 0.13]} />
+          <M g={k.ball} m={paint('#23262f', 0.7)} p={[0, 0.222, 0]} s={[0.022, 0.012, 0.022]} />
+          {/* The opening over the strap */}
+          <M g={k.ball} m={paint('#fff6e2', 0.8)} p={[0, 0.066, 0.24]} r={[-0.28, 0, 0]} s={[0.078, 0.036, 0.022]} />
+          {[-0.85, 0.85, 2.3, -2.3].map((a) => (
+            <M key={a} g={k.ball} m={paint('#23262f', 0.7)} p={[Math.sin(a) * 0.205, 0.13, Math.cos(a) * 0.21]} s={0.009} />
+          ))}
+        </group>
+      );
+    case 'bucket':
+      return (
+        <group position={[0, 0.082, -0.006]} rotation-x={-0.06} scale={[0.95, 0.97, 0.96]}>
+          <M g={bucketHat()} m={paint('#c9b58a', 0.92)} />
+          <M g={k.ring} m={paint(tint, 0.8)} p={[0, 0.052, 0]} r={[Math.PI / 2, 0, 0]} s={[0.244, 0.244, 0.16]} />
+          {[-1, 1].map((s) => [0, 1].map((i) => <M key={s * 2 + i} g={k.ring} m={paint('#8c7a52', 0.5, 0.4)} p={[s * 0.243, 0.105, i * 0.04 - 0.02]} r={[0, Math.PI / 2, 0]} s={[0.009, 0.009, 0.03]} />))}
+        </group>
+      );
+    case 'headband':
+      return (
+        <group position={[0, 0.118, -0.008]} rotation-x={-0.16} scale={0.97}>
+          <M g={sweatband()} m={paint(tint, 0.95)} />
+          <M g={k.box} m={paint('#ffffff', 0.9)} p={[0, 0, 0.262]} s={[0.05, 0.02, 0.008]} />
         </group>
       );
     case 'miner':
@@ -306,6 +337,10 @@ export function Headwear({ id, tint }: { id: AvatarHatId; tint: string }) {
       );
   }
 }
+let pail: THREE.LatheGeometry | null = null;
+const bucketHat = () => (pail ??= lathe([[0.345, -0.05], [0.338, -0.056], [0.3, -0.016], [0.268, 0.018], [0.262, 0.03], [0.25, 0.1], [0.236, 0.175], [0.22, 0.196], [0.14, 0.208], [0, 0.212]], 48));
+let towel: THREE.LatheGeometry | null = null;
+const sweatband = () => (towel ??= lathe([[0.228, -0.03], [0.25, -0.032], [0.256, -0.012], [0.256, 0.012], [0.248, 0.032], [0.226, 0.03]], 48));
 let half: THREE.TorusGeometry | null = null;
 const halfRing = () => (half ??= new THREE.TorusGeometry(0.262, 0.012, 8, 40, Math.PI));
 
@@ -578,7 +613,14 @@ export const shoeLook: Record<ShoesId, [color: string, rough: number, metal: num
   light: ['#35d9ff', 0.25, 0.2, 0.85],
   winged: ['#fff6e2', 0.5, 0.05, 0],
   gold: ['#f0b52a', 0.22, 0.85, 0.12],
+  sneakers: ['#f7f5ef', 0.5, 0.02, 0],
+  runners: ['#e23b2e', 0.48, 0.02, 0],
+  skate: ['#23262f', 0.75, 0.02, 0],
+  espartinak: ['#fbf8f0', 0.9, 0, 0],
+  bare: ['#6b4630', 0.5, 0, 0],
 };
+/** The shape of each pair. What is not here is a boot. */
+export const shoeShape: Partial<Record<ShoesId, Feet>> = { sneakers: 'sneaker', runners: 'sneaker', skate: 'sneaker', espartinak: 'espartina', bare: 'bare' };
 export function Ankle({ id, side }: { id: ShoesId; side: 1 | -1 }) {
   if (id !== 'winged') return null;
   const k = kit();

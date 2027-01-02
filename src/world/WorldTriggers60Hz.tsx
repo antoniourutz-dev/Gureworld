@@ -4,6 +4,7 @@ import { DistrictId, SceneId } from '../types/world';
 import { ARENA_RACE_RINGS, COLLECTIBLE_STARS, GALTZAGORRI_HIDEOUTS } from '../systems/CollisionSystem';
 import { places, placeIds } from './villagePlan';
 import { WORLD_RELICS } from '../systems/InteractionSystem';
+import { aboard } from './heli';
 import { WorldRuntimeState } from './RuntimeBridge';
 
 export interface WorldTriggers60HzProps {
@@ -184,7 +185,8 @@ export const WorldTriggers60Hz: React.FC<WorldTriggers60HzProps> = ({
           const p = EXTERIOR_PORTALS[i];
           const dx = px - p.x;
           const dz = pz - p.z;
-          if (dx * dx + dz * dz < 2.15 * 2.15) {
+          // The arches are for whoever walks through, not for what flies over them.
+          if (py < 6 && !aboard(rt) && dx * dx + dz * dz < 2.15 * 2.15) {
             rt.portalCooldownUntil = performance.now() + 1800;
             cb.onPortalEnter(p.dest, p.id);
             break;

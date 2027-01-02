@@ -1,6 +1,6 @@
 import { gunzipSync } from 'fflate';
 import * as THREE from 'three';
-import { atEase, jointNames, type Cut } from './mesh';
+import { atEase, jointNames, type Cut, type Feet, type Legs } from './mesh';
 import type { Hair } from './head';
 
 /**
@@ -109,7 +109,79 @@ function piece(from: string, name: string) {
   return g;
 }
 const range = (far: boolean) => (far ? 'far' : 'near');
-export const bodyOf = (cut: Cut, far = false) => piece(`body-${cut}-${range(far)}`, range(far));
+const sculpture = (name: string, far: boolean) => piece(`${name}-${range(far)}`, range(far));
+const TROUSERS = 1, BOOTS = 2, TRIM = 4, LEATHER = 5;
+/** Joins clothes that were sculpted apart into one body, with one group for each cloth, so it costs the same to draw. */
+export function compose(out: THREE.BufferGeometry, body: THREE.BufferGeometry, legs: THREE.BufferGeometry | null, feet: THREE.BufferGeometry | null, skirtTo = Infinity) {
+  const parts: { g: THREE.BufferGeometry; keep: (cloth: number, y: number) => boolean }[] = [
+    // The bib of the overalls is made of the same cloth as the trousers, and stays.
+    { g: body, keep: (c, y) => !(legs && c === TROUSERS && y < 0.72) && !(feet && (c === BOOTS || ((c === TRIM || c === LEATHER) && y < 0.4))) },
+  ];
+  // Boots swallow the end of the trousers, and whatever is worn on top hides the skirt down to its hem.
+  if (legs) parts.push({ g: legs, keep: (c, y) => (!!feet || y > 0.25) && !(c === TROUSERS && y > skirtTo) });
+  if (feet) parts.push({ g: feet, keep: () => true });
+  const names = Object.keys(body.attributes).filter((k) => parts.every((p) => p.g.attributes[k]));
+  const maps = parts.map((p) => new Int32Array(p.g.attributes.position.count).fill(-1)),
+    lists: number[][] = parts.map(() => []),
+    index: number[] = [];
+  let total = 0;
+  out.clearGroups();
+  for (let cloth = 0; cloth < 8; cloth++) {
+    const from = index.length;
+    parts.forEach(({ g, keep }, q) => {
+      const i = g.index!, y = g.attributes.position;
+      for (const r of g.groups)
+        if (r.materialIndex === cloth)
+          for (let t = r.start; t < r.start + r.count; t += 3) {
+            if (!keep(cloth, Math.max(y.getY(i.getX(t)), y.getY(i.getX(t + 1)), y.getY(i.getX(t + 2))))) continue;
+            for (let k = 0; k < 3; k++) {
+              const v = i.getX(t + k);
+              if (maps[q][v] < 0) {
+                maps[q][v] = total++;
+                lists[q].push(v);
+              }
+              index.push(maps[q][v]);
+            }
+          }
+    });
+    if (index.length > from) out.addGroup(from, index.length - from, cloth);
+  }
+  for (const k of names) {
+    const a = body.attributes[k] as THREE.BufferAttribute,
+      n = a.itemSize,
+      data = new (a.array.constructor as Float32ArrayConstructor)(total * n);
+    parts.forEach(({ g }, q) => {
+      const src = (g.attributes[k] as THREE.BufferAttribute).array;
+      for (const v of lists[q]) for (let c = 0; c < n; c++) data[maps[q][v] * n + c] = src[v * n + c];
+    });
+    out.setAttribute(k, new THREE.BufferAttribute(data, n, a.normalized));
+  }
+  out.setIndex(total < 65536 ? new THREE.Uint16BufferAttribute(index, 1) : new THREE.Uint32BufferAttribute(index, 1));
+  out.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 0.9, 0), 1.6);
+  return out;
+}
+/** A body dressed from head to toe. Without other trousers or shoes it is the sculpture itself. */
+export function bodyOf(cut: Cut, far = false, legs: Legs = 'trousers', feet: Feet = 'boots') {
+  const body = sculpture(`body-${cut}`, far),
+    // The trousers of the sculpture end inside its boots, so other shoes need whole ones.
+    low = legs === 'trousers' && feet !== 'boots' ? 'jeans' : legs;
+  if (low === 'trousers') return body;
+  const key = `${cut}+${low}+${feet}/${range(far)}`,
+    old = made.get(key);
+  if (old && here(old)) return old;
+  const g = old ?? body.clone();
+  if (!old) {
+    made.set(key, g);
+    g.setDrawRange(0, 0);
+  }
+  const l = sculpture(`legs-${low}`, far),
+    f = feet === 'boots' ? null : sculpture(`feet-${feet}`, far);
+  if (here(body) && here(l) && (!f || here(f))) {
+    compose(g, body, l, f, low !== 'skirt' ? Infinity : ['coat', 'dress', 'gown'].includes(cut) ? 0 : cut === 'tunic' ? 0.67 : Infinity);
+    g.setDrawRange(0, Infinity);
+  }
+  return g;
+}
 export const strapsOf = (cut: Cut) => piece(`body-${cut}-near`, 'straps');
 export const hairOf = (kind: Hair, far = false) => piece(`hair-${kind}-${range(far)}`, range(far));
 /** Whether a piece has already arrived. */
@@ -119,6 +191,7 @@ export const headPiece = (name: 'head' | 'eyeL' | 'eyeR' | 'mouth' | 'browL' | '
   return piece('head', name);
 };
 export const woolPiece = (name: 'scarf' | 'tail') => piece('scarf', name);
+export const kerchiefPiece = () => piece('kerchief', 'kerchief');
 /** Middle of each eyebrow, right side of the person first. */
 export const browAt = [new THREE.Vector3(-0.0725, 0.0795, 0.1655), new THREE.Vector3(0.0725, 0.0795, 0.1655)];
 /** Resolves when everything asked for so far can be drawn. */

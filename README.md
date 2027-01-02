@@ -74,6 +74,7 @@ Tres familias amplían los ocho grandes juegos y comparten su base:
 ## El cielo, las islas del saber y Txingar (`src/sky`, `src/saber`, `src/ball`)
 
 - **Volar.** Los vehículos con `climb` en `systems/vehicles.ts` vuelan: Espacio sube, Q baja y al soltar se mantiene la altura (`sky/flight.ts`). Caer desde lo alto abre un paracaídas. La avioneta está abierta desde el principio y el dragón se gana.
+- **El helicóptero.** Solo hay uno y no se elige en el menú: se sube donde esté, se aterriza y se queda allí, también en la partida guardada (`narrative.heli`). `world/heli.ts` tiene las reglas: dónde cabe (`fits`), el hueco libre más cercano (`landingSpot`) y cómo baja solo si el piloto salta. Desde la H del aeródromo se le puede llamar.
 - **Plano del cielo.** `sky/plan.ts` coloca las nueve islas y los tres circuitos de aros. Lo leen las colisiones, el dibujo y las pruebas.
 - **Islas del saber.** Una por materia, con cuatro máquinas. El contenido (mandos, tres explicaciones y tres retos por máquina) está en `saber/logic/<materia>.ts` y el dibujo en `saber/scenes/<materia>.tsx`, en el mismo orden. Cada reto lleva una solución de ejemplo en `key`: las pruebas comprueban que funciona, que la máquina no empieza resuelta y que no se acierta al azar.
 - **Historia.** `sky/story.ts` tiene los ocho guardianes, sus decisiones y el final. Las dos opciones son siempre válidas y cambian el carácter de Txingar.
@@ -94,7 +95,7 @@ El escenario de los juegos (`grand/stage.ts`) cambia el suelo que miden las coli
 
 ### Escultura (`tools/sculpt`)
 
-Cuerpos, cabezas, pelo y bufanda se esculpen como volúmenes y se guardan en `public/figure`, con una versión de cerca y otra de lejos. Para cambiarlos se edita `body.ts` o `head.ts` y se ejecuta `npx tsx tools/sculpt/bake.ts hair-short` (vale el principio de cualquier nombre; sin nombre los rehace todos). En desarrollo, `/studio.html` es un estudio de fotos para ver poses, ropa y vehículos.
+Cuerpos, cabezas, pelo y bufanda se esculpen como volúmenes y se guardan en `public/figure`, con una versión de cerca y otra de lejos. Para cambiarlos se edita `body.ts` o `head.ts` y se ejecuta `npx tsx tools/sculpt/bake.ts hair-short` (vale el principio de cualquier nombre; sin nombre los rehace todos). Los peinados están en `styles.ts` y la ropa, los pantalones y el calzado en `outfits.ts`. `LOD=near` o `LOD=far` hace solo una de las dos versiones y `DRAFT=1` saca un borrador rápido. Torso, pantalones y calzado se esculpen por separado y `compose` los une en una sola malla, así que vestirse no cuesta más dibujar. En desarrollo, `/studio.html` es un estudio de fotos para ver poses, ropa y vehículos. `/lineup.html` pone a muchos en fila para comparar peinados y prendas.
 
 ### Gestos (`src/gestures`)
 
@@ -152,6 +153,8 @@ Para añadir un capítulo: otra lista de pasos como la de `chapter1.ts`, sus ide
 
 El vestidor (`src/ui/Closet.tsx`) reúne lo que antes eran Estilo y Tienda. Todo sale de la lista `closet`; se prueba en el espejo antes de comprar y las monedas solo se ganan jugando y aprendiendo. Los modelos están en `src/figure/Wear.tsx`. Las miniaturas de `public/wear` se dibujan con `wear.html` (solo en desarrollo): si se añade una prenda, hay que añadir su imagen; un test avisa si falta.
 
+Los conjuntos (`src/systems/outfits.ts`) son ropa con historia: pelotari, dantzari, arrantzale… Cada uno trae una pregunta del sastre; si se acierta cuesta la mitad (tras un fallo se explica y se puede volver a probar), y quien ya lo tiene puede releer la curiosidad. La primera opción del archivo es siempre la correcta y en pantalla salen mezcladas. Los campos nuevos del avatar (`bottom`, `legs`, `neck`) son opcionales: una partida antigua conserva su aspecto (`src/figure/usual.ts`).
+
 ## Francés y pantalla de móvil
 
 - **Place des Amis** (`src/french/`): plaza francesa con café, metro y mercado. Nueve conversaciones de tres frases (27 en total) en `talks.ts`; se responden montando la frase o hablando, si el navegador reconoce la voz. El progreso está en `progress.ts`.
@@ -171,13 +174,18 @@ Región aparte, a la que solo se llega en avión desde la pista del valle (al no
 - `scene/`: `Land.tsx` (tierra, mar, bosque, cielo), `buildings.ts` y `kit.ts` (cada pueblo es una sola pieza con un solo material dibujado por la tarjeta gráfica, sin imágenes), `Models.tsx` (coche y avión) y `Life.tsx` (vecinos, carteles, niebla, aros).
 - Se aprende: rumbos, distancia y tiempo, precios, cargas, volcanes y palabras que se unen. Cada tema enciende su luz (`src/aventura/travels.ts`).
 
-- `tales.ts`: las tres aventuras. «Los nombres que se llevó la niebla» (avión y coche), «La canción de la ballena» (barco) y «Alerta en la cumbre» (helicóptero). Cada una guarda su paso y se cambia de una a otra tocando el objetivo. La del barco se abre cuando Portuzar recupera su nombre, y la del helicóptero, cuando lo recupera Elurtza.
+- `tales.ts`: las cuatro aventuras. «Los nombres que se llevó la niebla» (avión y coche), «La canción de la ballena» (barco) y «Alerta en la cumbre» (helicóptero). Cada una guarda su paso y se cambia de una a otra tocando el objetivo. La del barco se abre cuando Portuzar recupera su nombre, y la del helicóptero, cuando lo recupera Elurtza.
 - `craft.ts`: barco, helicóptero, rutas por mar que rodean las islas y el piloto automático de Kimu. `tests/kimu.test.ts` navega entre todos los muelles y vuela a todos los helipuertos, repisas y fuegos.
 - En el mar, cada canal entre boyas es una respuesta. En la montaña, el mensaje de radio da una altura y hay que elegir la señal de humo correcta. El cubo contra incendios se llena hasta una fracción.
 - El barco, el avión y el helicóptero siempre esperan en la isla en la que está el jugador (`gather` en `store.ts`).
 - `finds.ts`: los 24 descubrimientos del Cuaderno de Kimu. Cada uno tiene un dato, una pregunta y su porqué. Al añadir uno, la prueba comprueba que se puede llegar hasta él.
 
 En desarrollo, `/trip.html?step=5&grade=6&lang=eu` abre la historia en ese paso, `/trip.html?step=18&tale=whale&whale=4` abre la aventura del barco en su paso 4 (`tale=summit&summit=2` la del helicóptero) y `/viaje.html` enseña solo el paisaje.
+- **Cursillo de vela** (`src/viaje/vela`, dibujo en `scene/Vela.tsx`). La escuela de Garazi está en la playa del sureste, con su pantalán. El cursillo es una aventura más (`tales.vela`): bolsa de a bordo, partes del velero, nudo en ocho, cinco prácticas en el agua, quién cede el paso y una regata contra tres barcos. Se puede empezar antes del primer vuelo. Al terminar quedan tres regatas, navegar por gusto y velas de colores que se ganan con estrellas.
+  - `sailing.ts` es la física: ángulo con el viento, zona en la que no se puede navegar, ajuste de la vela, escora, virada y trasluchada. `course.ts` son las prácticas, las regatas y los rivales; no dibuja nada, y `tests/vela.test.ts` las navega enteras con un piloto.
+  - El mando es solo el timón. La escota va en la barra de la derecha: abajo se caza y arriba se larga (flechas arriba y abajo en el teclado). Quien empieza puede pedir a Kimu que lleve la vela en las regatas, y que le enseñe cada práctica.
+  - En el progreso: `viaje.vela` (pasos), `cups` y `times` (estrellas y mejor tiempo de cada regata) y `cloth` (vela). Las partidas anteriores los reciben a cero.
+  - Para probar: `/trip.html?tale=vela&vela=3`, o `&vela=11&cups=3,3,0` con el cursillo acabado.
 
 ## Kimu, el ayudante (`src/kimu`)
 

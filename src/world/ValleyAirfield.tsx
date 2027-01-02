@@ -1,4 +1,4 @@
-import { LandingPad } from './Helicopter';
+import { Hegaz, LandingPad } from './Helicopter';
 import type { WorldRuntimeState } from './RuntimeBridge';
 import { useMemo, useRef, type RefObject } from 'react';
 import { useFrame } from '@react-three/fiber';
@@ -50,7 +50,8 @@ export default function ValleyAirfield({rt}: {rt: RefObject<WorldRuntimeState>})
       <mesh position={[f.x, y + 0.035, f.z]} rotation-x={-Math.PI / 2} material={strip} renderOrder={1}>
         <planeGeometry args={[9.4, 34.4]} />
       </mesh>
-      <LandingPad rt={rt} y={y} />
+      <LandingPad y={y} />
+      <Hegaz rt={rt} />
       <Biplane g={g} avatar={heroes[0].avatar as AvatarCustomization} empty />
       <group position={[f.x - 5.4, y, f.z - 4]}>
         <mesh position-y={2} castShadow>

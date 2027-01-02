@@ -15,6 +15,8 @@ interface MinimapProps {
   cameraYaw: number;
   discoveredPlaces: DistrictId[];
   questTargetPos: [number, number, number] | null;
+  /** Where the helicopter waits. */
+  heli: { x: number; z: number } | null;
   onOpenFastTravel: () => void;
 }
 
@@ -52,6 +54,7 @@ export const Minimap: React.FC<MinimapProps> = ({
   cameraYaw,
   discoveredPlaces,
   questTargetPos,
+  heli,
   onOpenFastTravel,
 }) => {
   const ui = getUiCopy(language);
@@ -138,6 +141,14 @@ export const Minimap: React.FC<MinimapProps> = ({
                   </g>
                 );
               })}
+
+              {heli && (
+                <g transform={`translate(${toMapCoord(heli.x)} ${toMapCoord(heli.z)})`} data-testid="map-heli">
+                  <circle r="3.7" fill="#e95536" stroke="#fff6e0" strokeWidth=".9" />
+                  <path d="M-2.5 -2.5L2.5 2.5M2.5 -2.5L-2.5 2.5" stroke="#fff6e0" strokeWidth=".9" strokeLinecap="round" />
+                  <circle r="1.2" fill="#ffca45" />
+                </g>
+              )}
 
               {/* Quest Objective Diamond */}
               {questTargetPos && (

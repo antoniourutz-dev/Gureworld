@@ -100,6 +100,7 @@ import { isleNames } from '../sky/names';
 import type { InsideId } from '../sky/plan';
 import { solvedAt } from '../sky/progress';
 import { ArcadeGuide } from './ArcadeGuide';
+import { aboard } from '../world/heli';
 import { VehiclePicker, vehicleIcons } from './VehiclePicker';
 import { HeroFace } from '../hero/HeroFace';
 import type { VehicleId } from '../systems/vehicles';
@@ -352,6 +353,7 @@ export const WorldUI: React.FC<WorldUIProps> = ({
 }) => {
   const [moreDrawerOpen, setMoreDrawerOpen] = useState(false);
   const [garageOpen, setGarageOpen] = useState(false);
+  const inHeli = hud.hoverboardActive && aboard(runtimeRef.current);
   const [photoDataUrl, setPhotoDataUrl] = useState<string | null>(null);
   const ui = getUiCopy(language);
 
@@ -466,6 +468,7 @@ export const WorldUI: React.FC<WorldUIProps> = ({
           questTargetPos={
             gameState.narrative.scene === 'exterior' ? guide?[guide.x,0,guide.z]:activeQuest.targetPosition : null
           }
+          heli={inHeli ? null : runtimeRef.current.heli}
           onOpenFastTravel={() => onOpenMenu('travel')}
         />
   );
@@ -697,8 +700,8 @@ export const WorldUI: React.FC<WorldUIProps> = ({
             gameState.narrative.scene !== 'exterior' ? undefined : (
               <>
                 {garageOpen && <div className="ph-garage">{garage}</div>}
-                <button className={'ph-ride' + (hud.hoverboardActive || garageOpen ? ' on' : '')} data-testid="hud-vehicle" aria-expanded={garageOpen} aria-label={translator(language)('Vehículo', 'Ibilgailua', 'Ride')} onClick={() => setGarageOpen((v) => !v)}>
-                  {React.createElement(vehicleIcons[gameState.narrative.vehicle ?? 'patinete'])}
+                <button className={'ph-ride' + (hud.hoverboardActive || garageOpen ? ' on' : '')} data-testid="hud-vehicle" aria-expanded={garageOpen} aria-label={inHeli ? translator(language)('Salir del helicóptero', 'Helikopterotik irten', 'Leave the helicopter') : translator(language)('Vehículo', 'Ibilgailua', 'Ride')} onClick={() => (inHeli ? onToggleHoverboard() : setGarageOpen((v) => !v))}>
+                  {React.createElement(vehicleIcons[inHeli ? 'helikoptero' : gameState.narrative.vehicle ?? 'patinete'])}
                 </button>
               </>
             )
@@ -1108,14 +1111,14 @@ export const WorldUI: React.FC<WorldUIProps> = ({
                 aria-expanded={garageOpen}
                 onClick={() => {
                   setMoreDrawerOpen(false);
-                  if (gameState.narrative.scene === 'exterior') setGarageOpen((v) => !v);
+                  if (gameState.narrative.scene === 'exterior' && !inHeli) setGarageOpen((v) => !v);
                   else onToggleHoverboard();
                 }}
                 title="V"
                 className={`city-dock-pill ${hud.hoverboardActive || garageOpen ? 'bg-cyan-300 text-slate-950' : 'text-cyan-200 hover:bg-white/10'}`}
               >
-                {React.createElement(vehicleIcons[gameState.narrative.scene === 'exterior' ? gameState.narrative.vehicle ?? 'patinete' : 'patinete'], { className: 'w-4 h-4' })}
-                <span>{language === 'eu' ? 'Ibilgailua' : language === 'en' ? 'Ride' : 'Vehículo'}</span>
+                {React.createElement(vehicleIcons[inHeli ? 'helikoptero' : gameState.narrative.scene === 'exterior' ? gameState.narrative.vehicle ?? 'patinete' : 'patinete'], { className: 'w-4 h-4' })}
+                <span>{inHeli ? translator(language)('Salir', 'Irten', 'Get out') : language === 'eu' ? 'Ibilgailua' : language === 'en' ? 'Ride' : 'Vehículo'}</span>
               </button>
             )}
 

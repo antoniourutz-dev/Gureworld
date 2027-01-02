@@ -24,15 +24,17 @@ const dead = (x: Record<string, T.Material>) => () => Object.values(x).forEach((
 const wide = (t: number) => 1.12 * Math.pow(Math.max(0, 1 - Math.pow(Math.max(0, (t - 0.4) / 0.6), 2.5)), 0.72) * (0.93 + 0.07 * smoothstep(t, 0, 0.3)),
   keel = (t: number) => -0.5 + Math.pow(Math.max(0, (t - 0.62) / 0.38), 2.1) * 0.95,
   edge = (t: number) => 0.66 + Math.pow(t, 2.4) * 0.52,
-  along = (t: number) => -3.1 + t * 6.5;
-function skin(from: (t: number, s: number) => [number, number], n = 26, m = 9, flip = false) {
+  launchAlong = (t: number) => -3.1 + t * 6.5,
+  along = launchAlong;
+/** Both sides of a hull from its sections. `along` turns 0 to 1 into metres, and `nose` is how far the stem leans out. */
+export function skin(from: (t: number, s: number) => [number, number], n = 26, m = 9, flip = false, along = launchAlong, nose = 0.16) {
   const p: number[] = [],
     idx: number[] = [];
   for (const side of [-1, 1])
     for (let i = 0; i <= n; i++)
       for (let j = 0; j <= m; j++) {
         const [x, y] = from(i / n, j / m);
-        p.push(side * x, y, along(i / n) + (i === n ? (j / m) * 0.16 : 0));
+        p.push(side * x, y, along(i / n) + (i === n ? (j / m) * nose : 0));
       }
   const w = m + 1;
   for (const [k, base] of [[0, 0], [1, (n + 1) * w]] as const)
@@ -95,7 +97,7 @@ const boatParts = once(() => {
   };
 });
 /** Foam behind the boat, wider the further it is. */
-function Wake({ g }: { g: G }) {
+export function Wake({ of, size = 1 }: { of: () => { x: number; z: number; yaw: number; v: number } | null; size?: number }) {
   const ref = useRef<T.Mesh>(null),
     mat = useMemo(
       () =>
@@ -113,13 +115,14 @@ function Wake({ g }: { g: G }) {
     );
   useEffect(() => () => mat.dispose(), [mat]);
   useFrame(() => {
-    const b = g.current.boat,
+    const b = of(),
       m = ref.current!;
+    if (!b) return void (m.visible = false);
     mat.uniforms.uV.value = clamp((Math.abs(b.v) - 0.8) / 9, 0, 1);
     m.visible = mat.uniforms.uV.value > 0.01;
-    const l = 9 + b.v * 0.9;
-    m.scale.set(8, 1, l);
-    m.position.set(b.x - Math.sin(b.yaw) * (l / 2 - 1.8), 0.11, b.z - Math.cos(b.yaw) * (l / 2 - 1.8));
+    const l = (9 + b.v * 0.9) * size;
+    m.scale.set(8 * size, 1, l);
+    m.position.set(b.x - Math.sin(b.yaw) * (l / 2 - 1.8 * size), 0.11, b.z - Math.cos(b.yaw) * (l / 2 - 1.8 * size));
     m.rotation.y = b.yaw;
   });
   return (
@@ -176,7 +179,7 @@ export function Launch({ g, avatar }: { g: G; avatar: AvatarCustomization }) {
   });
   return (
     <>
-      <Wake g={g} />
+      <Wake of={() => g.current.boat} />
       <group ref={root}>
         <mesh geometry={c.low} material={m.red} castShadow />
         <mesh geometry={c.band} material={m.white} castShadow />

@@ -1,4 +1,4 @@
-import { camp, docks, groundAt, hash, heading, height, ledges, noise, onStrip, pads, parked, pierAt, tower, roadAt, roadHalf, slopeAt, strips, villages, villageIds, yawOf, type VillageId } from './land';
+import { atClub, berth, camp, club, docks, groundAt, hash, heading, height, ledges, noise, onStrip, pads, parked, pierAt, tower, roadAt, roadHalf, slopeAt, strips, villages, villageIds, yawOf, type VillageId } from './land';
 
 /** Homes, trees, rocks and everything that stops a car. */
 export interface Home {
@@ -17,7 +17,7 @@ export interface Home {
   mark?: LetterHome;
 }
 export type LetterHome = 'red' | 'blue' | 'tower' | 'tree';
-export type SpotId = 'strip' | 'hangar' | 'car' | 'market' | 'quay' | 'press' | 'orchard' | 'bell' | 'lab' | 'suStrip' | 'haStrip' | `house_${LetterHome}` | 'signPort' | 'signApple' | 'signSnow' | 'signSu' | 'camp' | 'pad' | 'dockHome' | 'dockBalea' | 'dockSu' | OutSpot;
+export type SpotId = 'strip' | 'hangar' | 'car' | 'market' | 'quay' | 'press' | 'orchard' | 'bell' | 'lab' | 'suStrip' | 'haStrip' | `house_${LetterHome}` | 'signPort' | 'signApple' | 'signSnow' | 'signSu' | 'camp' | 'pad' | 'dockHome' | 'dockBalea' | 'dockSu' | 'club' | 'berth' | OutSpot;
 /** Places that nobody can walk to. */
 export type OutSpot = 'slick' | 'song' | 'mother' | 'ridge' | 'blaze';
 export interface Spot {
@@ -53,6 +53,8 @@ export const spots: Record<Exclude<SpotId, `house_${LetterHome}` | OutSpot>, Spo
   dockHome: { ...docks.haizealde.on, yaw: yawOf(180), r: 8 },
   dockBalea: { ...docks.balea.on, yaw: yawOf(150), r: 8 },
   dockSu: { ...docks.suharri.on, yaw: yawOf(20), r: 8 },
+  club: { ...atClub(6, -4), yaw: club.yaw + Math.PI * 0.86, r: 8 },
+  berth: { ...berth.on, yaw: club.yaw, r: 8 },
   signPort: { x: 26, z: 310, yaw: yawOf(320), r: 10 },
   signApple: { x: 293, z: 134, yaw: yawOf(185), r: 10 },
   signSnow: { x: 36, z: -166, yaw: yawOf(80), r: 10 },
@@ -135,6 +137,8 @@ const free = (x: number, z: number, gap = 0) => {
   if (onStrip(x, z, 42) || Object.values(strips).some((s) => Math.hypot(s.x - x, s.z - z) < 36)) return false;
   if (Object.values(pads).some((p) => Math.hypot(p.x - x, p.z - z) < 17) || Math.hypot(tower.x - x, tower.z - z) < 11 || Math.hypot(camp.x - x, camp.z - z) < 15) return false;
   if (ledges.some((p) => Math.hypot(p.x - x, p.z - z) < 11)) return false;
+  // The beach of the sailing school stays open, and so does its view of the sea.
+  if (Math.hypot(club.x - x, club.z - z) < 17 || Math.hypot(atClub(20, 0).x - x, atClub(20, 0).z - z) < 15) return false;
   const r = roadAt(x, z);
   if (r && r.d < roadHalf + 3.4 + gap) return false;
   for (const h of homes) if (Math.abs(h.x - x) < 11 && Math.abs(h.z - z) < 11) return false;
@@ -220,6 +224,9 @@ export const tents = [
   { x: camp.x - 5, z: camp.z + 5, yaw: 0.5 },
   { x: camp.x + 3.6, z: camp.z + 7.4, yaw: -0.25 },
 ];
+/** Hut of the sailing school, and the dinghy on its trolley that shows the parts of a boat. */
+export const clubHut = atClub(-8, 0);
+export const rigged = atClub(5, 6.5);
 export const stalls = [
   [-16, 24, 0.2],
   [-6, 27, -0.05],
@@ -248,6 +255,8 @@ solid({ x: belfry.x, z: belfry.z, r: 0, hw: 4, hd: 6.4, yaw: 0 });
 solid({ x: pressHouse.x, z: pressHouse.z, r: 0, hw: 5, hd: 7, yaw: 0 });
 solid({ x: tower.x, z: tower.z, r: 3.1 });
 for (const t of tents) solid({ x: t.x, z: t.z, r: 0, hw: 2.1, hd: 2.6, yaw: t.yaw });
+solid({ ...clubHut, r: 0, hw: 4.3, hd: 2.9, yaw: club.yaw });
+solid({ ...rigged, r: 1.25 });
 solid({ x: dome.x, z: dome.z, r: 5.4 });
 solid({ x: hangar.x, z: hangar.z, r: 0, hw: 11, hd: 7.4, yaw: 0 });
 /** Moves a round body out of whatever it has entered. */

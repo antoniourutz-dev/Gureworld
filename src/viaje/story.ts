@@ -2,8 +2,9 @@ import { pick, seeded, tx, type Text } from '../grand/logic/util';
 import type { LampId } from '../aventura/lamps';
 import type { AirId, DockId, VillageId } from './land';
 import type { LetterHome, SpotId } from './towns';
+import type { DrillId } from './vela/course';
 
-export type Who = 'kimu' | 'nahia' | 'itxaso' | 'mattin' | 'edurne' | 'amets' | 'maren' | 'oier';
+export type Who = 'kimu' | 'nahia' | 'itxaso' | 'mattin' | 'edurne' | 'amets' | 'maren' | 'oier' | 'garazi';
 export const people: Record<Who, { name: string; job: Text }> = {
   kimu: { name: 'Kimu', job: tx('Tu amigo', 'Zure laguna', 'Your friend') },
   nahia: { name: 'Nahia', job: tx('Mecánica', 'Mekanikaria', 'Mechanic') },
@@ -13,6 +14,7 @@ export const people: Record<Who, { name: string; job: Text }> = {
   amets: { name: 'Amets', job: tx('Vulcanóloga', 'Sumendi-aditua', 'Volcano scientist') },
   maren: { name: 'Maren', job: tx('Bióloga marina', 'Itsas biologoa', 'Marine biologist') },
   oier: { name: 'Oier', job: tx('Piloto de rescate', 'Erreskate-pilotua', 'Rescue pilot') },
+  garazi: { name: 'Garazi', job: tx('Profesora de vela', 'Bela-irakaslea', 'Sailing teacher') },
 };
 export type Job =
   | { do: 'talk' }
@@ -31,6 +33,10 @@ export type Job =
   | { do: 'song' }
   /** The calf swims behind the boat. */
   | { do: 'lead'; lamp: LampId }
+  /** The sailing course: what goes in the bag, the parts of a boat, a knot, and who gives way. */
+  | { do: 'gear' | 'parts' | 'knot' | 'rules' }
+  | { do: 'drill'; id: DrillId }
+  | { do: 'race' }
   | { do: 'rescue' }
   | { do: 'douse' }
   | { do: 'end' };

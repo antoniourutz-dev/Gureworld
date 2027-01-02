@@ -393,6 +393,14 @@ export const AVATAR_HAIR_STYLES: {
   { id: 'braids', label: { es: 'Dos Trenzas', eu: 'Bi Txirikorda', en: 'Twin Braids' } },
   { id: 'long', label: { es: 'Melena Larga', eu: 'Ile Luzea', en: 'Long Hair' } },
   { id: 'long_fringe', label: { es: 'Larga con Flequillo', eu: 'Luzea Kopetarekin', en: 'Long with Fringe' } },
+  { id: 'fade', label: { es: 'Degradado', eu: 'Degradatua', en: 'Fade' } },
+  { id: 'quiff', label: { es: 'Tupé', eu: 'Tupea', en: 'Quiff' } },
+  { id: 'curtain', label: { es: 'Cortina', eu: 'Erdiko marra', en: 'Curtains' } },
+  { id: 'sidepart', label: { es: 'Raya al lado', eu: 'Alboko marra', en: 'Side Part' } },
+  { id: 'buzz', label: { es: 'Rapado', eu: 'Arrasa', en: 'Buzz Cut' } },
+  { id: 'pixie', label: { es: 'Pixie', eu: 'Pixie', en: 'Pixie' } },
+  { id: 'wavy', label: { es: 'Ondas largas', eu: 'Uhin luzeak', en: 'Long Waves' } },
+  { id: 'spacebuns', label: { es: 'Dos moños', eu: 'Bi moto', en: 'Space Buns' } },
 ];
 
 export interface HatOption {

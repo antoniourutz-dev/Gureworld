@@ -24,23 +24,29 @@ import '../quarter/quarter.css';
 import '../saber/saber.css';
 import '../aventura/aventura.css';
 import './viaje.css';
+import './vela/vela.css';
 import { joinJob, loadJob, names as villageNames, roadJob, sumJob } from './jobs';
 import { lanesOn, seaWay } from './craft';
 import { findOf, finds } from './finds';
 import { docks, isleAt, ledges, pads, roads, strips, villageIds, villages, type AirId, type DockId, type IsleId } from './land';
 import { newCar } from './motion';
-import { at as stepAt, choose, discover, finishErrand, finishStep, free as freeOf, hasBoat, hasCar, hasHeli, landed, named as namedOf, opened, paints, practise, repaint, told, type Gain } from './progress';
+import { at as stepAt, choose, cupStars, discover, finishErrand, finishStep, free as freeOf, hasBoat, hasCar, hasHeli, hoist, landed, named as namedOf, opened, paints, practise, raced, repaint, sailor, told, type Gain } from './progress';
 import { Chopper, Launch } from './scene/Craft';
 import { Blazes, Channels, Litter, Marks, Signals, Whales } from './scene/Quest';
 import { Beacon, Boats, Fireworks, Flock, Gates, Guide, Gulls, looks, People, ringColors, Signs, Slope, Socks, Weather } from './scene/Life';
 import { day, dusk, Heaven, Lands, Meadow, Puffs, Rocks, Sea, Sun, Woods } from './scene/Land';
 import { Biplane, Car } from './scene/Models';
 import { Buildings } from './scene/Towns';
+import { PartDots, VelaWorld } from './scene/Vela';
 import { Sim, Walker, type Event, type Hud } from './Sim';
 import { errand, letterHelp, letters, people, type Step, type Who } from './story';
-import { getOut, moor, newPlay, stepOut, takeOff, type Play } from './store';
+import { atSchool, castOff, getOut, goHome, moor, newPlay, stepOut, takeOff, type Play } from './store';
 import { chartJob, fillJob, radio, songJob, sortJob, taleIds, tales, type TaleId } from './tales';
 import { isOut, out, parked, pool, spotOf, type SpotId } from './towns';
+import { ground, starsFor, type Run, type Sign } from './vela/course';
+import { Helm } from './vela/Helm';
+import type { PartId } from './vela/learn';
+import { Club, Gear, Knot, Parts, Result, Rules, type Cup } from './vela/Panels';
 import { Chart as SeaChart, Fill, Join, Letter, Load, Road, Song, Sort, Sum } from './Work';
 
 type P = SavedGameState['pedagogical'];
@@ -63,7 +69,7 @@ const places: Record<IsleId, Text> = {
 /** Island of a place of the story. Places at sea belong to the pier they are reached from. */
 const isleFor = (id: SpotId): IsleId => (isOut(id) ? (out[id].by === 'boat' ? 'balea' : 'haizealde') : (isleAt(spotOf(id).x, spotOf(id).z) ?? 'haizealde'));
 const nearDock = (p: { x: number; z: number }) => (Object.keys(docks) as DockId[]).reduce((a, b) => (Math.hypot(docks[a].x - p.x, docks[a].z - p.z) <= Math.hypot(docks[b].x - p.x, docks[b].z - p.z) ? a : b));
-type Panel = { kind: 'step'; part: 'say' | 'job' | 'after'; line: number; n?: number } | { kind: 'plan'; to: AirId; lamp: LampId; story: boolean } | { kind: 'plane' } | { kind: 'landed'; stars: number; right: number; asked: number } | { kind: 'car' } | { kind: 'end'; tale: TaleId } | { kind: 'trip'; by: 'boat' | 'heli' } | { kind: 'brief'; to: DockId; lamp: LampId } | { kind: 'tales' } | { kind: 'notebook' } | { kind: 'find'; id: string } | null;
+type Panel = { kind: 'step'; part: 'say' | 'job' | 'after'; line: number; n?: number } | { kind: 'plan'; to: AirId; lamp: LampId; story: boolean } | { kind: 'plane' } | { kind: 'landed'; stars: number; right: number; asked: number } | { kind: 'car' } | { kind: 'end'; tale: TaleId } | { kind: 'trip'; by: 'boat' | 'heli' } | { kind: 'brief'; to: DockId; lamp: LampId } | { kind: 'tales' } | { kind: 'notebook' } | { kind: 'find'; id: string } | { kind: 'club' } | { kind: 'cup'; cup: Cup } | null;
 interface Flight {
   by: 'plane' | 'boat' | 'heli';
   to: IsleId;
@@ -98,8 +104,9 @@ export default function Viaje({ p, lang, avatar, quality, volume, commit, close,
   const g = useRef<Play>(null as unknown as Play);
   if (!g.current) {
     const s = tales[v.tale].steps[stepAt(v)],
-      isle: IsleId = v.step === 0 ? 'harana' : s ? isleFor(s.at) : 'haizealde';
+      isle: IsleId = v.tale === 'vela' ? 'haizealde' : v.step === 0 ? 'harana' : s ? isleFor(s.at) : 'haizealde';
     g.current = newPlay(isle === 'balea' ? 'haizealde' : isle, isle);
+    if (v.tale === 'vela') atSchool(g.current, s?.at === 'berth' ? 'berth' : 'club');
     // For the test robot, in development only.
     if (import.meta.env.DEV) (window as unknown as { __vj: unknown }).__vj = g.current;
   }
@@ -152,7 +159,9 @@ export default function Viaje({ p, lang, avatar, quality, volume, commit, close,
     else q.calf.mode = 'away';
     const go = (id: string, p: { x: number; z: number }, r: number) => (q.target = { id, x: p.x, z: p.z, r, go: true }),
       isle = isleFor(step.at);
-    if (q.mode === 'sail') {
+    if (q.mode === 'vela') {
+      // The marks on the water set their own target.
+    } else if (q.mode === 'sail') {
       const f = job === 'clean' && !trip ? q.floats.filter((x) => !x.got).sort((x, y) => Math.hypot(x.x - q.boat.x, x.z - q.boat.z) - Math.hypot(y.x - q.boat.x, y.z - q.boat.z))[0] : null;
       if (trip) go('dock', docks[trip], 14);
       else if (f) q.target = { id: 'float', x: f.x, z: f.z, r: 4 };
@@ -189,7 +198,8 @@ export default function Viaje({ p, lang, avatar, quality, volume, commit, close,
   useEffect(() => {
     g.current.busy = busy;
     g.current.panel = panel?.kind === 'plan' || (panel?.kind === 'step' && panel.part === 'job') || panel?.kind === 'find' || panel?.kind === 'brief';
-    const away = g.current.mode === 'sail' || g.current.mode === 'heli' || g.current.mode === 'fly';
+    g.current.parts = panel?.kind === 'step' && panel.part === 'job' && step.job.do === 'parts';
+    const away = g.current.mode === 'sail' || g.current.mode === 'heli' || g.current.mode === 'fly' || g.current.mode === 'vela';
     g.current.talk = away ? null : panel?.kind === 'step' || (panel?.kind === 'plan' && panel.story) || panel?.kind === 'end' ? step.at : null;
     g.current.act = panel?.kind === 'step' || panel?.kind === 'plan' ? 'talk' : 'none';
     if (panel) g.current.input = { x: 0, y: 0, run: false, jump: false, brake: false, lift: 0 };
@@ -281,6 +291,112 @@ export default function Viaje({ p, lang, avatar, quality, volume, commit, close,
       tell(tx('Aquí no es. Lee la carta otra vez.', 'Ez da hemen. Irakurri gutuna berriro.', 'Not this one. Read the letter again.'));
     }
   }
+  // ---- Sailing course ----
+  const dots = useRef<Partial<Record<PartId, HTMLElement | null>>>({});
+  /** Every change between land and sea happens behind a curtain. */
+  function curtain(f: () => void) {
+    if (dark) return;
+    setDark(true);
+    setTimeout(() => {
+      f();
+      setTimeout(() => setDark(false), 260);
+    }, 380);
+  }
+  function embark(run: Run) {
+    setPanel(null);
+    curtain(() => {
+      setFlight(null);
+      setTrip(null);
+      // Beginners get help with the sail in a race, and can switch it off.
+      castOff(g.current, run, run.kind === 'race' && level('bela') === 0);
+    });
+  }
+  const race = (i: number) => embark({ kind: 'race', i, level: level('bela'), seed: Math.floor(Math.random() * 1e6) });
+  const shore = (where: 'club' | 'berth') =>
+    curtain(() => {
+      setPanel(null);
+      atSchool(g.current, where);
+    });
+  /** The course can be taken before the first flight: afterwards the story waits in the valley. */
+  function leaveClub() {
+    setPanel(null);
+    if (v.tale === 'names' && v.step === 0 && g.current.mode === 'walk' && g.current.field !== 'harana') curtain(() => goHome(g.current));
+  }
+  function onSign(e: Sign) {
+    const q = g.current,
+      x = q.vela;
+    if (!x) return;
+    switch (e.kind) {
+      case 'passed':
+        AudioManager.playRingPass(x.at);
+        q.cheer = 0.9;
+        return;
+      case 'hold':
+        AudioManager.playSuccess();
+        q.cheer = 1.2;
+        return;
+      case 'wrong':
+        AudioManager.playError();
+        return tell(tx('La boya se deja a babor, tu izquierda. Da la vuelta y pasa otra vez.', 'Buia ababorrean utzi behar da, zure ezkerrean. Itzuli eta pasatu berriro.', 'Leave the buoy to port, on your left. Go back and round it again.'));
+      case 'count':
+        return AudioManager.playPianoNote(523, 0.6, 0.16, 'crystal');
+      case 'gun':
+        // Two voices, like a horn.
+        AudioManager.playPianoNote(220, 0.9, 0.9, 'piano');
+        AudioManager.playPianoNote(277, 0.9, 0.9, 'piano');
+        return tell(tx('¡Salida!', 'Irteera!', 'Go!'));
+      case 'early':
+        AudioManager.playError();
+        return tell(tx('¡Has salido antes de la bocina! Sumas 5 segundos.', 'Turuta baino lehen irten zara! 5 segundo gehiago.', 'You started before the horn! 5 seconds are added.'));
+      case 'foul':
+        AudioManager.playError();
+        q.shake = 0.5;
+        return tell(tx(`${e.who} tenía preferencia. Te tocaba apartarte.`, `${e.who} lehentasuna zuen. Zuri zegokizun baztertzea.`, `${e.who} had right of way. You had to keep clear.`));
+      case 'touch':
+        AudioManager.playFootstep(true, 'wood');
+        q.shake = 0.3;
+        return tell(tx('Tenías preferencia: el otro barco debía apartarse.', 'Lehentasuna zenuen: beste ontziak baztertu behar zuen.', 'You had right of way: the other boat had to keep clear.'));
+      case 'slam':
+        AudioManager.playFootstep(true, 'wood');
+        q.shake = 0.6;
+        return tell(tx('¡Zas! La botavara ha cruzado de golpe. Caza la escota antes de girar.', 'Danba! Botabara kolpean pasatu da. Bildu eskota biratu aurretik.', 'Bang! The boom flew across. Pull in the sheet before you turn.'));
+      case 'tack':
+      case 'gybe':
+        return AudioManager.playSplash();
+      case 'done':
+        q.cheer = 2;
+        AudioManager.playDiscovery();
+        if (x.shown) {
+          // Kimu has shown it: now it is the pupil's turn.
+          const run = x.run;
+          tell(tx('Así se hace. ¡Ahora te toca a ti!', 'Horrela egiten da. Orain zure txanda!', 'That is how it is done. Now it is your turn!'));
+          return void setTimeout(() => g.current.vela === x && embarkRef.current(run), 1600);
+        }
+        learnt('bela')(0);
+        return void setTimeout(() => g.current.vela === x && setPanel({ kind: 'step', part: 'after', line: 0 }), 1500);
+      case 'finish': {
+        const i = (x.run as { i: number }).i,
+          stars = starsFor(e.place);
+        q.cheer = 3;
+        AudioManager.playDiscovery();
+        setPanel({ kind: 'cup', cup: { i, place: e.place, time: e.time, early: x.early, best: v.times[i], stars } });
+        reward(commit((p0) => raced(p0, i, stars, e.time)));
+      }
+    }
+  }
+  const embarkRef = useRef(embark);
+  embarkRef.current = embark;
+  const signRef = useRef(onSign);
+  signRef.current = onSign;
+  // One lesson leads to the next without leaving the water.
+  const lesson = useRef(step.id);
+  useEffect(() => {
+    if (lesson.current === step.id) return;
+    lesson.current = step.id;
+    if (g.current.mode !== 'vela' || v.tale !== 'vela') return;
+    if (step.at === 'berth') setPanel({ kind: 'step', part: 'say', line: 0 });
+    else shore('club');
+  }, [step]);
   // ---- Boat ----
   function setSail(to: DockId | null, lamp: LampId, story: boolean) {
     const q = g.current;
@@ -355,6 +471,11 @@ export default function Viaje({ p, lang, avatar, quality, volume, commit, close,
     const q = g.current;
     if (panel || q.mode === 'fly') return;
     switch (q.near) {
+      case 'dinghy':
+        if (sailor(v)) return setPanel({ kind: 'club' });
+        if (v.tale === 'vela') return tell(step.goal);
+        commit((x) => choose(x, 'vela'));
+        return tell(tx('¡Empieza el cursillo de vela! Habla con Garazi.', 'Bela-ikastaroa hasi da! Hitz egin Garazirekin.', 'The sailing course begins! Talk to Garazi.'));
       case 'boat':
         if (!hasBoat(v)) return tell(opened(v, 'whale') ? tx('Itxaso presta su lancha en la aventura de la ballena. Toca arriba.', 'Itxasok balearen abenturan uzten du txalupa. Ukitu goian.', 'Itxaso lends her launch in the whale adventure. Tap at the top.') : tx('Es la lancha de Itxaso. Primero hay que devolver el nombre al puerto.', 'Itxasoren txalupa da. Lehenik portuari izena itzuli behar zaio.', 'It is Itxaso’s launch. First the harbour needs its name back.'));
         if (['clean', 'song', 'lead'].includes(step.job.do)) return setSail(null, 'itsaso', true);
@@ -456,7 +577,7 @@ export default function Viaje({ p, lang, avatar, quality, volume, commit, close,
     };
     const press = (e: KeyboardEvent) => {
       if ((e.target as HTMLElement).closest?.('input, textarea')) return;
-      if (e.code === 'Escape') return setPanel((o) => (o && ['plane', 'car', 'trip', 'tales', 'notebook'].includes(o.kind) ? null : o));
+      if (e.code === 'Escape') return setPanel((o) => (o && ['plane', 'car', 'trip', 'tales', 'notebook', 'club'].includes(o.kind) ? null : o));
       if (g.current.busy) return;
       if (/^(Arrow|Key[WASD]|Space)/.test(e.code)) e.preventDefault();
       if (!e.repeat && (e.code === 'KeyE' || e.code === 'Enter')) {
@@ -500,6 +621,7 @@ export default function Viaje({ p, lang, avatar, quality, volume, commit, close,
     (e: Event) => {
       const f = flightRef.current,
         q = g.current;
+      if (e.kind === 'vela') return signRef.current(e.sign);
       if (e.kind === 'moor') return ashoreRef.current(e.dock);
       if (e.kind === 'got') {
         AudioManager.playPianoNote(420 + (6 - e.left) * 60, 0.6, 0.3, 'crystal');
@@ -610,7 +732,8 @@ export default function Viaje({ p, lang, avatar, quality, volume, commit, close,
     const q = g.current,
       calm = (n: number) => (Math.abs(n) < 0.14 ? 0 : n);
     q.input.x = calm((dx * c) / R);
-    q.input.y = calm((-dy * c) / R);
+    // Under sail the stick is the tiller and nothing else: the sheet has its own place.
+    q.input.y = q.mode === 'vela' ? 0 : calm((-dy * c) / R);
     if (q.auto && Math.hypot(q.input.x, q.input.y) > 0.4) q.auto = false;
   };
   const hold = (k: 1 | -1) => ({
@@ -652,6 +775,11 @@ export default function Viaje({ p, lang, avatar, quality, volume, commit, close,
         return { job: { kind: 'song' as const, notes: songJob(level('doinu'), r) }, lamp: 'itsaso' as LampId };
       case 'douse':
         return { job: fillJob(level('zatiki'), r), lamp: 'zatiki' as LampId };
+      case 'gear':
+      case 'parts':
+      case 'knot':
+      case 'rules':
+        return { job: { kind: j.do, level: level('bela'), seed: Math.floor(r() * 1e6) }, lamp: 'bela' as LampId };
       default:
         return null;
     }
@@ -673,7 +801,9 @@ export default function Viaje({ p, lang, avatar, quality, volume, commit, close,
       setPanel(null);
       doneStep();
       if (step.id === 'car') tell(tx('El coche rojo es tuyo. Sigue las flechas.', 'Auto gorria zurea da. Jarraitu geziei.', 'The red car is yours. Follow the arrows.'));
-    } else if (j.do === 'sail') setSail(j.to, j.lamp, true);
+    } else if (j.do === 'drill') embark({ kind: 'drill', id: j.id });
+    else if (j.do === 'race') race(0);
+    else if (j.do === 'sail') setSail(j.to, j.lamp, true);
     else if (j.do === 'fly') setPanel({ kind: 'plan', to: j.to, lamp: j.lamp, story: true });
     else if (j.do === 'end') {
       if (v.tale === 'names') setParty(true);
@@ -715,6 +845,7 @@ export default function Viaje({ p, lang, avatar, quality, volume, commit, close,
     winch: { text: t('Bajar el cable', 'Kablea jaitsi', 'Lower the rope'), icon: <LifeBuoy size={22} /> },
     fill: { text: t('Llenar el cubo', 'Ontzia bete', 'Fill the bucket'), icon: <Droplets size={22} /> },
     drop: { text: t('¡Soltar el agua!', 'Ura bota!', 'Drop the water!'), icon: <Droplets size={22} /> },
+    dinghy: { text: t('Escuela de vela', 'Bela-eskola', 'Sailing school'), icon: <Sailboat size={22} /> },
     find: { text: t('Mirar con Kimu', 'Begiratu Kimurekin', 'Look with Kimu'), icon: <Sparkles size={22} /> },
   };
   const near = hud?.near && !panel ? label[hud.near] : null;
@@ -759,6 +890,7 @@ export default function Viaje({ p, lang, avatar, quality, volume, commit, close,
     drive: [touch ? tx('Mando hacia arriba: acelerar. A los lados: girar.', 'Palanka gora: azeleratu. Alboetara: biratu.', 'Stick up: speed up. Sideways: turn.') : tx('Flecha arriba para acelerar, a los lados para girar y Espacio para frenar.', 'Gora gezia azeleratzeko, alboetakoak biratzeko eta Zuriunea balaztatzeko.', 'Up arrow to speed up, side arrows to turn and Space to brake.'), tx('Sigue las flechas amarillas de la carretera.', 'Jarraitu errepideko gezi horiei.', 'Follow the yellow arrows on the road.')],
     fly: [tx('Izquierda, derecha o arriba: elige el aro de la respuesta.', 'Ezkerra, eskuina edo gora: aukeratu erantzunaren uztaia.', 'Left, right or up: choose the ring with the answer.'), tx('Para aterrizar, baja por los aros verdes.', 'Lurreratzeko, jaitsi uztai berdeetatik.', 'To land, go down through the green hoops.')],
     sail: [tx('Adelante para dar gas y a los lados para girar. El barco tarda en responder.', 'Aurrera gasa emateko eta alboetara biratzeko. Itsasontziak denbora behar du erantzuteko.', 'Forward for power and sideways to turn. A boat takes time to answer.'), tx('Pasa entre las dos boyas del color de la respuesta.', 'Pasatu erantzunaren koloreko bi buien artetik.', 'Go between the two buoys in the colour of the answer.')],
+    vela: [touch ? tx('El mando es el timón. A la derecha, la escota: abajo la vela se cierra y arriba se abre.', 'Palanka lema da. Eskuinean, eskota: behean bela ixten da eta goian irekitzen da.', 'The stick is the tiller. On the right is the sheet: down closes the sail and up opens it.') : tx('Flechas a los lados para el timón. Arriba caza la escota y abajo la larga.', 'Alboetako geziak lemarako. Gorakoak eskota biltzen du eta beherakoak askatzen du.', 'Side arrows for the tiller. Up pulls in the sheet and down eases it.'), tx('En la rosca, la flecha es el viento, la zona roja no se puede navegar y la verde es el sitio de la vela.', 'Erlojuan, gezia haizea da, eremu gorrian ezin da nabigatu eta berdea belaren lekua da.', 'On the dial, the arrow is the wind, nobody can sail in the red zone and the green one is where the sail goes.')],
     heli: [touch ? tx('Las flechas de la derecha suben y bajan. El mando avanza y gira.', 'Eskuineko geziek igo eta jaitsi egiten dute. Palankak aurreratu eta biratu.', 'The arrows on the right go up and down. The stick moves and turns.') : tx('Espacio para subir y Mayús para bajar. Las flechas avanzan y giran.', 'Zuriunea igotzeko eta Maius jaisteko. Geziek aurreratu eta biratu egiten dute.', 'Space to go up and Shift to go down. The arrows move and turn.'), tx('Para aterrizar, busca suelo llano y baja despacio.', 'Lurreratzeko, bilatu leku laua eta jaitsi poliki.', 'To land, find flat ground and go down slowly.')],
   };
   function lead() {
@@ -795,7 +927,7 @@ export default function Viaje({ p, lang, avatar, quality, volume, commit, close,
       goal,
       how: ways[hud?.mode ?? 'walk'],
       lamp: undefined,
-      lead: g.current.target ? { label: hud?.mode === 'walk' ? tx('Llévame hasta allí', 'Eraman nazazu hara', 'Take me there') : hud?.mode === 'drive' ? tx('Conduce tú, Kimu', 'Gidatu zuk, Kimu', 'You drive, Kimu') : tx('Llévanos tú, Kimu', 'Eraman gaitzazu zuk, Kimu', 'You take us, Kimu'), go: lead } : null,
+      lead: hud?.mode === 'vela' ? (g.current.vela?.run.kind === 'drill' && !g.current.vela.over ? { label: tx('Enséñame cómo se hace', 'Erakutsi nola egiten den', 'Show me how it is done'), go: () => void (g.current.vela && (g.current.vela.shown = true)) } : null) : g.current.target ? { label: hud?.mode === 'walk' ? tx('Llévame hasta allí', 'Eraman nazazu hara', 'Take me there') : hud?.mode === 'drive' ? tx('Conduce tú, Kimu', 'Gidatu zuk, Kimu', 'You drive, Kimu') : tx('Llévanos tú, Kimu', 'Eraman gaitzazu zuk, Kimu', 'You take us, Kimu'), go: lead } : null,
       more: [
         { id: 'notebook', label: tx(`Cuaderno de Kimu (${v.finds.length}/${finds.length})`, `Kimuren koadernoa (${v.finds.length}/${finds.length})`, `Kimu’s notebook (${v.finds.length}/${finds.length})`), go: () => setPanel({ kind: 'notebook' }) },
         ...(tour ? [{ id: 'tales', label: tx('Cambiar de aventura', 'Abentura aldatu', 'Change adventure'), go: () => setPanel({ kind: 'tales' }) }] : []),
@@ -807,7 +939,7 @@ export default function Viaje({ p, lang, avatar, quality, volume, commit, close,
   // Walking in circles for a while means that a hand is welcome.
   const best = useRef({ d: 1e9, t: 0, key: '' });
   useEffect(() => {
-    if (!hud || busy || hud.auto || hud.mode === 'fly' || hud.dist < 14) return void (best.current = { d: hud?.dist ?? 1e9, t: Date.now(), key: '' });
+    if (!hud || busy || hud.auto || hud.mode === 'fly' || hud.mode === 'vela' || hud.dist < 14) return void (best.current = { d: hud?.dist ?? 1e9, t: Date.now(), key: '' });
     const b = best.current,
       key = step.id + hud.mode + via;
     if (key !== b.key || hud.dist < b.d - 8) best.current = { d: hud.dist, t: Date.now(), key };
@@ -866,7 +998,7 @@ export default function Viaje({ p, lang, avatar, quality, volume, commit, close,
           <Puffs key={'p' + party} look={sky} />
           <Weather named={nameSet} calm={v.step > 15} />
           <Signs named={nameSet} />
-          <People g={g} low={low} />
+          <People g={g} low={low} teacher={v.tale === 'vela' && step.at === 'berth' ? 'berth' : 'club'} />
           <Boats />
           <Gulls />
           <Flock />
@@ -876,6 +1008,8 @@ export default function Viaje({ p, lang, avatar, quality, volume, commit, close,
           <Biplane g={g} avatar={avatar} />
           <Launch g={g} avatar={avatar} />
           <Chopper g={g} avatar={avatar} />
+          <VelaWorld g={g} avatar={avatar} cloth={v.cloth} lang={lang} />
+          {panel?.kind === 'step' && panel.part === 'job' && step.job.do === 'parts' && <PartDots dots={dots} />}
           <Channels g={g} words={flight?.by === 'boat' ? words : null} />
           <Litter g={g} />
           {v.tale === 'whale' && <Whales g={g} />}
@@ -912,7 +1046,8 @@ export default function Viaje({ p, lang, avatar, quality, volume, commit, close,
           { id: 'leave', main: true, icon: <LogOut />, label: t('Volver al valle', 'Itzuli haranera', 'Back to the valley'), go: close },
         ]}
       />
-      {!panel && !flying && !asking && hud && (
+      {!panel && hud?.mode === 'vela' && <Helm g={g} lang={lang} touch={touch} back={() => (v.tale === 'vela' || v.step > 0 ? shore('berth') : curtain(() => goHome(g.current)))} />}
+      {!panel && !flying && !asking && hud && hud.mode !== 'vela' && (
         <button className="vj-goal" onClick={() => setPanel({ kind: 'tales' })} data-testid="vj-goal">
           <small>{free ? t(`Recado ${v.errands + 1}`, `${v.errands + 1}. mandatua`, `Errand ${v.errands + 1}`) : tale.title[lang]}</small>
           <strong>{goal[lang]}</strong>
@@ -968,7 +1103,7 @@ export default function Viaje({ p, lang, avatar, quality, volume, commit, close,
           </strong>
         </div>
       )}
-      {hud && !panel && hud.mode !== 'walk' && (
+      {hud && !panel && hud.mode !== 'walk' && hud.mode !== 'vela' && (
         <div className="vj-dash">
           <b>{hud.speed}</b> {hud.mode === 'sail' ? t('nudos', 'korapilo', 'knots') : 'km/h'}
           {(flying || hud.mode === 'heli') && (
@@ -1037,7 +1172,7 @@ export default function Viaje({ p, lang, avatar, quality, volume, commit, close,
         </div>
       )}
       {hud?.far && !hud.auto && !panel && <div className="vj-keys">{t('¡Espera a la cría! Va más despacio.', 'Itxaron kumeari! Polikiago doa.', 'Wait for the calf! It is slower.')}</div>}
-      {!touch && hud && !panel && !hud.far && (hud.mode === 'sail' || hud.mode === 'heli' ? hud.mode === 'heli' && hud.landed : v.flights < 2) && <div className="vj-keys">{ways[hud.mode][0][lang]}</div>}
+      {!touch && hud && !panel && !hud.far && hud.mode !== 'vela' && (hud.mode === 'sail' || hud.mode === 'heli' ? hud.mode === 'heli' && hud.landed : v.flights < 2) && <div className="vj-keys">{ways[hud.mode][0][lang]}</div>}
       {note && !panel && (
         <div key={'n' + note.n} className="vj-note" role="status">
           {note.text[lang]}
@@ -1083,7 +1218,8 @@ export default function Viaje({ p, lang, avatar, quality, volume, commit, close,
           </section>
         </div>
       )}
-      {panel?.kind === 'step' && panel.part === 'job' && (
+      {panel?.kind === 'step' && panel.part === 'job' && work?.job.kind === 'parts' && <Parts {...work.job} lang={lang} dots={dots} close={() => setPanel(null)} done={learnt('bela')} next={afterJob} />}
+      {panel?.kind === 'step' && panel.part === 'job' && work?.job.kind !== 'parts' && (
         <div className="saber">
           <section className="saber-panel q-panel vj-panel" role="dialog" aria-label={step.goal[lang]} data-job={step.job.do}>
             <h2>{askLamp ? lampNames[askLamp][lang] : work ? lampNames[work.lamp][lang] : ''}</h2>
@@ -1111,6 +1247,9 @@ export default function Viaje({ p, lang, avatar, quality, volume, commit, close,
             {work?.job.kind === 'sort' && <Sort job={work.job.list} lang={lang} done={learnt('itsaso')} next={afterJob} />}
             {work?.job.kind === 'song' && <Song job={work.job.notes} volume={volume} lang={lang} done={learnt('itsaso')} next={afterJob} />}
             {work?.job.kind === 'fill' && <Fill job={work.job} lang={lang} lamp="zatiki" level={level('zatiki')} done={learnt('zatiki')} next={afterJob} />}
+            {work?.job.kind === 'gear' && <Gear {...work.job} lang={lang} done={learnt('bela')} next={afterJob} />}
+            {work?.job.kind === 'knot' && <Knot {...work.job} lang={lang} done={learnt('bela')} next={afterJob} />}
+            {work?.job.kind === 'rules' && <Rules {...work.job} lang={lang} done={learnt('bela')} next={afterJob} />}
             {step.job.do === 'rescue' && <p className="q-lead">{t('¡A bordo! Antes de volver, ¿qué hacemos?', 'Barruan! Itzuli aurretik, zer egingo dugu?', 'On board! Before we go back, what do we do?')}</p>}
             {askLamp && stepAsk && (
               <AskBox
@@ -1199,12 +1338,32 @@ export default function Viaje({ p, lang, avatar, quality, volume, commit, close,
               lang={lang}
               label={panel.tale === 'names' ? t('Seguir la fiesta', 'Jarraitu festa', 'On with the party') : undefined}
               go={() => {
-                setPanel(null);
+                // The dinghy is a prize to be used at once.
+                setPanel(panel.tale === 'vela' ? { kind: 'club' } : null);
                 doneStep();
               }}
             />
           </section>
         </div>
+      )}
+      {panel?.kind === 'club' && <Club v={v} lang={lang} race={race} free={() => embark({ kind: 'free' })} hoist={(i) => (AudioManager.playUiClick(), commit((q) => hoist(q, i)))} close={leaveClub} />}
+      {panel?.kind === 'cup' && (
+        <Result
+          cup={panel.cup}
+          lang={lang}
+          course={step.job.do === 'race'}
+          again={() => race(panel.cup.i)}
+          next={() => {
+            if (step.job.do === 'race') {
+              setPanel(null);
+              return doneStep();
+            }
+            curtain(() => {
+              atSchool(g.current, 'club');
+              setPanel({ kind: 'club' });
+            });
+          }}
+        />
       )}
       {panel?.kind === 'trip' && (
         <div className="saber">
@@ -1308,24 +1467,29 @@ export default function Viaje({ p, lang, avatar, quality, volume, commit, close,
                   key={k}
                   className="q-level vj-tale"
                   aria-pressed={v.tale === k && !(done && k !== 'names')}
-                  disabled={shut || (done && k !== 'names')}
+                  disabled={shut || (done && k !== 'names' && k !== 'vela')}
                   data-testid={'vj-tale-' + k}
                   onClick={() => {
+                    if (k === 'vela' && done) return setPanel({ kind: 'club' });
                     if (v.tale !== k) {
                       setFlight(null);
                       setTrip(null);
                       g.current.lanes = [];
                       g.current.auto = false;
+                      // The school is on the big island, and the first story begins in the valley.
+                      if (k === 'vela') shore(tales.vela.steps[v.vela].at as 'club');
+                      else if (k === 'names' && v.step === 0) curtain(() => goHome(g.current));
+                      else if (g.current.mode === 'vela') shore('club');
                       commit((q) => choose(q, k));
                     }
                     setPanel(null);
                     AudioManager.playUiClick();
                   }}
                 >
-                  <b>{shut ? <Lock size={21} /> : done ? <Check size={23} /> : k === 'whale' ? <Sailboat size={23} /> : k === 'summit' ? <Rotor size={25} /> : <PlaneIcon size={22} />}</b>
+                  <b>{shut ? <Lock size={21} /> : done ? <Check size={23} /> : k === 'whale' ? <Anchor size={22} /> : k === 'vela' ? <Sailboat size={23} /> : k === 'summit' ? <Rotor size={25} /> : <PlaneIcon size={22} />}</b>
                   <span>
                     {done && k === 'names' ? t('Recados entre pueblos', 'Herrien arteko mandatuak', 'Errands between villages') : T.title[lang]}
-                    <small className="vj-far">{shut ? t(`Primero, devuelve su nombre a ${need}`, `Lehenik, itzuli izena ${need} herriari`, `First, give ${need} its name back`) : done ? (k === 'names' ? t(`${v.errands} hechos`, `${v.errands} eginda`, `${v.errands} done`) : t('Terminada', 'Amaituta', 'Finished')) : `${T.by[lang]} · ${n}/${T.steps.length}`}</small>
+                    <small className="vj-far">{shut ? t(`Primero, devuelve su nombre a ${need}`, `Lehenik, itzuli izena ${need} herriari`, `First, give ${need} its name back`) : done ? (k === 'names' ? t(`${v.errands} hechos`, `${v.errands} eginda`, `${v.errands} done`) : k === 'vela' ? t(`Regatas y paseos · ${cupStars(v)} de 9 ★`, `Estropadak eta ibilaldiak · 9tik ${cupStars(v)} ★`, `Races and outings · ${cupStars(v)} of 9 ★`) : t('Terminada', 'Amaituta', 'Finished')) : `${T.by[lang]} · ${n}/${T.steps.length}`}</small>
                     {!shut && !done && (
                       <i className="vj-bar">
                         <u style={{ width: `${(n / T.steps.length) * 100}%` }} />
@@ -1438,11 +1602,12 @@ const lines = roads.map((r) => r.p.filter((_, i) => i % 4 === 0 || i === r.p.len
 function Chart({ hud, g, named }: { hud: Hud; g: React.RefObject<Play>; named: Set<string> }) {
   const sea = hud.mode === 'fly',
     boat = hud.mode === 'sail' || hud.mode === 'heli',
+    race = hud.mode === 'vela',
     whale = hud.z > 640 && !boat && !sea,
     su = hud.x > 600,
     home = hud.x < -1500,
-    box = sea ? '-2420 -1500 4100 2300' : boat ? `${(hud.x - 520).toFixed(0)} ${(hud.z - 520).toFixed(0)} 1040 1040` : whale ? '180 750 300 300' : su ? '750 -1360 520 520' : home ? '-2370 -120 540 540' : '-490 -490 980 980',
-    u = sea ? 3.6 : whale ? 0.32 : boat ? 1.05 : su || home ? 0.55 : 1;
+    box = race ? `${ground.x - 190} ${ground.z - 190} 380 380` : sea ? '-2420 -1500 4100 2300' : boat ? `${(hud.x - 520).toFixed(0)} ${(hud.z - 520).toFixed(0)} 1040 1040` : whale ? '180 750 300 300' : su ? '750 -1360 520 520' : home ? '-2370 -120 540 540' : '-490 -490 980 980',
+    u = race ? 0.42 : sea ? 3.6 : whale ? 0.32 : boat ? 1.05 : su || home ? 0.55 : 1;
   const way = !sea && (hud.mode === 'drive' || hud.mode === 'sail') && g.current.way.length ? g.current.way.slice(g.current.wayAt).filter((_, i, l) => l.length < 30 || i % 4 === 0).map((q) => `${q.x.toFixed(0)},${q.z.toFixed(0)}`).join(' ') : '',
     t = g.current.target,
     r = g.current.route;
@@ -1465,6 +1630,9 @@ function Chart({ hud, g, named }: { hud: Hud; g: React.RefObject<Play>; named: S
       {Object.values(strips).map((s) => (
         <rect key={s.id} x={-14 * Math.max(1, u * 0.6)} y={-s.half} width={28 * Math.max(1, u * 0.6)} height={s.half * 2} rx="8" fill="#4a5363" transform={`translate(${s.x} ${s.z}) rotate(${s.course})`} />
       ))}
+      {race &&
+        g.current.vela!.lines.map((l, i) => <circle key={i} cx={l.x} cy={l.z} r="9" fill={l.kind === 'mark' ? '#ff6a1f' : '#ffd23e'} stroke="#17324b" strokeWidth="3" opacity={i < g.current.vela!.at ? 0.35 : 1} />)}
+      {race && g.current.vela!.rivals.map((q, i) => <circle key={i} cx={q.boat.x} cy={q.boat.z} r="8" fill={q.color} stroke="#fff" strokeWidth="3" />)}
       {way && <polyline points={way} fill="none" stroke="#ff9d1f" strokeWidth="17" strokeLinejoin="round" strokeLinecap="round" />}
       {sea && r && <polyline points={[r.start, r.out, ...r.gates, r.line, r.touch].map((q) => `${q.x.toFixed(0)},${q.z.toFixed(0)}`).join(' ')} fill="none" stroke="#fffaf0" strokeWidth="24" strokeDasharray="50 46" strokeLinejoin="round" />}
       {villageIds.map((id) => (

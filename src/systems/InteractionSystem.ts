@@ -290,14 +290,25 @@ const STATIC_INTERACTABLES: InteractableTarget[] = [
     payload: 'shop',
   },
   {
-    id: 'valley_helipad',
+    // It is wherever the last pilot left it. findNearest reads the live place.
+    id: 'valley_heli',
     scene: 'exterior',
     type: 'flight',
-    label: 'Pilotar el helicóptero',
-    sublabel: 'Sube hasta el aro turquesa',
+    label: 'Subir al helicóptero',
+    sublabel: 'Vuela y déjalo donde quieras',
     position: [helipad.x, 0, helipad.z],
     radius: helipad.radius,
     payload: 'helikoptero',
+  },
+  {
+    // The empty H
+    id: 'valley_helipad',
+    scene: 'exterior',
+    type: 'flight',
+    label: 'Llamar al helicóptero',
+    sublabel: 'Kimu lo trae por control remoto',
+    position: [helipad.x, 0, helipad.z],
+    radius: helipad.radius,
   },
   {
     id: 'valley_airfield',
@@ -1113,9 +1124,13 @@ export function localizeInteractable(
   if (target.type === 'seat') return { ...target, label: { es: 'El banco de las curiosidades', eu: 'Bitxikerien eserlekua', en: 'The curiosity bench' }[lang], sublabel: { es: 'Siéntate y Kimu te cuenta una', eu: 'Eseri eta Kimuk bat kontatuko dizu', en: 'Sit down and Kimu tells you one' }[lang] };
   if (target.type === 'toy') return { ...target, label: toyNames[target.payload as ToyId][lang], sublabel: toyHints[target.payload as ToyId][lang] };
   if (target.type === 'time') return { ...target, label: translator(lang)('La máquina del tiempo', 'Denboraren makina', 'The time machine'), sublabel: translator(lang)('Viaja al pasado con Eneritz', 'Bidaiatu iraganera Eneritzekin', 'Travel to the past with Eneritz') };
+  if (target.id === 'valley_heli') return {
+    ...target, label: translator(lang)('Subir al helicóptero', 'Helikopterora igo', 'Get in the helicopter'),
+    sublabel: translator(lang)('Vuela y déjalo donde quieras', 'Hegan egin eta utzi nahi duzun lekuan', 'Fly it and leave it anywhere'),
+  };
   if (target.id === 'valley_helipad') return {
-    ...target, label: translator(lang)('Pilotar el helicóptero', 'Helikopteroa gidatu', 'Fly the helicopter'),
-    sublabel: translator(lang)('Sube hasta el aro turquesa', 'Igo uztai turkesaraino', 'Climb to the turquoise ring'),
+    ...target, label: translator(lang)('Llamar al helicóptero', 'Helikopteroari deitu', 'Call the helicopter'),
+    sublabel: translator(lang)('Kimu lo trae por control remoto', 'Kimuk urrutiko agintez dakar', 'Kimu flies it here by remote'),
   };
   if (target.type === 'flight') return { ...target, label: translator(lang)('Volar a Haizealde', 'Haizealdera hegan', 'Fly to Haizealde'), sublabel: translator(lang)('Avión, pueblos, coche y recados', 'Hegazkina, herriak, autoa eta mandatuak', 'A plane, villages, a car and errands') };
   if (target.type === 'lamps') return { ...target, label: translator(lang)('Tus luces', 'Zure argiak', 'Your lights'), sublabel: translator(lang)('Lo que has aprendido', 'Ikasi duzuna', 'What you have learnt') };
@@ -1167,6 +1182,9 @@ export function localizeInteractable(
   };
 }
 
+/** Doors, people and things of the valley, so that nothing lands on top of them. */
+export const STATIC_SPOTS = STATIC_INTERACTABLES.filter((t) => t.scene === 'exterior' && !t.id.startsWith('valley_heli')).map((t) => t.position);
+
 export class InteractionSystem {
   static getInteractablesForScene(scene: SceneId): InteractableTarget[] {
     return STATIC_INTERACTABLES.filter((target) => target.scene === scene);
@@ -1178,7 +1196,8 @@ export class InteractionSystem {
     playerZ: number,
     kimuPosition: { x: number; y: number; z: number },
     npcPositions?: Record<string, { x: number; y: number; z: number }>,
-    playerY = 0
+    playerY = 0,
+    heli: { x: number; y: number; z: number; to?: unknown } = { x: helipad.x, y: 0, z: helipad.z }
   ): InteractableTarget | null {
     let best: InteractableTarget | null = null;
     let bestDistSq = Infinity;
@@ -1195,7 +1214,14 @@ export class InteractionSystem {
         ty = live.y;
         tz = live.z;
       }
-      if (target.id === 'valley_helipad' && Math.abs(playerY - ty) >= 1.5) continue;
+      if (target.id === 'valley_heli') {
+        // Nobody gets in while it is landing by itself.
+        if (heli.to || Math.abs(playerY - heli.y) >= 1.5) continue;
+        tx = heli.x;
+        ty = heli.y;
+        tz = heli.z;
+      }
+      if (target.id === 'valley_helipad' && (heli.to || Math.abs(playerY) >= 1.5 || Math.hypot(heli.x - tx, heli.z - tz) < 6)) continue;
       if (Math.abs(playerY - ty) > 9) continue;
       const dx = playerX - tx;
       const dz = playerZ - tz;

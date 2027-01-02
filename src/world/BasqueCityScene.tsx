@@ -10,6 +10,7 @@ import { Blossoms, Grass, Leaves, Peaks, WallShade, crowns, useGroundMaterial } 
 import { Flock, Sparks } from './Life';
 import { Quarters } from './Quarters';
 import { arena, clearance, home, lamps, placeIds, places, square, trails, valley } from './villagePlan';
+import { woods } from './heli';
 import React, { useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
@@ -723,6 +724,7 @@ export const BasqueCityScene: React.FC<BasqueCitySceneProps> = ({
     }
     return list;
   }, [treeCount]);
+  useEffect(() => void woods.splice(0, woods.length, ...wild), [wild]);
   const canopy = useMemo(() => crowns(wild), [wild]);
   const ground = useGroundMaterial();
 
