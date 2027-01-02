@@ -10,6 +10,7 @@ import { dressFor } from './Costume';
 import type { Sky } from '../sky/progress';
 import { traitOf } from '../sky/story';
 import { Follower, SkyIsles } from '../sky/SkyIsles';
+import { gelaOf, type GelaKey } from '../gelak/plan';
 import type { GrandId } from '../grand/progress';
 import { Growth } from './Growth';
 import type { Voyage } from '../voyage/progress';
@@ -61,6 +62,7 @@ import { WorldRuntimeState } from './RuntimeBridge';
 
 const PastScene = React.lazy(() => import('../denbora/scene/Past').then((m) => ({ default: m.PastScene })));
 const SaberScene = React.lazy(() => import('../saber/SaberScene').then((m) => ({ default: m.SaberScene })));
+const HouseScene = React.lazy(() => import('../gelak/scene/House').then((m) => ({ default: m.HouseScene })));
 const GrandScene = React.lazy(() => import('../grand/GrandScene').then((m) => ({ default: m.GrandScene })));
 const PostScene = React.lazy(() => import('../grand/PostScene').then((m) => ({ default: m.PostScene })));
 const PostFX = React.lazy(() => import('./PostFX').then((m) => ({ default: m.PostFX })));
@@ -78,7 +80,7 @@ const ThemedWorldsScene = React.lazy(() =>
   import('./ThemedWorldsScene').then((m) => ({ default: m.ThemedWorldsScene })),
 );
 interface WorldEngineProps {
-  grand: GrandId | 'post' | InsideId | `past_${EraId}` | null;
+  grand: GrandId | 'post' | InsideId | `past_${EraId}` | GelaKey | null;
   /** Everything learned so far. */
   learned: import('../types/world').SavedGameState['pedagogical'];
   sky: Sky;
@@ -243,7 +245,7 @@ const EnvironmentAndLightingRig: React.FC<{
 
 const SceneContents: React.FC<{
   lush: 0 | 1 | 2;
-  grand: GrandId | 'post' | InsideId | `past_${EraId}` | null;
+  grand: GrandId | 'post' | InsideId | `past_${EraId}` | GelaKey | null;
   sky: Sky;
   onCourse: (c: Course, seconds: number) => void;
   onBall: () => void;
@@ -357,6 +359,7 @@ const SceneContents: React.FC<{
 
   const inside = insideOf(grand),
     era = eraOf(grand),
+    gela = gelaOf(grand),
     dressed = useMemo(() => dressFor(avatar, era), [avatar, era]);
   // The valley measures its ground while it mounts, so the platform has to be gone by then.
   if (stage.on && (!grand || grand === 'post')) closeStage();
@@ -369,7 +372,9 @@ const SceneContents: React.FC<{
         <KimuCompanion runtimeRef={runtimeRef} crystals={crystals} />
         <JuiceFX3D runtimeRef={runtimeRef} />
         <React.Suspense fallback={null}>
-          {era ? (
+          {gela ? (
+            <HouseScene id={gela} rt={runtimeRef} lang={language} low={isSoftwareGl || graphicsQuality === 'low'} />
+          ) : era ? (
             <PastScene id={era} rt={runtimeRef} lang={language} low={isSoftwareGl || graphicsQuality === 'low'} />
           ) : inside ? (
             <SaberScene id={inside} rt={runtimeRef} lang={language} sky={sky} low={isSoftwareGl || graphicsQuality === 'low'} />

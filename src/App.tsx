@@ -26,6 +26,8 @@ import { QuarterPlay } from './quarter/QuarterPlay';
 import { stage, stageY } from './grand/stage';
 import { airfield, atHelipad, helipad } from './world/villagePlan';
 import { dressWith } from './systems/closet';
+import { gelaOf, type GelaKey } from './gelak/plan';
+import { passRoom } from './gelak/progress';
 import { keepBest, payFun, scoreGrand, scorePost, type GrandId } from './grand/progress';
 /**
  * @license
@@ -202,6 +204,7 @@ function getLocalizedSignDialogue(key: string, lang: AppLanguage): DialogueSessi
 }
 
 const Viaje=lazy(()=>import('./viaje/Viaje'));
+const GelaPlay=lazy(()=>import('./gelak/GelaPlay').then(m=>({default:m.GelaPlay})));
 const GrandPlay=lazy(()=>import('./grand/GrandPlay').then(m=>({default:m.GrandPlay})));
 const SaberPlay=lazy(()=>import('./saber/SaberPlay').then(m=>({default:m.SaberPlay})));
 const TalkPlay=lazy(()=>import('./french/TalkPlay').then(m=>({default:m.TalkPlay})));
@@ -237,12 +240,13 @@ export default function App({ gameState, setGameState, onMap,onPickHero,initialR
   const [atlasLocked,setAtlasLocked]=useState(false);
   const [skyLocked,setSkyLocked]=useState(false);
   /** A big game or the valley post. It owns the screen and the keys while it is open. */
-  const [grand,setGrand]=useState<GrandId|'post'|InsideId|`past_${EraId}`|null>(null);
+  const [grand,setGrand]=useState<GrandId|'post'|InsideId|`past_${EraId}`|GelaKey|null>(null);
   /** Away in Haizealde. The valley rests until the pupil comes back. */
   const [viaje,setViaje]=useState(false);
   const kimuOpen=useKimu().open;
   const inside=insideOf(grand);
   const era=eraOf(grand);
+  const gela=gelaOf(grand);
   // Going to another time, or coming back (null).
   const [trip,setTrip]=useState<{to:EraId|null;from:EraId|null}|null>(null);
   const yearNow=new Date().getFullYear();
@@ -3172,6 +3176,12 @@ export default function App({ gameState, setGameState, onMap,onPickHero,initialR
           lock={setAtlasLocked} leave={leaveGrand}
           solve={handleSolve}
           decide={choice=>setGameState(g=>({...g,pedagogical:decide(g.pedagogical,inside,choice)}))} items={insideItems} away={!!activeMenu}/>{activeMenu&&worldUi}</Suspense>
+      :gela?<Suspense fallback={null}><GelaPlay id={gela} gelak={gameState.pedagogical.gelak} lang={language} rt={runtimeRef} touch={gameState.preferences.showTouchControls}
+          lock={setAtlasLocked} leave={leaveGrand} score={(room,stars,missed,solved)=>{
+            const out=commitLearning(p=>passRoom(p,gela,room,stars,missed,solved));
+            // Crossing rooms is the work of this world: its missions and its people notice.
+            if(out.first&&(gela==='ku'||gela==='zientzia'||gela==='bira')&&(room===0||room===3))handleCompleteActivity(gela,[60,80,100][stars-1],room?'avanzado':'basico');
+            return out;}}/></Suspense>
       :grand?<Suspense fallback={null}>{grand==='post'?
         <PostPlay grand={gameState.pedagogical.grand} lang={language} rt={runtimeRef} touch={gameState.preferences.showTouchControls}
           lock={setAtlasLocked} leave={leaveGrand}
