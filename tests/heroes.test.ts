@@ -62,15 +62,15 @@ test('names accept accents and refuse markup or broken saves', () => {
   assert.equal(s.narrative.playerName, undefined);
 });
 
-test('four vehicles are ready from the start and three are earned by exploring', () => {
+test('three vehicles are ready from the start, three are earned by exploring and the helicopter is never on the list', () => {
   const s = createInitialGameState();
-  const open = () => vehicles.filter((v) => vehicleProgress(v, s).open).map((v) => v.id);
-  assert.deepEqual(open(), ['patinete', 'bici', 'hegazkina', 'helikoptero']);
+  const open = () => vehicles.filter((v) => !v.found && vehicleProgress(v, s).open).map((v) => v.id);
+  assert.deepEqual(open(), ['patinete', 'bici', 'hegazkina']);
   s.narrative.collectedStars = ['a', 'b', 'c'];
   s.narrative.visitedWorlds = ['ku', 'arte', 'english'];
-  assert.equal(open().length, 6);
+  assert.equal(open().length, 5);
   for (const id of skyIds) s.pedagogical = decide(s.pedagogical, id, 1);
-  assert.equal(open().length, 6, 'eight scales are not enough: the dragon has to grow');
+  assert.equal(open().length, 5, 'eight scales are not enough: the dragon has to grow');
   s.pedagogical = crown(s.pedagogical);
-  assert.equal(open().length, 7);
+  assert.equal(open().length, 6);
 });

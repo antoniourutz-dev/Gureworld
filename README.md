@@ -74,6 +74,7 @@ Tres familias amplían los ocho grandes juegos y comparten su base:
 ## El cielo, las islas del saber y Txingar (`src/sky`, `src/saber`, `src/ball`)
 
 - **Volar.** Los vehículos con `climb` en `systems/vehicles.ts` vuelan: Espacio sube, Q baja y al soltar se mantiene la altura (`sky/flight.ts`). Caer desde lo alto abre un paracaídas. La avioneta está abierta desde el principio y el dragón se gana.
+- **El helicóptero.** Solo hay uno y no se elige en el menú: se sube donde esté, se aterriza y se queda allí, también en la partida guardada (`narrative.heli`). `world/heli.ts` tiene las reglas: dónde cabe (`fits`), el hueco libre más cercano (`landingSpot`) y cómo baja solo si el piloto salta. Desde la H del aeródromo se le puede llamar.
 - **Plano del cielo.** `sky/plan.ts` coloca las nueve islas y los tres circuitos de aros. Lo leen las colisiones, el dibujo y las pruebas.
 - **Islas del saber.** Una por materia, con cuatro máquinas. El contenido (mandos, tres explicaciones y tres retos por máquina) está en `saber/logic/<materia>.ts` y el dibujo en `saber/scenes/<materia>.tsx`, en el mismo orden. Cada reto lleva una solución de ejemplo en `key`: las pruebas comprueban que funciona, que la máquina no empieza resuelta y que no se acierta al azar.
 - **Historia.** `sky/story.ts` tiene los ocho guardianes, sus decisiones y el final. Las dos opciones son siempre válidas y cambian el carácter de Txingar.

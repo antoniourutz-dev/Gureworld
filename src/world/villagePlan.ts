@@ -71,9 +71,6 @@ export const sonora = { x: -46, z: 0, r: 7 };
 export const airfield = { x: -17, z: -56, r: 6.2, half: 17 };
 /** The north apron, clear of the windsock, the biplane and its boarding point. */
 export const helipad = { x: airfield.x, z: airfield.z - 10, radius: 3.8 };
-export function atHelipad(p: {x: number; y: number; z: number}) {
-  return Math.abs(p.y) < 1.5 && Math.hypot(p.x - helipad.x, p.z - helipad.z) <= helipad.radius;
-}
 /** Swings, seesaw, pump and apple tree: see src/parkea. */
 /** The time machine and its clockmaker: see src/denbora. */
 export const clockSpot = { x: -34, z: -11, r: 6.2, yaw: 0.72 };

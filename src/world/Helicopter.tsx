@@ -1,4 +1,4 @@
-import { useMemo, useRef, type RefObject } from 'react';
+import { useEffect, useMemo, useRef, type RefObject } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as T from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
@@ -7,6 +7,9 @@ import type { Stuff } from './garage';
 import type { WorldRuntimeState } from './RuntimeBridge';
 import { Build, useStuff } from './VehicleModels';
 import { helipad } from './villagePlan';
+import { aboard, fits } from './heli';
+import { groundHeightAt } from '../systems/CollisionSystem';
+import { AudioManager } from '../systems/AudioManager';
 
 const box = (w: number, h: number, d: number, r = .02) => new RoundedBoxGeometry(w, h, d, 2, r);
 const lens = new T.SphereGeometry(1, 16, 10);
@@ -66,32 +69,39 @@ function assemble() {
   tail.add('cream',lens,[.025,0,0],[0,0,0],.079);
   return { body:p.done(), glass, blades:rotor.done(), tail:tail.done() };
 }
+const blades = { turn: 0 };
 let shared: ReturnType<typeof assemble> | undefined;
 type Props = { rt: RefObject<WorldRuntimeState>; parked?: boolean };
+/** With `parked` it stands in the world where it was left. Without it, it goes with the player. */
 export function Helicopter({rt,parked=false}: Props) {
   const kit = useMemo(() => shared ??= assemble(), []);
   const m = useStuff('#e95536','#ffca45');
   const root = useRef<T.Group>(null), main = useRef<T.Group>(null), tail = useRef<T.Group>(null);
   const disc = useRef<T.Mesh>(null);
-  const rpm = useRef(0);
   useFrame((_,raw)=>{
     const g=root.current!, r=rt.current;
-    const active = r.scene==='exterior' && r.hoverboardActive && r.vehicle==='helikoptero';
-    g.visible = parked ? !active : active;
-    if (!g.visible) { rpm.current=0; return; }
-    if (parked) return;
+    const h = r.heli;
+    g.visible = aboard(r) !== parked;
+    if (!g.visible) return;
     const dt=Math.min(.05,raw);
-    rpm.current=T.MathUtils.damp(rpm.current,r.flying?1:.63,4.2,dt);
-    main.current!.rotation.y += dt*28*rpm.current;
-    tail.current!.rotation.x -= dt*45*rpm.current;
-    disc.current!.visible = rpm.current>.55;
+    // Both copies share the turn, so the blades do not jump when the pilot gets out.
+    const turn = h.rpm*h.rpm;
+    blades.turn = (blades.turn + dt*28*turn) % (Math.PI*2);
+    main.current!.rotation.y = blades.turn;
+    tail.current!.rotation.x = -blades.turn*3;
+    disc.current!.visible = turn>.55;
+    if (parked) {
+      g.position.set(h.x,h.y+.05,h.z);
+      g.rotation.set(0,h.yaw,h.to?Math.sin(performance.now()*.0016)*.05:0);
+      return;
+    }
     const forward = r.flying ? Math.min(1,Math.hypot(r.playerVel.x,r.playerVel.z)/17) : 0;
     g.rotation.x=T.MathUtils.damp(g.rotation.x,forward*.13,5,dt);
     g.rotation.z=T.MathUtils.damp(g.rotation.z,-r.steer*.24*forward,6,dt);
-    g.position.y = .02 + forward*.11;
+    g.position.y = .05 + forward*.08;
   });
   return (
-    <group ref={root} name="Hegaz · 01" visible={parked}>
+    <group ref={root} name="Hegaz · 01" visible={parked} rotation-order="YXZ">
       <Build of={kit.body} m={m}/>
       <mesh geometry={kit.glass} material={m.glass} renderOrder={4} dispose={null}/>
       <group ref={main} position-y={2.56}><Build of={kit.blades} m={m}/></group>
@@ -104,7 +114,55 @@ export function Helicopter({rt,parked=false}: Props) {
   );
 }
 
-export function LandingPad({rt,y}:Props & {y:number}) {
+/** Rings on the ground below the pilot: green where there is room to leave it, orange where there is not. */
+function LandingLight({rt}:Props) {
+  const root = useRef<T.Group>(null), air = useRef<T.Mesh>(null), at = useRef({wait:0,ok:true,hum:0});
+  const ink = useMemo(() => {
+    const m = (opacity:number) => new T.MeshBasicMaterial({color:'#5dffa0',transparent:true,opacity,depthWrite:false,side:T.DoubleSide});
+    return { ring:m(.85), fill:m(.16), air:m(.3) };
+  }, []);
+  useEffect(() => () => Object.values(ink).forEach(m => m.dispose()), [ink]);
+  useFrame(({clock},raw) => {
+    const r=rt.current, g=root.current!, a=at.current, dt=Math.min(.05,raw);
+    const d = Math.hypot(r.heli.x-r.playerPos.x,r.heli.y-r.playerPos.y,r.heli.z-r.playerPos.z);
+    a.hum -= dt;
+    if (a.hum<=0 && r.heli.rpm>.05 && !r.controlsLocked) {
+      a.hum=.12;
+      AudioManager.rotor(r.heli.rpm*Math.max(0,1-d/45), r.heli.rpm*(1+Math.min(.25,Math.hypot(r.playerVel.x,r.playerVel.z)*.01)));
+    }
+    const on = aboard(r), p = r.playerPos;
+    g.visible = false;
+    if (!on || !r.flying) return;
+    const ground = groundHeightAt(p.x,p.z,'exterior',p.y), over = p.y-ground;
+    if (over>13) return;
+    g.visible = true;
+    a.wait -= dt;
+    if (a.wait<=0) {
+      a.wait=.15;
+      a.ok=fits(p.x,p.z,p.y);
+      for (const m of Object.values(ink)) m.color.set(a.ok?'#5dffa0':'#ff9a3c');
+    }
+    const fade = Math.min(1,(13-over)/4);
+    ink.ring.opacity=.85*fade; ink.fill.opacity=.16*fade;
+    g.position.set(p.x,ground+.13,p.z);
+    // The air pushed down by the blades spreads over the grass.
+    const k=(clock.elapsedTime*1.3)%1;
+    air.current!.scale.setScalar(1+k*1.1);
+    ink.air.opacity=.3*(1-k)*Math.max(0,1-over/8);
+  });
+  return (
+    <group ref={root} visible={false} rotation-x={-half}>
+      <mesh material={ink.ring} renderOrder={3}><ringGeometry args={[2.12,2.32,48]}/></mesh>
+      <mesh material={ink.fill} renderOrder={3}><circleGeometry args={[2.12,40]}/></mesh>
+      <mesh ref={air} material={ink.air} renderOrder={3}><ringGeometry args={[2.2,2.5,40]}/></mesh>
+    </group>
+  );
+}
+export function Hegaz({rt}:Props) {
+  return <><Helicopter rt={rt} parked/><LandingLight rt={rt}/></>;
+}
+
+export function LandingPad({y}:{y:number}) {
   return (
     <group position={[helipad.x,y+.052,helipad.z]}>
       <mesh rotation-x={-half} receiveShadow>
@@ -125,7 +183,6 @@ export function LandingPad({rt,y}:Props & {y:number}) {
           <meshStandardMaterial color="#ffca41" emissive="#ff9e22" emissiveIntensity={1.3}/>
         </mesh>
       </group>)}
-      <Helicopter rt={rt} parked/>
     </group>
   );
 }

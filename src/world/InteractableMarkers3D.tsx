@@ -3,6 +3,7 @@ import { ThreeEvent, useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { InteractableTarget, SceneId } from '../types/world';
 import { InteractionSystem } from '../systems/InteractionSystem';
+import { aboard, awayFromPad } from './heli';
 import { WorldRuntimeState } from './RuntimeBridge';
 
 interface InteractableMarkers3DProps {
@@ -74,7 +75,7 @@ const MarkerItem: React.FC<MarkerItemProps> = ({
     target.type === 'minigame' ||
     target.type === 'arcade_game' ||
     target.type === 'postal_studio';
-  const markerY = target.id === 'valley_helipad' ? 3.65 :
+  const markerY = target.id === 'valley_heli' ? 3.65 :
     target.type === 'postal_studio'
       ? 3.75
       : target.type === 'workbench'
@@ -115,10 +116,18 @@ const MarkerItem: React.FC<MarkerItemProps> = ({
       }
     }
 
+    if (target.id === 'valley_heli') {
+      const h = runtimeRef.current.heli;
+      tx = h.x;
+      ty = h.y;
+      tz = h.z;
+      rootRef.current?.position.set(tx, ty, tz);
+    }
+
     // Match the exit arch. Its invisible hit surface must not intercept taps behind the player.
     const exitBehind = target.type==='door_exit' && state.camera.position.z >= tz-.65 && state.camera.matrixWorld.elements[10]>0;
     if(rootRef.current){
-      rootRef.current.visible = !(target.id === 'valley_helipad' && runtimeRef.current.hoverboardActive && runtimeRef.current.vehicle === 'helikoptero') && !exitBehind && !runtimeRef.current.closeUp && !runtimeRef.current.shot && runtimeRef.current.festivalStart === null;
+      rootRef.current.visible = !(target.id === 'valley_heli' && (aboard(runtimeRef.current) || runtimeRef.current.heli.to)) && !(target.id === 'valley_helipad' && (!!runtimeRef.current.heli.to || !awayFromPad(runtimeRef.current.heli))) && !exitBehind && !runtimeRef.current.closeUp && !runtimeRef.current.shot && runtimeRef.current.festivalStart === null;
       if(exitBehind) return;
     }
     const dx = p.x - tx;
