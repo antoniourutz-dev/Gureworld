@@ -82,8 +82,8 @@ export function GrandScene({ id, rt, lang, shadows }: { id: GrandId; rt: React.M
   }, []);
   return (
     <group position-y={stageY}>
-      <Sky id={lookOf(id)} shadows={shadows} />
-      {play ? <Play key={play.key} play={play} rt={rt} lang={lang} /> : <><Deck id={lookOf(id)} /><Showcase id={id} /></>}
+      <Sky id={lookOf(id)} shadows={shadows} over={id.startsWith('jauzi_') ? 50 : id === 'ku' ? 20 : 0} />
+      {play ? <Play key={play.key} play={play} rt={rt} lang={lang} /> : <><Deck id={lookOf(id)} bare={id === 'ku' || id.startsWith('jauzi_')} /><Showcase id={id} /></>}
     </group>
   );
 }

@@ -1,3 +1,6 @@
+import { houses, isGela } from '../gelak/plan';
+import { titles as grandTitles } from '../grand/titles';
+import { isleNames } from '../sky/names';
 import { memories } from '../aventura/chapter1';
 import { cast } from './WaterSong';
 import { translator } from '../valley/puzzles';
@@ -328,6 +331,26 @@ export const WORLD_PIONEER_IDS: string[] = WORLD_NPCS.filter(
   (n) => n.isPioneer && n.scene !== 'exterior'
 ).map((n) => n.id);
 
+/** The first game of a world: its house of rooms, or its big game. */
+const mainDoor = (w: AcademyId) => (isGela(w) ? houses[w].name : grandTitles[w]);
+/** What each teacher says. The names come from the games, so they never go stale. */
+function teach(w: AcademyId, lang: AppLanguage, done: boolean) {
+  const t = translator(lang),
+    door = mainDoor(w)[lang],
+    jump = grandTitles[`jauzi_${w}`][lang],
+    isle = isleNames[w][lang];
+  return [
+    isGela(w)
+      ? done
+        ? t(`¡Muy bien! Ya has abierto puertas en «${door}». Cada sala es un poco más difícil que la anterior.`, `Oso ondo! Ateak ireki dituzu hemen: «${door}». Gela bakoitza aurrekoa baino zailxeagoa da.`, `Well done! You have opened doors in “${door}”. Each room is a little harder than the last.`)
+        : t(`¡Hola! Al norte está «${door}»: seis salas, desde Primaria hasta Bachillerato. Al superar una se abre la siguiente.`, `Kaixo! Iparraldean «${door}» dago: sei gela, Lehen Hezkuntzatik Batxilergora. Bat gaindituta, hurrengoa irekitzen da.`, `Hello! To the north is “${door}”: six rooms, from primary school to the final years. Pass one and the next opens.`)
+      : done
+        ? t(`¡Muy bien! En «${door}» te quedan niveles más difíciles.`, `Oso ondo! «${door}» jokoan maila zailagoak dituzu zain.`, `Well done! Harder levels are waiting in “${door}”.`)
+        : t(`¡Hola! Al norte empieza el gran juego de este mundo: «${door}».`, `Kaixo! Iparraldean mundu honetako joko handia hasten da: «${door}».`, `Hello! The big game of this world starts to the north: “${door}”.`),
+    t(`Al oeste puedes jugar a «${jump}» y al este viajar a la ${isle}, llena de experimentos.`, `Mendebaldean «${jump}» jokoan aritu zaitezke, eta ekialdetik uharte honetara joan: ${isle}, esperimentuz betea.`, `To the west you can play “${jump}”, and from the east travel to the ${isle}, full of experiments.`),
+  ];
+}
+
 export class NPCSystem {
   static getNPCsForScene(scene: SceneId): NPCDefinition[] {
     return WORLD_NPCS.filter((npc) => npc.scene === scene);
@@ -458,42 +481,8 @@ export class NPCSystem {
                 ? 'Astro-Engineer · Cosmic Observatory'
                 : 'Astro-Ingeniero · Observatorio Cósmico',
           accentColor: '#1f9aa8',
-          lines:
-            language === 'eu'
-              ? done
-                ? [
-                    'Ikaragarria! Behatoki Kosmikoak 5 gune ditu: Energia Garbiaren Laborategia, Makina Interaktiboa, Espazioko jauzia, Eguzki Planetarioa eta 24h Sare Adimenduna.',
-                    'Bisitatu hego-mendebaldeko teleskopioa planetak eta ilargi-faseak ordenatzeko, eta hego-ekialdeko bateria dorrea!',
-                  ]
-                : [
-                    'Ongi etorri Zientziako Behatoki Kosmikora! Hemen Astronomia eta Energia Berriztagarriak esploratzen ditugu.',
-                    '5 gune dituzu: Energia Simulatzailea iparraldean, Makina Interaktiboa ekialdean, Espazioko jauzia mendebaldean, Planetarioa hego-mendebaldean eta 24h Sarea hego-ekialdean.',
-                  ]
-              : language === 'en'
-                ? done
-                  ? [
-                      'Amazing work! The Cosmic Observatory features 5 stations: Clean Energy Lab, Interactive Machine, Space Leap, Solar Planetarium, and 24h Smart Grid.',
-                      'Try the southwest telescope for planets & moon phases, and the southeast battery tower to balance a full 24-hour energy day!',
-                    ]
-                  : [
-                      'Welcome to the Zientzia Cosmic Observatory! Here we explore both Astronomy and Clean Renewable Energy.',
-                      'Try all 5 stations: Energy Simulator (North), Interactive Machine (East), Cosmos Quiz (West), Solar Planetarium (SW), and 24h Smart Grid (SE).',
-                    ]
-                : done
-                  ? [
-                      '¡Increíble! Ahora el Observatorio Cósmico tiene 5 estaciones: Simulador, Máquina de Energía y Estaciones, Planetario Solar y Red Eléctrica Inteligente 24h.',
-                      'Visita el telescopio al suroeste para ordenar planetas y fases lunares, y la torre de batería al sureste para gestionar la energía todo el día.',
-                    ]
-                  : [
-                      '¡Bienvenido al Observatorio Cósmico de Zientzia! Aquí exploramos tanto la Astronomía como las Energías Renovables.',
-                      'Tienes 5 estaciones interactivas: Simulador de Energía al norte, Máquina al este, Explorador del Cosmos al oeste, Planetario al suroeste y Red 24h al sureste.',
-                    ],
-          actionLabel:
-            language === 'eu'
-              ? 'Ireki Energia Simulatzailea'
-              : language === 'en'
-                ? 'Open Clean Energy Lab'
-                : 'Abrir Simulador de Energía',
+          lines: teach('zientzia', language, done),
+          actionLabel: mainDoor('zientzia')[language],
           onAction: onOpenActivity ? () => onOpenActivity('zientzia') : undefined,
         };
       }
@@ -508,42 +497,8 @@ export class NPCSystem {
                 ? 'Biosphere Biologist · Natura'
                 : 'Bióloga de la Biosfera · Natura',
           accentColor: '#10b981',
-          lines:
-            language === 'eu'
-              ? done
-                ? [
-                    'Zorionak, Biosferaren Zaindaria! Zure esku-hartzeari esker haritzak, erleak eta ibaiak oreka perfektuan bizi dira.',
-                    'Probatu berriro ekialdeko Naturaren Makina Bizia edo mendebaldeko Flora eta Fauna Erronka zure puntuazioa hobetzeko!',
-                  ]
-                : [
-                    'Ongi etorri Naturaren Biosfera Haranera! Hemen landareek, urak eta animaliek nola elkarrekin bizitzen diren deskubrituko duzu.',
-                    'Iparraldean Biosferaren Zaindaria jokoa duzu, ekialdean Naturaren Makina Bizia (fotosintesia, uraren zikloa, elikadura-katea eta polinizazioa) eta mendebaldean Flora eta Fauna minijokoa!',
-                  ]
-              : language === 'en'
-                ? done
-                  ? [
-                      'Congratulations, Biosphere Guardian! Thanks to you, oaks, bees, rivers, and wildlife thrive in harmony.',
-                      'Feel free to experiment with the Living Nature Machine to the east or replay the Wildlife Explorer mini-game to the west!',
-                    ]
-                  : [
-                      'Welcome to Biosphere Valley! Here you will discover how plants, water, food webs, and wildlife keep Earth alive.',
-                      'Visit Biosphere Guardian to the north, the Living Nature Machine to the east (photosynthesis, water cycle, food chains & pollination), and the Wildlife Challenge to the west!',
-                    ]
-                : done
-                  ? [
-                      '¡Enhorabuena, Guardián de la Biosfera! Gracias a ti los robles, abejas, ríos y animales viven en perfecto equilibrio.',
-                      'Vuelve a experimentar con la Máquina Viva de la Naturaleza al este o supera tu récord en Flora y Fauna al oeste.',
-                    ]
-                  : [
-                      '¡Bienvenido al Valle de la Biosfera! Aquí descubrirás cómo las plantas, el agua, la cadena trófica y la fauna dan vida a nuestro planeta.',
-                      'Al norte te espera el reto Guardián de la Biosfera, al este la Máquina Viva de la Naturaleza (fotosíntesis, ciclo del agua, ecosistemas y polinización) y al oeste el juego de Flora y Fauna.',
-                    ],
-          actionLabel:
-            language === 'eu'
-              ? 'Ireki Biosferaren Zaindaria'
-              : language === 'en'
-                ? 'Play Biosphere Guardian'
-                : 'Abrir Guardián de la Biosfera',
+          lines: teach('natura', language, done),
+          actionLabel: mainDoor('natura')[language],
           onAction: onOpenActivity ? () => onOpenActivity('natura') : undefined,
         };
       }
@@ -558,42 +513,8 @@ export class NPCSystem {
                 ? 'Citadel Historian · Historia'
                 : 'Historiador de la Ciudadela · Historia',
           accentColor: '#d97706',
-          lines:
-            language === 'eu'
-              ? done
-                ? [
-                    'Lan bikaina, Denboraren Kronikaria! Prehistoria, Antzinaroa, Erdi Aroa eta Aro Modernoa ordenatu dituzu.',
-                    'Probatu berriro ekialdeko Denboraren Makina edo mendebaldeko Errelikien Detektibea!',
-                  ]
-                : [
-                    'Ongi etorri Denboraren Ziudadelara! Hemen Historiaurretik espazioaren arora bidaiatuko duzu.',
-                    'Iparraldean Denboraren Ehungailua duzu (kronologia), ekialdean Denboraren Makina eta mendebaldean Errelikien Detektibea!',
-                  ]
-              : language === 'en'
-                ? done
-                  ? [
-                      'Splendid work, Time Chronicler! You mapped every major era from Prehistory to Modernity.',
-                      'Revisit the 5-Era Time Machine to the east or test your wits at Artifact Detective to the west!',
-                    ]
-                  : [
-                      'Welcome to the Citadel of Time! Here you will journey from prehistoric caves and Roman aqueducts to modern spaceflight.',
-                      'Explore the Timeline Loom (North), the 5-Era Time Machine (East), and Artifact Detective (West)!',
-                    ]
-                : done
-                  ? [
-                      '¡Magnífico trabajo, Cronista del Tiempo! Has conectado las 5 grandes edades de la humanidad.',
-                      'Vuelve a explorar la Máquina de las Eras al este o supera tu récord en Saltos en el tiempo al oeste.',
-                    ]
-                  : [
-                      '¡Bienvenido a la Ciudadela del Tiempo! Aquí recorrerás desde las cuevas de Santimamiñe y Roma hasta la Edad Contemporánea.',
-                      'Al norte te espera el Telar del Tiempo (cronología), al este la Máquina de las Eras y al oeste el juego Saltos en el tiempo.',
-                    ],
-          actionLabel:
-            language === 'eu'
-              ? 'Ireki Denboraren Ehungailua'
-              : language === 'en'
-                ? 'Open Timeline Challenge'
-                : 'Abrir Telar del Tiempo',
+          lines: teach('historia', language, done),
+          actionLabel: mainDoor('historia')[language],
           onAction: onOpenActivity ? () => onOpenActivity('historia') : undefined,
         };
       }
@@ -608,39 +529,8 @@ export class NPCSystem {
                 ? 'Archipelago Architect · Ku'
                 : 'Arquitecto del Archipiélago · Ku',
           accentColor: '#2b82d9',
-          lines:
-            language === 'eu'
-              ? done
-                ? [
-                    'Ingeniaritza bikaina! Ez galdu mendebaldeko «Kalkulua jauzika» jokoa edo ekialdeko Benetako Bizitzako Matematikak.',
-                  ]
-                : [
-                    'Ongi etorri Kuren Artxipelago Geometrikora. Hemen matematikak zeruan flotatzen dute kristalen eta zubien artean.',
-                    '3 gune dituzu: Zubi Matematikoa iparraldean, «Kalkulua jauzika» mendebaldean eta Benetako Mates Makina ekialdean.',
-                  ]
-              : language === 'en'
-                ? done
-                  ? [
-                      'Brilliant engineering! Don’t miss Leap and Count to the west or the Real-World Math Machine to the east.',
-                    ]
-                  : [
-                      'Welcome to Ku’s Geometric Archipelago, where mathematics floats in the sky among crystals and bridges.',
-                      'Explore 3 stations: the Math Bridge to the north, Calculation Tower to the west, and Real-World Math Machine to the east.',
-                    ]
-                : done
-                  ? [
-                      '¡Gran ingeniería! No te pierdas el juego Cálculo a saltos al oeste de la isla ni la Máquina de Mates Reales al este.',
-                    ]
-                  : [
-                      'Ongi etorri al Archipiélago Geométrico de Ku. Aquí las matemáticas flotan en el cielo entre cristales y puentes.',
-                      'Tienes 3 juegos y estaciones: el Puente Matemático al norte, la Torre de Cálculo al oeste y la Máquina de Mates Reales al este.',
-                    ],
-          actionLabel:
-            language === 'eu'
-              ? 'Ireki Zubi Tailerra'
-              : language === 'en'
-                ? 'Open Bridge Workshop'
-                : 'Abrir Taller del Puente',
+          lines: teach('ku', language, done),
+          actionLabel: mainDoor('ku')[language],
           onAction: onOpenActivity ? () => onOpenActivity('ku') : undefined,
         };
       }
@@ -655,39 +545,8 @@ export class NPCSystem {
                 ? 'Director of Symphonic Isles · Doinu'
                 : 'Directora de las Islas Sinfónicas · Doinu',
           accentColor: '#d97b2b',
-          lines:
-            language === 'eu'
-              ? done
-                ? [
-                    'Zein belarri fina! Probatu orain «Belarri jauzilaria» jokoa mendebaldean edo sortu melodiak Partitura Makinan.',
-                  ]
-                : [
-                    'Kaixo artista! Doinuren Uharte Sinfonikoetara iritsi zara, urrezko hodeien gaineko anfiteatro irekira.',
-                    'Esploratu erdiko Piano Erraldoia, ekialdeko Partitura Makina eta mendebaldeko «Belarri jauzilaria» jokoa.',
-                  ]
-              : language === 'en'
-                ? done
-                  ? [
-                      'What a sharp musical ear! Try Leaping Ears to the west or compose melodies on the Sheet Music Machine to the east.',
-                    ]
-                  : [
-                      'Hello artist! You have reached Doinu’s Symphonic Isles, a sunlit amphitheater floating above golden clouds.',
-                      'Explore the Giant Piano (North), the Sheet Music & Instruments Machine (East), and Leaping Ears (West).',
-                    ]
-                : done
-                  ? [
-                      '¡Qué oído tan fino! Prueba ahora el juego de Oído saltarín al oeste del anfiteatro o crea melodías en la Máquina de Partituras.',
-                    ]
-                  : [
-                      'Kaixo, artista. Has llegado a las Islas Sinfónicas de Doinu, un anfiteatro abierto sobre nubes doradas.',
-                      'Explora el Piano Gigante central, la Máquina de Partituras al este y el juego de Oído saltarín al oeste.',
-                    ],
-          actionLabel:
-            language === 'eu'
-              ? 'Ireki Musika Estudioa'
-              : language === 'en'
-                ? 'Open Music Studio'
-                : 'Abrir Estudio Musical',
+          lines: teach('doinu', language, done),
+          actionLabel: mainDoor('doinu')[language],
           onAction: onOpenActivity ? () => onOpenActivity('doinu') : undefined,
         };
       }
@@ -702,39 +561,8 @@ export class NPCSystem {
                 ? 'Keeper of the Forest of Legends · Bira'
                 : 'Guardián del Bosque de Leyendas · Bira',
           accentColor: '#369964',
-          lines:
-            language === 'eu'
-              ? done
-                ? [
-                    'Zorionak! Probatu orain mendebaldeko «Hitzak hodei gainean» jokoa edo bizi berriro Mari eta Basajaunen istorioak ekialdean.',
-                  ]
-                : [
-                    'Ongi etorri Birako Kondairaren Basora, Euskal Herriko mendi magikoetan inspiratuta.',
-                    'Hemen esaldiak eraiki ditzakezu iparraldeko monolitoan, Euskal Mitologiaren Antzokia ikusi ekialdean eta «Hitzak hodei gainean» jokatu mendebaldean.',
-                  ]
-              : language === 'en'
-                ? done
-                  ? [
-                      'Zorionak! Try the Words on Clouds game to the west or relive the myths of Mari and Basajaun to the east.',
-                    ]
-                  : [
-                      'Welcome to Bira’s Forest of Legends, inspired by the enchanted mountains of the Basque Country.',
-                      'Build Basque sentences at the north monolith, visit the Basque Mythology Theater to the east, and play Magic Memory to the west.',
-                    ]
-                : done
-                  ? [
-                      '¡Zorionak! Prueba ahora el juego de Palabras sobre nubes al oeste del claro o revive las historias de Mari y Basajaun al este.',
-                    ]
-                  : [
-                      'Ongi etorri al Bosque de las Leyendas de Bira, inspirado en los montes mágicos de Euskal Herria.',
-                      'Aquí puedes construir frases en el monolito central, ver el Teatro de Mitología Vasca al este y jugar a Palabras sobre nubes al oeste.',
-                    ],
-          actionLabel:
-            language === 'eu'
-              ? 'Ireki Euskara Tailerra'
-              : language === 'en'
-                ? 'Open Basque Workshop'
-                : 'Abrir Taller de Euskera',
+          lines: teach('bira', language, done),
+          actionLabel: mainDoor('bira')[language],
           onAction: onOpenActivity ? () => onOpenActivity('bira') : undefined,
         };
       }
@@ -753,25 +581,20 @@ export class NPCSystem {
               ? [
                   'Kaixo ikertzaile! Marie Skłodowska Curie naiz. Polonian jaio eta Parisen ikasi nuen, emakumeek unibertsitatean sartzea zaila zenean.',
                   'Polonioa eta radioa aurkitu nituen, «erradioaktibitate» hitza sortu nuen eta bi zientzia-arlo desberdinetan (Fisika eta Kimika) Nobel Saria irabazi duen pertsona bakarra naiz!',
-                  'Lehen Mundu Gerran X izpien anbulantzia mugikorrak («Petites Curies») eraiki nituen milaka zauritu sendatzeko. Etorri nire X izpien laborategi praktikora!',
+                  `Lehen Mundu Gerran X izpien anbulantzia mugikorrak («Petites Curies») eraiki nituen milaka zauritu sendatzeko. Zatoz uharte honetara: ${isleNames.zientzia.eu}. Han zeure eskuekin probatuko duzu.`,
                 ]
               : language === 'en'
                 ? [
                     'Hello, young scientist! I am Marie Skłodowska Curie. Born in Poland, I studied in Paris when women were rarely welcomed in laboratories.',
                     'I discovered polonium and radium, coined the word "radioactivity", and remain the only person ever to win Nobel Prizes in two different sciences: Physics and Chemistry!',
-                    'I also built mobile X-ray ambulances ("Petites Curies") to help doctors see inside injured patients. Try my interactive Wavelength & X-Ray Lab!',
+                    `I also built mobile X-ray ambulances ("Petites Curies") to help doctors see inside injured patients. Come to the ${isleNames.zientzia.en} and try it with your own hands.`,
                   ]
                 : [
                     '¡Hola, joven mente científica! Soy Marie Skłodowska Curie. Nací en Polonia y estudié en París cuando casi no dejaban investigar a las mujeres.',
                     'Descubrí dos elementos nuevos —el polonio y el radio—, acuñé la palabra «radiactividad» y sigo siendo la única persona con Premios Nobel en dos ciencias distintas: Física y Química.',
-                    'Además, diseñé ambulancias con rayos X («Petites Curies») para salvar vidas viendo dentro del cuerpo sin operar. ¡Prueba mi Laboratorio Práctico de Ondas y Rayos X!',
+                    `Además, diseñé ambulancias con rayos X («Petites Curies») para salvar vidas viendo dentro del cuerpo sin operar. Ven a la ${isleNames.zientzia.es}: allí puedes probarlo con tus manos.`,
                   ],
-          actionLabel:
-            language === 'eu'
-              ? 'Ireki Marie Curieren Laborategia'
-              : language === 'en'
-                ? 'Open Marie Curie’s Lab'
-                : 'Abrir Laboratorio de Marie Curie',
+          actionLabel: isleNames.zientzia[language],
           onAction: onOpenLab ? () => onOpenLab('zientzia') : undefined,
         };
       case 'npc_pioneer_ada_lovelace':
@@ -789,25 +612,20 @@ export class NPCSystem {
               ? [
                   'Ongi etorri! Ada Lovelace naiz. XIX. mendean, ordenagailu elektronikorik existitzen ez zenean, Makina Analitikorako historiako lehen algoritmoa idatzi nuen.',
                   'Nik «zientzia poetikoa» deitzen nion matematikari: makinek zenbakiak ez ezik, musika, simetriak eta grafikoak ere sor zitzaketela aurreikusi nuen!',
-                  'Gaur egun erabiltzen dituzun bideojoko guztiak patroi matematiko horietan oinarritzen dira. Probatu nire Geometria eta Simetria tailerra!',
+                  `Gaur egun erabiltzen dituzun bideojoko guztiak patroi matematiko horietan oinarritzen dira. Zatoz uharte honetara: ${isleNames.ku.eu}. Han zeure eskuekin probatuko duzu.`,
                 ]
               : language === 'en'
                 ? [
                     'Greetings! I am Ada Lovelace. Back in 1843—long before electronic computers existed—I wrote the very first published computer algorithm for the Analytical Engine.',
                     'I called mathematics "poetical science" because I saw that machines could manipulate not just numbers, but music, symmetries, and art!',
-                    'Every 3D video game you play today runs on those exact mathematical patterns. Step into my interactive Symmetry & Area Geoboard Lab!',
+                    `Every 3D video game you play today runs on those exact mathematical patterns. Come to the ${isleNames.ku.en} and try it with your own hands.`,
                   ]
                 : [
                     '¡Saludos! Soy Ada Lovelace. En 1843, un siglo antes de que existieran los ordenadores electrónicos, escribí el primer algoritmo informático de la historia.',
                     'Llamaba a las matemáticas «ciencia poética» porque imaginé que las máquinas no solo calcularían números, sino que también crearían música, simetrías y dibujos.',
-                    'Todo este mundo 3D existe gracias a patrones geométricos y algoritmos. ¡Ven a diseñar figuras en mi Laboratorio Práctico de Simetría y Área!',
+                    `Todo este mundo 3D existe gracias a patrones geométricos y algoritmos. Ven a la ${isleNames.ku.es}: allí puedes probarlo con tus manos.`,
                   ],
-          actionLabel:
-            language === 'eu'
-              ? 'Ireki Adaren Geometria Laborategia'
-              : language === 'en'
-                ? 'Open Ada’s Geometry Lab'
-                : 'Abrir Laboratorio de Ada Lovelace',
+          actionLabel: isleNames.ku[language],
           onAction: onOpenLab ? () => onOpenLab('ku') : undefined,
         };
       case 'npc_pioneer_clara_schumann':
@@ -825,25 +643,20 @@ export class NPCSystem {
               ? [
                   'Kaixo musikari! Clara Wieck Schumann naiz. 9 urterekin eman nuen nire lehen kontzertua eta 60 urtez Europa osoan zehar jo nuen pianoa buruz, partiturarik gabe!',
                   'Garai hartan esaten zuten emakumeek ezin zutela musika konposatu, baina nik piano-kontzertuak, trioak eta abesti ederrak sortu nituen.',
-                  'Musika esperimentatuz ikasten da: etorri nire 8 denborako Konposizio Estudiora zure melodia eta erritmo propioa sortzera!',
+                  `Musika esperimentatuz ikasten da. Zatoz uharte honetara: ${isleNames.doinu.eu}. Han zeure eskuekin probatuko duzu.`,
                 ]
               : language === 'en'
                 ? [
                     'Hello, young musician! I am Clara Wieck Schumann. I performed my first concert at age nine and pioneered playing entire piano recitals from memory across Europe!',
                     'People in my era claimed women could not compose great works, yet I wrote concertos, trios, and luminous piano pieces still played today.',
-                    'True musical understanding comes from creating: open my 8-Beat Composition Studio and craft your own melody and txalaparta rhythm!',
+                    `True musical understanding comes from creating. Come to the ${isleNames.doinu.en} and try it with your own hands.`,
                   ]
                 : [
                     '¡Hola, artista! Soy Clara Wieck Schumann. Di mi primer recital con solo 9 años y revolucioné los conciertos tocando obras completas de memoria por toda Europa.',
                     'En mi época decían que las mujeres no podían ser compositoras, pero escribí conciertos, tríos y piezas maravillosas mientras enseñaba a nuevas generaciones.',
-                    'La música se comprende mejor componiendo: ¡entra en mi Taller Práctico de Composición de 8 tiempos y crea tu propia melodía!',
+                    `La música se comprende mejor componiendo. Ven a la ${isleNames.doinu.es}: allí puedes probarlo con tus manos.`,
                   ],
-          actionLabel:
-            language === 'eu'
-              ? 'Ireki Clararen Konposizio Tailerra'
-              : language === 'en'
-                ? 'Open Clara’s Composition Lab'
-                : 'Abrir Taller de Clara Schumann',
+          actionLabel: isleNames.doinu[language],
           onAction: onOpenLab ? () => onOpenLab('doinu') : undefined,
         };
       case 'npc_pioneer_bizenta_mogel':
@@ -861,25 +674,20 @@ export class NPCSystem {
               ? [
                   'Kaixo lagun! Bizenta Mogel Elgezabal naiz, Azkoitian jaioa. 22 urte besterik ez nituela «Ipui Onak» argitaratu nuen 1804an!',
                   'Euskaraz liburu bat argitaratu zuen lehen emakumea izan nintzen, latinera ikasi eta Esoporen alegiak euskara bizi eta ederrera ekarriz.',
-                  'Hizkuntza bat istorioak kontatuz hazten da. Zatoz nire Alegien Tailerrera eta sortu zure euskarazko alegia ilustratua!',
+                  `Hizkuntza bat istorioak kontatuz hazten da. Zatoz uharte honetara: ${isleNames.bira.eu}. Han zeure eskuekin probatuko duzu.`,
                 ]
               : language === 'en'
                 ? [
                     'Kaixo, friend! I am Bizenta Mogel, born in Azkoitia in the Basque Country. At just 22 years old in 1804, I published "Ipui Onak" (Good Fables)!',
                     'I became the first woman to publish a book in Euskara, translating classical fables from Latin into vivid, everyday Basque so children and families could read them.',
-                    'A language stays alive when we tell new stories. Step into my Living Fables Lab and craft your own illustrated Basque story!',
+                    `A language stays alive when we tell new stories. Come to the ${isleNames.bira.en} and try it with your own hands.`,
                   ]
                 : [
                     '¡Kaixo, amigo! Soy Bizenta Mogel Elgezabal, nacida en Azkoitia. En 1804, con solo 22 años, publiqué «Ipui Onak» (Buenos Cuentos).',
                     'Fui la primera mujer en publicar un libro en euskera, aprendiendo latín y traduciendo fábulas para que niñas, niños y familias disfrutaran leyendo en su lengua.',
-                    'Una lengua vive cuando inventamos historias nuevas con ella. ¡Entra en mi Taller Práctico de Fábulas Vivas en Euskera y crea la tuya!',
+                    `Una lengua vive cuando inventamos historias nuevas con ella. Ven a la ${isleNames.bira.es}: allí puedes probarlo con tus manos.`,
                   ],
-          actionLabel:
-            language === 'eu'
-              ? 'Ireki Bizentaren Alegia Tailerra'
-              : language === 'en'
-                ? 'Open Bizenta’s Fables Lab'
-                : 'Abrir Taller de Bizenta Mogel',
+          actionLabel: isleNames.bira[language],
           onAction: onOpenLab ? () => onOpenLab('bira') : undefined,
         };
       case 'npc_pioneer_jane_goodall':
@@ -897,25 +705,20 @@ export class NPCSystem {
               ? [
                   'Kaixo naturaren lagun! Jane Goodall naiz. 26 urterekin Tanzaniako Gombe basora joan nintzen txinpantze basatiak pazientziaz behatzera.',
                   'Ordura arte gizakiok bakarrik erabiltzen genituela tresnak uste zen, baina txinpantzeek adarrak erabiltzen zituztela eta emozio sakonak dituztela frogatu nuen!',
-                  'Basoko zuhaitz, erle eta ibai bakoitzak axola du. Zatoz nire Terrario Biziaren Laborategira ekosistema orekatu bat sortzera!',
+                  `Basoko zuhaitz, erle eta ibai bakoitzak axola du. Zatoz uharte honetara: ${isleNames.natura.eu}. Han zeure eskuekin probatuko duzu.`,
                 ]
               : language === 'en'
                 ? [
                     'Hello, friend of nature! I am Jane Goodall. At 26, I traveled to Gombe Forest in Tanzania with only a notebook, binoculars, and endless patience.',
                     'I discovered that wild chimpanzees make and use tools and share deep family bonds—changing how science sees all living creatures forever!',
-                    'Every single tree, pollinator, and stream matters. Enter my Living Terrarium Lab and bring a real micro-ecosystem into balance!',
+                    `Every single tree, pollinator, and stream matters. Come to the ${isleNames.natura.en} and try it with your own hands.`,
                   ]
                 : [
                     '¡Hola, amante de la naturaleza! Soy Jane Goodall. Con 26 años viajé a los bosques de Gombe en Tanzania con solo un cuaderno, prismáticos y mucha paciencia.',
                     'Descubrí que los chimpancés fabrican y usan herramientas y tienen emociones y lazos familiares, cambiando para siempre cómo entendemos a los animales.',
-                    'Cada árbol, abeja y gota de lluvia cuenta. ¡Ven a mi Laboratorio del Terrario Vivo y equilibra un micro-ecosistema real!',
+                    `Cada árbol, abeja y gota de lluvia cuenta. Ven a la ${isleNames.natura.es}: allí puedes probarlo con tus manos.`,
                   ],
-          actionLabel:
-            language === 'eu'
-              ? 'Ireki Janeren Terrario Laborategia'
-              : language === 'en'
-                ? 'Open Jane’s Terrarium Lab'
-                : 'Abrir Laboratorio de Jane Goodall',
+          actionLabel: isleNames.natura[language],
           onAction: onOpenLab ? () => onOpenLab('natura') : undefined,
         };
       case 'npc_pioneer_elbira_zipitria':
@@ -944,7 +747,7 @@ export class NPCSystem {
                 : [
                     '¡Kaixo! Soy Elbira Zipitria, nacida en Zumaia. En épocas muy difíciles fundé las primeras ikastolas modernas en mi propia casa, enseñando de forma activa, creativa y en euskera.',
                     'Paseando por los 6 mundos de IkasiGune encontrarás a grandes mujeres pioneras: Marie Curie, Ada Lovelace, Clara Schumann, Bizenta Mogel, Jane Goodall e Hipatia de Alejandría (Historia).',
-                    '¡Búscalas mientras caminan por cada mundo, escucha sus historias y prueba sus laboratorios prácticos para completar la misión «Voces de Pioneras»!',
+                    '¡Búscalas mientras caminan por cada mundo, escucha sus historias y haz un experimento en sus islas para completar la misión «Voces de Pioneras»!',
                   ],
         };
       case 'npc_maddalen_shop':
@@ -1024,25 +827,20 @@ export class NPCSystem {
               ? [
                   'Ongi etorri Alexandriako Jakintzaren Etxetik! Hipatia naiz. Antzinaroan zientzia, astronomia eta geometria irakatsi nituen mundu osotik etorritako ikasleei.',
                   'Astrolabioak hobetzen lagundu nuen izarrak neurtzeko eta jakintza zaharrak zaintzen aritu nintzen etorkizuneko belaunaldientzat.',
-                  'Historia lur azpiko estratuetan eta objektuetan gordetzen da. Zatoz nire Indusketa Arkeologikoko Laborategira piezak garbitzera eta ordenatzera!',
+                  `Historia lur azpiko estratuetan eta objektuetan gordetzen da. Zatoz uharte honetara: ${isleNames.historia.eu}. Han zeure eskuekin probatuko duzu.`,
                 ]
               : language === 'en'
                 ? [
                     'Greetings from ancient Alexandria! I am Hypatia. In Late Antiquity I taught astronomy, geometry, and philosophy to students from across the Mediterranean.',
                     'I crafted astronomical astrolabes to chart the heavens and fought to preserve scrolls of ancient wisdom for future centuries.',
-                    'History lives inside the artifacts left beneath our feet. Step into my Archaeological Excavation Lab to brush away strata and date real relics!',
+                    `History lives inside the artifacts left beneath our feet. Come to the ${isleNames.historia.en} and try it with your own hands.`,
                   ]
                 : [
                     '¡Saludos desde la antigua Alejandría! Soy Hipatia. En la Antigüedad enseñé astronomía, matemáticas y filosofía a estudiantes venidos de todo el Mediterráneo.',
                     'Ayudé a perfeccionar el astrolabio para medir el cielo y dediqué mi vida a proteger manuscritos y saberes antiguos para las generaciones futuras.',
-                    'La Historia se lee en los estratos de la tierra. ¡Ven a mi Laboratorio Práctico de Excavación Arqueológica para descubrir y datar reliquias reales!',
+                    `La Historia se lee en los estratos de la tierra. Ven a la ${isleNames.historia.es}: allí puedes probarlo con tus manos.`,
                   ],
-          actionLabel:
-            language === 'eu'
-              ? 'Ireki Hipatiaren Indusketa Laborategia'
-              : language === 'en'
-                ? 'Open Hypatia’s Excavation Lab'
-                : 'Abrir Laboratorio de Hipatia',
+          actionLabel: isleNames.historia[language],
           onAction: onOpenLab ? () => onOpenLab('historia') : undefined,
         };
       default:

@@ -1,0 +1,14 @@
+.gela-rooms { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; }
+.gela-rooms button { display: flex; align-items: center; gap: 10px; min-height: 60px; padding: 8px 12px; border: 2px solid #17324b1f; border-radius: 18px; background: #fff; color: #17324b; font: inherit; text-align: left; cursor: pointer; }
+.gela-rooms button i { flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: #17324b; color: #fff; font-style: normal; font-weight: 700; }
+.gela-rooms button span:not(.grand-stars) { flex: 1; font-weight: 700; line-height: 1.15; }
+.gela-rooms button small { display: block; margin-top: 2px; font-size: 0.78rem; font-weight: 500; opacity: 0.72; }
+.gela-rooms button.now { border-color: #f0b63a; background: #fff6da; box-shadow: 0 4px 0 #f0b63a; }
+.gela-rooms button:disabled { opacity: 0.5; cursor: default; }
+.gela-rooms button:focus-visible { outline: 3px solid #2f7fe6; outline-offset: 2px; }
+.gela-won { text-align: center; }
+.gela-won p { display: flex; align-items: center; justify-content: center; gap: 8px; }
+@media (max-width: 620px), (orientation: portrait) {
+  .gela-rooms { grid-template-columns: 1fr; gap: 6px; }
+  .gela-rooms button { min-height: 52px; padding: 6px 10px; }
+}

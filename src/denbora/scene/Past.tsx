@@ -1,3 +1,4 @@
+import '@fontsource/caveat/latin-600.css';
 import { useEffect, useMemo, useRef, type RefObject } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as T from 'three';

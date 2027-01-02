@@ -1,3 +1,6 @@
+import { titles } from '../grand/titles';
+import { isleNames } from '../sky/names';
+import { translator } from '../valley/puzzles';
 import { IslandGround, SurfaceClock, Turf, skyMaterial, wet, type Paving, type SkyLook } from './Finish';
 import { onField } from '../ball/field';
 import { inQuarter, isQuarter, square } from '../quarter/plan';
@@ -143,8 +146,6 @@ function getLocalizedStationSigns(
   north: StationSignTuple;
   east: StationSignTuple;
   west: StationSignTuple;
-  astro: StationSignTuple;
-  grid: StationSignTuple;
   returnPortal: StationSignTuple;
 } {
   const ret: Record<AppLanguage, StationSignTuple> = {
@@ -152,129 +153,12 @@ function getLocalizedStationSigns(
     eu: ['KIMU PLAZA', 'Haranera Itzuli', '#34d399'],
     en: ['KIMU PLAZA', 'Return to Valley', '#34d399'],
   };
-  const astro: Record<AppLanguage, StationSignTuple> = {
-    es: ['PLANETARIO SOLAR', 'Astronomía y Fases Lunares', '#818cf8'],
-    eu: ['EGUZKI PLANETARIOA', 'Astronomia eta Ilargia', '#818cf8'],
-    en: ['SOLAR PLANETARIUM', 'Astronomy & Moon Phases', '#818cf8'],
-  };
-  const grid: Record<AppLanguage, StationSignTuple> = {
-    es: ['RED INTELIGENTE', 'Juego de Energía 24h', '#34d399'],
-    eu: ['SARE ADIMENTSUA', '24h Energia Jokoa', '#34d399'],
-    en: ['SMART GRID', '24h Clean Energy Game', '#34d399'],
-  };
 
-  const table: Record<
-    AcademyId,
-    Record<AppLanguage, { north: StationSignTuple; east: StationSignTuple; west: StationSignTuple }>
-  > = {
-    ku: {
-      es: {
-        north: ['PUENTE MATEMÁTICO', 'Reto Principal de Ku', '#38bdf8'],
-        east: ['MATES REALES', 'Máquina Explicativa 3D', '#facc15'],
-        west: ['CÁLCULO A SALTOS', 'Salta a la respuesta', '#f472b6'],
-      },
-      eu: {
-        north: ['ZUBI MATEMATIKOA', 'Ku Erronka Nagusia', '#38bdf8'],
-        east: ['MATEMATIKA BIZIA', '3D Azalpen Makina', '#facc15'],
-        west: ['KALKULUA JAUZIKA', 'Egin salto erantzunera', '#f472b6'],
-      },
-      en: {
-        north: ['MATH BRIDGE', 'Ku Main Challenge', '#38bdf8'],
-        east: ['REAL-WORLD MATH', '3D Interactive Machine', '#facc15'],
-        west: ['LEAP AND COUNT', 'Leap to the answer', '#f472b6'],
-      },
-    },
-    doinu: {
-      es: {
-        north: ['PIANO GIGANTE', 'Reto Musical Principal', '#f59e0b'],
-        east: ['PARTITURAS VIVAS', 'Máquina de Instrumentos', '#38bdf8'],
-        west: ['OÍDO SALTARÍN', 'Salta a la respuesta', '#f472b6'],
-      },
-      eu: {
-        north: ['PIANO ERRALDOIA', 'Musika Erronka Nagusia', '#f59e0b'],
-        east: ['PARTITURA BIZIAK', 'Instrumentuen Makina', '#38bdf8'],
-        west: ['BELARRI JAUZILARIA', 'Egin salto erantzunera', '#f472b6'],
-      },
-      en: {
-        north: ['GIANT PIANO', 'Main Music Challenge', '#f59e0b'],
-        east: ['LIVING SCORES', 'Instrument Machine', '#38bdf8'],
-        west: ['LEAPING EARS', 'Leap to the answer', '#f472b6'],
-      },
-    },
-    bira: {
-      es: {
-        north: ['MONOLITO EUSKERA', 'Taller de Frases', '#34d399'],
-        east: ['MITOLOGÍA VASCA', 'Teatro de Mari y Basajaun', '#facc15'],
-        west: ['PALABRAS SOBRE NUBES', 'Salta a la respuesta', '#f472b6'],
-      },
-      eu: {
-        north: ['EUSKARA MONOLITOA', 'Esaldien Tailerra', '#34d399'],
-        east: ['EUSKAL MITOLOGIA', 'Mari eta Basajaun', '#facc15'],
-        west: ['HITZAK HODEI GAINEAN', 'Egin salto erantzunera', '#f472b6'],
-      },
-      en: {
-        north: ['BASQUE MONOLITH', 'Sentence Workshop', '#34d399'],
-        east: ['BASQUE MYTHOLOGY', 'Mari & Basajaun Theater', '#facc15'],
-        west: ['WORDS ON CLOUDS', 'Leap to the answer', '#f472b6'],
-      },
-    },
-    zientzia: {
-      es: {
-        north: ['ENERGÍA LIMPIA', 'Simulador Principal', '#22d3ee'],
-        east: ['MÁQUINA CIENCIA', 'Energía y Estaciones', '#facc15'],
-        west: ['SALTO ESPACIAL', 'Salta a la respuesta', '#f472b6'],
-      },
-      eu: {
-        north: ['ENERGIA GARBIA', 'Simulatzaile Nagusia', '#22d3ee'],
-        east: ['ZIENTZIA MAKINA', 'Energia eta Urtaroak', '#facc15'],
-        west: ['ESPAZIOKO JAUZIA', 'Egin salto erantzunera', '#f472b6'],
-      },
-      en: {
-        north: ['CLEAN ENERGY', 'Main Simulator', '#22d3ee'],
-        east: ['SCIENCE MACHINE', 'Energy & Seasons', '#facc15'],
-        west: ['SPACE LEAP', 'Leap to the answer', '#f472b6'],
-      },
-    },
-    natura: {
-      es: {
-        north: ['BIOSFERA VIVA', 'Guardián de la Biosfera', '#10b981'],
-        east: ['MÁQUINA NATURA', 'Fotosíntesis y Agua', '#38bdf8'],
-        west: ['SALTOS EN EL BOSQUE', 'Salta a la respuesta', '#f472b6'],
-      },
-      eu: {
-        north: ['BIOSFERA BIZIA', 'Biosferaren Zaindaria', '#10b981'],
-        east: ['NATURA MAKINA', 'Fotosintesia eta Ura', '#38bdf8'],
-        west: ['BASOKO JAUZIAK', 'Egin salto erantzunera', '#f472b6'],
-      },
-      en: {
-        north: ['LIVING BIOSPHERE', 'Biosphere Guardian', '#10b981'],
-        east: ['NATURE MACHINE', 'Photosynthesis & Water', '#38bdf8'],
-        west: ['FOREST LEAPS', 'Leap to the answer', '#f472b6'],
-      },
-    },
-    historia: {
-      es: {
-        north: ['TELAR DEL TIEMPO', 'Ordena las Grandes Eras', '#f59e0b'],
-        east: ['MÁQUINA HISTORIA', 'Viaje por las 5 Edades', '#38bdf8'],
-        west: ['SALTOS EN EL TIEMPO', 'Salta a la respuesta', '#fb7185'],
-      },
-      eu: {
-        north: ['DENBORAREN EHUNGAILUA', 'Ordenatu Aro Handiak', '#f59e0b'],
-        east: ['HISTORIA MAKINA', '5 Aroetako Bidaia', '#38bdf8'],
-        west: ['DENBORAN JAUZIKA', 'Egin salto erantzunera', '#fb7185'],
-      },
-      en: {
-        north: ['TIMELINE LOOM', 'Order the Great Eras', '#f59e0b'],
-        east: ['HISTORY MACHINE', 'Journey Through 5 Ages', '#38bdf8'],
-        west: ['TIME LEAPS', 'Leap to the answer', '#fb7185'],
-      },
-    },
-  };
-
+  const say = translator(lang);
   return {
-    ...table[worldId][lang],
-    astro: astro[lang],
-    grid: grid[lang],
+    north: [titles[worldId][lang].toLocaleUpperCase(), say('Gran juego', 'Joko handia', 'Big game'), '#f59e0b'],
+    east: [isleNames[worldId][lang].toLocaleUpperCase(), say('Experimentos para tocar', 'Ukitzeko esperimentuak', 'Experiments to touch'), '#38bdf8'],
+    west: [titles[`jauzi_${worldId}`][lang].toLocaleUpperCase(), say('Salta a la respuesta', 'Egin salto erantzunera', 'Leap to the answer'), '#f472b6'],
     returnPortal: ret[lang],
   };
 }
@@ -290,7 +174,7 @@ const skies: Record<AcademyId, Pick<SkyLook, 'sun' | 'glow' | 'cloud' | 'shade' 
 };
 const paving: Record<AcademyId, Paving> = { ku: 'marble', doinu: 'parquet', bira: 'forest', zientzia: 'tech', natura: 'meadow', historia: 'flags' };
 /** Toys, lantern, chest and stations stay clear of tall grass. */
-const mown = [[-3.4, 10.4, 1.6], [4.4, 10.2, 1.9], [0, -12.2, 3.1], [12.2, -2.5, 2.9], [-12.2, -2.5, 2.9], [0, 15.8, 3], [15.2, 11.2, 3.4], [10, 7, 3], [-15, 11.4, 2.6]] as const;
+const mown = [[-3.4, 10.4, 1.6], [4.4, 10.2, 1.9], [0, -12.8, 4.4], [12.2, -2.5, 2.9], [-12.2, -2.5, 2.9], [0, 15.8, 3], [15.2, 11.2, 3.4], [10, 7, 3], [-15, 11.4, 2.6]] as const;
 const scenes = {
   ku: React.lazy(() => import('./islands/ku')),
   doinu: React.lazy(() => import('./islands/doinu')),
@@ -326,8 +210,6 @@ function useLandscape({
   const stationSpinNorthRef = useRef<THREE.Group>(null);
   const stationSpinEastRef = useRef<THREE.Group>(null);
   const stationSpinWestRef = useRef<THREE.Group>(null);
-  const stationSpinAstroRef = useRef<THREE.Group>(null);
-  const stationSpinGridRef = useRef<THREE.Group>(null);
   const floatingIslandsRef = useRef<THREE.Group>(null);
   const worldRelicSpinRef = useRef<THREE.Group>(null);
 
@@ -388,8 +270,6 @@ function useLandscape({
       north: createSignTexture(cfg.north[0], cfg.north[1], cfg.north[2], 4),
       east: createSignTexture(cfg.east[0], cfg.east[1], cfg.east[2], 4),
       west: createSignTexture(cfg.west[0], cfg.west[1], cfg.west[2], 4),
-      astro: createSignTexture(cfg.astro[0], cfg.astro[1], cfg.astro[2], 4),
-      grid: createSignTexture(cfg.grid[0], cfg.grid[1], cfg.grid[2], 4),
       returnPortal: createSignTexture(cfg.returnPortal[0], cfg.returnPortal[1], cfg.returnPortal[2], 4),
     };
   }, [worldId, language]);
@@ -686,14 +566,6 @@ function useLandscape({
       stationSpinWestRef.current.rotation.y += dt * 1.15;
       stationSpinWestRef.current.position.y = 2.75 + Math.sin(t * 2.4 + 2.4) * 0.14;
     }
-    if (stationSpinAstroRef.current) {
-      stationSpinAstroRef.current.rotation.y += dt * 0.85;
-      stationSpinAstroRef.current.position.y = 3.05 + Math.sin(t * 2.1 + 0.8) * 0.14;
-    }
-    if (stationSpinGridRef.current) {
-      stationSpinGridRef.current.rotation.y -= dt * 1.25;
-      stationSpinGridRef.current.position.y = 3.15 + Math.sin(t * 2.6 + 1.8) * 0.14;
-    }
     if (worldRelicSpinRef.current) {
       worldRelicSpinRef.current.rotation.y += dt * 1.85;
       worldRelicSpinRef.current.position.y = 1.48 + Math.sin(t * 2.8) * 0.18;
@@ -770,8 +642,6 @@ function useLandscape({
     planetOrbit3Ref,
     turbineLRef,
     turbineRRef,
-    stationSpinAstroRef,
-    stationSpinGridRef,
     auroraMat,
     cosmicStarsGeo,
   };

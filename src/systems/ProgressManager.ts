@@ -1,3 +1,4 @@
+import { restoreGelak } from '../gelak/progress';
 import { readSpot } from '../world/spot';
 import { vehicles } from './vehicles';
 import { restoreGrand } from '../grand/progress';
@@ -116,6 +117,7 @@ export function createInitialGameState(): SavedGameState {
     },
     pedagogical: {
       grand: restoreGrand(),
+      gelak: restoreGelak(undefined),
       sky: restoreSky(),
       airMail: {},
       french: restoreFrench(),
@@ -377,6 +379,7 @@ export class ProgressManager {
           ...fallback.pedagogical,
           ...(parsed.pedagogical ?? {}),
           grand: restoreGrand(parsed.pedagogical?.grand),
+          gelak: restoreGelak(parsed.pedagogical?.gelak),
           sky: restoreSky(parsed.pedagogical?.sky),
           airMail: restoreMail(parsed.pedagogical?.airMail),
           french: restoreFrench(parsed.pedagogical?.french),

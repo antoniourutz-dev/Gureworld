@@ -8,7 +8,7 @@ import type { Level } from './progress';
 import type { Round } from './store';
 import { modelGeometry, type ModelId } from './models';
 import { seeded } from './logic/util';
-import { Islets } from './Islets';
+import { Arena, Gorge, settings } from './Arena';
 import { stageY } from './stage';
 
 export interface GameProps {
@@ -176,16 +176,14 @@ export const looks = {
   french: { deep: '#3458b8', top: '#7fa6f2', low: '#ffe9dc', floor: '#d9d2c4', edge: '#3f6fe0', rock: '#7d7468' },
   english: { deep: '#3fa6d6', top: '#2f93dd', low: '#d8f4ff', floor: '#e2ad68', edge: '#d9523a', rock: '#7d5a3c' },
 };
-/** Sky, light, clouds and drifting islets. The game itself sits on top. */
-export function Sky({ id, shadows }: { id: keyof typeof looks; shadows: boolean }) {
+/** Sky, light and clouds. The place itself is the arena, or the gorge below. */
+export function Sky({ id, shadows, over = 0 }: { id: keyof typeof looks; shadows: boolean; /** Length of the gap below, for the games where one can fall. */ over?: number }) {
   const look = looks[id];
   const mat = useMemo(
     () => new THREE.ShaderMaterial({ vertexShader, fragmentShader, side: THREE.BackSide, depthWrite: false, uniforms: { top: { value: new THREE.Color(look.top) }, low: { value: new THREE.Color(look.low) }, deep: { value: new THREE.Color(look.deep) }, reach: { value: id === 'egipto' || id === 'makinak' || id === 'bizia' ? 0.34 : 0.72 } } }),
     [look],
   );
   useEffect(() => () => mat.dispose(), [mat]);
-  /** Trips have land to the horizon, so no islets below and clouds only above. */
-  const land = id === 'egipto' || id === 'makinak' || id === 'bizia';
   const puffs = useRef<THREE.InstancedMesh>(null);
   useEffect(() => {
     const o = new THREE.Object3D();
@@ -193,7 +191,7 @@ export function Sky({ id, shadows }: { id: keyof typeof looks; shadows: boolean 
       const c = Math.floor(i / 5),
         a = c * 0.92,
         r = 44 + ((c * 17) % 46);
-      o.position.set(Math.sin(a) * r + ((i * 7) % 5) * 2.5 - 5, (land ? 24 : -15) + ((c * 11) % 30) + (i % 2), Math.cos(a) * r + ((i * 3) % 4) * 1.4);
+      o.position.set(Math.sin(a) * r + ((i * 7) % 5) * 2.5 - 5, 24 + ((c * 11) % 30) + (i % 2), Math.cos(a) * r + ((i * 3) % 4) * 1.4);
       o.scale.set(3.4 + (i % 3) * 1.4, 1.9 + (i % 4) * 0.5, 2.7 + (i % 3) * 0.7);
       o.updateMatrix();
       puffs.current!.setMatrixAt(i, o.matrix);
@@ -205,7 +203,7 @@ export function Sky({ id, shadows }: { id: keyof typeof looks; shadows: boolean 
   });
   return (
     <>
-      <fog attach="fog" args={[look.low, land ? 46 : 60, land ? 170 : 190]} />
+      <fog attach="fog" args={[look.low, 46, 170]} />
       <mesh material={mat} renderOrder={-10}>
         <sphereGeometry args={[210, 32, 20]} />
       </mesh>
@@ -215,20 +213,20 @@ export function Sky({ id, shadows }: { id: keyof typeof looks; shadows: boolean 
         intensity={2.1}
         color="#fff2d8"
         castShadow={shadows}
-        shadow-mapSize={land ? [2048, 2048] : [1024, 1024]}
+        shadow-mapSize={[2048, 2048]}
         shadow-bias={-0.0005}
         shadow-normalBias={0.03}
-        shadow-camera-left={land ? -30 : -17}
-        shadow-camera-right={land ? 30 : 17}
-        shadow-camera-top={land ? 30 : 17}
-        shadow-camera-bottom={land ? -30 : -17}
+        shadow-camera-left={-30}
+        shadow-camera-right={30}
+        shadow-camera-top={30}
+        shadow-camera-bottom={-30}
         shadow-camera-far={120}
       />
       <instancedMesh ref={puffs} args={[undefined, undefined, 90]} frustumCulled={false}>
         <sphereGeometry args={[1, 10, 8]} />
         <meshStandardMaterial color="#ffffff" emissive={look.low} emissiveIntensity={0.28} roughness={1} fog={false} />
       </instancedMesh>
-      {!land && <Islets id={id} p={look} />}
+      {over > 0 && <Gorge id={id} far={over} />}
     </>
   );
 }
@@ -366,45 +364,5 @@ export function floorTexture(id: keyof typeof looks) {
   map.anisotropy = 4;
   return map;
 }
-/** The round platform most games are played on. */
-export function Deck({ id, r = 12, children }: { id: keyof typeof looks; r?: number; children?: ReactNode }) {
-  const look = looks[id];
-  const map = useMemo(() => floorTexture(id), [id]);
-  const rim = useRef<THREE.InstancedMesh>(null);
-  useLayoutEffect(()=>{
-    const lights=rim.current!;
-    const m=new THREE.Matrix4();
-    for(let i=0;i<22;i++){
-      const a=i/22*Math.PI*2+.14;
-      lights.setMatrixAt(i,m.makeTranslation(Math.sin(a)*(r+.62),.28,Math.cos(a)*(r+.62)));
-    }
-    lights.instanceMatrix.needsUpdate=true;
-    lights.computeBoundingSphere();
-  },[r]);
-  useEffect(() => () => map.dispose(), [map]);
-  return (
-    <>
-      <mesh position-y={0.003} rotation-x={-Math.PI / 2} receiveShadow>
-        <circleGeometry args={[r + 0.62, 64]} />
-        <meshStandardMaterial map={map} roughness={0.82} />
-      </mesh>
-      <instancedMesh ref={rim} args={[undefined,undefined,22]}>
-        <sphereGeometry args={[.2,12,10]}/>
-        <meshStandardMaterial color="#fff3c4" emissive="#ffcf5a" emissiveIntensity={.55}/>
-      </instancedMesh>
-      <mesh position-y={-0.3}>
-        <cylinderGeometry args={[r + 0.7, r + 0.4, 0.6, 56]} />
-        <meshStandardMaterial color={look.floor} roughness={0.78} />
-      </mesh>
-      <mesh position-y={0.02} rotation-x={Math.PI / 2}>
-        <torusGeometry args={[r + 0.62, 0.24, 10, 72]} />
-        <meshStandardMaterial color={look.edge} roughness={0.5} />
-      </mesh>
-      <mesh position-y={-4.2} rotation-x={Math.PI}>
-        <coneGeometry args={[r + 0.3, 7.4, 14]} />
-        <meshStandardMaterial color={look.rock} flatShading roughness={0.95} />
-      </mesh>
-      {children}
-    </>
-  );
-}
+/** The floor most games are played on, and the place around it. */
+export const Deck = ({ id, r = 12, bare = false }: { id: keyof typeof looks; r?: number; /** Only the floor, over a gap. */ bare?: boolean }) => (settings[id] ? <Arena id={id} r={r} bare={bare} /> : null);

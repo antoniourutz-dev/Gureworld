@@ -1,7 +1,6 @@
 import type { Landscape } from '../ThemedWorldsScene';
 export default function Realm({
   heroLandmarkRef,
-  stationSpinNorthRef,
   stationSpinEastRef,
   stationSpinWestRef,
   signs,
@@ -73,25 +72,6 @@ export default function Realm({
         </mesh>
         <mesh rotation={[Math.PI / 2, 0, 0]} material={mats.emeraldGlow}>
           <torusGeometry args={[3.6, 0.16, 8, 28]} />
-        </mesh>
-      </group>
-
-      {/* NORTH STATION: Monolito de Euskera (Main Challenge) */}
-      <group position={[0, 0, -12.2]}>
-        <mesh position={[0, 1.35, 0]} material={mats.ancientStone} castShadow receiveShadow>
-          <boxGeometry args={[3.2, 2.7, 1.2]} />
-        </mesh>
-        <mesh position={[0, 1.55, 0.64]} material={mats.emeraldGlow}>
-          <planeGeometry args={[2.3, 1.3]} />
-        </mesh>
-        <group ref={stationSpinNorthRef} position={[0, 3.25, 0]}>
-          <mesh material={mats.emeraldGlow}>
-            <dodecahedronGeometry args={[0.48, 0]} />
-          </mesh>
-        </group>
-        <mesh position={[0, 4.45, 0.2]}>
-          <planeGeometry args={[4.4, 1.28]} />
-          <meshStandardMaterial map={signs.north} roughness={0.35} />
         </mesh>
       </group>
 

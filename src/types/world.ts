@@ -39,7 +39,6 @@ export type ArcadeCabinetId = AcademyId | 'korrika' | FunId;
 // The six original academies also have arcade cabinets and Atlas expeditions.
 export type WorldId = AcademyId | 'arte';
 
-export type MiniGameId = 'zientzia_astronomy' | 'zientzia_energy_grid';
 
 export type DifficultyLevel = 'basico' | 'avanzado';
 
@@ -317,6 +316,8 @@ export interface NarrativeProgress {
 
 export interface PedagogicalProgress {
   airMail?: import('../airmail/logbook').Logbook;
+  /** Houses of rooms, from the first years of school to the last. */
+  gelak: import('../gelak/progress').GelakProgress;
   grand: import('../grand/progress').Grand;
   sky: import('../sky/progress').Sky;
   french: import('../french/progress').French;

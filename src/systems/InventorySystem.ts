@@ -106,8 +106,8 @@ export const BADGE_CATALOG: Record<string, BadgeDefinition> = {
   curious_mind: {
     id: 'curious_mind',
     title: 'Mente Curiosa',
-    subtitle: '6 Máquinas Interactivas',
-    description: 'Experimentaste con las máquinas vivas de Energía, Partituras, Mates Reales, Mitología, Natura e Historia.',
+    subtitle: 'Islas de experimentos',
+    description: 'Visitaste las islas de experimentos de cuatro mundos.',
     color: '#38bdf8',
   },
   portal_voyager: {
@@ -122,7 +122,7 @@ export const BADGE_CATALOG: Record<string, BadgeDefinition> = {
     title: 'Astrónomo del Cosmos',
     subtitle: 'Observatorio Cósmico · Astronomía',
     schoolId: 'zientzia',
-    description: 'Ordenaste los 8 planetas del Sistema Solar, dominaste las Fases Lunares y calibraste el telescopio.',
+    description: 'Superaste el planetario de la casa de los experimentos.',
     color: '#818cf8',
   },
   energy_architect: {
@@ -130,7 +130,7 @@ export const BADGE_CATALOG: Record<string, BadgeDefinition> = {
     title: 'Maestro de la Red Limpia',
     subtitle: 'Observatorio Cósmico · Energía 24h',
     schoolId: 'zientzia',
-    description: 'Mantuviste el valle iluminado 24 horas combinando sol, viento, río y baterías limpias sin apagones.',
+    description: 'Superaste el reactor de la casa de los experimentos.',
     color: '#34d399',
   },
   natura_guardian: {
@@ -167,7 +167,7 @@ export const BADGE_CATALOG: Record<string, BadgeDefinition> = {
     id: 'hands_on_scientist',
     title: 'Creador de Laboratorio',
     subtitle: 'Talleres Prácticos Interactivos',
-    description: 'Completaste al menos 3 laboratorios prácticos construyendo, componiendo, excavando y experimentando.',
+    description: 'Resolviste experimentos en las islas de tres mundos.',
     color: '#38bdf8',
   },
   grand_expedition: {

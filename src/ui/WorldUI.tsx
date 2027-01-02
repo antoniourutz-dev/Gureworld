@@ -63,7 +63,6 @@ import {
   DistrictId,
   HomeThemeId,
   InteractableTarget,
-  MiniGameId,
   QuestId,
   SavedGameState,
   SkyPreset,
@@ -89,7 +88,8 @@ import { MobileControls } from './MobileControls';
 import { PhotoPostcardModal, captureStorybookPostcard } from './PhotoPostcardModal';
 import { OnboardingGuide, type OnboardingProgress } from './OnboardingGuide';
 import { DailyAdventureModal } from './DailyAdventureModal';
-import { WorldGuide, worldSteps } from './WorldGuide';
+import type { GelaKey } from '../gelak/plan';
+import { HouseButton, WorldGuide, worldSteps } from './WorldGuide';
 import { isQuarter, quarterDoor, quarterHints, quarterNames } from '../quarter/plan';
 import { quarterDone } from '../quarter/progress';
 import { phrases } from '../french/progress';
@@ -111,10 +111,6 @@ const WorldPlay = React.lazy(() => import('../play/Studio').then(m => ({ default
 const DailyBlitzModal = React.lazy(() => import('./DailyBlitzModal').then(m => ({ default: m.DailyBlitzModal })));
 const Closet = React.lazy(() => import('./Closet').then(m => ({ default: m.Closet })));
 const MenusOverlay = React.lazy(() => import('./MenusOverlay').then(m => ({ default: m.MenusOverlay })));
-const ActivityModal = React.lazy(() => import('./ActivityModal').then(m => ({ default: m.ActivityModal })));
-const InteractiveExplainerModal = React.lazy(() => import('./InteractiveExplainerModal').then(m => ({ default: m.InteractiveExplainerModal })));
-const AstronomyGame = React.lazy(() => import('./games/AstronomyGame').then(m => ({ default: m.AstronomyGame })));
-const EnergyGridGame = React.lazy(() => import('./games/EnergyGridGame').then(m => ({ default: m.EnergyGridGame })));
 const FunArcade = React.lazy(() => import('../fun/FunArcade').then(m => ({ default: m.FunArcade })));
 const isFun = (id: ArcadeCabinetId): id is FunId => (funIds as string[]).includes(id);
 const ArcadeGameModal = React.lazy(() => import('./ArcadeGameModal').then(m => ({ default: m.ArcadeGameModal })));
@@ -153,18 +149,7 @@ interface WorldUIProps {
   runtimeRef: React.MutableRefObject<WorldRuntimeState>;
   activeMenu: ActiveMenuTab | null;
   onOpenMenu: (tab: ActiveMenuTab | null) => void;
-  activeActivity: AcademyId | null;
-  onCloseActivity: () => void;
-  onCompleteActivity: (id: AcademyId, score: number, diff: DifficultyLevel) => void;
-  activeExplainer: AcademyId | null;
-  explainerInitialTab: 'machine' | 'lab';
-  onOpenExplainer: (id: AcademyId, initialTab?: 'machine' | 'lab') => void;
-  onCloseExplainer: () => void;
-  onCompleteLab: (id: AcademyId) => void;
-  onLaunchActivityFromExplainer: (id: AcademyId) => void;
-  activeMiniGame: MiniGameId | null;
-  onCloseMiniGame: () => void;
-  onCompleteMiniGame: (gameId: MiniGameId, score: number, xpEarned: number) => void;
+  onOpenExplainer: (id: AcademyId) => void;
   activeArcadeGame: ArcadeCabinetId | null;
   onCloseArcadeGame: () => void;
   onCompleteArcadeGame: (academyId: AcademyId, score: number, xpEarned: number, coinsEarned: number) => void;
@@ -181,7 +166,7 @@ interface WorldUIProps {
   onCompleteStory: (storyId: string) => void;
   challenge: WorldId | 'daily' | 'stations' | 'district' | 'beacon' | 'studio' | null;
   onSelectStation: (target: InteractableTarget) => void;
-  onGrand: (id: GrandId | 'post' | InsideId) => void;
+  onGrand: (id: GrandId | 'post' | InsideId | GelaKey) => void;
   onFun: (id: FunId) => void;
   onFunPay: (id: FunId) => boolean;
   onFunRefund: () => void;
@@ -284,18 +269,7 @@ export const WorldUI: React.FC<WorldUIProps> = ({
   runtimeRef,
   activeMenu,
   onOpenMenu,
-  activeActivity,
-  onCloseActivity,
-  onCompleteActivity,
-  activeExplainer,
-  explainerInitialTab,
   onOpenExplainer,
-  onCloseExplainer,
-  onCompleteLab,
-  onLaunchActivityFromExplainer,
-  activeMiniGame,
-  onCloseMiniGame,
-  onCompleteMiniGame,
   activeArcadeGame,
   onCloseArcadeGame,
   onCompleteArcadeGame,
@@ -360,9 +334,6 @@ export const WorldUI: React.FC<WorldUIProps> = ({
   const challengeOpen = challenge !== null;
   const anyModalOpen = Boolean(
     activeMenu ||
-      activeActivity ||
-      activeExplainer ||
-      activeMiniGame ||
       activeArcadeGame ||
       postalStudioOpen ||
       dailyAdventureOpen ||
@@ -533,14 +504,16 @@ export const WorldUI: React.FC<WorldUIProps> = ({
               onPostals={() => onOpenPostalStudio()}
             />
           )}
+          {tongue && !anyModalOpen && !isTransitioning && <HouseButton id={tongue} gelak={gameState.pedagogical.gelak} lang={language} open={() => onGrand(`gela_${tongue}`)} />}
           {(tongue || (gameState.narrative.scene === 'exterior' && !telling && (phone || !onboardingActive))) && !anyModalOpen && !isTransitioning && (
-            <button className="world-guide-next" data-testid="grand-open" onClick={() => onGrand(tongue ?? 'post')}>
+            <button className={tongue ? 'world-guide-trip' : 'world-guide-next'} data-testid="grand-open" onClick={() => onGrand(tongue ?? 'post')}>
               {tongue ? <Trophy size={24} /> : <Mail size={24} />}
               <span>
+                {tongue && grandTitles[tongue][language]}
                 <small>{translator(language)('Gran juego', 'Joko handia', 'Big game')}</small>
-                {tongue ? grandTitles[tongue][language] : postTitle[language]}
+                {!tongue && postTitle[language]}
               </span>
-              <ChevronRight size={20} />
+              {!tongue && <ChevronRight size={20} />}
             </button>
           )}
           {tongue && !anyModalOpen && !isTransitioning && (
@@ -831,7 +804,7 @@ export const WorldUI: React.FC<WorldUIProps> = ({
       })()}
 
       {/* DIALOGUE BAR */}
-      {dialogue && !activeActivity && !activeExplainer && !activeMiniGame && !activeArcadeGame && !postalStudioOpen && !dailyAdventureOpen && !storybookOpen && !activeMenu && !challengeOpen && (
+      {dialogue && !activeArcadeGame && !postalStudioOpen && !dailyAdventureOpen && !storybookOpen && !activeMenu && !challengeOpen && (
         <div className="fixed bottom-20 left-1/2 -translate-x-1/2 z-30 w-[min(640px,92vw)] pointer-events-auto">
           <div className="city-dialogue-card p-5 space-y-3">
             <div className="flex items-center justify-between gap-3">
@@ -1209,51 +1182,6 @@ export const WorldUI: React.FC<WorldUIProps> = ({
             onRespawn={onRespawn}
             onResetProgress={onResetProgress}
           />
-        </div>
-      )}
-
-      {/* EDUCATIONAL ACTIVITY MODAL */}
-      {activeActivity && (
-        <div className="pointer-events-auto">
-          <ActivityModal
-            activityId={activeActivity}
-            language={language}
-            onClose={onCloseActivity}
-            onComplete={onCompleteActivity}
-            onOpenExplainer={onOpenExplainer}
-          />
-        </div>
-      )}
-
-      {/* INTERACTIVE EXPLAINER MACHINES & HANDS-ON PIONEER LABS */}
-      {activeExplainer && (
-        <div className="pointer-events-auto">
-          <InteractiveExplainerModal
-            academyId={activeExplainer}
-            language={language}
-            initialTab={explainerInitialTab}
-            completedLabs={gameState.narrative.completedLabs ?? []}
-            onCompleteLab={onCompleteLab}
-            onClose={onCloseExplainer}
-            onLaunchActivity={activeActivity ? undefined : onLaunchActivityFromExplainer}
-          />
-        </div>
-      )}
-
-      {/* WORLD ARCADE MINI-GAMES & DEDICATED ASTRONOMY / ENERGY GAMES */}
-      {activeMiniGame && (
-        <div className="pointer-events-auto">
-          {activeMiniGame === 'zientzia_astronomy' ? (
-            <AstronomyGame
-              onClose={onCloseMiniGame}
-              onComplete={(score, xp) => onCompleteMiniGame('zientzia_astronomy', score, xp)}
-            />
-          ) : (
-            <EnergyGridGame
-              onClose={onCloseMiniGame}
-              onComplete={(score, xp) => onCompleteMiniGame('zientzia_energy_grid', score, xp)}
-            />
-                    )}
         </div>
       )}
 

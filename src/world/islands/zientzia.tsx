@@ -16,11 +16,8 @@ export default function Realm({
   planetOrbit3Ref,
   turbineLRef,
   turbineRRef,
-  stationSpinNorthRef,
   stationSpinEastRef,
   stationSpinWestRef,
-  stationSpinAstroRef,
-  stationSpinGridRef,
   floatingIslandsRef,
   auroraMat,
   signs,
@@ -313,28 +310,6 @@ export default function Realm({
         ))}
       </group>
 
-      {/* NORTH STATION: Laboratorio de Energía Limpia (Main Challenge) */}
-      <group position={[0, 0, -12.2]}>
-        <mesh position={[0, 0.75, 0]} material={mats.titanium} castShadow receiveShadow>
-          <cylinderGeometry args={[2.3, 2.7, 1.5, 16]} />
-        </mesh>
-        <mesh position={[0, 1.85, 0]} material={mats.cyanGlow}>
-          <cylinderGeometry args={[0.72, 0.72, 1.4, 16]} />
-        </mesh>
-        <group ref={stationSpinNorthRef} position={[0, 2.95, 0]}>
-          <mesh material={mats.cyanGlow}>
-            <torusGeometry args={[1.05, 0.08, 8, 24]} />
-          </mesh>
-          <mesh rotation={[Math.PI / 2, 0, 0]} material={mats.violetGlow}>
-            <torusGeometry args={[1.05, 0.08, 8, 24]} />
-          </mesh>
-        </group>
-        <mesh position={[0, 4.35, 0.2]}>
-          <planeGeometry args={[4.4, 1.28]} />
-          <meshStandardMaterial map={signs.north} roughness={0.35} />
-        </mesh>
-      </group>
-
       {/* EAST STATION: Máquina Explicativa de Energía (Explainer) */}
       <group position={[12.2, 0, -2.5]} rotation={[0, -Math.PI / 2, 0]}>
         <mesh position={[0, 0.65, 0]} material={mats.titanium} castShadow receiveShadow>
@@ -373,94 +348,6 @@ export default function Realm({
         <mesh position={[0, 4.05, 0.2]}>
           <planeGeometry args={[4.4, 1.28]} />
           <meshStandardMaterial map={signs.west} roughness={0.35} />
-        </mesh>
-      </group>
-
-      {/* SOUTHWEST STATION: Planetario Solar y Telescopio (New Astronomy Game) */}
-      <group position={[-11.0, 0, 7.2]} rotation={[0, Math.PI * 0.68, 0]}>
-        {/* Octagonal observatory deck plinth */}
-        <mesh position={[0, 0.45, 0]} material={mats.titanium} castShadow receiveShadow>
-          <cylinderGeometry args={[1.95, 2.35, 0.9, 8]} />
-        </mesh>
-        <mesh position={[0, 0.94, 0]} rotation={[-Math.PI / 2, 0, 0]} material={mats.violetGlow}>
-          <ringGeometry args={[1.55, 1.85, 24]} />
-        </mesh>
-        {/* Brass & titanium telescope tripod legs */}
-        {[0, 1, 2].map((leg) => {
-          const a = (leg / 3) * Math.PI * 2;
-          return (
-            <mesh
-              key={leg}
-              position={[Math.cos(a) * 0.52, 1.48, Math.sin(a) * 0.52]}
-              rotation={[Math.sin(a) * 0.26, 0, -Math.cos(a) * 0.26]}
-              material={mats.gold}
-              castShadow
-            >
-              <cylinderGeometry args={[0.07, 0.1, 1.35, 8]} />
-            </mesh>
-          );
-        })}
-        {/* Tilted astronomical refractor optical tube */}
-        <group position={[0, 2.05, 0]} rotation={[0.48, 0, 0]}>
-          <mesh material={mats.deckLight} castShadow>
-            <cylinderGeometry args={[0.24, 0.19, 2.15, 14]} />
-          </mesh>
-          <mesh position={[0, 1.08, 0]} material={mats.gold}>
-            <cylinderGeometry args={[0.3, 0.26, 0.28, 14]} />
-          </mesh>
-          <mesh position={[0, 1.23, 0]} material={mats.cyanGlow}>
-            <cylinderGeometry args={[0.24, 0.24, 0.06, 14]} />
-          </mesh>
-        </group>
-        {/* Hovering miniature ringed planet hologram */}
-        <group ref={stationSpinAstroRef} position={[0, 3.05, 0]}>
-          <mesh material={mats.violetGlow}>
-            <sphereGeometry args={[0.42, 14, 14]} />
-          </mesh>
-          <mesh rotation={[Math.PI / 2.4, 0.25, 0]} material={mats.gold}>
-            <ringGeometry args={[0.58, 0.9, 24]} />
-          </mesh>
-        </group>
-        <mesh position={[0, 4.35, 0.2]}>
-          <planeGeometry args={[4.6, 1.32]} />
-          <meshStandardMaterial map={signs.astro} roughness={0.35} side={THREE.DoubleSide} />
-        </mesh>
-      </group>
-
-      {/* SOUTHEAST STATION: Red Eléctrica Inteligente 24h (New Energy Grid Game) */}
-      <group position={[11.0, 0, 7.2]} rotation={[0, -Math.PI * 0.68, 0]}>
-        {/* Hexagonal substation pedestal */}
-        <mesh position={[0, 0.45, 0]} material={mats.titanium} castShadow receiveShadow>
-          <cylinderGeometry args={[2.0, 2.4, 0.9, 6]} />
-        </mesh>
-        {/* Giant vertical glowing Clean Battery Cell */}
-        <mesh position={[-0.62, 1.75, 0]} material={mats.emeraldGlow} castShadow>
-          <cylinderGeometry args={[0.52, 0.52, 1.75, 16]} />
-        </mesh>
-        {[1.25, 1.75, 2.25].map((ry, i) => (
-          <mesh key={i} position={[-0.62, ry, 0]} rotation={[Math.PI / 2, 0, 0]} material={mats.titanium}>
-            <torusGeometry args={[0.56, 0.06, 8, 20]} />
-          </mesh>
-        ))}
-        {/* Tilted dual photovoltaic wing */}
-        <mesh position={[0.78, 1.45, 0]} material={mats.deckLight}>
-          <cylinderGeometry args={[0.1, 0.12, 1.1, 8]} />
-        </mesh>
-        <mesh position={[0.78, 1.98, 0]} rotation={[0.45, 0, 0]} material={mats.solarGlass} castShadow>
-          <boxGeometry args={[1.35, 0.12, 1.1]} />
-        </mesh>
-        {/* Hovering energy rotor */}
-        <group ref={stationSpinGridRef} position={[0, 3.15, 0]}>
-          <mesh material={mats.emeraldGlow}>
-            <octahedronGeometry args={[0.42, 0]} />
-          </mesh>
-          <mesh rotation={[Math.PI / 2, 0, 0]} material={mats.cyanGlow}>
-            <torusGeometry args={[0.82, 0.06, 8, 24]} />
-          </mesh>
-        </group>
-        <mesh position={[0, 4.35, 0.2]}>
-          <planeGeometry args={[4.6, 1.32]} />
-          <meshStandardMaterial map={signs.grid} roughness={0.35} side={THREE.DoubleSide} />
         </mesh>
       </group>
     </group>
