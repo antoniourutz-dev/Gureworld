@@ -17,6 +17,7 @@ import { PlaceMenu } from '../ui/PlaceMenu';
 import { AudioManager } from '../systems/AudioManager';
 import type { AppLanguage, AvatarCustomization, GraphicsQuality, SavedGameState } from '../types/world';
 import { usePhone } from '../ui/usePhone';
+import { useTouch } from '../ui/useTouch';
 import { Kimu } from '../valley/Map';
 import { translator } from '../valley/puzzles';
 import { SurfaceClock } from '../world/Finish';
@@ -722,7 +723,7 @@ export default function Viaje({ p, lang, avatar, quality, volume, commit, close,
   const drag = useRef<{ id: number; x: number; y: number } | null>(null);
   const [stick, setStick] = useState({ x: 0, y: 0 });
   const joy = useRef<{ id: number; x: number; y: number } | null>(null);
-  const [touch, setTouch] = useState(() => typeof matchMedia !== 'undefined' && matchMedia('(pointer: coarse)').matches);
+  const touch = useTouch();
   const moveStick = (e: React.PointerEvent) => {
     const j = joy.current;
     if (!j || j.id !== e.pointerId) return;
@@ -956,7 +957,7 @@ export default function Viaje({ p, lang, avatar, quality, volume, commit, close,
   }, [hud?.auto]);
 
   return (
-    <div className={'viaje' + (touch ? ' touch' : '') + (panel ? ' busy' : '') + (hud?.mode === 'fly' ? ' air' : '')} data-testid="viaje" onPointerDownCapture={(e) => e.pointerType === 'touch' && !touch && setTouch(true)}>
+    <div className={'viaje' + (touch ? ' touch' : '') + (panel ? ' busy' : '') + (hud?.mode === 'fly' ? ' air' : '')} data-testid="viaje">
       <div
         className="vj-view"
         onPointerDown={(e) => {

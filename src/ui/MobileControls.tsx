@@ -1,6 +1,6 @@
 import { vehicleById } from '../systems/vehicles';
 import React, { useEffect, useRef, useState } from 'react';
-import { ChevronDown, ChevronsUp, Compass, Hand, Wind } from 'lucide-react';
+import { ChevronDown, ChevronsUp, Compass, Hand, Pointer, Wind } from 'lucide-react';
 import { usePhone } from './usePhone';
 import { AppLanguage } from '../types/world';
 import { getUiCopy } from '../systems/i18n';
@@ -229,9 +229,10 @@ export const MobileControls: React.FC<MobileControlsProps> = ({
           <button
             type="button"
             onClick={onInteract}
-            className="w-14 h-14 rounded-full bg-[#2ea873] text-slate-950 font-bold text-sm shadow-lg border-2 border-[#fff8df]/40 active:scale-95 transition-transform"
+            aria-label={language === 'eu' ? 'Egin' : language === 'en' ? 'Use' : 'Usar'}
+            className="w-14 h-14 rounded-full bg-[#2ea873] text-slate-950 shadow-lg border-2 border-[#fff8df]/40 active:scale-95 transition-transform grid place-items-center"
           >
-            E
+            <Pointer className="w-6 h-6" />
           </button>
         )}
 

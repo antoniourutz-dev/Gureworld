@@ -159,7 +159,6 @@ export function createInitialGameState(): SavedGameState {
       soundEnabled: true,
       musicEnabled: true,
       masterVolume: 0.65,
-      showTouchControls: isTouchDevice,
       cameraSensitivity: 1.0,
     },
   };
