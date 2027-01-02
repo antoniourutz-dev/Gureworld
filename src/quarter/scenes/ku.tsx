@@ -4,9 +4,8 @@ import * as T from 'three';
 import { Float, Label, Model } from '../../grand/Kit';
 import { Bar, Many, Move, P, paint, Plate, useGlide, type V3 } from '../../saber/parts';
 import { Stand } from '../../saber/Stand';
-import { workshopIds, workshopNames, workshopThemes, type Picture } from '../logic/ku';
+import { clockHands, marketSlot, passengerTrain, workshopIds, workshopNames, workshopThemes, type Picture } from '../logic/ku';
 import { workshopStars } from '../progress';
-import { Turn } from '../parts';
 import { standsOf } from '../plan';
 import { facing, useQuarter } from '../store';
 import { useStagger, type QuarterProps } from '../Quarter';
@@ -62,12 +61,16 @@ function Market({ pic }: { pic: Pic<'market'> | null }) {
   return (
     <group position-y={y0}>
       <Awning c="#e8412f" />
+      {p.n>5 && <group position={[0,1.35,-.42]}>
+        <P c="#855235" s={[3.5,.57,.65]} />
+        <P c="#dea86a" s={[3.65,.07,.7]} position-y={.25}/>
+      </group>}
       {Array.from({ length: p.n }, (_, i) => (
-        <Move key={p.what + i} p={[(p.n < 5 ? -(p.n - 1) * 0.375 : -1.55) + (i % 5) * 0.75, 1.06 + Math.floor(i / 5) * 0.05, 0.35 - Math.floor(i / 5) * 0.62]} from={[-1.55 + (i % 5) * 0.75, 3, 0.35]}>
-          <Goods what={p.what} />
+        <Move key={p.what + i} p={marketSlot(p.n,i)} from={[marketSlot(p.n,i)[0], 2.85, .35]}>
+          <Goods what={p.what==='cheese' && i===1 ? 'honey':p.what} />
         </Move>
       ))}
-      {pic && !p.hide && <Label text={(p.what === 'cheese' ? '' : `${p.n} × `) + num(p.price) + ' €'} bg="#c2410c" size={0.62} position={[0, 2.55, 1]} />}
+      {pic && !p.hide && <Label text={(p.what === 'cheese'||p.what==='jersey' ? '' : p.what==='tomato'?p.n+' kg × ':p.n+' × ') + num(p.price) + (p.what==='tomato'?' €/kg':' €')} bg="#c2410c" size={0.56} position={[0, .56, .96]} />}
       {!!p.off && <Label text={`−${p.off} %`} bg="#2f8a4f" size={0.7} position={[1.5, 3.9, 0.6]} />}
       {!!p.pay && (
         <group position={[1.4, 1.14, 0.45]} rotation-x={-0.5}>
@@ -91,7 +94,12 @@ function Site({ pic }: { pic: Pic<'build'> | null }) {
       <P c="#ffc21f" s={[3.2, 0.16, 0.16]} position={[1.1, 5.1, -1.1]} />
       <Bar a={[-0.2, 5.1, -1.1]} b={[-0.2, 4.4, -1.1]} w={0.04} c="#3a3f47" />
       <group position={[-0.3, 0.05, 0]}>
-        {p.tri ? (
+        {p.fence ? <>
+          <P c="#7eb43e" s={[W,H,.12]} position-y={H/2}/>
+          {[0,H].map(y=><P key={y} c="#754a28" s={[W+.08,.09,.16]} position={[0,y,.07]}/>)}
+          {[-W/2,W/2].map(x=><P key={x} c="#754a28" s={[.09,H,.16]} position={[x,H/2,.07]}/>)}
+          {Array.from({length:p.w},(_,i)=><P is="ball" key={i} c="#428039" s={k*.54} position={[at(i),H/2,.09]}/>)}
+        </> : p.tri ? (
           <Triangle w={W} h={H} />
         ) : (
           <Many is="box" n={p.w * p.h * (p.d ?? 1)} c={p.d ? '#4fb6e8' : '#e58a5a'} f={p.d ? 'satin' : 'matt'} at={(i, o, tint) => {
@@ -106,9 +114,9 @@ function Site({ pic }: { pic: Pic<'build'> | null }) {
           }} />
         )}
         <P c="#ffd23e" f="flat" s={[W, 0.04, 0.04]} position={[0, 0.02, (p.d ? (p.d * k) / 2 : 0.15) + 0.32]} />
-        <Label text={p.w + (p.d || p.tri || p.cut ? ' m' : '')} bg="#17324b" size={0.5} position={[0, 0.2, (p.d ? (p.d * k) / 2 : 0.15) + 0.55]} />
+        <Label text={p.w + (p.d || p.tri || p.cut || p.fence ? ' m' : '')} bg="#17324b" size={0.5} position={[0, 0.2, (p.d ? (p.d * k) / 2 : 0.15) + 0.55]} />
         <P c="#ffd23e" f="flat" s={[0.04, H, 0.04]} position={[-W / 2 - 0.22, H / 2, 0.2]} />
-        <Label text={p.h + (p.d || p.tri || p.cut ? ' m' : '')} bg="#17324b" size={0.5} position={[-W / 2 - 0.45, H / 2, 0.3]} />
+        <Label text={p.h + (p.d || p.tri || p.cut || p.fence ? ' m' : '')} bg="#17324b" size={0.5} position={[-W / 2 - 0.45, H / 2, 0.3]} />
         {p.d && <Label text={p.d + ' m'} bg="#17324b" size={0.5} position={[W / 2 + 0.45, 0.35, 0.2]} />}
         {!!p.cut && <Label text={p.cut + ' m²'} bg="#7a5230" size={0.42} position={[at(1) + (p.cut / 4 - 0.5) * k, k, 0.35]} />}
       </group>
@@ -153,13 +161,15 @@ function Station({ pic }: { pic: Pic<'train'> | null }) {
   const a = useRef<T.Group>(null),
     b = useRef<T.Group>(null),
     p = pic ?? ({ is: 'train', cars: 3 } as Pic<'train'>);
+  const train = passengerTrain(p.cars ?? 0);
+  const hands = clockHands(p.from ?? '10:10');
   useFrame(({ clock }) => {
     const t = clock.elapsedTime * 0.35;
     if (p.w) {
       const k = (t % 1) * 1;
       a.current!.position.x = -2.6 + k * 1.9;
       b.current!.position.x = 2.6 - k * 1.9;
-    } else a.current!.position.x = p.cars ? (p.cars - 1) * 0.45 + Math.sin(t) * 0.12 : Math.sin(t * 1.4) * 0.9 + 0.6;
+    } else a.current!.position.x = p.cars ? train.centre*train.scale + Math.sin(t)*.05 : Math.sin(t * 1.4) * 0.9 + 0.6;
   });
   return (
     <group position-y={y0}>
@@ -169,17 +179,21 @@ function Station({ pic }: { pic: Pic<'train'> | null }) {
       <group position={[0, 3.35, -1.2]}>
         <P is="rod" c="#fffaf0" s={[1.7, 0.2, 1.7]} rotation-x={Math.PI / 2} />
         <P is="rod" c="#17324b" s={[1.85, 0.14, 1.85]} rotation-x={Math.PI / 2} position-z={-0.05} />
-        <Turn speed={-0.6} position={[0, 0, 0.13]}><P c="#17324b" s={[0.06, 0.7, 0.05]} position-y={0.3} /></Turn>
-        <Turn speed={-0.05} position={[0, 0, 0.13]}><P c="#e8412f" s={[0.08, 0.5, 0.05]} position-y={0.2} /></Turn>
+        {Array.from({length:12},(_,i)=><group key={i} rotation-z={i*Math.PI/6}>
+          <P c="#234057" s={[.04,.10,.03]} position={[0,.73,.11]}/>
+        </group>)}
+        <group rotation-z={hands.minute} position-z={.14}><P c="#17324b" s={[.06,.7,.05]} position-y={.3}/></group>
+        <group rotation-z={hands.hour} position-z={.18}><P c="#e8412f" s={[.08,.5,.05]} position-y={.2}/></group>
       </group>
       {[0.35, 1.05].map((z) => (
         <P key={z} c="#8d99a6" f="metal" s={[4.9, 0.08, 0.08]} position={[0, 0.08, z]} />
       ))}
       <Many is="box" n={14} c="#6b4426" f="matt" at={(i, o) => (o.position.set(-2.3 + i * 0.354, 0.03, 0.7), o.scale.set(0.16, 0.06, 1.1))} />
-      <group ref={a} position={[0, 0.08, 0.7]}>
-        <Train c="#c9392b" cars={p.cars ? Math.min(5, p.cars) : p.w ? 1 : 3} />
+      <group ref={a} position={[0, .08, .7]} scale={train.scale}>
+        <Train c="#c9392b" cars={p.cars ? train.wagons + 1 : p.w ? 1 : 3} />
       </group>
       {!!p.w && <group ref={b} position={[2, 0.08, 0.7]}><Train c="#1f7a5a" cars={1} dir={-1} /></group>}
+      {!!p.perCar && <Label text={p.cars+' × '+p.perCar} bg="#17324b" size={.55} position={[0,1.6,1]}/>}
       {p.from && <Label text={`${p.from} → ${p.to}`} bg="#17324b" size={0.62} position={[0, 4.75, 0]} />}
       {!!p.v && <Label text={p.v + ' km/h'} bg="#c9392b" size={0.5} position={[p.w ? -1.6 : 0, 1.9, 1]} />}
       {!!p.w && <Label text={p.w + ' km/h'} bg="#1f7a5a" size={0.5} position={[1.6, 1.9, 1]} />}
@@ -197,8 +211,14 @@ function Bakery({ pic }: { pic: Pic<'cake'> | null }) {
     <group position-y={y0}>
       <P is="rod" c="#fffaf0" s={[3.6, 0.9, 3.6]} position-y={0.45} />
       <P is="rod" c="#e4488f" s={[3.75, 0.12, 3.75]} position-y={0.92} />
-      {p.kind === 'tray' ? (
-        <group position-y={1.05} rotation-x={0.12}>
+      {p.kind==='eggs' ? <group key="eggs" position-y={1.18}>
+        {Array.from({length:p.parts},(_,i)=><group key={i} position={[(i-(p.parts-1)/2)*.71,0,0]}>
+          <P is="ball" c="#ffe6bd" s={[.6,.82,.6]} position-y={.3}/>
+          <P is="rod" c="#369097" s={[.58,.22,.58]}/>
+        </group>)}
+        <Label text={'4 → '+p.parts} bg="#a8326b" size={.6} position={[0,1.6,0]}/>
+      </group> : p.kind === 'tray' ? (
+        <group key="tray" position-y={1.98} rotation-x={.72}>
           <P c="#8d99a6" f="metal" s={[3.2, 0.08, 2.5]} />
           {Array.from({ length: p.parts }, (_, i) => (
             <Move key={i} p={[(i % cols - (cols - 1) / 2) * 0.5, i < out0 ? 1.6 : 0.14, (Math.floor(i / cols) - (Math.ceil(p.parts / cols) - 1) / 2) * 0.5]} s={i < out0 ? 0.62 : 1}>
@@ -208,7 +228,7 @@ function Bakery({ pic }: { pic: Pic<'cake'> | null }) {
           ))}
         </group>
       ) : (
-        <group position-y={1.42}>
+        <group key={'slices-'+p.parts} position-y={1.42}>
           {Array.from({ length: p.parts }, (_, i) => {
             const a = (i * Math.PI * 2) / p.parts,
               m = a + Math.PI / p.parts,
@@ -301,28 +321,31 @@ function Scale({ pic }: { pic: Pic<'balance'> | Pic<'two'> | null }) {
     </group>
   );
 }
-function Tower({ floors, best }: { floors: number; best: number }) {
+function Tower({ floors, best, active }: { floors: number; best: number; active:boolean }) {
   const h = 0.92;
+  const height = active ? floors : Math.max(1,Math.min(best||3,8));
   return (
     <group position-y={y0}>
       <P c="#d9cdb4" f="matt" s={[3.4, 0.4, 3.4]} position-y={0.2} />
       {/* Past eight floors the camera sees the top ones */}
-      <Move p={[0, floors > 8 ? -(floors - 8) * h : 0, 0]}>
-        {Array.from({ length: floors || 3 }, (_, i) => (
-          <Move key={i + (floors ? 'a' : 'b')} p={[0, 0.4 + i * h, 0]} from={[0, 12, 0]} k={5}>
+      <group>
+        {Array.from({ length: Math.min(height,8) }, (_, index) => {
+          const i=index+Math.max(0,height-8);
+          return (
+          <Move key={i + (floors ? 'a' : 'b')} p={[0, 0.4 + index * h, 0]} from={[0, 12, 0]} k={5}>
             <P is="brick" c={barColors[i % 5]} s={[2.5, h * 0.96, 2.5]} position-y={h / 2} />
             {[-0.7, 0, 0.7].map((x) => (
               <P key={x} c="#ffe9a8" f="glow" s={[0.36, 0.44, 0.05]} position={[x, h / 2, 1.27]} />
             ))}
           </Move>
-        ))}
-        <Move p={[0, 0.4 + (floors || 3) * h, 0]}>
+        )})}
+        <Move p={[0, 0.4 + Math.min(height,8) * h, 0]}>
           <P is="cone" c="#17324b" s={[3, 1.2, 3]} position-y={0.6} />
           <P is="rod" c="#8d99a6" s={[0.07, 1.4, 0.07]} position-y={1.7} />
           <P c="#e8412f" s={[0.75, 0.42, 0.04]} position={[0.4, 2.15, 0]} />
         </Move>
-      </Move>
-      <Label text={String(floors || best)} bg={floors ? '#17324b' : '#c98a12'} size={0.9} position={[2.7, 2, 0]} />
+      </group>
+      <Label text={String(active?floors:best)} bg={floors ? '#17324b' : '#c98a12'} size={0.9} position={[2.7, 2, 0]} />
     </group>
   );
 }
@@ -352,7 +375,8 @@ export default function Workshops({ lang, p }: QuarterProps) {
     q = p.quarters;
   return (
     <>
-      {standsOf.ku.slice(0, shown).map((s, i) => {
+      {standsOf.ku.map((s, i) => {
+        if(i>=shown && view.open!==i) return null;
         const tower = i === 6,
           open = view.open === i,
           Scene = scenes[i],
@@ -360,7 +384,10 @@ export default function Workshops({ lang, p }: QuarterProps) {
         return (
           <group key={i} position={[s.x, 0, s.z]} rotation-y={facing('ku', i)}>
             <Stand r={s.r} color="#2f8fe6" solved={tower ? (q.tower >= 5 ? 1 : 0) | (q.tower >= 10 ? 2 : 0) | (q.tower >= 15 ? 4 : 0) : (stars >= 3 ? 1 : 0) | (stars >= 6 ? 2 : 0) | (stars >= 9 ? 4 : 0)} flat={false} />
-            {tower ? <Tower floors={open ? view.floors : 0} best={q.tower} /> : <Scene pic={open && view.pic && kinds[i].includes(view.pic.is) ? (view.told ? { ...view.pic, hide: false } as Picture : view.pic) : null} />}
+            <group userData={{liveExercise:true}}>
+              {tower ? <Tower active={open && !!view.pic} floors={view.floors} best={q.tower} /> :
+                <Scene pic={open && view.pic && kinds[i].includes(view.pic.is) ? (view.told ? { ...view.pic, hide: false } as Picture : view.pic) : null} />}
+            </group>
             {open && <Cheer n={view.cheers} y={tower ? 7 : 3.4} />}
             {view.open === null && (
               <>

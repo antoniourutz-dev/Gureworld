@@ -14,7 +14,7 @@ import { isleLook } from './look';
 import { courseNames, isleNames } from './names';
 import { courses, isleDoor, isles, ringR, rootDepth, skyIds, type Course, type Isle } from './plan';
 import { courseStars, dragonAge, solvedAt, type Sky } from './progress';
-import { skyView, tellSky, useSkyView } from './store';
+import { tellSky, useSkyView } from './store';
 import { chapters, traitOf } from './story';
 
 type Rt = RefObject<WorldRuntimeState>;
@@ -283,11 +283,19 @@ const facing = (c: Course, i: number) => {
   return Math.atan2(b[0] - a[0], b[2] - a[2]);
 };
 function Rings({ rt, sky, lang, finish }: { rt: Rt; sky: Sky; lang: AppLanguage; finish: (c: Course, seconds: number) => void }) {
+  const { course: activeCourse } = useSkyView();
   const groups = useRef<Record<string, T.Group | null>>({});
   const run = useRef<{ c: Course; at: number; start: number; last: number } | null>(null);
   const needle = useRef<T.Group>(null);
   const rest = useRef(0);
-  const open = courses.filter((c) => c.id === 'haizea' || (c.id === 'hodeiak' ? courseStars(courses[0], sky.courses.haizea) > 0 : sky.dragon.crowned));
+  const open = courses.filter((c) => {
+    switch (c.id) {
+      case 'posta': case 'haizea': return true;
+      case 'soros': return !!sky.courses.posta;
+      case 'hodeiak': return courseStars(courses[0], sky.courses.haizea) > 0;
+      case 'herensuge': return sky.dragon.crowned;
+    }
+  });
   const mats = useMemo(() => Object.fromEntries(courses.map((c) => [c.id, [1.3, 0.12].map((e) => new T.MeshStandardMaterial({ color: c.color, emissive: c.color, emissiveIntensity: e, roughness: 0.3, transparent: e < 1, opacity: e < 1 ? 0.4 : 1 }))])), []);
   useEffect(
     () => () => {
@@ -314,12 +322,13 @@ function Rings({ rt, sky, lang, finish }: { rt: Rt; sky: Sky; lang: AppLanguage;
     if (!k) {
       if (r.flying && now > rest.current)
         for (const c of open)
-          if (inside(c, 0)) {
+          if ((!c.rotorOnly || r.vehicle === 'helikoptero') && inside(c, 0)) {
             run.current = { c, at: 1, start: now, last: now };
             tellSky({ course: c.id, at: 1, total: c.rings.length, since: now, done: null });
             chime(c, 0);
+            break;
           }
-    } else if (!r.hoverboardActive || now - k.last > 26000) {
+    } else if (!r.hoverboardActive || (k.c.rotorOnly && r.vehicle !== 'helikoptero') || now - k.last > (k.c.rotorOnly ? 60000 : 26000)) {
       run.current = null;
       rest.current = now + 2500;
       tellSky({ course: null });
@@ -337,6 +346,7 @@ function Rings({ rt, sky, lang, finish }: { rt: Rt; sky: Sky; lang: AppLanguage;
     for (const c of courses) {
       const g = groups.current[c.id];
       if (!g) continue;
+      if (c.rotorOnly && g.parent) g.parent.visible = r.vehicle === 'helikoptero' && r.hoverboardActive;
       const on = run.current?.c === c;
       g.children.forEach((o, i) => {
         o.visible = on ? i >= run.current!.at && i < run.current!.at + 3 : !run.current && i === 0;
@@ -362,7 +372,7 @@ function Rings({ rt, sky, lang, finish }: { rt: Rt; sky: Sky; lang: AppLanguage;
               <mesh key={i} position={p} rotation-y={facing(c, i)} geometry={ringGeo} dispose={null} />
             ))}
           </group>
-          {skyView().course === null && <Label text={courseNames[c.id][lang]} bg={c.color} fg="#1b2b3a" size={1.5} position={[c.rings[0][0], c.rings[0][1] + ringR + 1.7, c.rings[0][2]]} />}
+          {activeCourse === null && <Label text={courseNames[c.id][lang]} bg={c.color} fg="#1b2b3a" size={1.5} position={[c.rings[0][0], c.rings[0][1] + ringR + 1.7, c.rings[0][2]]} />}
         </group>
       ))}
       <group ref={needle} visible={false}>

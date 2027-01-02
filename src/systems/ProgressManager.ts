@@ -4,6 +4,7 @@ import { restoreAventura } from '../aventura/progress';
 import { restoreViaje } from '../viaje/progress';
 import { restoreDenbora } from '../denbora/progress';
 import { restoreQuarters } from '../quarter/progress';
+import { restoreMail } from '../airmail/logbook';
 import { restoreSky } from '../sky/progress';
 import {restoreVoyage} from '../voyage/progress';
 import {readLabs} from '../labs/progress';
@@ -114,6 +115,7 @@ export function createInitialGameState(): SavedGameState {
     pedagogical: {
       grand: restoreGrand(),
       sky: restoreSky(),
+      airMail: {},
       french: restoreFrench(),
       aventura: restoreAventura(),
       viaje: restoreViaje(),
@@ -371,6 +373,7 @@ export class ProgressManager {
           ...(parsed.pedagogical ?? {}),
           grand: restoreGrand(parsed.pedagogical?.grand),
           sky: restoreSky(parsed.pedagogical?.sky),
+          airMail: restoreMail(parsed.pedagogical?.airMail),
           french: restoreFrench(parsed.pedagogical?.french),
           aventura: restoreAventura(parsed.pedagogical?.aventura),
           viaje: restoreViaje(parsed.pedagogical?.viaje),

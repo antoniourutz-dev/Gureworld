@@ -42,7 +42,7 @@ function Says({ rt, level, misses, round, lang, fr }: GameProps & { fr: boolean 
   const later = useLater();
   const turn = list[n];
   const s = useRef({ open: false, at: 0, left: 0, calm: 0, up: false, was: [] as boolean[] });
-  useEffect(() => openStage({ rim: 11.6, spawn: [0, 1.8], lift: 2.8, posts: [...Object.values(props).map(({ x, z, r }) => ({ x, z, r })), ...Object.values(flags).map(({ x, z }) => ({ x, z, r: 0.2 }))] }), []);
+  useEffect(() => openStage({ rim: 11.6, spawn: [0, 1.8], lift: 1.6, posts: [...Object.values(props).map(({ x, z, r }) => ({ x, z, r })), ...Object.values(flags).map(({ x, z }) => ({ x, z, r: 0.2 }))] }), []);
   useEffect(() => {
     const line = turn.says ? `${who}${fr ? ' : ' : ': '}${turn.text}` : turn.text[0].toUpperCase() + turn.text.slice(1);
     setMood('talk');
@@ -137,7 +137,7 @@ function Says({ rt, level, misses, round, lang, fr }: GameProps & { fr: boolean 
           <cylinderGeometry args={[1.3, 1.5, 1.4, 24]} />
           <meshStandardMaterial color="#d9523a" />
         </mesh>
-        <group position-y={1.4} scale={1.7}>
+        <group position-y={1.4} scale={1.36}>
           {fr ? <Colette talk={mood === 'talk'} happy={mood === 'happy'} /> : <Pip talk={mood === 'talk'} happy={mood === 'happy'} />}
         </group>
       </group>

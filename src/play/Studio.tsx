@@ -1,3 +1,5 @@
+import { WorldCrest } from '../ui/WorldCrest';
+import { MailDoor } from '../airmail/MailDoor';
 import { useLabs } from '../labs/Hub';
 import { stars, labName } from '../labs/progress';
 import { FlaskConical } from 'lucide-react';
@@ -73,7 +75,7 @@ export function WorldPlay({
   const [run, setRun] = useState(0);
   const t = translator(lang);
   const [title, ...labels] = studioInfo(lang)[id];
-  const { color, Icon } = landmarks[id];
+  const { color } = landmarks[id];
   const Game = games[id];
   function change(next: number) {
     setLevel(next);
@@ -125,9 +127,7 @@ export function WorldPlay({
     <Sheet title={title} lang={lang} onClose={onClose} className={'studio studio-' + id}>
       <div style={{ '--tone': color } as CSSProperties}>
         <div className="st-head">
-          <i>
-            <Icon />
-          </i>
+          <WorldCrest id={id} />
           <div>
             <small>{names(lang)[id]}</small>
             <h1>{title}</h1>
@@ -156,11 +156,14 @@ export function WorldPlay({
           </div>
         </div>
         <div className="st-body">
+          <div className="st-doors">
           <button className="lab-door" onClick={() => hub.open(id)}>
             <FlaskConical size={18} />
             {labName(lang)} · {stars(progress.labs, id)}/3
             <ArrowRight size={16} />
           </button>
+          <MailDoor id={id} p={progress} lang={lang} update={onUpdate} />
+          </div>
           <div className="st-levels">
             {labels.map((label, i) => (
               <button key={i} aria-pressed={i === level} onClick={() => i !== level && change(i)}>

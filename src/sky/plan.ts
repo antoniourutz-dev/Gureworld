@@ -1,4 +1,4 @@
-import { places } from '../world/villagePlan';
+import { helipad, places } from '../world/villagePlan';
 
 /** Everything that hangs over the valley. Collisions, scenery, the map and the tests read it. */
 export const skyIds = ['ku', 'doinu', 'bira', 'zientzia', 'natura', 'historia', 'arte', 'english'] as const;
@@ -54,7 +54,8 @@ export function isleWalls(x: number, z: number, y: number, radius: number) {
 }
 
 export interface Course {
-  id: 'haizea' | 'hodeiak' | 'herensuge';
+  id: 'haizea' | 'hodeiak' | 'herensuge' | 'posta' | 'soros';
+  rotorOnly?: boolean;
   color: string;
   /** Seconds for one, two and three stars. */
   par: [number, number, number];
@@ -71,6 +72,23 @@ export const courses: Course[] = [
   { id: 'haizea', color: '#ffd23e', par: [75, 48, 34], rings: spiral(9, 0.5, 4.4, 34, 44, 13, 27) },
   { id: 'hodeiak', color: '#6fd8ff', par: [95, 62, 46], rings: spiral(12, 2.4, -5.6, 58, 82, 26, 60) },
   { id: 'herensuge', color: '#ff7a5c', par: [105, 70, 52], rings: spiral(14, 4.2, 9.2, 88, 30, 30, 92, 0, -8) },
+  // Climb straight from the H, then trace a gentle arc to the river.
+  {
+    id: 'posta', rotorOnly: true, color: '#47ffdf', par: [120, 58, 34],
+    rings: [
+      [helipad.x, 12, helipad.z], [-17, 15, -47], [-13, 19, -26], [3, 21, -11],
+      [24, 21, 0], [45, 18, 8], [65, 16, 5], [78, 13, -10], [78, 11, -32],
+    ],
+  },
+  // Follow the coastline north, clear the treetops and bring the kit back to the airfield.
+  {
+    id: 'soros', rotorOnly: true, color: '#ffac62', par: [135, 62, 33],
+    rings: [
+      [78, 13, -50], [72, 18, -70], [59, 23, -86], [37, 29, -93],
+      [13, 31, -95], [-12, 27, -96], [-32, 23, -88], [-42, 18, -67],
+      [-37, 14, -52], [-19, 10, -48],
+    ],
+  },
 ];
 export const ringR = 4.2;
 /** The inside of an island, as the app names it. */

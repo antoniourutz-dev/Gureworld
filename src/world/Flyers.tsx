@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, type RefObject } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as T from 'three';
 import { calm, Dragon, type DragonTone } from '../figure/Dragon';
+import { Helicopter } from './Helicopter';
 import { planeParts } from './garage';
 import type { WorldRuntimeState } from './RuntimeBridge';
 import { arrive, Build, useStuff } from './VehicleModels';
@@ -101,6 +102,7 @@ export function Flyers({ rt, color, trim, tone }: { rt: RefObject<WorldRuntimeSt
   });
   return (
     <>
+      <Helicopter rt={rt} />
       <group ref={plane} visible={false}>
         <Build of={c.body} m={m} />
         <mesh geometry={c.glass} material={m.glass} renderOrder={4} dispose={null} />

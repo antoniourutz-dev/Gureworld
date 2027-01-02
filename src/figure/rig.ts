@@ -74,7 +74,7 @@ export interface Motion {
   vx: number;
   vz: number;
   yaw: number;
-  ride?: 'patinete' | 'bici' | 'pottoka' | 'kotxe' | 'hegazkina' | 'herensuge' | null;
+  ride?: import('../systems/vehicles').VehicleId | null;
   /** Offsets each person so a crowd never moves in step. */
   seed?: number;
   /** Where the hands hold something and where the soles rest, in the person's own space. They stay there whatever the body does. */

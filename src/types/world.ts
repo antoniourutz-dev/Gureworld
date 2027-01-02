@@ -304,6 +304,7 @@ export interface NarrativeProgress {
 }
 
 export interface PedagogicalProgress {
+  airMail?: import('../airmail/logbook').Logbook;
   grand: import('../grand/progress').Grand;
   sky: import('../sky/progress').Sky;
   french: import('../french/progress').French;

@@ -91,7 +91,7 @@ function Dust({ rt }: { rt: RefObject<WorldRuntimeState> }) {
     const r = rt.current,
       dt = Math.min(raw, 0.05),
       v = Math.hypot(r.playerVel.x, r.playerVel.z);
-    const on = r.hoverboardActive && !r.flying && r.isGrounded && v > 7 && r.vehicle !== 'hegazkina' && r.vehicle !== 'herensuge' && r.scene === 'exterior';
+    const on = r.hoverboardActive && !r.flying && r.isGrounded && v > 7 && r.vehicle !== 'helikoptero' && r.vehicle !== 'hegazkina' && r.vehicle !== 'herensuge' && r.scene === 'exterior';
     wait.current -= dt;
     if (on && wait.current < 0) {
       wait.current = 0.075 - Math.min(0.04, v * 0.0016) + (Math.abs(r.steer) > 0.35 ? -0.02 : 0);
@@ -173,7 +173,7 @@ export function VehicleModels({ rt, color, trim, board }: { rt: RefObject<WorldR
       t = clock.elapsedTime,
       q = s.current;
     const kind = r.scene === 'exterior' ? r.vehicle : 'patinete';
-    const on = r.hoverboardActive && r.scene !== 'etxea' && kind !== 'hegazkina' && kind !== 'herensuge';
+    const on = r.hoverboardActive && r.scene !== 'etxea' && kind !== 'helikoptero' && kind !== 'hegazkina' && kind !== 'herensuge';
     const now = r.hoverboardActive && r.scene !== 'etxea' ? kind : '';
     if (now !== q.kind) {
       q.kind = now;

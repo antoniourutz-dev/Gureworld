@@ -159,13 +159,18 @@ export function heard(line: Line, said: string) {
   return Math.max(
     ...[line.reply, ...(line.or ?? [])].map((x) => {
       const target = flat(x).replace(/'/g, ' ').split(' ').filter((w) => w.length > 1);
-      const pool = [...mine];
-      let n = 0;
-      for (const w of target) {
-        const k = pool.indexOf(w);
-        if (k >= 0) (n++, pool.splice(k, 1));
+      // Compare in spoken order. A reversed sentence must not score like the model.
+      const phrase = mine.filter(w => w.length > 1);
+      const scores = new Array<number>(target.length + 1).fill(0);
+      for (const word of phrase) {
+        let diag = 0;
+        for (let j = 1; j <= target.length; j++) {
+          const old = scores[j];
+          scores[j] = word === target[j-1] ? diag + 1 : Math.max(old, scores[j-1]);
+          diag = old;
+        }
       }
-      return n / target.length;
+      return scores[target.length] / Math.max(1, target.length, phrase.length);
     }),
   );
 }

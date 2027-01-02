@@ -15,6 +15,8 @@ export const isleNames: Record<Isle['id'], T> = {
   habia: n('El nido', 'Habia', 'The Nest'),
 };
 export const courseNames: Record<Course['id'], T> = {
+  posta: n('Correo del río', 'Ibaiko posta', 'River mail'),
+  soros: n('Rescate en la sierra', 'Mendiko erreskatea', 'Mountain rescue'),
   haizea: n('Vuelta del viento', 'Haizearen itzulia', 'Wind Circuit'),
   hodeiak: n('Ruta de las nubes', 'Hodeien bidea', 'Cloud Route'),
   herensuge: n('Vuelo del dragón', 'Herensugearen hegaldia', 'Dragon Flight'),

@@ -109,6 +109,7 @@ export function Greenhouse({ t, level, finish, won }: GameProps) {
   const [day, setDay] = useState(0);
   const [note, setNote] = useState('');
   const [log, setLog] = useState<number[]>([]);
+  const [trial, setTrial] = useState<[number,number] | null>(null);
   const crop = crops[level];
   const result = grow(level, sun, water);
   const messages = {
@@ -135,6 +136,7 @@ export function Greenhouse({ t, level, finish, won }: GameProps) {
     ),
   };
   function advance() {
+    setTrial(result.issue === 'ok' ? null : [sun,water]);
     setNote(messages[result.issue]);
     if (result.issue === 'ok') {
       setLog((values) => [...values, water]);
@@ -298,6 +300,9 @@ export function Greenhouse({ t, level, finish, won }: GameProps) {
               </div>
             );
           })}
+          {trial && <output className="garden-prior">
+            {t('Último intento', 'Azken saiakera', 'Last trial')} · {light} {trial[0]} · {soil} {trial[1]}
+          </output>}
           <button className="st-btn st-primary" disabled={won} onClick={advance}>
             {t('Avanzar etapa', 'Hurrengo fasea', 'Grow')} · {day}/3
           </button>
@@ -316,12 +321,16 @@ export function Greenhouse({ t, level, finish, won }: GameProps) {
       )}
       {!won && (
         <div role="status" className="st-help">
-          {note ||
-            t(
+          {note || (trial && trial[0] !== sun && trial[1] !== water
+            ? t('Has cambiado dos cosas. Prueba a cambiar solo una para descubrir qué ha ayudado.',
+                'Bi gauza aldatu dituzu. Aldatu bakarra zerk lagundu duen ikusteko.',
+                'You changed two things. Change just one to see which helped.')
+            : t(
               'El agua baja al crecer. Las marcas representan niveles de humedad.',
               'Haztean ur gutxiago geratzen da. Markek hezetasun mailak adierazten dituzte.',
               'Water decreases as the plant grows. The marks represent moisture levels.',
-            )}
+            ))}
+          <div className="garden-loss">{t('En este modelo, el suelo pierde', 'Eredu honetan, lurrak galtzen duen ura', 'In this model, moisture drops by')} {crop.loss} {t('por etapa.', 'fase bakoitzean.', 'per stage.')}</div>
         </div>
       )}
     </>

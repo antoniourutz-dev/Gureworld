@@ -1,4 +1,6 @@
-# Aprender en los ocho mundos
+# Aprender en los mundos de Gureworld
+
+Consulta la [guía de Correo aéreo](gureworld-correo-aereo.md) para el recorrido por las nueve materias, las nuevas aventuras, el helicóptero y los criterios didácticos.
 
 ## La isla dormida
 

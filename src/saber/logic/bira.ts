@@ -37,11 +37,11 @@ export const bira: Hall = [
     dials: [dial(tx('Palabra', 'Hitza', 'Word'), 0, 3, 0, 1, (v) => same(words[v])), dial(tx('Terminación', 'Atzizkia', 'Ending'), 0, 4, 0, 1, (v) => same(endings[v]))],
     cards: [
       tx('En euskera las palabras se enganchan como vagones. «Etxe» es casa y «etxera» es a casa.', 'Euskaraz hitzak bagoien moduan lotzen dira: etxe + ra = etxera.', 'In Basque, words hook on like wagons. “Etxe” is house and “etxera” is to the house.'),
-      tx('-an dice dónde estás. -ra dice adónde vas. -tik dice de dónde vienes. Si la palabra acaba en a, e, i, o, u, se pega directamente.', '-an: non zauden. -ra: nora zoazen. -tik: nondik zatozen.', '-an says where you are. -ra says where you are going. -tik says where you come from.'),
+      tx('Con etxe, mendi, baso e itsaso, usa -an para indicar lugar, -ra para el destino y -tik para el origen.', 'Etxe, mendi, baso eta itsaso hitzekin erabili -an kokalekua adierazteko, -ra helmugarako eta -tik jatorrirako.', 'For etxe, mendi, baso and itsaso, use -an for location, -ra for destination and -tik for origin.'),
       tx('Hay dos «de»: -tik es movimiento («itsasotik nator», vengo del mar) y -ko es de qué lugar es algo («itsasoko haizea», el viento del mar).', '-tik mugimendua da («itsasotik nator»), eta -ko nongoa den esateko («itsasoko haizea»).', 'There are two kinds of “from/of”: -tik is movement (“itsasotik nator”, I come from the sea) and -ko says where something belongs (“itsasoko haizea”, the sea wind).'),
     ],
     goals: [
-      goal(tx('Di que estás en el bosque.', 'Esan basoan zaudela: non zaude?', 'Say that you are in the forest.'), [2, 1], ([w, e]) => w === 2 && e === 1),
+      goal(tx('Di que estás en el bosque.', 'Zuhaitzez inguratuta zaude baso batean. Osatu «… nago».', 'Say that you are in the forest.'), [2, 1], ([w, e]) => w === 2 && e === 1),
       goal(tx('Di que vas al monte.', 'Osatu: «… noa», helmuga mendia da.', 'Say that you are going to the mountain.'), [1, 2], ([w, e]) => w === 1 && e === 2),
       goal(tx('Completa «el viento del mar»: … haizea.', 'Osatu: «… haizea», itsasoan jotzen duena.', 'Complete “the sea wind”: … haizea.'), [3, 4], ([w, e]) => w === 3 && e === 4),
     ],
@@ -64,15 +64,15 @@ export const bira: Hall = [
   {
     id: 'sagarrak',
     name: tx('¿Quién ha comido qué?', 'Nork zer jan du?', 'Who has eaten what?'),
-    dials: [dial(tx('Quién', 'Nork', 'Who'), 0, 5, 2, 1, (v) => same(people[v])), dial(tx('Qué', 'Zer', 'What'), 0, 1, 0, 1, (v) => (v ? tx('varias manzanas', 'sagarrak', 'several apples') : tx('una manzana', 'sagarra', 'one apple')))],
+    dials: [dial(tx('Quién', 'Nork', 'Who'), 0, 5, 2, 1, (v) => same(people[v])), dial(tx('Qué', 'Zer', 'What'), 0, 1, 0, 1, (v) => (v ? tx('las manzanas', 'sagarrak', 'the apples') : tx('la manzana', 'sagarra', 'the apple')))],
     cards: [
       tx('El verbo vasco cambia según quién hace la acción: nik dut, zuk duzu, hark du.', 'Aditza aldatu egiten da nork egiten duenaren arabera: nik dut, zuk duzu, hark du.', 'The Basque verb changes depending on who does the action: nik dut, zuk duzu, hark du.'),
-      tx('¡Y también cambia si son varias cosas! Una manzana: dut. Varias manzanas: ditut. Aparece «it».', 'Eta gauza bat baino gehiago badira ere aldatzen da! Sagar bat: dut. Sagar batzuk: ditut. «it» agertzen da.', 'And it also changes if there are several things! One apple: dut. Several apples: ditut. An “it” appears.'),
+      tx('Fíjate en «Nik sagarra jan dut» y «Nik sagarrak jan ditut». La persona es la misma. Al cambiar el número de manzanas cambia el auxiliar.', 'Alderatu «Nik sagarra jan dut» eta «Nik sagarrak jan ditut». Pertsona bera da. Sagar kopurua aldatzean, laguntzailea ere aldatu da.', 'Compare “Nik sagarra jan dut” and “Nik sagarrak jan ditut”. The subject stays the same. Changing the number of apples changes the auxiliary verb.'),
       tx('La -k de nik, guk o haiek marca a quien hace algo a otra cosa. Se llama ergativo, y pocas lenguas de Europa lo tienen.', 'Nik, guk edo haiek hitzen -k horrek egilea markatzen du. Ergatiboa da, eta Europako hizkuntza gutxik dute.', 'The -k in nik, guk or haiek marks who does something to something else. It is called the ergative, and few European languages have it.'),
     ],
     goals: [
-      goal(tx('Di: «Yo he comido una manzana».', 'Osatu: «Nik … jan dut» (bat).', 'Say: “I have eaten one apple”.'), [0, 0], ([w, n]) => w === 0 && n === 0),
-      goal(tx('Di: «Nosotros hemos comido varias manzanas».', 'Osatu: «Guk … jan ditugu».', 'Say: “We have eaten several apples”.'), [3, 1], ([w, n]) => w === 3 && n === 1),
+      goal(tx('Di: «Yo he comido la manzana».', 'Osatu: «Nik … jan dut» (bat).', 'Say: “I have eaten the apple”.'), [0, 0], ([w, n]) => w === 0 && n === 0),
+      goal(tx('Di: «Nosotros hemos comido las manzanas».', 'Osatu: «Guk … jan ditugu».', 'Say: “We have eaten the apples”.'), [3, 1], ([w, n]) => w === 3 && n === 1),
       goal(tx('Busca quién necesita «dituzue».', 'Bilatu nork behar duen «dituzue».', 'Find who needs “dituzue”.'), [4, 1], ([w, n]) => w === 4 && n === 1),
     ],
   },

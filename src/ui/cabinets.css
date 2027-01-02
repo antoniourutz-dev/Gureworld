@@ -1,0 +1,66 @@
+.cabinet .cabinet-art {
+  position:relative;
+  display:grid;
+  place-items:center;
+  isolation:isolate;
+  height:118px;
+  overflow:hidden;
+  border-radius:20px;
+  background:
+    radial-gradient(ellipse at 50% 145%,var(--cabinet-color) 2%,transparent 69%),
+    radial-gradient(#ffedb9 1.2px,transparent 1.55px) 7px 12px / 47px 43px,
+    radial-gradient(#bce9ff 1px,transparent 1.3px) 12px 0 / 31px 27px,
+    linear-gradient(160deg,#10213c,#2e4778);
+}
+.cabinet-art::before,.cabinet-art::after {
+  content:""; position:absolute; width:86%; height:53%;
+  border:2px solid #fff9db77; border-radius:50%;
+  transform:rotate(10deg); z-index:-1;
+}
+.cabinet-art::after {width:75%;transform:rotate(-12deg);}
+.cabinet-art .world-crest {width:96px;height:96px;filter:drop-shadow(0 6px 6px #0418278f);}
+.cabinet button:focus-visible {outline:3px solid #fa941a;outline-offset:3px;}
+.cabinet-play {box-shadow:inset 0 2px var(--cabinet-color),0 6px 18px #25315b33;}
+.cabinet-play .touch-none {background-image:linear-gradient(transparent 95%,#ffffff0d 95%),linear-gradient(90deg,transparent 95%,#ffffff0d 95%);background-size:27px 27px;}
+.cabinet-play .touch-none [role=status] {z-index:2;pointer-events:none;}
+@media (max-width:560px){
+  .cabinet {padding:6px;}
+  .cabinet .game-sheet>div {padding:12px;}
+  .cabinet .game-sheet>div:nth-child(2) {padding:8px;}
+  .cabinet-play {padding:12px 8px;}
+  .cabinet-play .whitespace-nowrap {padding-inline:6px;}
+  .cabinet-play .text-xs {line-height:1.28;}
+  .cabinet-play .break-all {font-size:clamp(11px,3vw,15px);padding-inline:2px;}
+  .cabinet-play .cursor-ew-resize>div {white-space:nowrap; padding-inline:5px;}
+  .cabinet-play .cursor-ew-resize>div:not([role=status]) {max-width:39%;font-size:clamp(10px,2.7vw,12px);}
+}
+
+.cabinet-play .cabinet-sprite {
+  position:absolute; transform:translate(-50%,-50%); pointer-events:none; padding:0;
+  filter:drop-shadow(0 2px 2px #12223277);
+}
+.cabinet-sprite svg {display:block;width:100%;height:auto;}
+.cabinet-play .cabinet-meadow {background:linear-gradient(180deg,#67cfe7,#feecaf 69%,#afe293);}
+.cabinet-play .cabinet-bubbles {background:
+  radial-gradient(circle,#68efc431 1.6px,transparent 2.5px) 5px 8px / 47px 52px,
+  radial-gradient(ellipse at 70% 112%,#145e52,transparent 75%),#082820;}
+.cabinet-bubbles button {box-shadow:inset 0 4px #aafae92e,inset 0 -5px #0f352e66, 0 5px 16px #04201f;}
+.cabinet-play .cabinet-cosmos {background:
+  radial-gradient(#9fe7fb9c 1.1px,transparent 1.65px) 0 0 / 47px 43px,
+  radial-gradient(#fff4d679 .8px,transparent 1.1px) 13px 10px / 23px 20px,
+  radial-gradient(ellipse at 25% 145%,#0d2038 45%,#4489b3 45.5%,#16446c 47%,#122956 49%,transparent 53%),
+  linear-gradient(160deg,#142c53,#091324 56%);}
+.cabinet-play .cabinet-cosmos .whitespace-nowrap {background:#0e4561;}
+.cabinet-play .cabinet-chrono {background:
+  radial-gradient(circle at center,transparent 28%,#dfa74b30 28.5%,transparent 29%,transparent 33%,#dfa74b40 34%,transparent 34.6%),
+  repeating-conic-gradient(#ffc15e0a 0deg 1deg,transparent 1deg 15deg),radial-gradient(#534026,#170f17);}
+.cabinet-meteor::before {content:"";position:absolute;inset:auto 0 100%;height:44px;background:linear-gradient(transparent,#7dd4fa47);clip-path:polygon(5% 100%,15% 34%,32% 80%,46% 0,58% 64%,73% 25%,95% 100%);}
+.cabinet-meteor {background:linear-gradient(155deg,#234b75,#0e2347);box-shadow:inset 0 3px #82dcff33,0 2px 11px #4fc4df66;}
+.cabinet-note::before {content:"";position:absolute;background:#fff3ad;top:-9px;left:-4px;width:15px;height:17px;clip-path:polygon(50% 0,62% 35%,100% 50%,62% 61%,50% 100%,39% 61%,0 50%,39% 35%);}
+@media (prefers-reduced-motion:no-preference) {
+ .bee-wings {transform-origin:36px 30px;animation:cabinet-beat .13s ease-in-out infinite alternate;}
+ .drone-blades {animation:cabinet-rotor .14s linear infinite alternate;}
+}
+@keyframes cabinet-beat {to{transform:scaleY(.5) rotate(-17deg)}}
+@keyframes cabinet-rotor {to{opacity:.52}}
+@media(max-width:390px){.cabinet-meteor {padding:9px;} .cabinet-meteor>div {font-size:17px;}}

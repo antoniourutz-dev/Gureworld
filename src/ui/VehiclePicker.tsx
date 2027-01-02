@@ -1,9 +1,13 @@
-import { Bike, Car, Flame, Footprints, Lock, PawPrint, Plane, Wind } from 'lucide-react';
+import { createLucideIcon, Bike, Car, Flame, Footprints, Lock, PawPrint, Plane, Wind } from 'lucide-react';
 import type { AppLanguage, SavedGameState } from '../types/world';
 import { vehicleProgress, vehicles, type VehicleId } from '../systems/vehicles';
 import { translator } from '../valley/puzzles';
 
-export const vehicleIcons = { patinete: Wind, bici: Bike, pottoka: PawPrint, kotxe: Car, hegazkina: Plane, herensuge: Flame };
+const RotorIcon = createLucideIcon('RotorIcon', [
+  ['path', { key: 'cabin', d: 'M7 4h15M14 4v4M3 11l6 1c1-5 11-6 13 1q1 4-5 4h-5l-4-3-5-3-1-4M13 17l-1 3m5-3 1 3M9 20h11l2-1M16 8v5h6' }],
+]);
+
+export const vehicleIcons = { helikoptero: RotorIcon, patinete: Wind, bici: Bike, pottoka: PawPrint, kotxe: Car, hegazkina: Plane, herensuge: Flame };
 
 export function VehiclePicker({
   lang,
@@ -23,12 +27,14 @@ export function VehiclePicker({
     <div className="storybook-card vehicle-picker" data-testid="vehicle-picker">
       {vehicles.map((v) => {
         const { open, have } = vehicleProgress(v, state);
+        if (v.id === 'helikoptero' && state.narrative.scene !== 'exterior') return null;
         const Icon = vehicleIcons[v.id];
         const active = riding && (state.narrative.vehicle ?? 'patinete') === v.id;
         return (
           <button key={v.id} disabled={!open} aria-pressed={active} data-testid={'vehicle-' + v.id} onClick={() => onPick(v.id)}>
             <Icon size={26} />
             <strong>{v.name[lang]}</strong>
+            {v.id === 'helikoptero' && !active && <small>{t('Ir a la H', 'Joan H-ra', 'Go to H')}</small>}
             {!open && (
               <small>
                 <Lock size={11} />

@@ -527,3 +527,32 @@
 .grand-news.gift:disabled small {
   color: #14522f;
 }
+
+/* Keep the three positions stable when the camera rotates or text wraps. */
+.grand-row.hop-options {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 5px;
+}
+.grand-row.hop-options span {
+  display: grid;
+  place-items: center;
+  background: var(--c);
+  color: #10283d;
+  border-radius: 12px;
+  padding: 5px;
+  line-height: 1.15;
+  font-size: clamp(13px, 1.6vw, 17px);
+  overflow-wrap: anywhere;
+  hyphens: auto;
+}
+@media (max-width: 550px) {
+  .grand-top:has(.hop-options) {
+    grid-template-columns: auto 1fr auto;
+    gap: 4px;
+  }
+  .grand-top:has(.hop-options) .grand-ask {
+    grid-area: 2 / 1 / 3 / -1;
+  }
+  .grand-top:has(.hop-options) .grand-now { grid-area: 1 / 3; }
+}

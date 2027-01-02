@@ -18,6 +18,7 @@ const MIN_PITCH = 0.08;
 const MAX_PITCH = 1.12;
 const MIN_DIST = 4.4;
 const MAX_DIST = 14.5;
+const zoomLimit = () => stage.on ? 18 : MAX_DIST;
 
 function shortestAngleDelta(from: number, to: number): number {
   let delta = (to - from) % (Math.PI * 2);
@@ -92,7 +93,7 @@ export const CameraController: React.FC<CameraControllerProps> = ({
     const onWheel = (e: WheelEvent) => {
       if (runtimeRef.current.controlsLocked) return;
       const next = runtimeRef.current.cameraDistance + e.deltaY * 0.005;
-      runtimeRef.current.cameraDistance = THREE.MathUtils.clamp(next, MIN_DIST, MAX_DIST);
+      runtimeRef.current.cameraDistance = THREE.MathUtils.clamp(next, MIN_DIST, zoomLimit());
     };
 
     const onContextMenu = (e: MouseEvent) => e.preventDefault();
@@ -140,7 +141,7 @@ export const CameraController: React.FC<CameraControllerProps> = ({
       rt.cameraDistance = THREE.MathUtils.clamp(
         rt.cameraDistance + rt.input.cameraZoomDelta,
         MIN_DIST,
-        MAX_DIST
+        zoomLimit()
       );
       rt.input.cameraZoomDelta = 0;
     }
@@ -174,7 +175,7 @@ export const CameraController: React.FC<CameraControllerProps> = ({
     // Clamp distance only inside Nire Etxea; keep full open-air view in Valley & 4 Portal Worlds
     const isOpenAir = rt.scene !== 'etxea';
     const maxAllowedDist = isOpenAir ? MAX_DIST : 6.8;
-    const hoverDistBoost = rt.flying ? (rt.vehicle === 'herensuge' ? 5.4 : 3.2) : rt.chute ? 3 : rt.hoverboardActive && isOpenAir ? 0.85 : 0;
+    const hoverDistBoost = rt.flying ? (rt.vehicle === 'herensuge' ? 5.4 : rt.vehicle === 'helikoptero' ? 4.7 : 3.2) : rt.chute ? 3 : rt.hoverboardActive && isOpenAir ? (rt.vehicle === 'helikoptero' && rt.scene === 'exterior' ? 3.6 : 0.85) : 0;
     wide.current = THREE.MathUtils.damp(wide.current, hoverDistBoost, 2.4, dt);
     // A narrow screen steps back to keep the sides of a game board in view.
     const step = (stage.on || rt.shot) && camera instanceof THREE.PerspectiveCamera ? THREE.MathUtils.clamp(1.1 / camera.aspect, 1, 1.4) : 1;

@@ -1,0 +1,91 @@
+.v-sheet.mail-sheet {
+  width:min(660px,96vw);
+  background:#fffaf0;
+  color:#18324a;
+  font:700 16px/1.35 Nunito,system-ui;
+  --sea:#12685c;
+  --pale:#daf6e9;
+  --deep:#113448;
+}
+.v-sheet.mail-1 { --sea:#704069; --pale:#f7e3ed; --deep:#3c2948; }
+.v-sheet.mail-2 { --sea:#245594; --pale:#dfecff; --deep:#12264c; }
+.mail-sheet .v-close {z-index:3;}
+.air-head,.air-nav,.air-track,.air-steps,.air-actions { display:flex; align-items:center; gap:8px; }
+.air-head,.air-nav {justify-content:space-between;}
+.air-head { background:var(--deep); padding:12px 72px 12px 22px; color:white; }
+.air-head small { display:block; font-size:12px; text-transform:uppercase; color:#ffdd88; letter-spacing:.11em; font-weight:900; }
+.mail-sheet .air-head h2 { color:white; font-size:clamp(20px,3vw,26px); text-wrap:balance; margin:0; }
+.air-scene { display:block; width:100%; height:clamp(110px,18dvh,168px); overflow:hidden; }
+.air-bob { animation:air-hover 5s ease-in-out infinite; }
+@keyframes air-hover { 50% { transform:translate(6px,-5px); } }
+.air-body { padding:14px clamp(12px,3vw,24px) 20px; }
+.mail-sheet button:not(.v-close) { border-radius:12px; font-weight:900; cursor:pointer; }
+.mail-sheet :is(.air-track,.air-steps) button {
+  width:38px; height:38px; padding:0; flex:none; border-radius:50%;
+  background:#fff; color:var(--sea); border:2px solid #d5dad9;
+}
+.mail-sheet .air-track button {border-color:#ffffff30; background:#ffffff19; color:white;}
+.mail-sheet .air-track button[aria-pressed=true] {background:#ffdf88; color:var(--deep);}
+.mail-sheet .air-steps button[aria-pressed=true] {background:var(--sea); color:white; border-color:var(--sea);}
+.mail-sheet button:disabled {opacity:.46; cursor:default;}
+.air-nav select { min-width:0; max-width:65%; font-weight:900; height:40px; background:var(--pale); color:var(--sea); border:1px solid #18324a22; padding:4px 10px; border-radius:12px; }
+.air-task {display:grid; gap:10px; margin-top:12px; text-align:center;}
+.mail-sheet .air-story {font-size:15px; color:#53616c; text-wrap:pretty;}
+.air-task h3 {font:600 clamp(19px,3vw,23px)/1.16 Fredoka,system-ui; text-wrap:balance; outline:none;}
+.air-legend,.air-phrase {font-weight:850; white-space:pre-wrap; font-variant-numeric:tabular-nums;}
+.air-legend {color:var(--sea);}
+.air-phrase {border:1.6px dashed var(--sea); border-radius:12px; padding:10px; color:var(--deep); background:var(--pale);}
+.air-puzzle {display:flex; gap:clamp(10px,4vw,36px); justify-content:center;}
+.air-puzzle small {display:block; font-size:14px; font-weight:900; margin-bottom:5px;}
+.air-target,.air-source {flex:1; min-width:0;}
+.air-grid {display:grid; gap:8px; grid-template-columns:repeat(3,minmax(0,1fr)); margin:auto;}
+.air-grid button,.air-grid span {
+  position:relative; min-height:48px; padding:7px; color:var(--deep); background:white; font-size:17px;
+  border:2px solid #cdd8dd; box-shadow:0 2px #cdd8dd;
+  font-variant-numeric:tabular-nums;
+}
+.air-grid button[aria-pressed=true],.air-grid .marked {
+  background:var(--sea); border-color:var(--sea); box-shadow:0 2px var(--deep); color:white; opacity:1;
+}
+.air-grid button b,.air-grid .marked::after {display:grid; place-items:center; border-radius:50%; font-size:13px; width:20px; height:20px; color:var(--deep); background:#ffe595;}
+.air-grid span {display:flex; align-items:center; gap:5px; justify-content:center; border-radius:12px;}
+.air-grid .marked::after {content:"✦"; font-size:15px;}
+.air-map .air-grid {max-width:330px; padding:9px; border-radius:16px; background:repeating-linear-gradient(45deg,#fff3 0 8px,transparent 8px 16px),var(--pale);}
+.air-pair .air-grid {grid-template-columns:1fr 1fr;}
+.air-pair .air-grid button {font-size:16px; white-space:pre-wrap;}
+.air-sequence .air-grid {display:flex; flex-wrap:wrap; justify-content:center;}
+.air-sequence .air-grid button {padding:8px 12px;}
+.air-mosaic .air-grid {max-width:200px;}
+.air-mosaic .air-grid :is(button,span) {background-image:linear-gradient(135deg,#fff3 50%,transparent 50%);}
+.air-rhythm .air-grid {grid-template-columns:repeat(4,1fr);}
+.air-clue,.air-reason {padding:9px 14px; color:#6b4518; background:#ffedc5; border-radius:14px;}
+.air-reason {background:var(--pale);color:var(--sea);display:grid;gap:4px;}
+.air-reason b {font-weight:950;}
+.air-actions button { min-height:46px; padding:10px 15px; background:#eee8dc; color:var(--deep); }
+.air-actions .air-submit {flex:1;background:var(--deep);color:#fff;}
+.air-actions button[aria-pressed=true] {background:#ffdb7b;}
+.air-task div[role=status]:empty {display:none;}
+@media (max-width:580px) {
+  .air-head {padding:11px 54px 11px 14px;min-height:66px;}
+  .air-head small {font-size:10px;}
+  .air-track,.air-steps {gap:4px;}
+  .mail-sheet .air-track button {width:31px;height:31px;font-size:14px;}
+  .mail-sheet .v-close {right:7px;width:38px;height:38px;}
+  .air-nav select {font-size:14px; padding:3px 4px;}
+  .air-scene {height:clamp(90px,24vw,128px);}
+  .air-body {padding:10px;}
+  .air-task {gap:8px; margin-top:8px;}
+  .mail-sheet .air-story {font-size:14px;}
+  .air-legend {font-size:14px;}
+  .air-grid {gap:5px;}
+  .air-grid button,.air-grid span,.air-pair .air-grid button {gap:2px;padding:4px;font-size:14px;line-height:1.1;}
+  .air-pair .air-grid {grid-template-columns:1fr;}
+  .air-pair .air-grid button {min-height:40px;}
+  .air-actions button {padding:8px 12px; font-size:14px;}
+  .air-rhythm .air-puzzle {flex-direction:column; gap:9px;}
+  .air-mosaic .air-grid :is(button,span) {padding:0;gap:0;flex-direction:column;}
+  .air-mosaic .air-grid .marked::after {width:14px;height:14px;font-size:11px;}
+  .air-sequence .air-grid button {padding:6px 9px;}
+}
+@media (max-height:635px) { .air-scene {height:74px;} .air-body {padding-block:8px;} }
+@media (prefers-reduced-motion:reduce) { .air-bob {animation:none;} }

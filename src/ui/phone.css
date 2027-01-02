@@ -40,8 +40,8 @@
 .ph-sheet h2 { font-size: 21px; font-weight: 600; line-height: 1.15; }
 .ph-sheet header button { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; }
 .ph-sheet :focus-visible, .ph-me:focus-visible, .ph-menu:focus-visible, .ph-act:focus-visible { outline: 3px solid #ffd561; outline-offset: 1px; }
-.ph-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; overflow-y: auto; overscroll-behavior: contain; padding: 4px 0; }
-.ph-grid button { min-height: 76px; padding: 8px 3px; display: grid; justify-items: center; align-content: center; gap: 5px; border-radius: 16px; background: #ffffff12; font-size: 14px; font-weight: 600; line-height: 1.1; }
+.ph-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; overflow-y: auto; overscroll-behavior: contain; padding: 4px 0; }
+.ph-grid button { min-width: 0; overflow-wrap: anywhere; min-height: 76px; padding: 8px 3px; display: grid; justify-items: center; align-content: center; gap: 5px; border-radius: 16px; background: #ffffff12; font-size: 14px; font-weight: 600; line-height: 1.1; }
 .ph-grid button.alert { background: #ffd561; color: #45270d; }
 .ph-grid svg { width: 26px; height: 26px; }
 .ph-guide { overflow-y: auto; overscroll-behavior: contain; display: grid; gap: 9px; padding: 4px 2px; }

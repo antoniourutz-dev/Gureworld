@@ -7,6 +7,7 @@ export interface QuarterView {
   id: QuarterId | null;
   /** Stand at the controls. */
   open: number | null;
+  browsing: boolean;
   dials: number[][];
   runs: number[];
   /** What the workshop draws: the numbers of the problem on the table. */
@@ -20,7 +21,7 @@ export interface QuarterView {
   /** What a musician plays: the instrument, or the piece on stage. */
   playing: string | null;
 }
-const empty: QuarterView = { id: null, open: null, dials: [], runs: [], pic: null, told: false, floors: 0, cheers: 0, playing: null };
+const empty: QuarterView = { id: null, open: null, browsing: false, dials: [], runs: [], pic: null, told: false, floors: 0, cheers: 0, playing: null };
 let view = empty;
 const listeners = new Set<() => void>();
 export const quarter = () => view;
