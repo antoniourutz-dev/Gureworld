@@ -2,7 +2,7 @@ import type { AppLanguage } from '../types/world';
 import { translator } from '../valley/puzzles';
 import { arms, hypotenuse } from './logic/ku';
 import { moonLight, moonName, elementNames, year, rocketHeight } from './logic/zientzia';
-import { daylight, sugar, oakStage } from './logic/natura';
+import { daylight, sugar, oakStage, oakHasAcorns } from './logic/natura';
 import { forms, formMeaning, basqueNumber, eaten, myths } from './logic/bira';
 import { eras, roman } from './logic/historia';
 import { stringRatio, noteNames } from './logic/doinu';
@@ -32,7 +32,7 @@ export function reading(id: string, v: number[], lang: AppLanguage): string {
     case 'katea': return pair(label(t('Hierba necesaria','Behar den belarra','Grass needed'),b*10+' kg'),label(t('Conejos para los zorros','Untxiak azerientzat','Rabbits for the foxes'),c*10));
     case 'urtaroak': return label(t('Luz del día','Egun argia','Daylight'),'≈ '+fmt(daylight(a,b))+' h');
     case 'hostoa': return 'min('+v.join(', ')+') = '+sugar(a,b,c)+' · '+t('El recurso más escaso limita el azúcar.','Baliabide urrienak mugatzen du azukrea.','The scarcest resource limits sugar production.');
-    case 'haritza': return pair(oakStage(a)[lang],label(t('Anillos en el modelo','Ereduko eraztunak','Rings in this model'),a));
+    case 'haritza': return pair(a >= 40 && !oakHasAcorns(a,b) ? t('Fuera de la época de bellotas','Ez da ezkur garaia','Outside acorn season') : oakStage(a)[lang],label(t('Anillos en el modelo','Ereduko eraztunak','Rings in this model'),a));
     case 'atzizkiak': return pair(forms[a][b],formMeaning(a,b)[lang]);
     case 'hogeiak': return a+' × 20 + '+b+' = '+(20*a+b)+' · '+basqueNumber(a,b);
     case 'sagarrak': return eaten(a,b);

@@ -3,7 +3,7 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 
 type V = [number, number, number];
 /** shape, colour, position, size, rotation. Shapes: box, sphere, cylinder, cone, ring, gem. */
-type Part = ['b' | 's' | 'c' | 'k' | 't' | 'g' | 'p', string, V, V, V?];
+export type Part = ['b' | 's' | 'c' | 'k' | 't' | 'g' | 'p', string, V, V, V?];
 const shape = {
   b: () => new THREE.BoxGeometry(1, 1, 1),
   s: () => new THREE.SphereGeometry(0.5, 16, 12),
@@ -147,7 +147,7 @@ export const pieceGeometry = (id: ModelId, pick: (i: number) => boolean, at: rea
   const chosen = (library[id] as Part[]).flatMap((x, i) => (pick(i) ? [i] : []));
   return build(id + ':' + chosen.join() + '@' + at.join(), chosen.map((i): Part => { const [k, c, p, s, r] = (library[id] as Part[])[i]; return [k, c, [p[0] - at[0], p[1] - at[1], p[2] - at[2]], s, r]; }));
 };
-function build(id: string, list: Part[]) {
+export function build(id: string, list: Part[]) {
   const old = cache.get(id);
   if (old) return old;
   const m = new THREE.Matrix4(),

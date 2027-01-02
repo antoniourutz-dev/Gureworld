@@ -1,0 +1,19 @@
+.v-sheet.field-guide { width: min(660px,94vw); }
+.field-guide .v-head .world-crest {width: 46px; height:46px;}
+.field-body { padding: clamp(12px,3vw,23px); display:grid; gap:13px; }
+.field-guide .field-body button { display:flex; align-items:center; gap:9px; font-size:16px; font-weight:800; line-height:1.16; min-height:54px; text-align:left; border-radius:18px; padding:11px 12px; }
+.field-guide .field-body button:focus-visible {outline:3px solid #ec921a;outline-offset:1px;}
+.field-walk { color:#fff9de; background:linear-gradient(112deg,#183a53,#086461); box-shadow:0 3px #124151; }
+.field-walk svg:last-child, .field-stops svg, .field-stops small { margin-left:auto; flex:none; }
+.field-talks { display:flex; flex-wrap:wrap; gap:8px; }
+.field-talks button { flex:1; background:#ffdf89; color:#523413; justify-content:center; box-shadow:0 2px #c08521; }
+.field-stops {display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px;}
+.field-stops button { background:#fff; color:#163752; border:1px solid #d5e0df; box-shadow:0 3px #cbdbd9; }
+.field-stops button:hover {background:#e8f6f1;}
+.field-stops b {flex:none; border-radius:12px; padding:7px; color:#03594e; background:#d4f1e4; font-variant-numeric:tabular-nums;}
+.field-stops small {display:flex; align-items:center; font-variant-numeric:tabular-nums; gap:3px; color:#075645;}
+.field-stops span {overflow-wrap:anywhere;}
+@media (max-width:530px) {
+  .field-stops {grid-template-columns:1fr;}
+  .field-guide .field-body button {min-height:48px; font-size:15px;}
+}

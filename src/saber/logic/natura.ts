@@ -13,6 +13,7 @@ export function daylight(month: number, latitude: number) {
 }
 export const sugar = (light: number, water: number, air: number) => Math.min(light, water, air);
 export const fed = (grass: number, rabbits: number, foxes: number) => ({ rabbits: grass >= rabbits * 10, foxes: rabbits >= foxes * 10 });
+export const oakHasAcorns = (age:number, month:number) => age >= 40 && month >= 9 && month <= 11;
 export function oakStage(y: number): Text {
   if (y < 10) return tx('Una bellota germina', 'Ezkur bat ernetzen', 'An acorn sprouts');
   if (y < 40) return tx('Joven y flexible', 'Gaztea eta malgua', 'Young and bendy');
@@ -76,7 +77,7 @@ export const natura: Hall = [
       tx('Un roble viejo es una ciudad: cientos de especies viven en él. Los huecos del tronco no son una enfermedad, son casas de búhos y murciélagos.', 'Haritz zahar bat hiri bat da: ehunka espezie bizi dira bertan. Enborreko zuloak ez dira gaixotasun bat, hontzen eta saguzarren etxeak baizik.', 'An old oak is a city: hundreds of species live in it. The hollows in the trunk are not a disease, they are homes for owls and bats.'),
     ],
     goals: [
-      goal(tx('En este modelo, avanza de diez en diez años hasta que veas las primeras bellotas.', 'Eredu honetan, egin aurrera hamar urtez behin lehen ezkurrak ikusi arte.', 'In this model, move forward in ten-year steps until you see the first acorns.'), [40, 6], ([y]) => y === 40),
+      goal(tx('Elige un mes entre septiembre y noviembre. Avanza por décadas hasta la primera edad en que aparecen bellotas.', 'Aukeratu hilabete bat irailetik azarora bitartean. Egin aurrera hamar urtez behin lehen ezkurrak agertu arte.', 'Choose September, October or November. Move forward in decades to the first age when acorns appear.'), [40, 9], ([y,m]) => y === 40 && oakHasAcorns(y,m)),
       goal(tx('Un tronco cortado tiene 120 anillos. Pon su edad.', 'Moztutako enbor batek 120 eraztun ditu. Jarri haren adina.', 'A cut trunk has 120 rings. Set its age.'), [120, 6], ([y]) => y === 120),
       goal(tx('Un veterano con búho, en plena caída de la hoja.', 'Hontza duen beteranoa, hostoak erortzen diren garaian.', 'A veteran with an owl, just as the leaves fall.'), [350, 10], ([y, m]) => y >= 300 && (m === 10 || m === 11)),
     ],

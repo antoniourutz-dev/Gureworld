@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { halls } from '../src/saber/halls';
+import { oakHasAcorns } from '../src/saber/logic/natura';
 import { reading } from '../src/saber/reading';
 import { machinesOf } from '../src/quarter/content';
 import { compost } from '../src/quarter/logic/natura';
@@ -37,4 +38,11 @@ test('readings are derived from attempts and preserve equivalent solutions', () 
   assert.match(reading('zootropoa',[8,16],'es'), /2 s$/);
   assert.match(reading('arkua',[10,1,0,8],'es'), /sin andamio/);
   assert.match(reading('erritmoa',[8,4],'es'), /más golpes/);
+});
+
+test('the first acorn challenge awards credit only for acorns present in the scene',()=>{
+  const oak = halls.natura.find(e => e.id==='haritza')!;
+  for(let m=1;m<=12;m++) for(let y=0;y<=500;y+=10) {
+    assert.equal(oak.goals[0].ok([y,m]), oakHasAcorns(y,m) && !oakHasAcorns(y-10,m));
+  }
 });

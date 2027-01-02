@@ -295,7 +295,7 @@ export default function App({ gameState, setGameState, onMap,onPickHero,initialR
   const [onboardingUsedSkill, setOnboardingUsedSkill] = useState(false);
   const [storybookOpen, setStorybookOpen] = useState(false);
   const [cache,setCache]=useState(-1);
-  const [challenge, setChallenge] = useState<WorldId | 'daily' | 'stations' | 'beacon' | 'studio' | null>(null);
+  const [challenge, setChallenge] = useState<WorldId | 'daily' | 'stations' | 'district' | 'beacon' | 'studio' | null>(null);
   const hub=useLabs();
   const challengeOpen = challenge !== null||cache!==-1||hub.active;
   const [dialogue, setDialogue] = useState<DialogueSession | null>(null);
