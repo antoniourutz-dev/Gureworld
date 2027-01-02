@@ -144,6 +144,7 @@ export function Legends({
   useSoundTurn();
   const voice = voiceFor('eu-ES');
   const helpText = t(es, word, en);
+  const context = line.replace(new RegExp('\\b' + word + '\\b', 'i'), '_____');
   useEffect(() => hush, []);
   function choose(i: number) {
     if (i !== current) {
@@ -212,7 +213,8 @@ export function Legends({
         <div className="pic-count">{(step % 3) + 1} / 3</div>
       </div>
       {recall ? (
-        <div className="st-controls">
+        <div className="st-controls pic-recall">
+          <p lang="eu">{context}</p>
           {[2, 0, 1]
             .map((j) => (j + level) % 3)
             .map((i) => (
@@ -324,8 +326,9 @@ export function History({ level, finish, won, t }: GameProps) {
     setOrder(next);
     select(undefined);
   }
+  const evidence = [1, 0, 2][level];
   function reveal(i: number) {
-    if (i !== [1, 0, 2][level]) {
+    if (i !== evidence) {
       setMiss(i);
       AudioManager.playError();
       return;
@@ -393,14 +396,19 @@ export function History({ level, finish, won, t }: GameProps) {
               key={i}
               disabled={won}
               aria-label={objects[i]}
-              className={'pic-spot ' + (miss === i ? 'wrong' : won ? 'found' : '')}
+              className={'pic-spot ' + (miss === i ? 'wrong' : won && i === evidence ? 'found' : '')}
               style={{ left: x + '%', top: y + '%' }}
               onClick={() => reveal(i)}
             >
-              <Search />
+              {won && i === evidence ? <Check /> : <Search />}
             </button>
           ))}
       </div>
+      {solved && <div className="st-trace">
+        <b>{t('Recreación', 'Berreraikuntza', 'Reconstruction')}</b>
+        {objects.map((object,i)=><button key={i} disabled={won} aria-pressed={won && i===evidence}
+          onClick={()=>reveal(i)} className="pic-evidence">{object}</button>)}
+      </div>}
       {!solved ? (
         <div className="st-controls">
           <button
@@ -426,9 +434,9 @@ export function History({ level, finish, won, t }: GameProps) {
           {
             [
               t(
-                'Busca la silueta pintada. Una hoguera demuestra el uso del fuego.',
-                'Bilatu margotutako silueta. Sutondoko errautsek sua erabiltzen zutela erakusten dute.',
-                'Find the painted outline. The hearth is evidence of fire.',
+                'Busca una silueta trazada en la roca. ¿Qué rasgo te permite reconocer al animal?',
+                'Bilatu harkaitzean margotutako silueta. Zeri esker ezagutzen duzu animalia?',
+                'Look for an outline drawn on the rock. Which feature tells you what animal it is?',
               ),
               t(
                 'Desde un lugar alto se ve el mercado entero.',

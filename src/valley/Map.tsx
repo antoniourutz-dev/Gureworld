@@ -1,3 +1,4 @@
+import { MailDoor } from '../airmail/MailDoor';
 import { GradeButtons } from '../aventura/ModePicker';
 import { dim, today, type Grade } from '../aventura/progress';
 import { Account, CloudPanel } from '../Cloud';
@@ -564,6 +565,7 @@ export function ValleyMap({
               {journal}
             </div>
             <section>
+              <MailDoor p={p} lang={lang} update={onProgress} />
               <CloudPanel state={state} />
               {!ProgressManager.cloud && (
                 <details className="vo-slots">

@@ -1,3 +1,91 @@
+import { dispatch } from '../src/airmail/dispatch.ts';
+import { stops } from '../src/airmail/logbook.ts';
+
+async function campaign(p,d,mobile) {
+  await d.getByTestId('mail-open').click();
+  const dialog=p.locator('.mail-sheet[open]');
+  const check=dialog.getByTestId('mail-check');
+  for(const id of stops) for(let i=0;i<3;i++){
+    const task=dialog.getByTestId('mail-'+id+'-'+i);
+    await task.waitFor();
+    if (i===0&&(id==='ku'||id==='arte'||id==='english')) await shot(p,(mobile?'m':'d')+'mail'+id);
+    const piece = j=>task.locator('[data-piece="'+j+'"]');
+    if(i===0&&id==='ku'){
+      await piece(0).click();await check.click();await task.locator('.air-clue').waitFor();
+      assert.equal(await dialog.getByTestId('mail-next').count(),0);
+    }
+    const q=dispatch(id,i,'es');
+    for (const n of q.solution) await piece(n).click();
+    await check.click();
+    await task.locator('.air-reason').waitFor();
+    const overflow=await dialog.evaluate(el=>el.scrollWidth-el.clientWidth);
+    assert.ok(overflow<=2,id+' overflow '+overflow);
+    if(i===0 && id==='ku'){
+      await dialog.locator('.v-close').click();
+      await d.getByTestId('mail-open').click();
+      continue;
+    }
+    if(i===2 && id==='french') await shot(p,(mobile?'m':'d')+'final');
+    await dialog.getByTestId('mail-next').click();
+  }
+  await dialog.waitFor({state:'hidden'});
+  console.log('PASS campaign '+(mobile?'mobile':'desktop')+' 27');
+}
+async function solve(p,d,w,i) {
+ const click=(sel,index=0)=>d.locator(sel).nth(index).click();
+ if(w==='ku') {
+   for(const n of [[0,0],[0,1,2],[0,2,3,4]][i])await click('.br-pieces button',n);
+ } else if (w==='zientzia') {
+   await click('.st-controls > button',0);
+   if(i===2) await click('.st-controls > button',1);
+   if(i) await click('.lab-cells button',1);
+ } else if (w==='natura') {
+   await click('.garden-range.sun button',i===1?0:1);
+   if(i===0) { await click('.garden-tools .st-primary');await d.locator('.garden-prior').waitFor(); }
+   for(let j=0;j<3;j++){
+     for(let k=0;k<[[1,2,2],[2,1,1],[0,1,1]][i][j];k++)await click('.garden-range.water button',1);
+     await click('.garden-tools .st-primary');
+   }
+ } else if (w==='bira') {
+   for(const n of [0,1,2]) await click('.pic-spot',n);
+   for(const n of [2,1,0]) {
+     assert.ok((await d.locator('.pic-recall p').innerText()).includes('_____'));
+     await click('.pic-recall button',n);
+   }
+ } else if (w==='historia') {
+   const tiles=d.locator('.pic-tile');
+   const order=await tiles.evaluateAll(nodes=>nodes.map(el=>Number(el.getAttribute('aria-label').match(/\d+/)[0])-1));
+   for(let j=0;j<order.length;j++){
+     if(order[j]===j)continue;
+     const k=order.indexOf(j);
+     await tiles.nth(j).click(); await tiles.nth(k).click();
+     [order[k],order[j]]=[order[j],order[k]];
+   }
+   await click('.pic-evidence',[1,0,2][i]);
+ } else if (w==='arte'){
+   const board=d.locator('.art-board');
+   for(let j=0;j<(i===2?3:2);j++){
+     if(i===1)await click('.art-tools .st-controls:first-of-type button, .art-tools button[aria-label$="px"]',j);
+     else await click('.art-colors button',j);
+     await board.scrollIntoViewIfNeeded();
+     const b=await board.boundingBox();
+     await p.mouse.move(b.x+b.width*(.56+.09*j),b.y+b.height*.48);
+     await p.mouse.down();await p.mouse.move(b.x+b.width*(.56+.09*j),b.y+b.height*.64,{steps:4});await p.mouse.up();
+   }
+ } else if (w==='doinu') {
+   if(i===0)for(let k=0;k<8;k++) await click('.note.cue');
+   if(i===1)for(let k=0;k<4;k++) await click('[data-note="'+k%2+'"]');
+   if(i===2) {
+     for(let j=0;j<2;j++) {
+       if(j) await d.getByRole('button',{name:'Bajo',exact:true}).click();
+       await click('[data-note="0"]');await click('[data-note="0"]');
+     }
+     await click('.mu-play');
+   }
+ }
+ await d.locator('.st-win').waitFor({timeout:4000});
+ console.log('PASS solve '+w+' '+i);
+}
 import { chromium } from 'playwright-core';
 import assert from 'node:assert/strict';
 const browser=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--enable-webgl']});
@@ -44,10 +132,8 @@ async function tour(p,mobile=false) {
           assert.ok(msg.trim().length>8);
           console.log('CHECK '+w+' '+i+' '+msg.slice(0,100));
           if(i===0 && (!mobile||w==='arte'||w==='ku'))await shot(p,(mobile?'m':'d')+w);
-          if(i===0&&w==='ku'){
-            const plank=d.locator('.br-pieces button').first();
-            await plank.click();await plank.click();await d.locator('.st-win').waitFor();
-          }
+          if(i===0&&w==='ku')await test(p,'mail'+mobile,()=>campaign(p,d,mobile));
+          if(!mobile)await test(p,'solve'+w+i,()=>solve(p,d,w,i));
         }
         await d.locator('.lab-door').click();
         const lab=p.locator('.lab-sheet[open]');
@@ -69,6 +155,15 @@ async function tour(p,mobile=false) {
 try {
   const p=await session(1280,850);await tour(p);await p.close();
   const phone=await session(390,844);await tour(phone,true);await phone.close();
+  const fr=await session(1150,770);
+  await test(fr,'french',async()=>{
+    await fr.getByTestId('map-french').click();
+    await fr.getByTestId('grand-open').waitFor({timeout:60000});
+    await shot(fr,'french');
+    await fr.getByTestId('grand-open').click();
+    await fr.waitForTimeout(2100);await shot(fr,'frenchgame');
+  });
+  await fr.close();
   const city=await session(1024,740);
   await test(city,'airfield',async()=>{
     await city.getByTestId('play-free').click();

@@ -1006,7 +1006,7 @@ export default function App({ gameState, setGameState, onMap,onPickHero,initialR
         rt.playerPos.y
       );
       const aboard = rt.hoverboardActive && rt.vehicle === 'helikoptero';
-      const nearestTarget = rawTarget && !(aboard && rawTarget.id === 'valley_helipad') ? localizeInteractable(rawTarget, curLang) : null;
+      const nearestTarget = rawTarget && !aboard ? localizeInteractable(rawTarget, curLang) : null;
 
       let zoneTitle = getUiCopy(curLang).valleyLabel;
       if (rt.scene === 'exterior') {
@@ -1940,6 +1940,7 @@ export default function App({ gameState, setGameState, onMap,onPickHero,initialR
     }
 
     const rt = runtimeRef.current;
+    if (rt.hoverboardActive && rt.vehicle === 'helikoptero' && rt.scene === 'exterior') return;
     const target = InteractionSystem.findNearest(
       rt.scene,
       rt.playerPos.x,
@@ -1985,7 +1986,9 @@ export default function App({ gameState, setGameState, onMap,onPickHero,initialR
         return;
       }
       if(runtimeRef.current.controlsLocked)return;
-      const p = runtimeRef.current.playerPos;
+      const rt = runtimeRef.current;
+      if (rt.hoverboardActive && rt.vehicle === 'helikoptero' && rt.scene === 'exterior') return;
+      const p = rt.playerPos;
       let tx = target.position[0];
       let tz = target.position[2];
       if (target.type === 'npc' && target.payload) {

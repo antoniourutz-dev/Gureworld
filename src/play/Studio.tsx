@@ -1,3 +1,4 @@
+import { MailDoor } from '../airmail/MailDoor';
 import { useLabs } from '../labs/Hub';
 import { stars, labName } from '../labs/progress';
 import { FlaskConical } from 'lucide-react';
@@ -156,11 +157,14 @@ export function WorldPlay({
           </div>
         </div>
         <div className="st-body">
+          <div className="st-doors">
           <button className="lab-door" onClick={() => hub.open(id)}>
             <FlaskConical size={18} />
             {labName(lang)} · {stars(progress.labs, id)}/3
             <ArrowRight size={16} />
           </button>
+          <MailDoor id={id} p={progress} lang={lang} update={onUpdate} />
+          </div>
           <div className="st-levels">
             {labels.map((label, i) => (
               <button key={i} aria-pressed={i === level} onClick={() => i !== level && change(i)}>

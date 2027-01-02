@@ -1,3 +1,4 @@
+import { MailDoor } from '../airmail/MailDoor';
 import { lazy, Suspense, useState, useRef, useEffect, Component, type ReactNode } from 'react';
 import {
   ArrowRight,
@@ -850,6 +851,7 @@ export default function Lab({ p, update, lang, selection, close, open, visit, co
           </button>
         )}
       </header>
+      {english && !complete && <MailDoor id="english" p={p} lang={lang} update={update} />}
       {english && !complete && (
         <div className="echo-mode">
           <button aria-pressed={speech} onClick={() => mode(true)}>

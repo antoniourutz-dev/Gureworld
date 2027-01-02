@@ -7,7 +7,7 @@ const numbers = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 
 export function words(s: string) {
   return s
     .toLowerCase()
-    .replace(/’/g, "'")
+    .replace(/[’‘ʼ]/g, "'")
     .replace(/\bi'm\b/g, 'i am')
     .replace(/\bi'd\b/g, 'i would')
     .replace(/\bi'll\b/g, 'i will')
@@ -133,7 +133,7 @@ export function conversation(id: Port, l: number, round: number, lang: AppLangua
     'Lotu hitz laburrak azken soinua galdu gabe.',
     'Join short words but keep their final sound.',
   );
-  const yes = turn('Would you like a bag?', 'No, thank you.', 'No, gracias.', 'Ez, eskerrik asko.', th, [
+  const yes = turn('Would you like anything else?', 'No, thank you.', 'No, gracias.', 'Ez, eskerrik asko.', th, [
     'No, thanks.',
     'No, I am fine, thank you.',
   ]);
@@ -154,6 +154,10 @@ export function conversation(id: Port, l: number, round: number, lang: AppLangua
       "I'd like some " + drink + ', please.',
       drink + ', please.',
       'Could I have some ' + drink + ', please?',
+      'Could I have ' + drink + ', please?',
+      'May I have some ' + drink + ', please?',
+      'May I have ' + drink + ', please?',
+      'Can I please have some ' + drink + '?',
       'Can I have ' + drink + ' please?',
       'I would like ' + drink + ' please.',
     ],
@@ -253,7 +257,8 @@ export function conversation(id: Port, l: number, round: number, lang: AppLangua
     '¿Dónde está ' + (k === 2 ? 'la ' : 'el ') + ps + '?',
     'Non dago ' + pe + '?',
     link,
-    ['Excuse me, where is the ' + place + '?', 'How do I get to the ' + place + '?'],
+    ['Excuse me, where is the ' + place + '?', 'How do I get to the ' + place + '?',
+     'Could you tell me where the ' + place + ' is?', 'Where is the ' + place + ', please?'],
   );
   const thanks = turn(
     'Can I help with anything else?',
@@ -297,7 +302,7 @@ export function conversation(id: Port, l: number, round: number, lang: AppLangua
             '¿Está lejos de aquí?',
             'Hemendik urrun dago?',
             stress,
-            ['Is it far?'],
+            ['Is it far?', 'How far is it?', 'How far is it from here?'],
           ),
           turn(
             'Only ' + n + ' minutes on foot.',
@@ -309,7 +314,7 @@ export function conversation(id: Port, l: number, round: number, lang: AppLangua
               '«Walk» hitzaren l ez da ahoskatzen.',
               'The l in “walk” is silent.',
             ),
-            ['I will walk.', 'I will go on foot.'],
+            ['I will walk.', 'I will go on foot.', 'I will walk there.', 'Then I will go on foot.'],
           ),
         ],
         'What is opposite the park?',
@@ -347,7 +352,7 @@ export function conversation(id: Port, l: number, round: number, lang: AppLangua
   const report = turn(
     'Harbour radio here! What is the weather like?',
     'It is ' + weather + ' today.',
-    'Hoy hay ' + ws + '.',
+    ['Hoy hace viento.', 'Hoy llueve.', 'Hoy hay niebla.'][k],
     we + ' gaur.',
     stress,
     ["It's " + weather, weather, 'Today it is ' + weather + '.'],

@@ -1,3 +1,4 @@
+import { MailDoor } from '../airmail/MailDoor';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowRight, Check, Ear, HelpCircle, Lock, Mic, RotateCcw, Snail, Volume2, X } from 'lucide-react';
 import { hand } from '../grand/store';
@@ -127,8 +128,7 @@ export function TalkPlay({ i, p, lang, rt, commit, close }: { i: number; p: P; l
     setTries(tries + 1);
     setSlips(slips + 1);
     if (tries >= 1) {
-      // Two tries, and then it is shown.
-      setRight(true);
+      // Model the answer, then require the learner to rebuild it.
       setPicked([]);
       setTimeout(() => speech.speak(line.reply), 350);
     }
@@ -176,6 +176,7 @@ export function TalkPlay({ i, p, lang, rt, commit, close }: { i: number; p: P; l
         ) : !talk ? (
           <>
             <p className="q-lead">{hosts[id]} · {spotHints[id][lang]}</p>
+            <MailDoor id="french" lang={lang} p={p} update={next => commit(() => ({next}))} />
             {([0, 1, 2] as const).map((l) => (
               <button key={l} className="q-level" disabled={!talkOpen(f, id, l)} onClick={() => start(l)} data-testid={'talk-' + l}>
                 <b>{talkOpen(f, id, l) ? l + 1 : <Lock size={18} />}</b>
@@ -196,7 +197,7 @@ export function TalkPlay({ i, p, lang, rt, commit, close }: { i: number; p: P; l
             </div>
             <p className="talk-want">{line.want[lang]}</p>
             <div className={'talk-line' + (right ? ' ok' : '')} lang="fr" data-testid="talk-line">
-              {right && !picked.length ? line.reply : right ? line.reply : picked.length ? picked.map((k) => <button key={k} onClick={() => setPicked(picked.filter((x) => x !== k))}>{bits[k]}</button>) : <em>…</em>}
+              {right ? line.reply : picked.length ? picked.map((k) => <button key={k} onClick={() => setPicked(picked.filter((x) => x !== k))}>{bits[k]}</button>) : <em>…</em>}
             </div>
             {!right && (
               <div className="talk-bits" lang="fr">
@@ -206,7 +207,10 @@ export function TalkPlay({ i, p, lang, rt, commit, close }: { i: number; p: P; l
               </div>
             )}
             {right && <p className="talk-tip">{line.tip[lang]}</p>}
-            {!right && tries > 0 && <div className="saber-note" role="status">{t('Casi. Cambia el orden o alguna palabra.', 'Ia-ia. Aldatu ordena edo hitzen bat.', 'Nearly. Change the order or a word.')}</div>}
+            {!right && tries > 0 && <div className="saber-note" role="status">
+              {tries === 1 ? t('Revisa el orden y las palabras que sobran.', 'Berrikusi ordena eta soberako hitzak.', 'Check word order and look for extra words.')
+                : <>{t('Vuelve a formar la respuesta', 'Osatu berriro erantzuna', 'Build the reply again')} · <strong lang="fr">{line.reply}</strong></>}
+            </div>}
             {voice && <div className={'saber-note' + (voice === 'good' ? ' good' : '')} role="status">{voice === 'good' ? t('¡Te he entendido muy bien!', 'Oso ondo ulertu dizut!', 'I understood you very well!') : t('No te he entendido. Escucha y repite.', 'Ez dizut ulertu. Entzun eta errepikatu.', 'I did not catch that. Listen and repeat.')}</div>}
             {speech.note && !voice && <p className="talk-tip">{speech.note}</p>}
             <div className="talk-go">

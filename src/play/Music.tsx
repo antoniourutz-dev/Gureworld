@@ -16,7 +16,7 @@ import {
 import type { UserPreferences } from '../types/world';
 import type { GameProps } from './Studio';
 import { Band, renderSong } from './audio';
-import { melody, followsMelody, hasBeat, hasBand, emptyScore, type Score } from './model';
+import { melody, followsMelody, backbeat, matchedBeats, hasBeat, hasBand, emptyScore, type Score } from './model';
 import './music.css';
 
 const keys = 'awsedftgyhujk';
@@ -71,14 +71,14 @@ export function Music({ level, t, won, finish, preferences, onPrefs, song, save 
       'Play this piano melody. Follow the light.',
     ),
     t(
-      'Graba bombo, caja, bombo, caja en los pulsos 1, 2, 3 y 4.',
-      'Grabatu bonboa, kaxa, bonboa, kaxa 1, 2, 3 eta 4 pultsuetan.',
-      'Record kick, snare, kick, snare on beats 1, 2, 3 and 4.',
+      'En un solo compás, alterna bombo y caja en 1, 2, 3 y 4. Los «+» son los pasos intermedios.',
+      'Konpas berean, txandakatu bonboa eta kaxa 1, 2, 3 eta 4 pultsuetan. «+» ikurrak tarteko urratsak dira.',
+      'In one bar, alternate kick and snare on 1, 2, 3 and 4. The “+” steps fall between beats.',
     ),
     t(
-      'Graba dos pasos por instrumento. Haz coincidir los tres en uno y reproduce tu mezcla.',
-      'Grabatu bi urrats tresnako. Elkartu hirurak urrats batean eta entzun nahasketa.',
-      'Record two steps per instrument. Overlap all three on one step and play your mix.',
+      'Graba al menos dos pasos por instrumento. Haz coincidir los tres en uno y reproduce tu mezcla.',
+      'Grabatu gutxienez bi urrats tresnako. Elkartu hirurak urrats batean eta entzun nahasketa.',
+      'Record at least two steps per instrument. Overlap all three on one step and play your mix.',
     ),
   ][level];
   function stop() {
@@ -203,6 +203,8 @@ export function Music({ level, t, won, finish, preferences, onPrefs, song, save 
   useEffect(() => {
     const keydown = (e: KeyboardEvent) => {
       if (e.altKey || e.ctrlKey || e.metaKey || e.repeat) return;
+      if (!(e.target instanceof Element) || !e.target.closest('dialog.studio') ||
+          e.target.closest('input, textarea, [contenteditable], dialog:not(.studio)')) return;
       const n = keys.indexOf(e.key.toLowerCase());
       if (n < 0 || n >= labels.length) return;
       e.preventDefault();
@@ -282,8 +284,10 @@ export function Music({ level, t, won, finish, preferences, onPrefs, song, save 
             <>
               <b>{t('Pulsos correctos', 'Pultsu zuzenak', 'Matching beats')}</b>
               {[0, 8].map((start) => (
-                <span key={start}>
-                  {[1, 2, 1, 2].filter((v, j) => (song.tracks[2][start + j * 2] & 3) === v).length}/4
+                <span key={start} className="mu-bar-check">
+                  {t('Compás', 'Konpasa', 'Bar')} {start / 8 + 1}
+                  {matchedBeats(song.tracks[2],start).map((ok,i) =>
+                    <b key={i} className={ok ? 'hit' : ''}>{ok ? '✓ ' : ''}{drums[backbeat[i]-1]}</b>)}
                 </span>
               ))}
             </>
@@ -448,7 +452,8 @@ export function Music({ level, t, won, finish, preferences, onPrefs, song, save 
                   cursor === i && record && !mode ? 'selected' : '',
                   head === i ? 'now' : '',
                 ].join(' ')}
-                aria-label={names[track] + ' · ' + (i + 1) + ' · ' + values.join(' + ')}
+                aria-label={[names[track], t('Compás','Konpasa','Bar') + ' ' + (1 + Math.floor(i/8)),
+                  t('Pulso','Pultsua','Beat') + ' ' + (1 + (Math.floor(i/2)%4)) + (i%2 ? ' +' : ''), values.join(' + ')].join(' · ')}
                 onClick={() => {
                   setCursor(i);
                   setRecord(true);
