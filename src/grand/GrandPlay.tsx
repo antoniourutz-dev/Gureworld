@@ -148,7 +148,7 @@ export function GrandPlay({ id, grand, lang, rt, touch, lock, leave, score, wear
                 </div>
               )}
               {v.row.length > 0 && (
-                <div className="grand-row">
+                <div className={id.startsWith('jauzi_') ? 'grand-row hop-options' : 'grand-row'}>
                   {v.row.map((r, i) => (
                     <span key={i} className={(r.on ? 'on' : '') + (r.label ? '' : ' dot')} style={{ '--c': r.color } as React.CSSProperties}>
                       {r.label}

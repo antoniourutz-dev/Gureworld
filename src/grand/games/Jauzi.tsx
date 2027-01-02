@@ -5,9 +5,9 @@ import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeom
 import { AudioManager } from '../../systems/AudioManager';
 import { hops, jauziHops, type JauziWorld } from '../logic/jauzi';
 import { tx } from '../logic/util';
-import { burst, cheer, Label, looks, Model, oops, useLater, type GameProps } from '../Kit';
+import { burst, cheer, floorTexture, Label, looks, Model, oops, useLater, type GameProps } from '../Kit';
 import { openStage, stage } from '../stage';
-import { hand, show } from '../store';
+import { hand, say, show } from '../store';
 
 /** Rows of three platforms, one above the clouds after another. */
 const gap = 6.4,
@@ -26,7 +26,7 @@ const RoundedBox = ({ args: [w, h, d], radius, y, children }: { args: [number, n
     </mesh>
   );
 };
-function Slab({ w, d, color, edge, rock, glow = 0 }: { w: number; d: number; color: string; edge: string; rock: string; glow?: number }) {
+function Slab({ w, d, color, edge, rock, glow = 0, mosaic }: { mosaic?: THREE.Texture; w: number; d: number; color: string; edge: string; rock: string; glow?: number }) {
   // Wide pieces hang several stones underneath instead of one stretched one.
   const stones = Math.max(1, Math.round(w / d));
   return (
@@ -36,7 +36,7 @@ function Slab({ w, d, color, edge, rock, glow = 0 }: { w: number; d: number; col
       </RoundedBox>
       <mesh position-y={0.006} rotation-x={-Math.PI / 2} receiveShadow>
         <planeGeometry args={[w - 0.62, d - 0.62]} />
-        <meshStandardMaterial color="#ffffff" transparent opacity={0.2} roughness={0.7} depthWrite={false} />
+        <meshStandardMaterial map={mosaic} color="#ffffff" transparent opacity={mosaic ? 0.9 : 0.2} roughness={0.7} depthWrite={false} />
       </mesh>
       <RoundedBox args={[w + 0.24, 0.5, d + 0.24]} radius={0.18} y={-0.68}>
         <meshStandardMaterial color={edge} roughness={0.7} />
@@ -54,6 +54,8 @@ function Slab({ w, d, color, edge, rock, glow = 0 }: { w: number; d: number; col
 function Jauzi({ world, rt, level, misses, round }: GameProps & { world: JauziWorld }) {
   const list = useMemo(() => jauziHops(world, level, misses, Math.random), []);
   const look = looks[world];
+  const mosaic = useMemo(() => floorTexture(world), [world]);
+  useEffect(() => () => mosaic.dispose(), [mosaic]);
   const [n, setN] = useState(0);
   const [broken, setBroken] = useState<string[]>([]);
   const later = useLater();
@@ -79,8 +81,18 @@ function Jauzi({ world, rt, level, misses, round }: GameProps & { world: JauziWo
   function ask(i: number) {
     const h = list[i],
       again = h.sound ? () => listen(i) : null;
-    hand.act = again;
-    show({ prompt: round.t(h.ask), step: i, total: hops, row: [], voice: null, act: again ? round.t(tx('Escuchar otra vez', 'Entzun berriro', 'Listen again')) : null });
+    const read = h.voice ? () => {
+      if (!say(h.pads.map(pad => round.t(pad)).join('. '), h.voice!)) {
+        round.note(false,round.t(tx('Lee las opciones en voz alta de izquierda a derecha.', 'Irakurri aukerak ozen ezkerretik eskuinera.', 'Read the choices aloud from left to right.')));
+      }
+    } : null;
+    hand.act = again ?? read;
+    show({
+      prompt: round.t(h.ask), step: i, total: hops, voice: null,
+      row: h.pads.map((pad,k) => ({ label: round.t(pad), color: ['#ffc93d', '#4fb6f0', '#ff8fb0'][k], on: false })),
+      act: again ? round.t(tx('Escuchar otra vez', 'Entzun berriro', 'Listen again')) :
+        read ? round.t(tx('Oír las opciones', 'Entzun aukerak', 'Hear the choices')) : null,
+    });
     if (h.sound) later(0.5, () => listen(i));
   }
   useEffect(() => {
@@ -132,7 +144,7 @@ function Jauzi({ world, rt, level, misses, round }: GameProps & { world: JauziWo
       if (s.n < hops) later(0.5, () => ask(s.n));
       else {
         hand.act = null;
-        show({ prompt: round.t(tx('¡Ya casi! Salta a por el trofeo.', 'Ia-ia! Egin salto garaikurra hartzera.', 'Nearly there! Jump to the trophy.')), step: hops - 1, act: null });
+        show({ prompt: round.t(tx('¡Ya casi! Salta a por el trofeo.', 'Ia-ia! Egin salto garaikurra hartzera.', 'Nearly there! Jump to the trophy.')), step: hops - 1, act: null, row: [] });
       }
     } else {
       s.slip = true;
@@ -145,7 +157,7 @@ function Jauzi({ world, rt, level, misses, round }: GameProps & { world: JauziWo
   return (
     <>
       <group position={[0, 0, start]}>
-        <Slab w={7.2} d={5.2} color={look.floor} edge={look.edge} rock={look.rock} />
+        <Slab mosaic={mosaic} w={7.2} d={5.2} color={look.floor} edge={look.edge} rock={look.rock} />
       </group>
       {list.map((h, i) => {
         // The next two rows are in sight, so the way ahead is clear without giving answers early.
@@ -161,9 +173,9 @@ function Jauzi({ world, rt, level, misses, round }: GameProps & { world: JauziWo
                 return (
                   <group key={k} position-x={(k - 1) * lane}>
                     <group ref={(g) => void (drops.current[key] = g)}>
-                      <Slab w={half * 2} d={half * 2} color={broken.includes(key) ? '#8a8f98' : i === n ? ['#ffc93d', '#4fb6f0', '#ff8fb0'][k] : look.floor} edge={look.edge} rock={look.rock} glow={i === n ? 0.16 : 0} />
+                      <Slab mosaic={i === n ? undefined : mosaic} w={half * 2} d={half * 2} color={broken.includes(key) ? '#8a8f98' : i === n ? ['#ffc93d', '#4fb6f0', '#ff8fb0'][k] : look.floor} edge={look.edge} rock={look.rock} glow={i === n ? 0.16 : 0} />
                     </group>
-                    {i === n && !broken.includes(key) && <Label text={label(i, k)} position={[0, 0.95, -0.3]} size={0.98} />}
+                    {i === n && !broken.includes(key) && <Label text={label(i, k)} position={[0, 0.95, -0.3]} size={Math.min(0.98, 7.1 / (label(i,k).length + 1.5))} />}
                   </group>
                 );
               })

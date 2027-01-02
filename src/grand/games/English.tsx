@@ -137,7 +137,7 @@ function Says({ rt, level, misses, round, lang, fr }: GameProps & { fr: boolean 
           <cylinderGeometry args={[1.3, 1.5, 1.4, 24]} />
           <meshStandardMaterial color="#d9523a" />
         </mesh>
-        <group position-y={1.4} scale={1.7}>
+        <group position-y={1.4} scale={1.36}>
           {fr ? <Colette talk={mood === 'talk'} happy={mood === 'happy'} /> : <Pip talk={mood === 'talk'} happy={mood === 'happy'} />}
         </group>
       </group>

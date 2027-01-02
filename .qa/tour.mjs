@@ -1,3 +1,72 @@
+async function extras(w) {
+  const p=await session(1170,780);
+  p.setDefaultTimeout(20000);
+  const el=id=>p.getByTestId(id);
+  const act=async target=>{await target.waitFor();await target.evaluate(node=>node.click())};
+  const hit=id=>act(el(id));
+  const tongue=w==='english'||w==='french';
+  await test(p,'world-jump-'+w,async()=>{
+    await act(p.locator('.v-pin-'+w));
+    if(w==='english') await act(p.locator('.lab-visit'));
+    else if(!tongue) await act(p.locator('.studio .st-actions').getByRole('button',{name:'3D'}));
+    await el(tongue?'grand-open':'world-next').waitFor({timeout:75000});
+    const skip=p.locator('[data-testid="onboarding-guide"] button').first();
+    if(await skip.isVisible())await skip.click();
+    await p.waitForTimeout(1000);
+    if(tongue) await hit('jump-open');
+    else {await act(p.locator('.world-guide-more'));await act(p.locator('.world-guide-list button').nth(1))}
+    await hit('grand-level-0');
+    await p.locator('.hop-options').waitFor({timeout:40000});
+    const labels=await p.locator('.hop-options span').allInnerTexts();
+    assert.equal(new Set(labels).size,3);
+    const line=await el('grand-prompt').innerText();
+    console.log('JUMP '+w,line,labels);
+    await p.waitForTimeout(1800);
+    await shot(p,'jump'+w);
+    if(tongue||w==='bira')await act(p.locator('.grand-act'));
+    await act(p.locator('.grand-top .grand-round').first());
+    await hit('grand-leave');
+    await el('grand-play').waitFor({state:'hidden'});
+  });
+  if(w!=='french') await test(p,'world-hall-'+w,async()=>{
+    await hit('world-saber');
+    await el('saber').waitFor({timeout:45000});
+    await p.waitForTimeout(2200);
+    for(let i=0;i<4;i++){
+      await hit('place-menu');
+      if(w==='ku'&&i===0)await shot(p,'hallmenu');
+      await hit('place-machine-'+i);
+      const panel=el('saber-panel');
+      await panel.waitFor({timeout:30000});
+      const goals=new Set();
+      for(let j=0;j<3;j++){
+        await act(panel.locator('.saber-tabs button').nth(j));
+        await panel.locator('.saber-tabs button[aria-pressed=true]').and(panel.locator('.saber-tabs button').nth(j)).waitFor();
+        const q=await el('saber-goal').innerText();
+        assert.ok(q.length>4);
+        goals.add(q);
+      }
+      console.log('MACHINE',w,i,await panel.getAttribute('aria-label'),goals.size);
+      assert.equal(goals.size,3);
+      if(i===0||i===3)await shot(p,'hall'+w+i);
+      if(i===0) {
+        await hit('saber-check');
+        await panel.locator('.saber-note').waitFor({timeout:23000});
+      }
+      await hit('saber-close');
+      await panel.waitFor({state:'hidden'});
+    }
+    await hit('saber-leave');
+  });
+  if(w==='arte'||w==='english'||w==='french')await test(p,'world-extra-'+w,async()=>{
+    await hit(w==='arte'?'world-trip':'grand-open');
+    await hit('grand-level-0');
+    await p.locator('.grand-top').waitFor();
+    await p.waitForTimeout(2200);
+    await shot(p,'extra'+w);
+  });
+  await p.context().close();
+}
 import { dispatch } from '../src/airmail/dispatch.ts';
 import { stops } from '../src/airmail/logbook.ts';
 
@@ -182,7 +251,9 @@ async function tour(p,mobile=false) {
   }
 }
 try {
-  if (process.env.GROUP==='citiesA'||process.env.GROUP==='citiesB') {
+  if (process.env.GROUP.startsWith('tour')){
+    for (const world of ({tour1:['ku','zientzia'],tour2:['natura','bira'],tour3:['doinu','historia'],tour4:['arte','french'],tour5:['english']})[process.env.GROUP])await extras(world);
+  } else if (process.env.GROUP==='citiesA'||process.env.GROUP==='citiesB') {
     for(const w of (process.env.GROUP==='citiesA' ? worlds.slice(0,4):[...worlds.slice(4),'french'])) await three(w);
   } else if (process.env.GROUP==='desktop'||process.env.GROUP==='mobile'){
     const mobile=process.env.GROUP==='mobile';
