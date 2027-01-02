@@ -409,6 +409,17 @@ export function slopeAt(x: number, z: number, e = 1.4) {
   return { x: (groundAt(x + e, z) - groundAt(x - e, z)) / (2 * e), z: (groundAt(x, z + e) - groundAt(x, z - e)) / (2 * e) };
 }
 
+/** Slope felt by wheels. Past the edge of a quay there is no hill, only air: that side does not count. */
+export function rideAt(x: number, z: number, e: number) {
+  const h = groundAt(x, z),
+    one = (a: number, b: number) => {
+      const up = (a - h) / e,
+        down = (h - b) / e;
+      return Math.abs(up) > 1.1 ? (Math.abs(down) > 1.1 ? 0 : down) : Math.abs(down) > 1.1 ? up : (up + down) / 2;
+    };
+  return { x: one(groundAt(x + e, z), groundAt(x - e, z)), z: one(groundAt(x, z + e), groundAt(x, z - e)) };
+}
+
 // ---- The way from one place to another ----
 export const knotOf: Partial<Record<VillageId | 'field', Knot>> = { portuzar: 'port', sagardi: 'apple', elurtza: 'snow', field: 'field' };
 /** Real metres are drawn ten times smaller than the signs say, as on a map. */

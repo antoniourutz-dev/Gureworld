@@ -1,5 +1,5 @@
-import { groundAt, heading, onStrip, roadAt, roadHalf, slopeAt, strips, type AirId } from './land';
-import { pushOut, walkable } from './towns';
+import { groundAt, heading, onStrip, roadAt, rideAt, roadHalf, strips, type AirId } from './land';
+import { footing, pushOut, standable, walkable } from './towns';
 
 const clamp = (n: number, a: number, b: number) => Math.max(a, Math.min(b, n));
 const damp = (a: number, b: number, k: number, dt: number) => a + (b - a) * (1 - Math.exp(-k * dt));
@@ -40,7 +40,7 @@ export function driveCar(c: Wheels, k: Pedals, dt: number) {
   if (c.v > best) c.v = damp(c.v, best, 1.6, dt);
   // Hills are felt.
   const f = { x: Math.sin(c.yaw), z: Math.cos(c.yaw) },
-    g = slopeAt(c.x, c.z, 1.8),
+    g = rideAt(c.x, c.z, 1.8),
     up = g.x * f.x + g.z * f.z;
   c.v -= up * 5 * dt * Math.min(1, Math.abs(c.v) / 2);
   const most = 0.62 / (1 + Math.abs(c.v) * 0.085);
@@ -128,15 +128,18 @@ export function walk(p: Feet, dir: number | null, run: boolean, jump: boolean, d
   const a = dir === null ? p.yaw : p.yaw + wrap(dir - p.yaw) * 0.6,
     nx = p.x + Math.sin(a) * p.v * dt,
     nz = p.z + Math.cos(a) * p.v * dt;
-  const s = slopeAt(nx, nz),
-    steep = s.x * Math.sin(a) + s.z * Math.cos(a) > 1.05;
+  // Only the climb ahead counts: with the drop of a quay behind, the way back is level.
+  const step = p.v * dt + 1.4,
+    steep = (groundAt(p.x + Math.sin(a) * step, p.z + Math.cos(a) * step) - groundAt(p.x, p.z)) / step > 1.05;
   if (walkable(nx, nz) && !steep) {
     p.x = nx;
     p.z = nz;
   } else p.v *= 0.5;
   const q = pushOut(p.x, p.z, 0.38);
-  p.x = q.x;
-  p.z = q.z;
+  // Nobody is ever left over the water, wherever a push or a car has put them.
+  const f = walkable(q.x, q.z) ? q : footing(q.x, q.z);
+  p.x = f.x;
+  p.z = f.z;
   const h = groundAt(p.x, p.z);
   if (!p.air && jump) {
     p.air = true;
@@ -151,6 +154,30 @@ export function walk(p: Feet, dir: number | null, run: boolean, jump: boolean, d
       p.air = false;
     }
   } else p.y = damp(p.y, h, 26, dt);
+}
+
+/** Where the driver gets out: on the left, or on the first side with room to stand. */
+export function besideCar(c: Wheels) {
+  for (const [side, ahead] of [[1.9, 0], [-1.9, 0], [0, -3], [0, 3]]) {
+    const x = c.x + Math.cos(c.yaw) * side + Math.sin(c.yaw) * ahead,
+      z = c.z - Math.sin(c.yaw) * side + Math.cos(c.yaw) * ahead;
+    if (standable(x, z) && Math.abs(groundAt(x, z) - groundAt(c.x, c.z)) < 1.5) return { x, z };
+  }
+  return footing(c.x, c.z);
+}
+/** The car is solid for those on foot, but it never pushes them off the ground or into a wall. */
+export function aroundCar(p: Feet, c: Wheels) {
+  const dx = p.x - c.x,
+    dz = p.z - c.z,
+    u = dx * Math.cos(c.yaw) - dz * Math.sin(c.yaw),
+    v = dx * Math.sin(c.yaw) + dz * Math.cos(c.yaw);
+  if (Math.abs(u) >= 1.25 || Math.abs(v) >= 2.25) return;
+  const push = Math.min(1.25 - Math.abs(u), 0.2) * (Math.sign(u) || 1),
+    x = p.x + Math.cos(c.yaw) * push,
+    z = p.z - Math.sin(c.yaw) * push;
+  if (!standable(x, z)) return;
+  p.x = x;
+  p.z = z;
 }
 
 // ---- Plane ----

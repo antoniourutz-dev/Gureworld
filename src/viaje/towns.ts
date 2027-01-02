@@ -304,5 +304,18 @@ export function walkable(x: number, z: number) {
   if (Math.abs(x - p.x) < 56 && z < p.z + 43 && z > p.z) return true;
   return height0(x, z) > 0.35 || !!pierAt(x, z);
 }
+/** Firm ground with nothing on it. */
+export const standable = (x: number, z: number) => walkable(x, z) && pushOut(x, z, 0.4).hit < 0.01;
+/** The closest place where somebody can stand. */
+export function footing(x: number, z: number) {
+  if (standable(x, z)) return { x, z };
+  for (let r = 0.3; r < 40; r += 0.3 + r * 0.06)
+    for (let i = 0; i < 24; i++) {
+      const a = i * 0.2618,
+        q = { x: x + Math.sin(a) * r, z: z + Math.cos(a) * r };
+      if (standable(q.x, q.z)) return q;
+    }
+  return { x, z };
+}
 const height0 = (x: number, z: number) => groundAt(x, z);
 export { heading, height, parked };

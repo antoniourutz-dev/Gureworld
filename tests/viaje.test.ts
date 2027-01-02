@@ -6,8 +6,8 @@ import { seeded } from '../src/grand/logic/util';
 import { ProgressManager } from '../src/systems/ProgressManager';
 import { closet } from '../src/systems/closet';
 import { joinJob, loadJob, names, roadJob, solve, sumJob } from '../src/viaje/jobs';
-import { berth, club, groundAt, onStrip, parked, roadAt, roadHalf, roads, strips, trips, villageIds, villages, wayBetween, type AirId } from '../src/viaje/land';
-import { chauffeur, driveCar, fly, newCar, newFeet, newPlane, routeOf, walk } from '../src/viaje/motion';
+import { berth, club, groundAt, onStrip, parked, piers, roadAt, roadHalf, roads, strips, trips, villageIds, villages, wayBetween, type AirId } from '../src/viaje/land';
+import { aroundCar, besideCar, chauffeur, driveCar, fly, newCar, newFeet, newPlane, routeOf, walk } from '../src/viaje/motion';
 import { choose, finishErrand, finishStep, hoist, landed, named, over, paints, practise, raced, raceOpen, repaint, restoreViaje, sailor } from '../src/viaje/progress';
 import { errand, letterHelp, letters, steps } from '../src/viaje/story';
 import { tales } from '../src/viaje/tales';
@@ -212,4 +212,42 @@ test('the sailing school can be walked to, and its pier leads to the dinghy', ()
   }
   assert.ok(groundAt(berth.x, berth.z) < -0.8, 'the dinghy floats');
   for (let d = 12; d < 62; d++) assert.ok(walkable(club.x + Math.sin(club.yaw) * d, club.z + Math.cos(club.yaw) * d), 'step ' + d);
+});
+test('nobody gets stuck on a quay, on a pier or when leaving the car', () => {
+  const back = (x: number, z: number, hx: number, hz: number, why: string) => {
+    const f = newFeet(x, z, 0);
+    // Out towards the water until the very edge, and then back to firm ground.
+    for (let i = 0; i < 60; i++) walk(f, Math.atan2(x - hx, z - hz), true, false, 1 / 30);
+    const d = Math.hypot(f.x - hx, f.z - hz);
+    for (let i = 0; i < 30; i++) walk(f, Math.atan2(hx - f.x, hz - f.z), true, false, 1 / 30);
+    assert.ok(d - Math.hypot(f.x - hx, f.z - hz) > 4, `stuck ${why} at ${f.x.toFixed(1)}, ${f.z.toFixed(1)}`);
+  };
+  for (let x = 14; x <= 126; x += 2) back(x, 408, x, 398, 'on the quay');
+  for (const p of piers) {
+    const l = Math.hypot(p.x1 - p.x0, p.z1 - p.z0),
+      dx = (p.x1 - p.x0) / l,
+      dz = (p.z1 - p.z0) / l;
+    for (let t = 12; t < l; t += 4)
+      for (const s of [-1.5, 0, 1.5]) back(p.x0 + dx * t + dz * s, p.z0 + dz * t - dx * s, p.x0 + dx * (t - 9), p.z0 + dz * (t - 9), `on the pier of ${p.isle}`);
+  }
+  // A car at the edge, facing any way: the driver gets out on land, and the car drives off.
+  for (let x = 20; x <= 120; x += 10)
+    for (let a = 0; a < 8; a++) {
+      const c = newCar(x, 406.5, (a * Math.PI) / 4);
+      for (let i = 0; i < 90; i++) driveCar(c, { gas: 1, steer: 0 }, 1 / 30);
+      const e = besideCar(c),
+        f = newFeet(e.x, e.z, 0);
+      assert.ok(walkable(e.x, e.z) && pushOut(e.x, e.z, 0.38).hit < 0.02, 'gets out over the water or in a wall');
+      for (let i = 0; i < 90; i++) (walk(f, Math.atan2(70 - f.x, 372 - f.z), true, false, 1 / 30), aroundCar(f, c));
+      assert.ok(Math.hypot(f.x - e.x, f.z - e.z) > 2, 'stuck beside the car');
+      const from = { x: c.x, z: c.z };
+      for (let i = 0; i < 90; i++) driveCar(c, { gas: -1, steer: 0 }, 1 / 30);
+      assert.ok(Math.hypot(c.x - from.x, c.z - from.z) > 3, `the car cannot reverse from ${x}, course ${a}`);
+    }
+  // Wherever somebody is dropped near the harbour, they end up on land.
+  for (const [x, z] of [[70, 413], [128, 416], [8, 412], [112, 421], [290, 395]]) {
+    const f = newFeet(x, z, 0);
+    walk(f, null, false, false, 1 / 30);
+    assert.ok(walkable(f.x, f.z));
+  }
 });

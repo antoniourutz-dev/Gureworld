@@ -1,7 +1,7 @@
 import { newBoat, newHeli, type Boat, type Heli, type Lane } from './craft';
 import { newCar, newFeet, newPlane, routeOf, type Feet, type Plane, type Route, type Wheels } from './motion';
 import { docks, isleAt, type AirId, type DockId, type IsleId, type VillageId } from './land';
-import { fires, out, parked, spots, type SpotId } from './towns';
+import { fires, footing, out, parked, spots, type SpotId } from './towns';
 import type { Cargo, Step } from './story';
 import type { TaleId } from './tales';
 import { launch, type Run, type Sailing } from './vela/course';
@@ -189,8 +189,7 @@ export const goHome = (g: Play) => void Object.assign(g, newPlay('harana'));
 /** Out of the helicopter, on the left side. */
 export function stepOut(g: Play) {
   const h = g.heli,
-    x = h.x + Math.cos(h.yaw) * 3.1,
-    z = h.z - Math.sin(h.yaw) * 3.1;
+    { x, z } = footing(h.x + Math.cos(h.yaw) * 3.1, h.z - Math.sin(h.yaw) * 3.1);
   g.feet = newFeet(x, z, h.yaw + Math.PI / 2);
   g.look = { yaw: h.yaw + Math.PI, pitch: 0.24, idle: 9 };
   g.mode = 'walk';
