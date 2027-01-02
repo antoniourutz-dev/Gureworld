@@ -20,7 +20,7 @@ async function district(w){
    for(const id of ['blokeak','zerura','pilota','rallya']){
     await hit('arcade-'+id);
     await el('fun-arcade').waitFor({timeout:35000});
-    if(await el('fun-play').isVisible()){await hit('fun-play');await el('fun-score').waitFor({timeout:40000});await p.waitForTimeout(2500);await shot(p,'fun'+id);console.log('SKILL',id,await el('fun-score').innerText());if(!(await el('fun-close').isVisible()))await act(p.locator('.fun-round:not(.close)').first())}
+    if(await el('fun-play').isVisible()){await hit('fun-play');if(id==='rallya') await p.locator('.fun-stage.rallya canvas').first().waitFor({timeout:65000});else await el('fun-score').waitFor({timeout:40000});await p.waitForTimeout(2500);await shot(p,'fun'+id);console.log('SKILL',id,(await el('fun-arcade').innerText()).slice(0,100));if(!(await el('fun-close').isVisible()))await act(p.locator('.fun-round:not(.close)').first())}
     else {console.log('LOCKED',id);await shot(p,'locked'+id)}
     await hit('fun-close');await el('fun-arcade').waitFor({state:'hidden'});
     await hit('phone-guide');
@@ -35,11 +35,18 @@ async function district(w){
     if(id==='ku')await shot(p,'arcadeku');
     await hit('cabinet-start');
     await el('cabinet-play').waitFor();
-    await p.waitForTimeout(1400);
+    await p.waitForTimeout(2500);
     if(['zientzia','natura','historia'].includes(id)){
       const rect=await el('cabinet-play').locator('.touch-none').boundingBox();
       await p.touchscreen.tap(rect.x+rect.width*.65,rect.y+rect.height*.62);
       await p.waitForTimeout(450);
+    }
+    if(id==='ku'){
+      const box=await el('cabinet-play').locator('.cabinet-meteor').evaluate(el=>{
+        const area=el.parentElement.getBoundingClientRect(), r=el.getBoundingClientRect();
+        return r.left>=area.left && r.right<=area.right;
+      });
+      assert.ok(box);
     }
     await shot(p,'play'+id);
     console.log('CABINET',id,(await el('cabinet-play').innerText()).slice(0,100));
@@ -71,7 +78,17 @@ async function district(w){
     assert.equal(goals.size,3);
     await hit('saber-check');await el('observation').waitFor({timeout:30000});
     console.log('READ',id,await el('observation').innerText());
-   } else if(w==='ku'){await hit('q-level-0');await el('q-ask').waitFor();}
+   } else if(w==='ku'){await hit('q-level-0');await el('q-ask').waitFor();
+     for(let q=0;q<2;q++){
+       await p.waitForTimeout(2100);
+       console.log('WORKSHOP',i,q,await el('q-ask').innerText());
+       await shot(p,'math'+i+q);
+       if(i===6||q===1)break;
+       for(let wrong=0;wrong<2;wrong++){
+         await hit('key-9');await hit('key-9');await hit('key-9');await hit('q-check');await p.waitForTimeout(400);
+       }
+       await hit('q-next');
+     }}
    else if(id.startsWith("talk_")){await hit("talk-0");await el("talk-hear").waitFor();}
    if(!i||i===ids.length-1){await p.waitForTimeout(2400);await shot(p,'stand'+w+i)}
    await hit('saber-close');await panel.waitFor({state:'hidden'});

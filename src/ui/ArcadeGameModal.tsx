@@ -1,6 +1,7 @@
 import '../workshop/workshop.css';
 import { Apply } from '../workshop/Apply';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Drone, Bee, Smog, Blossom, CompassShip } from './CabinetArt';
 import { WorldCrest } from './WorldCrest';
 import './cabinets.css';
 import { Coins, Gamepad2, Heart, RotateCcw, Sparkles, Trophy, X } from 'lucide-react';
@@ -350,8 +351,8 @@ const MathMeteorGame: React.FC<{
         )}
         {/* Falling meteor */}
         <div
-          className="absolute -translate-x-1/2 -translate-y-1/2 px-4 py-2.5 rounded-2xl border-2 border-sky-300 bg-[#13294b] shadow-lg shadow-sky-500/30"
-          style={{ left: `${wave.xPct}%`, top: `${wave.yPct}%` }}
+          className="cabinet-meteor absolute -translate-x-1/2 -translate-y-1/2 px-4 py-2.5 rounded-2xl border-2 border-sky-300 bg-[#13294b] shadow-lg shadow-sky-500/30"
+          style={{ left: `clamp(94px, ${wave.xPct}%, 100% - 94px)`, top: `max(29px, ${wave.yPct}%)` }}
         >
           <div className="text-xl font-black tracking-wide text-white font-mono whitespace-nowrap">
             {wave.expr} = ?
@@ -359,7 +360,7 @@ const MathMeteorGame: React.FC<{
         </div>
         {/* Defense shield line */}
         <div className="absolute bottom-3 left-4 right-4 h-1.5 rounded-full bg-sky-400/50" />
-        <div className="absolute bottom-1 left-1/2 -translate-x-1/2 text-[10px] uppercase tracking-widest text-sky-300/80">
+        <div className="absolute bottom-1 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-xl bg-[#081226] px-2 text-[10px] uppercase tracking-widest text-sky-200">
           {language === 'eu' ? 'Defentsa Ezkutua' : language === 'en' ? 'Base Shield' : 'Escudo Base'}
         </div>
       </div>
@@ -573,10 +574,10 @@ const RhythmStarGame: React.FC<{
               .map((n) => (
                 <div
                   key={n.id}
-                  className="absolute left-1/2 -translate-x-1/2 -translate-y-1/2 w-12 h-7 rounded-full flex items-center justify-center text-xs font-black text-slate-950 shadow-md"
+                  className="cabinet-note absolute left-1/2 -translate-x-1/2 -translate-y-1/2 w-12 h-7 rounded-full flex items-center justify-center text-xs font-black text-slate-950 shadow-md"
                   style={{
                     top: `${n.yPct}%`,
-                    backgroundColor: lane.color,
+                    backgroundColor: lane.color,boxShadow:'0 0 17px '+lane.color+'73, inset 0 -3px #0002, inset 0 3px #ffffff57',
                   }}
                 >
                   {lane.label}
@@ -756,7 +757,7 @@ const EuskaraWordDashGame: React.FC<{
         </div>
       </div>
 
-      <div className="relative h-56 rounded-xl overflow-hidden border border-emerald-400/25 bg-[#081b15]">
+      <div className="cabinet-bubbles relative h-56 rounded-xl overflow-hidden border border-emerald-400/25 bg-[#081b15]">
         <div className="grid grid-cols-4 h-full px-1">
           {round.options.map((opt, idx) => (
             <div key={opt.eu} className="relative flex justify-center">
@@ -952,7 +953,7 @@ const AtomCatcherGame: React.FC<{
       </div>
 
       <div
-        className="relative h-64 rounded-xl overflow-hidden border border-cyan-400/35 bg-[#071829] cursor-ew-resize touch-none select-none"
+        className="cabinet-cosmos relative h-64 rounded-xl overflow-hidden border border-cyan-400/35 bg-[#071829] cursor-ew-resize touch-none select-none"
         {...trackPointer(droneXRef,10,'x')}
       >
         {orbs.map((o) => (
@@ -971,13 +972,7 @@ const AtomCatcherGame: React.FC<{
         >
           {classification}
         </div>
-        {/* Magnetic Lab Drone */}
-        <div
-          className="absolute bottom-3 -translate-x-1/2 w-20 h-7 rounded-xl bg-cyan-400 border-2 border-white flex items-center justify-center text-[11px] font-black text-slate-950 shadow-lg shadow-cyan-400/40"
-          style={{ left: `${droneX}%` }}
-        >
-          {language==='en'?'DRONE':'DRON'}
-        </div>
+        <div className="cabinet-sprite top-[86%] w-20" style={{left:droneX+'%'}}><Drone/></div>
       </div>
       <p className="text-sm text-cyan-100 leading-snug">{mission.reason[language]}</p>
     </div>
@@ -1116,37 +1111,22 @@ const PollinatorFlightGame: React.FC<{
       </div>
 
       <div
-        className="relative h-64 rounded-xl overflow-hidden border border-emerald-400/35 bg-gradient-to-b from-[#0b2e26] to-[#113d27] cursor-ns-resize touch-none select-none"
+        className="cabinet-meadow relative h-64 rounded-xl overflow-hidden border border-emerald-400/35 cursor-ns-resize touch-none select-none"
         {...trackPointer(beeYRef,12,'y')}
       >
-        {entities.map((ent) =>
-          ent.kind === 'flower' ? (
-            <div
-              key={ent.id}
-              className="absolute -translate-x-1/2 -translate-y-1/2 w-9 h-9 rounded-full border-2 border-white flex items-center justify-center shadow-md"
-              style={{ left: `${ent.xPct}%`, top: `${ent.yPct}%`, backgroundColor: ent.color }}
-            >
-              <div className="w-3 h-3 rounded-full bg-amber-300" />
-            </div>
-          ) : (
-            <div
-              key={ent.id}
-              className="absolute -translate-x-1/2 -translate-y-1/2 px-2.5 py-1.5 rounded-full bg-slate-600/90 border border-slate-400 text-[10px] font-bold text-slate-100"
-              style={{ left: `${ent.xPct}%`, top: `${ent.yPct}%` }}
-            >
-              SMOG
-            </div>
-          )
-        )}
-
-        {/* Honeybee sprite */}
-        <div
-          className="absolute left-[16%] -translate-x-1/2 -translate-y-1/2 w-12 h-8 rounded-full bg-amber-400 border-2 border-slate-900 flex items-center justify-center shadow-lg"
-          style={{ top: `${beeY}%` }}
-        >
-          <div className="w-2 h-full bg-slate-900/80 mx-0.5" />
-          <div className="w-2 h-full bg-slate-900/80 mx-0.5" />
-        </div>
+        <svg aria-hidden="true" className="absolute inset-0 w-full h-full" viewBox="0 0 360 200" preserveAspectRatio="none">
+          <circle cx="276" cy="56" r="32" fill="#ffffdd" opacity=".48"/>
+          <path fill="#579f90" d="M0 130L72 69L120 105L194 51L303 129L360 80V200H0Z"/>
+          <path fill="#cae6c6" d="M156 79L194 51L231 78L199 69L191 76L178 70Z"/>
+          <path fill="#388975" d="M0 118Q62 67 172 128T360 103V200H0Z"/>
+          <path fill="#82ba58" d="M0 131Q52 105 170 150T360 123V200H0Z"/>
+          <path fill="#195d4c" d="M0 180Q70 142 154 178T360 156V200H0Z"/>
+          {Array.from({length:22},(_,i)=><path key={i} d={'M'+i*17+' 203l-8 -'+(13+i*11%21)+' 12 13 9 -15 -3 20Z'} fill="#357e65"/>)}
+        </svg>
+        {entities.map(ent=><div key={ent.id} className="cabinet-sprite w-10" style={{left:ent.xPct+'%',top:ent.yPct+'%'}}>
+          {ent.kind==='flower'?<Blossom color={ent.color}/>:<Smog/>}
+        </div>)}
+        <div className="cabinet-sprite left-[16%] w-14" style={{top:beeY+'%'}}><Bee/></div>
       </div>
 
       <div className="text-[11px] text-emerald-200/90 bg-emerald-950/60 border border-emerald-400/20 rounded-lg px-3 py-2">
@@ -1372,7 +1352,7 @@ const TimeRunnerGame: React.FC<{
       </div>
 
       <div
-        className="relative h-64 rounded-xl overflow-hidden border border-amber-400/35 bg-gradient-to-b from-[#1a130b] to-[#2c1c0f] cursor-ew-resize touch-none select-none"
+        className="cabinet-chrono relative h-64 rounded-xl overflow-hidden border border-amber-400/35 bg-gradient-to-b from-[#1a130b] to-[#2c1c0f] cursor-ew-resize touch-none select-none"
         {...trackPointer(shipXRef,8,'x')}
       >
         {drops.map((d) => (
@@ -1391,13 +1371,7 @@ const TimeRunnerGame: React.FC<{
         >
           {finding}
         </div>
-        {/* Golden Chrono-Astrolabe Vessel */}
-        <div
-          className="absolute top-[82%] -translate-x-1/2 -translate-y-1/2 w-16 h-6 rounded-full bg-amber-400 border-2 border-amber-100 flex items-center justify-center shadow-lg"
-          style={{ left: `${shipX}%` }}
-        >
-          <div className="w-4 h-4 rounded-full border-2 border-slate-900 bg-sky-300" />
-        </div>
+        <div className="cabinet-sprite top-[83%] w-[72px]" style={{left:shipX+'%'}}><CompassShip/></div>
       </div>
 
       <div className="text-[11px] text-amber-200/90 bg-amber-950/50 border border-amber-400/20 rounded-lg px-3 py-2">

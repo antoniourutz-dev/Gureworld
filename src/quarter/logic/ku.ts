@@ -3,9 +3,9 @@ import { pick, seeded, shuffle, tx, type Rng, type Text } from '../../grand/logi
 /** What the stand draws while the problem is on the table. `hide` keeps back what would give the answer away. */
 export type Picture =
   | { is: 'market'; n: number; price: number; pay?: number; off?: number; hide?: boolean; what: 'sagar' | 'cheese' | 'tomato' | 'honey' | 'jersey' }
-  | { is: 'build'; w: number; h: number; d?: number; cut?: number; tri?: boolean }
-  | { is: 'train'; km?: number; v?: number; w?: number; from?: string; to?: string; cars?: number; hide?: boolean }
-  | { is: 'cake'; parts: number; done: number; kind?: 'cake' | 'tray'; hide?: boolean }
+  | { is: 'build'; w: number; h: number; d?: number; cut?: number; tri?: boolean; fence?: boolean }
+  | { is: 'train'; km?: number; v?: number; w?: number; from?: string; to?: string; cars?: number; perCar?: number; hide?: boolean }
+  | { is: 'cake'; parts: number; done: number; kind?: 'cake' | 'tray' | 'eggs'; hide?: boolean }
   | { is: 'data'; bars: (number | null)[] }
   | { is: 'balance'; left: [number, number]; right: [number, number]; x: number }
   | { is: 'two'; sum: number; diff: number };
@@ -90,7 +90,7 @@ const book: Record<WorkshopId, [Make[], Make[], Make[]]> = {
       },
       (r) => {
         const w = between(r, 5, 9), h = between(r, 2, 5), s = 2 * (w + h);
-        return { text: t3(`Quieres poner una valla alrededor de una huerta de ${w} m por ${h} m. ¿Cuántos metros de valla necesitas?`, `Hesi bat jarri nahi duzu ${w} m × ${h} m-ko baratze baten inguruan. Zenbat metro hesi behar dituzu?`, `You want a fence round a garden that is ${w} m by ${h} m. How many metres of fence do you need?`), answer: s, unit: 'm', steps: [t3('Suma los cuatro lados: dos largos y dos cortos.', 'Batu lau aldeak: bi luze eta bi labur.', 'Add the four sides: two long and two short.'), t3(`${w} + ${h} + ${w} + ${h} = ${s} m`, `${w} + ${h} + ${w} + ${h} = ${s} m`, `${w} + ${h} + ${w} + ${h} = ${s} m`)], pic: { is: 'build', w, h } };
+        return { text: t3(`Quieres poner una valla alrededor de una huerta de ${w} m por ${h} m. ¿Cuántos metros de valla necesitas?`, `Hesi bat jarri nahi duzu ${w} m × ${h} m-ko baratze baten inguruan. Zenbat metro hesi behar dituzu?`, `You want a fence round a garden that is ${w} m by ${h} m. How many metres of fence do you need?`), answer: s, unit: 'm', steps: [t3('Suma dos veces el largo y dos veces el ancho.', 'Batu bi aldiz luzera eta bi aldiz zabalera.', 'Add the length twice and the width twice.'), t3(`${w} + ${h} + ${w} + ${h} = ${s} m`, `${w} + ${h} + ${w} + ${h} = ${s} m`, `${w} + ${h} + ${w} + ${h} = ${s} m`)], pic: { is: 'build', w, h, fence: true } };
       },
     ],
     [
@@ -122,7 +122,7 @@ const book: Record<WorkshopId, [Make[], Make[], Make[]]> = {
       },
       (r) => {
         const c = between(r, 3, 6), p = between(r, 2, 6) * 10, s = c * p;
-        return { text: t3(`Un tren lleva ${c} vagones con ${p} personas en cada uno. ¿Cuántas personas viajan?`, `Tren batek ${c} bagoi ditu, eta bagoi bakoitzean ${p} pertsona daude. Zenbat pertsonak bidaiatzen dute?`, `A train has ${c} carriages with ${p} people in each. How many people are travelling?`), answer: s, unit: '', steps: [t3('Todos los vagones llevan lo mismo: multiplica.', 'Bagoi guztiek jende bera daramate: biderkatu.', 'Every carriage carries the same: multiply.'), t3(`${c} × ${p} = ${s}`, `${c} × ${p} = ${s}`, `${c} × ${p} = ${s}`)], pic: { is: 'train', cars: c } };
+        return { text: t3(`Un tren lleva ${c} vagones con ${p} personas en cada uno. ¿Cuántas personas viajan?`, `Tren batek ${c} bagoi ditu, eta bagoi bakoitzean ${p} pertsona daude. Zenbat pertsonak bidaiatzen dute?`, `A train has ${c} carriages with ${p} people in each. How many people are travelling?`), answer: s, unit: '', steps: [t3('Todos los vagones llevan lo mismo: multiplica.', 'Bagoi guztiek jende bera daramate: biderkatu.', 'Every carriage carries the same: multiply.'), t3(`${c} × ${p} = ${s}`, `${c} × ${p} = ${s}`, `${c} × ${p} = ${s}`)], pic: { is: 'train', cars: c, perCar: p } };
       },
     ],
     [
@@ -155,7 +155,7 @@ const book: Record<WorkshopId, [Make[], Make[], Make[]]> = {
       },
       (r) => {
         const k = between(r, 2, 4), e = between(r, 2, 4), s = k * e;
-        return { text: t3(`Una receta para 4 personas lleva ${e} huevos. ¿Cuántos huevos hacen falta para ${4 * k} personas?`, `4 lagunentzako errezeta batek ${e} arrautza behar ditu. Zenbat arrautza behar dira ${4 * k} lagunentzat?`, `A recipe for 4 people takes ${e} eggs. How many eggs are needed for ${4 * k} people?`), answer: s, unit: '', steps: [t3(`${4 * k} personas son ${k} veces 4.`, `${4 * k} lagun, 4 bider ${k} dira.`, `${4 * k} people is ${k} times 4.`), t3(`${k} × ${e} = ${s}`, `${k} × ${e} = ${s}`, `${k} × ${e} = ${s}`)], pic: { is: 'cake', parts: e, done: 0, kind: 'tray' } };
+        return { text: t3(`Una receta para 4 personas lleva ${e} huevos. ¿Cuántos huevos hacen falta para ${4 * k} personas?`, `4 lagunentzako errezeta batek ${e} arrautza behar ditu. Zenbat arrautza behar dira ${4 * k} lagunentzat?`, `A recipe for 4 people takes ${e} eggs. How many eggs are needed for ${4 * k} people?`), answer: s, unit: '', steps: [t3(`${4 * k} personas son ${k} veces 4.`, `${4 * k} lagun, 4 bider ${k} dira.`, `${4 * k} people is ${k} times 4.`), t3(`${k} × ${e} = ${s}`, `${k} × ${e} = ${s}`, `${k} × ${e} = ${s}`)], pic: { is: 'cake', parts: e, done: 0, kind: 'eggs' } };
       },
     ],
     [
@@ -165,7 +165,7 @@ const book: Record<WorkshopId, [Make[], Make[], Make[]]> = {
       },
       (r) => {
         const [a, b] = pick(r, [[2, 3], [3, 4], [2, 4], [3, 6]]), u = between(r, 1, 2), T = 12 * u, s = T / a + T / b;
-        return { text: t3(`De ${T} pasteles, se vende 1/${a} por la mañana y 1/${b} por la tarde. ¿Cuántos se han vendido en total?`, `${T} pasteletik, 1/${a} goizean saldu da eta 1/${b} arratsaldean. Guztira, zenbat saldu dira?`, `Out of ${T} cakes, 1/${a} are sold in the morning and 1/${b} in the afternoon. How many have been sold in all?`), answer: s, unit: '', steps: [t3(`Por la mañana ${T} ÷ ${a} = ${T / a}, y por la tarde ${T} ÷ ${b} = ${T / b}.`, `Goizean ${T} ÷ ${a} = ${T / a}, eta arratsaldean ${T} ÷ ${b} = ${T / b}.`, `In the morning ${T} ÷ ${a} = ${T / a}, and in the afternoon ${T} ÷ ${b} = ${T / b}.`), t3(`${T / a} + ${T / b} = ${s}`, `${T / a} + ${T / b} = ${s}`, `${T / a} + ${T / b} = ${s}`)], pic: { is: 'cake', parts: T, done: s, kind: 'tray', hide: true } };
+        return { text: t3(`De ${T} pasteles, se vende 1/${a} del total inicial por la mañana y 1/${b} de ese mismo total por la tarde. ¿Cuántos se han vendido en total?`, `${T} pasteletik, hasierako kopuruaren 1/${a} saldu da goizean eta hasierako kopuruaren 1/${b} arratsaldean. Guztira, zenbat saldu dira?`, `Out of ${T} cakes, 1/${a} of the original batch is sold in the morning and 1/${b} of that same batch in the afternoon. How many have been sold in all?`), answer: s, unit: '', steps: [t3(`Por la mañana ${T} ÷ ${a} = ${T / a}, y por la tarde ${T} ÷ ${b} = ${T / b}.`, `Goizean ${T} ÷ ${a} = ${T / a}, eta arratsaldean ${T} ÷ ${b} = ${T / b}.`, `In the morning ${T} ÷ ${a} = ${T / a}, and in the afternoon ${T} ÷ ${b} = ${T / b}.`), t3(`${T / a} + ${T / b} = ${s}`, `${T / a} + ${T / b} = ${s}`, `${T / a} + ${T / b} = ${s}`)], pic: { is: 'cake', parts: T, done: s, kind: 'tray', hide: true } };
       },
     ],
     [
@@ -202,12 +202,11 @@ const book: Record<WorkshopId, [Make[], Make[], Make[]]> = {
     ],
     [
       (r) => {
-        const m = between(r, 4, 7), b = [m + 2, m - 2, m + 1, m - 3 + 2], last = m * 5 - b.reduce((a, c) => a + c, 0);
+        const m = between(r, 4, 7), b = [m + 2, m - 2, m + 1, m - 1], last = m * 5 - b.reduce((a, c) => a + c, 0);
         return { text: t3(`La media de los cinco días es ${m}. ¿Cuánto vale la barra que falta?`, `Bost egunen batezbestekoa ${m} da. Zenbat balio du falta den barrak?`, `The average of the five days is ${m}. What is the missing bar worth?`), answer: last, unit: '', steps: [t3(`Los cinco juntos tienen que sumar ${m} × 5 = ${m * 5}.`, `Bosten batura ${m} × 5 = ${m * 5} izan behar da.`, `The five together must add up to ${m} × 5 = ${m * 5}.`), t3(`${m * 5} − ${m * 5 - last} = ${last}`, `${m * 5} − ${m * 5 - last} = ${last}`, `${m * 5} − ${m * 5 - last} = ${last}`)], pic: { is: 'data', bars: [...b, null] } };
       },
       (r) => {
-        const first = pick(r, [2, 4, 5, 6, 8]), rest = 20 - first, cut = between(r, 2, 5), b = [first, cut, 5, 3, rest - cut - 8];
-        if (b[4] < 1 || b[4] > 9) return book.datuak[2][1](r);
+        const first = pick(r, [2, 4, 5, 6, 8]), rest = 20 - first, cut = between(r, 2, Math.min(5,rest-9)), b = [first, cut, 5, 3, rest - cut - 8];
         return { text: t3('¿Qué porcentaje del total es la primera barra?', 'Zer ehuneko da lehen barra, guztira kontuan hartuta?', 'What percentage of the total is the first bar?'), answer: first * 5, unit: '%', steps: [t3('Suma todo: el total es 20.', 'Batu dena: guztira 20 dira.', 'Add it all: the total is 20.'), t3(`${first} ÷ 20 × 100 = ${first * 5} %`, `${first} ÷ 20 × 100 = % ${first * 5}`, `${first} ÷ 20 × 100 = ${first * 5}%`)], pic: { is: 'data', bars: b } };
       },
     ],
@@ -246,7 +245,12 @@ const book: Record<WorkshopId, [Make[], Make[], Make[]]> = {
     ],
   ],
 };
-const tidy = (p: Problem): Problem => ({ ...p, answer: +p.answer.toFixed(2) });
+/** Keep the values with the question, also on the tower where the 3D stand is out of sight. */
+const tidy = (p: Problem): Problem => {
+  const values = p.pic.is==='data' ? p.pic.bars.map(x=>x??'?').join(' · ') : '';
+  return { ...p, answer: +p.answer.toFixed(2), text:values ?
+    tx(p.text.es+'  '+values,p.text.eu+'  '+values,p.text.en+'  '+values) : p.text };
+};
 export const seriesLength = 5;
 /** Five problems of one stand and level, never the same twice in a row. */
 export function series(id: WorkshopId, level: Level, seed: number): Problem[] {
@@ -270,3 +274,17 @@ export function towerProblem(floor: number, seed: number): Problem & { from: Wor
 export const starsFor = (points: number) => (points >= 9 ? 3 : points >= 7 ? 2 : points >= 5 ? 1 : 0);
 /** Reads "3,5" and "3.5". */
 export const readNumber = (s: string) => (/^\d+([.,]\d{1,2})?$/.test(s) ? parseFloat(s.replace(',', '.')) : NaN);
+
+/** Centre each row independently and give the second row its own raised shelf. */
+export function marketSlot(n:number, index:number):[number,number,number] {
+  const row = Math.floor(index / 5);
+  const count = Math.min(5,n-5*row);
+  return [((index%5)-(count-1)/2)*.74, 1.06+row*.58, .38-.8*row];
+}
+export function passengerTrain(cars:number) {
+  return { wagons:cars, scale:Math.min(1,4.7/(.95+cars*.9)), centre:cars*.45 };
+}
+export function clockHands(time:string) {
+  const [h,m] = time.split(':').map(Number);
+  return {minute:-Math.PI*m/30,hour:-Math.PI*((h%12)+m/60)/6};
+}
