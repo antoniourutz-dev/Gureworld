@@ -57,12 +57,15 @@ const key = 'gureworld_pace_3',
   week = 7 * 864e5;
 /** Seconds the effects may take by themselves. More than this leaves no room for the world. */
 export const dear = 0.009;
-/** What suited this device last time. It is tried afresh every week, in case that day it was busy. */
-export function recall(quality: string, now = Date.now()): Level | null {
+/**
+ * What suited this device last time. It is tried afresh every week, in case that day it was busy.
+ * `sure` is false when it was so slow that it may have been busy with something else: it is measured again, this time without the effects.
+ */
+export function recall(quality: string, now = Date.now()): (Level & { sure: boolean }) | null {
   try {
     const v = JSON.parse(localStorage.getItem(key) ?? 'null');
     if (!v || v.quality !== quality || !(now - v.at < week) || !(v.res >= lowest && v.res <= 1) || ![0, 1, 2, 3].includes(v.slow)) return null;
-    return { res: v.res, slow: v.slow };
+    return v.slow > 1 ? { res: 1, slow: 1, sure: false } : { res: v.res, slow: v.slow, sure: true };
   } catch {
     return null;
   }
