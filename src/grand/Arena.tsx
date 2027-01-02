@@ -228,6 +228,8 @@ interface Setting {
   band: string;
   rim: string;
   ground: string;
+  /** The land beyond, to the horizon. */
+  beyond: string;
   /** Behind the game, in the middle. */
   hero: Q;
   /** A ring around it, nearest first, from left to right behind the player’s view. */
@@ -241,16 +243,16 @@ interface Setting {
 }
 type Id = keyof typeof looks;
 export const settings: Partial<Record<Id, Setting>> = {
-  ku: { deck: 'tiles:#f0dca8', band: 'tiles:#3f7fc4', rim: 'rock:#e0d2ae', ground: 'tiles:#d9c596', hero: abacus, ring: [arcade(), solidOn(0, '#d8553a'), solidOn(1, '#3f8fd8'), arcade(), solidOn(2, '#f0b63a'), solidOn(3, '#3fa68a')], far: [arcade('plaster:#f2e8d0', '#b85a3a'), tree('#7fae4a', 1.3)], low: [flowers('#f0b63a', '#d8553a'), bench(2.6, 'rock:#e0d2ae')], flow: '#2f9fd0' },
-  doinu: { deck: 'planks:#a8683f', band: 'wood:#5a2f4a', rim: 'gloss:#c9a04a', ground: 'planks:#5a3348', hero: organ, ring: [stalls('#a8304f'), drum('#d8432f'), spotlight('#ffe6a8'), grandPiano, spotlight('#ffb8e0'), drum('#2f6fd0'), stalls('#a8304f')], far: [drape(9, '#7a2347', 11), drape(9, '#8f2b52', 11)], low: [ropes, plant('#4b8f46', 'gloss:#8a4fc0')], flow: '#7a5ad0' },
-  bira: { deck: 'plain:#7ab850', band: 'rock:#c9bfa6', rim: 'rock:#b0a68e', ground: 'plain:#6aa846', hero: caserio(), ring: [tree('#4f9a3f', 1.25), caserio('#2f6a4a'), pine('#2f7a4a', 1.2), casks(3), tree('#6aae48', 1.2), caserio('#2f4f8a'), pine('#3f8a52', 1.3)], far: [pine('#2f7a4a', 1.9), tree('#5a9a45', 1.9), pine('#357f50', 2.2)], low: [flowers('#f6f0e0', '#f0b63a'), boulders, sacks], flow: '#3fa0b8' },
-  zientzia: { deck: 'tiles:#dfe7ee', band: 'metal:#4f8fc4', rim: 'metal:#8fb4d0', ground: 'tiles:#54708f', hero: dome, ring: [reactorCore('#4fd0e0', 4), dish, rocket, pipes(6, 'metal:#9fb4c6'), telescope, reactorCore('#f0b63a', 4), globe], far: [dish, dome, rocket], low: [hut, plant('#5fa07a', 'gloss:#3f7fc4')], flow: '#2f6fd0' },
-  natura: { deck: 'plain:#78bd4c', band: 'plain:#5fa03f', rim: 'rock:#9a9f8c', ground: 'plain:#67a843', hero: waterfall, ring: [tree('#3f8f3a', 1.5), boulders, mushrooms, tree('#6ab04a', 1.3), reeds, tree('#4f9f40', 1.6), mushrooms], far: [tree('#4a913c', 2.3), pine('#2f7a4a', 2.3), tree('#5fa546', 2)], low: [flowers('#f08a9a', '#f0c93a'), boulders, reeds], flow: '#3fb0d8' },
-  historia: { deck: 'rock:#e6d09a', band: 'rock:#b98f52', rim: 'rock:#cbb07a', ground: 'rock:#d8bd84', hero: ruin(5.4), ring: [ruin(4.6), obelisk, tower(), column('rock:#e2d2ac', 4), casks(2), press(), ruin(3.8), obelisk], far: [tower('#a89a80'), ruin(6), tree('#8fa04a', 1.6)], low: [boulders, crates()], flow: '#3f9fb8' },
-  arte: { deck: 'planks:#e9d6b4', band: 'gloss:#e0568f', rim: 'gloss:#f5bd22', ground: 'planks:#d8b890', hero: easel('#cfe6f4', '#f5bd22', '#2f8a5a', '#3f8fd0'), ring: [tubes, easel('#fbe3c8', '#e0392c', '#8a4fc0', '#f08a5a'), pencils, easel('#dff0d8', '#e8852c', '#2f74e0', '#4f9a3f'), tubes, pencils, easel('#f4dcec', '#f5bd22', '#e0392c', '#8a4fc0')], far: [gallery('#fbeff2', [['#cfe6f4', '#f5bd22', '#3f8fd0'], ['#fbe3c8', '#e0392c', '#8a4fc0']]), gallery('#f6f0e0', [['#dff0d8', '#e8852c', '#4f9a3f'], ['#f4dcec', '#f5bd22', '#e0392c']])], low: [plant('#4b8f46', 'gloss:#e0568f'), hut], flow: '#e878ac' },
-  artistak: { deck: 'planks:#a86f42', band: 'wood:#5a2f22', rim: 'gloss:#c9a04a', ground: 'tiles:#8f7a72', hero: gallery('#7a3444', [['#cfe6f4', '#f5bd22', '#3f8fd0'], ['#fbe3c8', '#e0392c', '#8a4fc0']]), ring: [gallery('#3f5f7a', [['#dff0d8', '#e8852c', '#4f9a3f'], ['#f4dcec', '#f5bd22', '#e0392c']]), column(), gallery('#4f6a52', [['#f6e6c0', '#2f74e0', '#e0392c'], ['#dbe6f4', '#8a4fc0', '#f5bd22']]), column(), gallery('#7a3444', [['#fbe3c8', '#2f8a5a', '#e8852c'], ['#e4dcf4', '#e0392c', '#2f74e0']])], far: [column('plaster:#ece2cc', 7), column('plaster:#ece2cc', 7)], low: [ropes, bench(2.4, 'cloth:#a8202f')] },
-  french: { deck: 'tiles:#d8d0c0', band: 'tiles:#4f6fa8', rim: 'rock:#c9c0ae', ground: 'tiles:#b4aea4', hero: eiffel, ring: [paris(5, '#8a2f3a'), terrace('#d8432f'), paris(5.6, '#2f5d46'), lantern(), paris(5, '#3458b8'), terrace('#3458b8'), paris(5.6, '#a5632a')], far: [paris(6, '#4a5a7a'), tree('#5f9a48', 1.8), paris(6, '#6a3a4a')], low: [lantern('#2c343e', 1.1), flowers('#d8432f', '#fff6ea'), bench(2.2, 'wood:#3f6f4a')], flow: '#4f86c8' },
-  english: { deck: 'planks:#c08a54', band: 'gloss:#d9523a', rim: 'wood:#8a5f38', ground: 'planks:#8f6a48', hero: lighthouse, ring: [cottage('#e8f0f0', '#c8492f'), crates(['#e8852c', '#f0c93a', '#6fa83a']), cottage('#f4d9a8', '#2f5f7a'), casks(3), cottage('#bfdce6', '#c8492f'), lens, cottage('#f0c8b8', '#2f5f7a')], far: [sailboat('#d9452f', '#f5bd22'), sailboat('#2f6fd0', '#f4f0e4'), sailboat('#2f8a5a', '#e8852c')], low: [bollard, sacks, bollard], flow: '#2f9fd0' },
+  ku: { deck: 'tiles:#f0dca8', band: 'tiles:#3f7fc4', rim: 'rock:#e0d2ae', ground: 'tiles:#d9c596', beyond: 'plain:#b9cf86', hero: abacus, ring: [arcade(), solidOn(0, '#d8553a'), solidOn(1, '#3f8fd8'), arcade(), solidOn(2, '#f0b63a'), solidOn(3, '#3fa68a')], far: [arcade('plaster:#f2e8d0', '#b85a3a'), tree('#7fae4a', 1.3)], low: [flowers('#f0b63a', '#d8553a'), bench(2.6, 'rock:#e0d2ae')], flow: '#2f9fd0' },
+  doinu: { deck: 'planks:#a8683f', band: 'wood:#5a2f4a', rim: 'gloss:#c9a04a', ground: 'planks:#5a3348', beyond: 'plain:#3d2440', hero: organ, ring: [stalls('#a8304f'), drum('#d8432f'), spotlight('#ffe6a8'), grandPiano, spotlight('#ffb8e0'), drum('#2f6fd0'), stalls('#a8304f')], far: [drape(9, '#7a2347', 11), drape(9, '#8f2b52', 11)], low: [ropes, plant('#4b8f46', 'gloss:#8a4fc0')], flow: '#7a5ad0' },
+  bira: { deck: 'plain:#7ab850', band: 'rock:#c9bfa6', rim: 'rock:#b0a68e', ground: 'plain:#6aa846', beyond: 'plain:#62a042', hero: caserio(), ring: [tree('#4f9a3f', 1.25), caserio('#2f6a4a'), pine('#2f7a4a', 1.2), casks(3), tree('#6aae48', 1.2), caserio('#2f4f8a'), pine('#3f8a52', 1.3)], far: [pine('#2f7a4a', 1.9), tree('#5a9a45', 1.9), pine('#357f50', 2.2)], low: [flowers('#f6f0e0', '#f0b63a'), boulders, sacks], flow: '#3fa0b8' },
+  zientzia: { deck: 'tiles:#dfe7ee', band: 'metal:#4f8fc4', rim: 'metal:#8fb4d0', ground: 'tiles:#54708f', beyond: 'plain:#35506e', hero: dome, ring: [reactorCore('#4fd0e0', 4), dish, rocket, pipes(6, 'metal:#9fb4c6'), telescope, reactorCore('#f0b63a', 4), globe], far: [dish, dome, rocket], low: [hut, plant('#5fa07a', 'gloss:#3f7fc4')], flow: '#2f6fd0' },
+  natura: { deck: 'plain:#78bd4c', band: 'plain:#5fa03f', rim: 'rock:#9a9f8c', ground: 'plain:#67a843', beyond: 'plain:#5f9f40', hero: waterfall, ring: [tree('#3f8f3a', 1.5), boulders, mushrooms, tree('#6ab04a', 1.3), reeds, tree('#4f9f40', 1.6), mushrooms], far: [tree('#4a913c', 2.3), pine('#2f7a4a', 2.3), tree('#5fa546', 2)], low: [flowers('#f08a9a', '#f0c93a'), boulders, reeds], flow: '#3fb0d8' },
+  historia: { deck: 'rock:#e6d09a', band: 'rock:#b98f52', rim: 'rock:#cbb07a', ground: 'rock:#d8bd84', beyond: 'plain:#d2b67c', hero: ruin(5.4), ring: [ruin(4.6), obelisk, tower(), column('rock:#e2d2ac', 4), casks(2), press(), ruin(3.8), obelisk], far: [tower('#a89a80'), ruin(6), tree('#8fa04a', 1.6)], low: [boulders, crates()], flow: '#3f9fb8' },
+  arte: { deck: 'planks:#e9d6b4', band: 'gloss:#e0568f', rim: 'gloss:#f5bd22', ground: 'planks:#d8b890', beyond: 'plain:#cfe0a8', hero: easel('#cfe6f4', '#f5bd22', '#2f8a5a', '#3f8fd0'), ring: [tubes, easel('#fbe3c8', '#e0392c', '#8a4fc0', '#f08a5a'), pencils, easel('#dff0d8', '#e8852c', '#2f74e0', '#4f9a3f'), tubes, pencils, easel('#f4dcec', '#f5bd22', '#e0392c', '#8a4fc0')], far: [gallery('#fbeff2', [['#cfe6f4', '#f5bd22', '#3f8fd0'], ['#fbe3c8', '#e0392c', '#8a4fc0']]), gallery('#f6f0e0', [['#dff0d8', '#e8852c', '#4f9a3f'], ['#f4dcec', '#f5bd22', '#e0392c']])], low: [plant('#4b8f46', 'gloss:#e0568f'), hut], flow: '#e878ac' },
+  artistak: { deck: 'planks:#a86f42', band: 'wood:#5a2f22', rim: 'gloss:#c9a04a', ground: 'tiles:#8f7a72', beyond: 'plain:#7d8f6a', hero: gallery('#7a3444', [['#cfe6f4', '#f5bd22', '#3f8fd0'], ['#fbe3c8', '#e0392c', '#8a4fc0']]), ring: [gallery('#3f5f7a', [['#dff0d8', '#e8852c', '#4f9a3f'], ['#f4dcec', '#f5bd22', '#e0392c']]), column(), gallery('#4f6a52', [['#f6e6c0', '#2f74e0', '#e0392c'], ['#dbe6f4', '#8a4fc0', '#f5bd22']]), column(), gallery('#7a3444', [['#fbe3c8', '#2f8a5a', '#e8852c'], ['#e4dcf4', '#e0392c', '#2f74e0']])], far: [column('plaster:#ece2cc', 7), column('plaster:#ece2cc', 7)], low: [ropes, bench(2.4, 'cloth:#a8202f')] },
+  french: { deck: 'tiles:#d8d0c0', band: 'tiles:#4f6fa8', rim: 'rock:#c9c0ae', ground: 'tiles:#b4aea4', beyond: 'plain:#8fae68', hero: eiffel, ring: [paris(5, '#8a2f3a'), terrace('#d8432f'), paris(5.6, '#2f5d46'), lantern(), paris(5, '#3458b8'), terrace('#3458b8'), paris(5.6, '#a5632a')], far: [paris(6, '#4a5a7a'), tree('#5f9a48', 1.8), paris(6, '#6a3a4a')], low: [lantern('#2c343e', 1.1), flowers('#d8432f', '#fff6ea'), bench(2.2, 'wood:#3f6f4a')], flow: '#4f86c8' },
+  english: { deck: 'planks:#c08a54', band: 'gloss:#d9523a', rim: 'wood:#8a5f38', ground: 'planks:#8f6a48', beyond: 'plain:#2f9fd0', hero: lighthouse, ring: [cottage('#e8f0f0', '#c8492f'), crates(['#e8852c', '#f0c93a', '#6fa83a']), cottage('#f4d9a8', '#2f5f7a'), casks(3), cottage('#bfdce6', '#c8492f'), lens, cottage('#f0c8b8', '#2f5f7a')], far: [sailboat('#d9452f', '#f5bd22'), sailboat('#2f6fd0', '#f4f0e4'), sailboat('#2f8a5a', '#e8852c')], low: [bollard, sacks, bollard], flow: '#2f9fd0' },
 };
 /** Water that is never still. */
 function Flow({ color, w, d, y }: { color: string; w: number; d: number; y: number }) {
@@ -306,7 +308,12 @@ export const Arena = memo(function Arena({ id, r, bare }: { id: Id; r: number; b
       </mesh>
       {!bare && (
         <mesh rotation-x={-PI / 2} position-y={-0.3} material={stuff(s.ground)} receiveShadow>
-          <circleGeometry args={[sea ? r + 11 : 95, 64]} />
+          <circleGeometry args={[r + 11, 64]} />
+        </mesh>
+      )}
+      {!bare && !sea && (
+        <mesh rotation-x={-PI / 2} position-y={-0.34} material={stuff(s.beyond)} receiveShadow>
+          <circleGeometry args={[150, 48]} />
         </mesh>
       )}
       {sea && (
@@ -340,11 +347,11 @@ export const Gorge = memo(function Gorge({ id, far = 34 }: { id: Id; far?: numbe
   return (
     <>
       {[-1, 1].map((side) => (
-        <mesh key={side} position={[side * (wide + 40), -2.03, -20]} rotation-x={-PI / 2} material={stuff(s.ground)} receiveShadow>
+        <mesh key={side} position={[side * (wide + 40), -2.03, -20]} rotation-x={-PI / 2} material={stuff(s.beyond)} receiveShadow>
           <planeGeometry args={[80, 150]} />
         </mesh>
       ))}
-      <mesh position={[0, -2.05, -far - 44]} rotation-x={-PI / 2} material={stuff(s.ground)}>
+      <mesh position={[0, -2.05, -far - 44]} rotation-x={-PI / 2} material={stuff(s.beyond)}>
         <planeGeometry args={[200, 80]} />
       </mesh>
       <mesh position={[0, -6.5, -far - 4]} material={stuff('rock:#a39680')}>
