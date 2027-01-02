@@ -22,3 +22,10 @@ jobs:
         if: always()
       - run: npm run build
         if: always()
+      - name: Walk the compiled game in Chromium
+        if: always()
+        run: |
+          npm install --prefix .qa --ignore-scripts --no-save playwright-core@1.56.1
+          npm run preview -- --host 127.0.0.1 --port 4173 --strictPort &
+          for n in {1..30}; do curl -fsS http://127.0.0.1:4173/ -o /dev/null && break; sleep 1; done
+          node .qa/tour.mjs
