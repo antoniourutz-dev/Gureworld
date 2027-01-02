@@ -1104,9 +1104,9 @@ export default function App({ gameState, setGameState, onMap,onPickHero,initialR
     setOnboardingUsedSkill(true);
     AudioManager.playHoverToggle(true);
     setGameState(prev => ({ ...prev, narrative: { ...prev.narrative, vehicle: 'helikoptero' } }));
-    showToast(title, t('Mantén Subir o Espacio hasta el aro turquesa. Suelta para flotar. Baja con ↓ o Q.',
-      'Eutsi Igo botoiari edo zuriune-barrari uztai turkesaraino. Askatu altuerari eusteko. Jaitsi ↓ edo Q erabiliz.',
-      'Hold Up or Space to the turquoise ring. Release to hover. Descend with ↓ or Q.'), 6500);
+    showToast(title, t('Mantén Subir o Espacio hasta el aro turquesa. Suelta para flotar. Usa Bajar o Q para descender.',
+      'Eutsi Igo botoiari edo zuriune-barrari uztai turkesaraino. Askatu altuerari eusteko. Erabili Jaitsi edo Q.',
+      'Hold Up or Space to the turquoise ring. Release to hover. Descend with Down or Q.'), 6500);
   }, [setGameState, showToast]);
 
   const handleToggleHoverboard = useCallback(() => {

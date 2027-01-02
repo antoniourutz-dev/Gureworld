@@ -1,3 +1,4 @@
+import { ringGuide } from './flight';
 import { useEffect, useRef, useState } from 'react';
 import { MapPinned, Plane, X } from 'lucide-react';
 import { AudioManager } from '../systems/AudioManager';
@@ -104,6 +105,9 @@ export function SkyPlay({ sky, lang, rt, hidden, outdoors, nest, closeNest, lock
   const next = skyIds.find((id) => sky.dragon.choices[id] === undefined);
   const close = () => setPage(null);
   const course = courses.find((c) => c.id === (v.course ?? v.done?.id));
+  const ring = course?.rings[v.at];
+  const guide = course?.rotorOnly && v.course && ring && rt.current
+    ? ringGuide(rt.current.playerPos, rt.current.cameraYaw, ring) : null;
   return (
     <>
       {!hidden && !page && (
@@ -119,7 +123,17 @@ export function SkyPlay({ sky, lang, rt, hidden, outdoors, nest, closeNest, lock
         <div className="sky-race" style={{ '--c': course.color } as React.CSSProperties} role="status">
           <b>{courseNames[course.id][lang]}</b>
           <span>{t('Aro', 'Uztaia', 'Ring')} {v.at}/{v.total}</span>
-          <span>{Math.max(0, (now - v.since) / 1000).toFixed(1)} s</span>
+          <span aria-live="off">{Math.max(0, (now - v.since) / 1000).toFixed(1)} s</span>
+          {guide && <div className="sky-guide" aria-live="off" data-testid="ring-guide">
+            <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"
+              style={{transform:'rotate('+guide.angle+'rad)'}}>
+              {guide.near ? <circle cx="12" cy="12" r="6" fill="currentColor"/> :
+                <path d="M12 1 22 22 12 17 2 22Z" fill="currentColor"/>}
+            </svg>
+            {guide.metres} m
+            <span>{guide.lift===0 ? t('Mantén la altura','Eutsi altuerari','Hold altitude') :
+              (guide.lift>0 ? t('Sube ','Igo ','Climb ') : t('Baja ','Jaitsi ','Descend ')) + Math.abs(guide.lift)+' m'}</span>
+          </div>}
         </div>
       )}
       {course && !v.course && v.done && (

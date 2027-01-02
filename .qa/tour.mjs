@@ -1,27 +1,6 @@
-import { chromium } from 'playwright-core';
-import assert from 'node:assert/strict';
-const browser=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--enable-webgl']});
-const errors=[];
-const worlds=['ku','zientzia','natura','bira','doinu','historia','arte','english'];
-async function session(width,height){
-  const c=await browser.newContext({locale:'es-ES',viewport:{width,height},deviceScaleFactor:0.65});
-  const p=await c.newPage();
-  p.setDefaultTimeout(10500);
-  p.on('pageerror',e=>{errors.push(e.message); console.log('ERROR_UI',e.message.slice(0,250))});
-  await p.goto('http://127.0.0.1:4173/');
-  await p.getByTestId('character-confirm').click({timeout:30000});
-  await p.getByTestId('play-free').waitFor();
-  return p;
-}
-async function shot(p,n){
- const b=await p.screenshot({type:'jpeg',quality:57,animations:'disabled',timeout:16000});
- const chunks=b.toString('base64').match(/.{1,6000}/g);
- chunks.forEach((s,i)=>console.log('SNAP_'+n+'_'+i+' '+s));
-}
-const test=async (p,n,fn)=>{
- try {await fn();console.log('PASS '+n)}
- catch(e){errors.push(n);console.log('FAIL_UI '+n+' '+String(e).slice(0,460)+' '+(await p.locator('body').innerText()).slice(-330));await shot(p,'fail'+n).catch(()=>{})}
-};
+import { dispatch } from '../src/airmail/dispatch.ts';
+import { stops } from '../src/airmail/logbook.ts';
+
 async function three(w) {
   const p=await session(1170,780);
   await test(p,'world-'+w,async()=>{
@@ -47,9 +26,210 @@ async function three(w) {
   });
   await p.context().close();
 }
+
+async function campaign(p,d,mobile) {
+  await d.getByTestId('mail-open').click();
+  const dialog=p.locator('.mail-sheet[open]');
+  const check=dialog.getByTestId('mail-check');
+  for(const id of stops) for(let i=0;i<3;i++){
+    const task=dialog.getByTestId('mail-'+id+'-'+i);
+    await task.waitFor();
+    if (i===0&&(id==='ku'||id==='arte'||id==='english')) await shot(p,(mobile?'m':'d')+'mail'+id);
+    const piece = j=>task.locator('[data-piece="'+j+'"]');
+    if(i===0&&id==='ku'){
+      await piece(0).click();await check.click();await task.locator('.air-clue').waitFor();
+      assert.equal(await dialog.getByTestId('mail-next').count(),0);
+      await piece(2).click();await check.click();await task.locator('.air-clue div').waitFor();
+      assert.equal(await dialog.getByTestId('mail-next').count(),0);
+    }
+    const q=dispatch(id,i,'es');
+    for (const n of q.solution) await piece(n).click();
+    await check.click();
+    await task.locator('.air-reason').waitFor();
+    const overflow=await dialog.evaluate(el=>el.scrollWidth-el.clientWidth);
+    assert.ok(overflow<=2,id+' overflow '+overflow);
+    if(i===0 && id==='ku'){
+      await dialog.locator('.v-close').click();
+      await d.getByTestId('mail-open').click();
+      continue;
+    }
+    if(i===2 && id==='french') await shot(p,(mobile?'m':'d')+'final');
+    await dialog.getByTestId('mail-next').click();
+  }
+  await dialog.waitFor({state:'hidden'});
+  console.log('PASS campaign '+(mobile?'mobile':'desktop')+' 27');
+}
+async function solve(p,d,w,i) {
+ const click=(sel,index=0)=>d.locator(sel).nth(index).click();
+ if(w==='ku') {
+   for(const n of [[0,0],[0,1,2],[0,2,3,4]][i])await click('.br-pieces button',n);
+ } else if (w==='zientzia') {
+   await click('.st-controls > button',0);
+   if(i===2) await click('.st-controls > button',1);
+   if(i) await click('.lab-cells button',1);
+ } else if (w==='natura') {
+   await click('.garden-range.sun button',i===1?0:1);
+   if(i===0) { await click('.garden-tools .st-primary');await d.locator('.garden-prior').waitFor(); }
+   for(let j=0;j<3;j++){
+     if(j)await click('.garden-range.sun button',i===1?0:1);
+     for(let k=0;k<[[1,2,2],[2,1,1],[0,1,1]][i][j];k++)await click('.garden-range.water button',1);
+     await click('.garden-tools .st-primary');
+   }
+ } else if (w==='bira') {
+   for(const n of [0,1,2]) await click('.pic-spot',n);
+   for(const n of [2,1,0]) {
+     assert.ok((await d.locator('.pic-recall p').innerText()).includes('_____'));
+     await click('.pic-recall button',n);
+   }
+ } else if (w==='historia') {
+   const tiles=d.locator('.pic-tile');
+   const order=await tiles.evaluateAll(nodes=>nodes.map(el=>Number(el.getAttribute('aria-label').match(/\d+/)[0])-1));
+   for(let j=0;j<order.length;j++){
+     if(order[j]===j)continue;
+     const k=order.indexOf(j);
+     await tiles.nth(j).click(); await tiles.nth(k).click();
+     [order[k],order[j]]=[order[j],order[k]];
+   }
+   await click('.pic-evidence',[1,0,2][i]);
+ } else if (w==='arte'){
+   const board=d.locator('.art-board');
+   for(let j=0;j<(i===2?3:2);j++){
+     if(i===1)await click('.art-tools .st-controls:first-of-type button, .art-tools button[aria-label$="px"]',j);
+     else await click('.art-colors button',j);
+     await board.scrollIntoViewIfNeeded();
+     const b=await board.boundingBox();
+     await p.mouse.move(b.x+b.width*(.56+.09*j),b.y+b.height*.48);
+     await p.mouse.down();await p.mouse.move(b.x+b.width*(.56+.09*j),b.y+b.height*.64,{steps:4});await p.mouse.up();
+   }
+ } else if (w==='doinu') {
+   if(i===0)for(let k=0;k<8;k++) await click('.note.cue');
+   if(i===1)for(let k=0;k<4;k++) await click('[data-note="'+k%2+'"]');
+   if(i===2) {
+     for(let j=0;j<2;j++) {
+       if(j) await d.getByRole('button',{name:'Bajo',exact:true}).click();
+       await click('[data-note="0"]');await click('[data-note="0"]');
+     }
+     await click('.mu-play');
+   }
+ }
+ await d.locator('.st-win').waitFor({timeout:4000});
+ console.log('PASS solve '+w+' '+i);
+}
+import { chromium } from 'playwright-core';
+import assert from 'node:assert/strict';
+const browser=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--enable-webgl']});
+const errors=[];
+const worlds=['ku','zientzia','natura','bira','doinu','historia','arte','english'];
+async function session(width,height){
+  const c=await browser.newContext({locale:'es-ES',viewport:{width,height},hasTouch:width<500,deviceScaleFactor:0.65});
+  const p=await c.newPage();
+  p.setDefaultTimeout(10500);
+  p.on('pageerror',e=>{errors.push(e.message); console.log('ERROR_UI',e.message.slice(0,250))});
+  await p.goto('http://127.0.0.1:4173/');
+  await p.getByTestId('character-confirm').click({timeout:30000});
+  await p.getByTestId('play-free').waitFor();
+  return p;
+}
+async function shot(p,n){
+ const b=await p.screenshot({type:'jpeg',quality:57,animations:'disabled',timeout:16000});
+ const chunks=b.toString('base64').match(/.{1,6000}/g);
+ chunks.forEach((s,i)=>console.log('SNAP_'+n+'_'+i+' '+s));
+}
+const test=async (p,n,fn)=>{
+ try {await fn();console.log('PASS '+n)}
+ catch(e){errors.push(n);console.log('FAIL_UI '+n+' '+String(e).slice(0,460)+' '+(await p.locator('body').innerText()).slice(-330));await shot(p,'fail'+n).catch(()=>{})}
+};
+async function tour(p,mobile=false) {
+  const close=async()=>p.locator('dialog[open] > .v-close').last().click();
+  for(const w of worlds) {
+    await test(p,(mobile?'phone':'map')+w,async()=>{
+      await p.locator('.v-pin-'+w).click();
+      if(w==='english'){
+        await p.locator('.echo-mode').waitFor();
+        await p.locator('.echo-mode button').last().click();
+        for(let i=0;i<3;i++) {
+          await p.locator('.lab-places button').nth(i).click();
+          await p.locator('.lab-panel').waitFor();
+          console.log('CHECK english',i,(await p.locator('.lab-panel').innerText()).slice(0,150));
+        }
+      } else {
+        const d=p.locator('.studio[open]');
+        await d.waitFor();
+        for(let i=0;i<3;i++) {
+          await d.locator('.st-levels button').nth(i).click();
+          const msg=await d.locator('.st-task').innerText();
+          assert.ok(msg.trim().length>8);
+          console.log('CHECK '+w+' '+i+' '+msg.slice(0,100));
+          if(i===0 && (!mobile||w==='arte'||w==='ku'))await shot(p,(mobile?'m':'d')+w);
+          if(i===0&&w==='ku')await test(p,'mail'+mobile,()=>campaign(p,d,mobile));
+          if(!mobile)await test(p,'solve'+w+i,()=>solve(p,d,w,i));
+        }
+        await d.locator('.lab-door').click();
+        const lab=p.locator('.lab-sheet[open]');
+        for(let i=0;i<3;i++){
+          await lab.locator('.lab-levels button').nth(i).click();
+          await lab.locator('.lab-question h3').waitFor();
+          await lab.locator('.lab-question button').first().click();
+          await lab.locator('.lab-question h3').waitFor({state:'hidden'});
+        }
+        await close();
+        await d.locator('.st-actions button:not(.st-mission)').first().click();
+        await p.locator('.adv-play').waitFor();
+      }
+      await close();
+    });
+    if(await p.locator('dialog[open]').count()) {await p.reload();await p.getByTestId('play-free').waitFor();}
+  }
+}
 try {
- const batch=process.env.GROUP==='a' ? worlds.slice(0,4):[...worlds.slice(4),'french'];
- for(const w of batch) await three(w);
-}finally{await browser.close()}
+  if (process.env.GROUP==='citiesA'||process.env.GROUP==='citiesB') {
+    for(const w of (process.env.GROUP==='citiesA' ? worlds.slice(0,4):[...worlds.slice(4),'french'])) await three(w);
+  } else if (process.env.GROUP==='desktop'||process.env.GROUP==='mobile'){
+    const mobile=process.env.GROUP==='mobile';
+    const p=mobile?await session(390,844):await session(1280,850);
+    await shot(p,mobile?'mmap':'dmap');
+    await tour(p,mobile);await p.close();
+  } else {
+
+  const city=await session(1024,740);
+  await test(city,'airfield',async()=>{
+    await city.getByTestId('play-free').click();
+    const garage=city.getByTestId('hud-vehicle');
+    await garage.waitFor({timeout:60000});
+    const skip=city.locator('[data-testid="onboarding-guide"] button').first();
+    if(await skip.isVisible())await skip.click();
+    await garage.click();
+    await city.getByTestId('vehicle-helikoptero').click();
+    await city.locator('.city-prompt-btn').filter({hasText:'helicóptero'}).waitFor({timeout:60000});
+    await shot(city,'helipad');
+    await city.keyboard.press('e');
+    await city.keyboard.down('Space');
+    try{await city.locator('.sky-race').filter({hasText:'Correo'}).waitFor({timeout:60000})} finally{await city.keyboard.up('Space')}
+    await city.getByTestId('ring-guide').waitFor();
+    await shot(city,'flight');
+    await city.keyboard.down('q');await city.waitForTimeout(5000);await city.keyboard.up('q');
+    await city.keyboard.press('v');
+  });
+  await city.close();
+  const touch=await session(412,875);
+  await test(touch,'mobile-pad',async()=>{
+    await touch.getByTestId('play-free').click();
+    const garage=touch.getByTestId('hud-vehicle');
+    await garage.waitFor({timeout:60000});
+    const skip=touch.locator('[data-testid="onboarding-guide"] button').first();
+    if(await skip.isVisible())await skip.click();
+    await garage.click({timeout:30000});await touch.getByTestId('vehicle-helikoptero').click({timeout:30000});
+    const act=touch.getByTestId('phone-act').filter({hasText:'helicóptero'});
+    await act.waitFor({timeout:55000}); await act.click({timeout:30000});
+    await touch.getByTestId('touch-down').waitFor({timeout:30000});
+    const b=await touch.getByTestId('touch-up').boundingBox();
+    await touch.mouse.move(b.x+b.width/2,b.y+b.height/2);
+    await touch.mouse.down();
+    try { await touch.getByTestId('ring-guide').waitFor({timeout:60000}) } finally { await touch.mouse.up() }
+    await shot(touch,'touchfly');
+  });
+  await touch.close();
+  }
+} finally {await browser.close()}
 console.log('RESULT '+JSON.stringify(errors));
 assert.equal(errors.length,0);

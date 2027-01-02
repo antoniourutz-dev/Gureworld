@@ -1,3 +1,4 @@
+import { scaffold } from '../src/airmail/hints';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createInitialGameState } from '../src/systems/ProgressManager';
@@ -57,4 +58,16 @@ test('air mail is per learner, resumable, bounded and only rewards the next unso
   assert.equal(letters(base),0);
   assert.equal(p.totalPoints-base.totalPoints,270);
   assert.equal(p.coins-base.coins,45);
+});
+
+test('a second error offers a targeted hint in every subject, including swapped tiles',()=>{
+  for (const id of stops) for (const l of [0,1,2]) for(const lang of ['es','eu','en'] as const) {
+    const q=dispatch(id,l,lang);
+    const wrong=q.solution.slice();
+    if(q.kind==='sequence') wrong.reverse();
+    else wrong[0]=q.tiles.findIndex((_,i)=>!wrong.includes(i));
+    assert.ok(!accepts(q,wrong));
+    const suggestion=scaffold(id,l,q,wrong,lang);
+    assert.ok(suggestion.trim()&&!/NaN|undefined/.test(suggestion));
+  }
 });

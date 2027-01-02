@@ -26,3 +26,16 @@ export const airSpeed = (f: Flyer, a: Ask) => (a.fast ? f.boost : f.cruise) * Ma
 /** A jump from high up opens the parachute. */
 export const chuteAt = 7;
 export const chuteFall = 4.6;
+
+/** Bearing on screen. The camera looks towards (-sin yaw, -cos yaw). */
+export function ringGuide(p:{x:number;y:number;z:number}, yaw:number, ring:readonly number[]) {
+  const x = ring[0] - p.x, z = ring[2] - p.z, y = ring[1] - (p.y + 1);
+  const ahead = -x * Math.sin(yaw) - z * Math.cos(yaw);
+  const right = x * Math.cos(yaw) - z * Math.sin(yaw);
+  return {
+    angle: Math.atan2(right, ahead),
+    near: Math.hypot(x,z) < 2,
+    metres: Math.round(Math.hypot(x,y,z)),
+    lift: Math.abs(y) < 2 ? 0 : Math.round(y),
+  };
+}

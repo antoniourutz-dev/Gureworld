@@ -42,7 +42,7 @@ function Says({ rt, level, misses, round, lang, fr }: GameProps & { fr: boolean 
   const later = useLater();
   const turn = list[n];
   const s = useRef({ open: false, at: 0, left: 0, calm: 0, up: false, was: [] as boolean[] });
-  useEffect(() => openStage({ rim: 11.6, spawn: [0, 1.8], lift: 2.8, posts: [...Object.values(props).map(({ x, z, r }) => ({ x, z, r })), ...Object.values(flags).map(({ x, z }) => ({ x, z, r: 0.2 }))] }), []);
+  useEffect(() => openStage({ rim: 11.6, spawn: [0, 1.8], lift: 1.6, posts: [...Object.values(props).map(({ x, z, r }) => ({ x, z, r })), ...Object.values(flags).map(({ x, z }) => ({ x, z, r: 0.2 }))] }), []);
   useEffect(() => {
     const line = turn.says ? `${who}${fr ? ' : ' : ': '}${turn.text}` : turn.text[0].toUpperCase() + turn.text.slice(1);
     setMood('talk');

@@ -65,7 +65,9 @@ export function Zientzia({ rt, level, misses, round, lang }: GameProps) {
   }
   useEffect(() => openStage({ rim: 11.4, spawn: [0, 8.6] }), []);
   useEffect(() => {
-    show({ prompt: round.t(tx('Enciende la bombilla: cierra el circuito', 'Piztu bonbilla: itxi zirkuitua', 'Light the bulb: close the circuit')), step: n, total: turnsIn });
+    show({ prompt: round.t(level===2 ?
+      tx('Enciende las dos bombillas en serie', 'Piztu serieko bi bonbillak', 'Light both bulbs in series') :
+      tx('Cierra el circuito para encender la bombilla', 'Itxi zirkuitua bonbilla pizteko', 'Close the circuit to light the bulb')), step: n, total: turnsIn });
   }, [n]);
   function check() {
     if (done.current || !live(c.tiles)) return;

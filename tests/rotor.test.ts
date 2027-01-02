@@ -1,3 +1,4 @@
+import { ringGuide } from '../src/sky/flight';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { atHelipad, helipad, airfield } from '../src/world/villagePlan';
@@ -41,4 +42,15 @@ test('both helicopter routes can be flown at cruise speed and replayed without d
     assert.equal(finishCourse(p,c,40).gain,0);
     assert.equal(restoreSky(p.sky).courses[c.id],300);
   }
+});
+
+test('flight cues follow the camera, include the pilot height, and distinguish above and below',()=>{
+  const pos={x:0,y:6,z:0};
+  assert.equal(ringGuide(pos,0,[8,7,-8]).angle,Math.PI/4);
+  assert.equal(ringGuide(pos,0,[-8,7,-8]).angle,-Math.PI/4);
+  assert.ok(Math.abs(ringGuide(pos,Math.PI,[0,7,8]).angle)<1e-8);
+  assert.equal(ringGuide(pos,0,[0,10,0]).lift,3);
+  assert.equal(ringGuide(pos,0,[0,3,0]).lift,-4);
+  assert.equal(ringGuide(pos,0,[0,8,0]).lift,0);
+  assert.equal(ringGuide(pos,0,[0,10,0]).near,true);
 });

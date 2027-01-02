@@ -35,6 +35,8 @@ export function Ku({ rt, level, misses, round }: GameProps) {
     openStage({
       rim: 0,
       spawn: [0, 0],
+      follow: 0.12,
+      lift: -1.15,
       falls: 0,
       solid: (x, z) => {
         const cx = Math.round(x / gap) + 2,

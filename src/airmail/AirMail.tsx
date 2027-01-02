@@ -1,3 +1,4 @@
+import { scaffold } from './hints';
 import { useEffect, useRef, useState } from 'react';
 import { ArrowRight, Check, Lightbulb, MailCheck, RotateCcw, Send } from 'lucide-react';
 import { Sheet } from '../valley/Map';
@@ -74,6 +75,7 @@ function Letter({id,step,p,lang,update,next,chapter}: DoorProps & {
   const q=dispatch(id,step,lang);
   const [picked,pick]=useState<number[]>([]);
   const [mistake,miss]=useState(false);
+  const [attempts,setAttempts]=useState(0);
   const [hint,show]=useState(false);
   const [result,finish]=useState<null|'passed'|'review'>(null);
   const heading=useRef<HTMLHeadingElement>(null);
@@ -105,7 +107,7 @@ function Letter({id,step,p,lang,update,next,chapter}: DoorProps & {
   }
   function check() {
     if(!full || result) return;
-    if(!accepts(q,picked)) { miss(true); show(true); return; }
+    if(!accepts(q,picked)) { setAttempts(n=>n+1); miss(true); show(true); return; }
     const saved=post(p,id,step);
     finish(saved===p?'review':'passed');
     if(saved!==p) update(saved);
@@ -147,6 +149,7 @@ function Letter({id,step,p,lang,update,next,chapter}: DoorProps & {
           {complete && <b>{t('¡Han llegado las 27 cartas!','27 gutunak iritsi dira!','All 27 letters have arrived!')}</b>}
         </div> : hint && <div className="air-clue">
           {mistake && <b>{t('Revisa tu elección. ','Berrikusi erantzuna. ','Check your choice. ')}</b>}{q.clue}
+          {mistake && attempts>1 && <div>{scaffold(id,step,q,picked,lang)}</div>}
         </div>}
       </div>
       <div className="air-actions">

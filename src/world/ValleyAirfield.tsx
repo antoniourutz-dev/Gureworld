@@ -8,7 +8,7 @@ import { heroes } from '../systems/heroes';
 import type { AvatarCustomization } from '../types/world';
 import type { Play } from '../viaje/store';
 import { Biplane } from '../viaje/scene/Models';
-import { airfield as f } from './villagePlan';
+import { airfield as f, helipad } from './villagePlan';
 
 /** The mown strip north of the square, with the plane that flies to Haizealde. */
 export default function ValleyAirfield({rt}: {rt: RefObject<WorldRuntimeState>}) {
@@ -35,7 +35,7 @@ export default function ValleyAirfield({rt}: {rt: RefObject<WorldRuntimeState>})
         vertexShader: 'varying vec2 v; \n#include <fog_pars_vertex>\nvoid main(){ v = position.xy; vec4 mvPosition = modelViewMatrix * vec4(position, 1.0); gl_Position = projectionMatrix * mvPosition;\n#include <fog_vertex>\n}',
         fragmentShader: `varying vec2 v;
           #include <fog_pars_fragment>
-          void main(){ float x = abs(v.x), y = abs(v.y); float a = (1.0 - smoothstep(4.0, 4.6, x)) * (1.0 - smoothstep(16.4, 17.0, y)); float band = step(0.5, fract(v.y / 5.0)); vec3 c = mix(vec3(0.33, 0.52, 0.16), vec3(0.42, 0.62, 0.21), band);
+          void main(){ if(length(v - vec2(0., ${(f.z - helipad.z).toFixed(2)})) < 3.53) discard; float x = abs(v.x), y = abs(v.y); float a = (1.0 - smoothstep(4.0, 4.6, x)) * (1.0 - smoothstep(16.4, 17.0, y)); float band = step(0.5, fract(v.y / 5.0)); vec3 c = mix(vec3(0.33, 0.52, 0.16), vec3(0.42, 0.62, 0.21), band);
             float white = (1.0 - smoothstep(0.13, 0.17, x)) * step(0.45, fract(v.y / 3.4)) * step(y, 12.0) + smoothstep(3.72, 3.76, x) * (1.0 - smoothstep(3.94, 3.98, x)) + step(13.4, y) * step(y, 15.4) * step(0.45, fract(x / 0.9)) * step(x, 3.2);
             gl_FragColor = vec4(pow(mix(c, vec3(0.9), clamp(white, 0.0, 1.0) * 0.86), vec3(2.0)), a * 0.94);
             #include <tonemapping_fragment>

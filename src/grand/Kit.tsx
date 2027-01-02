@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, type ReactNode } from 'react';
 import { useFrame, type ThreeElements } from '@react-three/fiber';
 import * as THREE from 'three';
 import { AudioManager } from '../systems/AudioManager';
@@ -154,7 +154,7 @@ export function useLanding(rt: GameProps['rt']) {
 
 const vertexShader = 'varying vec3 v; void main(){ v = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }';
 const fragmentShader = `uniform vec3 top; uniform vec3 low; uniform vec3 deep; uniform float reach; varying vec3 v;
-void main(){ float h = smoothstep(-0.18 + 0.2 * step(reach, 0.5), reach, v.y); vec3 c = mix(low, top, h); c = mix(c, deep, smoothstep(-0.06, -0.62, v.y));
+void main(){ float h = smoothstep(-0.18 + 0.2 * step(reach, 0.5), reach, v.y); vec3 c = mix(low, top, h); c = mix(c, deep, 1.0 - smoothstep(-0.62, -0.06, v.y));
 float sun = max(0.0, dot(v, normalize(vec3(0.45, 0.42, -0.8)))); c += vec3(1.0, 0.9, 0.65) * (pow(sun, 220.0) + pow(sun, 9.0) * 0.16);
 gl_FragColor = vec4(c, 1.0);
 #include <tonemapping_fragment>
@@ -253,7 +253,8 @@ export function Sky({ id, shadows }: { id: keyof typeof looks; shadows: boolean 
   );
 }
 /** Soft rings and brushwork so a big floor never reads as one flat colour. */
-function floorTexture(color: string, edge: string) {
+function floorTexture(id: keyof typeof looks) {
+  const { floor:color, edge } = looks[id];
   const c = document.createElement('canvas');
   c.width = c.height = 1024;
   const g = c.getContext('2d')!;
@@ -269,6 +270,109 @@ function floorTexture(color: string, edge: string) {
     g.ellipse(512 + Math.cos(a) * d, 512 + Math.sin(a) * d, 12 + r() * 46, 8 + r() * 20, a + 1.57, 0, 6.28);
     g.fill();
   }
+  // Each place has a different inlaid floor. Paint the details once into the existing map.
+  g.save();
+  g.translate(512,512);
+  g.lineCap='round';
+  g.lineJoin='round';
+  g.strokeStyle=edge;
+  g.fillStyle=edge;
+  g.globalAlpha=0.25;
+  g.lineWidth=3;
+  const line=(x:number,y:number,u:number,v:number)=>{
+    g.beginPath(); g.moveTo(x,y); g.lineTo(u,v); g.stroke();
+  };
+  if(id==='english'||id==='french') {
+    // Boat deck and compass rose.
+    for(let i=-9;i<=9;i++){
+      const y=i*56;
+      line(-512,y,512,y);
+      for(let j=0;j<4;j++) {
+        const x=-500+j*300+(i%2)*110;
+        line(x,y,x,y+56);
+        for(const dx of [-9,9]) for(const dy of [10,46]){
+          g.beginPath();g.arc(x+dx,y+dy,2.4,0,Math.PI*2);g.fill();
+        }
+      }
+    }
+    for(let j=0;j<8;j++){
+      const d=j%2?124:225;
+      g.beginPath();g.moveTo(-26,-24);g.lineTo(0,-d);g.lineTo(26,-24);
+      g.fillStyle=j%2?'#fff':edge;g.fill();
+      g.rotate(Math.PI/4);
+    }
+  } else if(id==='historia'||id==='egipto') {
+    // Cut stone and a dial of sixty divisions.
+    for(let i=-6;i<=6;i++){
+      line(-512,i*82,512,i*82);
+      for(let j=-3;j<=3;j++) line(173*j+i%2*87,i*82,173*j+i%2*87,(i+1)*82);
+    }
+    for(let i=0;i<60;i++){
+      g.lineWidth=i%5?3:8;
+      line(0,-452,0,i%5?-435:-410);
+      g.rotate(Math.PI/30);
+    }
+  } else if(id==='zientzia'||id==='makinak'||id==='ku'){
+    // Engraved graph paper, with contacts along the rim.
+    for(let i=-12;i<=12;i++){
+      g.lineWidth=i%4?1:2.5;
+      line(i*42,-512,i*42,512);line(-512,i*42,512,i*42);
+    }
+    for(let i=0;i<32;i++){
+      const x=i%2?22:-22;
+      g.beginPath();g.moveTo(0,-470);g.lineTo(0,-427);g.lineTo(x,-405);g.lineTo(x,-382);g.stroke();
+      g.beginPath();g.arc(x,-382,6,0,Math.PI*2);g.fill();
+      g.rotate(Math.PI/16);
+    }
+  } else if (id==='bira'||id==='natura'||id==='bizia') {
+    // Layered grass, fern leaves and small flowers on the border.
+    for(let i=0;i<1450;i++){
+      const x=1024*r()-512,y=1024*r()-512;
+      g.strokeStyle=i%2?'#fcffb5':edge;
+      g.lineWidth=2+r()*2;
+      line(x,y,x-5,y-7);line(x,y,x+2,y-9);
+    }
+    g.globalAlpha=.7;
+    for(let i=0;i<54;i++){
+      g.save();
+      g.translate(0,-414-r()*42);
+      g.rotate(r()-.5);
+      g.fillStyle=i%3?'#195e3f':'#eaff91';
+      for(const s of [-1,1]){
+        g.beginPath();g.ellipse(s*9,0,6,13,s*.82,0,Math.PI*2);g.fill();
+      }
+      if(i%3===0) {
+        g.fillStyle='#fffded';
+        for(let j=0;j<5;j++){
+          g.beginPath();g.arc(Math.cos(j*1.257)*9,-16+Math.sin(j*1.257)*9,6.4,0,Math.PI*2);g.fill();
+        }
+        g.fillStyle='#ffb434';g.beginPath();g.arc(0,-16,5.5,0,Math.PI*2);g.fill();
+      }
+      g.restore();
+      g.rotate(Math.PI/27);
+    }
+  } else if (id==='doinu') {
+    for(let i=0;i<5;i++){
+      g.beginPath();g.arc(0,0,335+i*15,0,Math.PI*2);g.stroke();
+    }
+    for(let i=0;i<32;i++){
+      g.lineWidth=7;
+      line(0,-448,0,-432+Math.sin(i*Math.PI/4)*9);
+      g.rotate(Math.PI/16);
+    }
+  } else {
+    for (let i=0;i<72;i++){
+      g.fillStyle=[edge,'#ffc146','#318ac7','#31ac99','#8f52bc','#ec5958'][i%6];
+      g.beginPath();g.moveTo(-20,-460);g.lineTo(19,-460);g.lineTo(0,-368);g.closePath();g.fill();
+      g.rotate(Math.PI/36);
+    }
+  }
+  g.restore();
+  const glaze=g.createRadialGradient(512,492,85,512,512,513);
+  glaze.addColorStop(0,'#fffae919');glaze.addColorStop(.7,'#fff0');glaze.addColorStop(1,'#0e203c3d');
+  g.globalAlpha=1;
+  g.fillStyle=glaze;
+  g.fillRect(0,0,1024,1024);
   g.strokeStyle = '#ffffff';
   for (const [d, w, o] of [[486, 9, 0.5], [462, 3, 0.45], [300, 5, 0.22], [148, 5, 0.22]]) {
     g.globalAlpha = o;
@@ -285,7 +389,18 @@ function floorTexture(color: string, edge: string) {
 /** The round platform most games are played on. */
 export function Deck({ id, r = 12, children }: { id: keyof typeof looks; r?: number; children?: ReactNode }) {
   const look = looks[id];
-  const map = useMemo(() => floorTexture(look.floor, look.edge), [look]);
+  const map = useMemo(() => floorTexture(id), [id]);
+  const rim = useRef<THREE.InstancedMesh>(null);
+  useLayoutEffect(()=>{
+    const lights=rim.current!;
+    const m=new THREE.Matrix4();
+    for(let i=0;i<22;i++){
+      const a=i/22*Math.PI*2+.14;
+      lights.setMatrixAt(i,m.makeTranslation(Math.sin(a)*(r+.62),.28,Math.cos(a)*(r+.62)));
+    }
+    lights.instanceMatrix.needsUpdate=true;
+    lights.computeBoundingSphere();
+  },[r]);
   useEffect(() => () => map.dispose(), [map]);
   return (
     <>
@@ -293,15 +408,10 @@ export function Deck({ id, r = 12, children }: { id: keyof typeof looks; r?: num
         <circleGeometry args={[r + 0.62, 64]} />
         <meshStandardMaterial map={map} roughness={0.82} />
       </mesh>
-      {Array.from({ length: 22 }, (_, i) => {
-        const a = (i / 22) * Math.PI * 2 + 0.14;
-        return (
-          <mesh key={i} position={[Math.sin(a) * (r + 0.62), 0.28, Math.cos(a) * (r + 0.62)]}>
-            <sphereGeometry args={[0.2, 12, 10]} />
-            <meshStandardMaterial color="#fff3c4" emissive="#ffcf5a" emissiveIntensity={0.55} />
-          </mesh>
-        );
-      })}
+      <instancedMesh ref={rim} args={[undefined,undefined,22]}>
+        <sphereGeometry args={[.2,12,10]}/>
+        <meshStandardMaterial color="#fff3c4" emissive="#ffcf5a" emissiveIntensity={.55}/>
+      </instancedMesh>
       <mesh position-y={-0.3}>
         <cylinderGeometry args={[r + 0.7, r + 0.4, 0.6, 56]} />
         <meshStandardMaterial color={look.floor} roughness={0.78} />

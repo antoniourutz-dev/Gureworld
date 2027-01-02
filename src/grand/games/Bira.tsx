@@ -18,7 +18,7 @@ export function Bira({ rt, level, misses, round, lang }: GameProps) {
   const busy = useRef(false);
   const slip = useRef(false);
   const list = Object.entries(spots) as [Spot, (typeof spots)[Spot]][];
-  useEffect(() => openStage({ rim: 11.6, spawn: [0, 3.9], lift: 1.7, posts: list.map(([, s]) => ({ x: s.x, z: s.z, r: s.r })) }), []);
+  useEffect(() => openStage({ rim: 11.6, spawn: [0, 3.9], lift: 1.15, posts: list.map(([, s]) => ({ x: s.x, z: s.z, r: s.r })) }), []);
   useEffect(() => {
     show({ prompt: order.line, help: order[lang === 'en' ? 'en' : 'es'], voice: 'eu-ES', step: n, total: turns, row: order.count > 1 ? Array.from({ length: order.count }, () => ({ label: '', color: colours[order.colour].hex, on: false })) : [] });
     say(order.line, 'eu-ES');

@@ -9,7 +9,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        group: [a,b]
+        group: [desktop,mobile,flight,citiesA,citiesB]
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
