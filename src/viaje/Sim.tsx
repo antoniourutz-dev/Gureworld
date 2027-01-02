@@ -11,7 +11,7 @@ import type { WorldRuntimeState } from '../world/RuntimeBridge';
 import { copilot, fastest, helmsman, hover, laneAt, sail, seaWay, topAir, toLane, under } from './craft';
 import { finds } from './finds';
 import { docks, groundAt, ledges, pads, pierAt, wayBetween, type DockId } from './land';
-import { chauffeur, cruise, driveCar, fly, topSpeed, walk, wrap, type News } from './motion';
+import { aroundCar, besideCar, chauffeur, cruise, driveCar, fly, topSpeed, walk, wrap, type News } from './motion';
 import { homes, doorOf, parked, pushOut, spotOf, spots, walkable } from './towns';
 import { Blob } from './scene/Models';
 import { partsView } from './scene/Vela';
@@ -161,8 +161,7 @@ export function Sim({ g, eye, onHud, onNews, volume }: { g: G; eye: RefObject<{ 
         q.still = 0;
         p.mode = 'walk';
         c.v = 0;
-        p.feet.x = c.x + Math.cos(c.yaw) * 1.9;
-        p.feet.z = c.z - Math.sin(c.yaw) * 1.9;
+        Object.assign(p.feet, besideCar(c));
         p.feet.y = groundAt(p.feet.x, p.feet.z);
         p.feet.yaw = c.yaw;
         p.look = { yaw: c.yaw + Math.PI, pitch: 0.24, idle: 9 };
@@ -304,17 +303,7 @@ export function Sim({ g, eye, onHud, onNews, volume }: { g: G; eye: RefObject<{ 
           p.feet.z = o.z + (d > 0.01 ? dz / d : Math.cos(o.yaw)) * 0.95;
         }
       }
-      // The car is solid for those on foot.
-      const c = p.car,
-        dx = p.feet.x - c.x,
-        dz = p.feet.z - c.z,
-        u = dx * Math.cos(c.yaw) - dz * Math.sin(c.yaw),
-        v = dx * Math.sin(c.yaw) + dz * Math.cos(c.yaw);
-      if (Math.abs(u) < 1.25 && Math.abs(v) < 2.25) {
-        const push = Math.min(1.25 - Math.abs(u), 0.2) * (Math.sign(u) || 1);
-        p.feet.x += Math.cos(c.yaw) * push;
-        p.feet.z -= Math.sin(c.yaw) * push;
-      }
+      aroundCar(p.feet, p.car);
     }
     k.jump = false;
     // Water that falls on a fire
