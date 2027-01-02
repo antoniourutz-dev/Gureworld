@@ -19,10 +19,10 @@ const stroll = (a: string, b: string, far = 0.5) => [go(a, 0.02, 1.1), go(a, far
 const folk: { look: Look; route: (readonly [number, number])[]; pace: number; height: number; scarf?: boolean }[] = [
   { look: { gender: 'chica', hairStyle: 'bun', hairColor: '#cfcac4', jacketColor: '#7d5a86', scarfColor: '#e9d9c0', cut: 'dress', glasses: true, headScale: 1.24 }, route: stroll('south', 'home', 0.4), pace: 1.05, height: 1 },
   { look: { gender: 'chico', hairStyle: 'short', beard: true, hairColor: '#a49c92', jacketColor: '#31506a', scarfColor: '#c0392b', cut: 'coat', hat: 'txapela', headScale: 1.24 }, route: stroll('west', 'bira', 0.35), pace: 1.1, height: 1.08 },
-  { look: { gender: 'chica', hairStyle: 'curly', hairColor: '#2c1c16', jacketColor: '#e0a526', scarfColor: '#2f8f83', skinColor: '#8d5a3a', eyeColor: '#3a2416', headScale: 1.24 }, route: stroll('east', 'doinu', 0.5), pace: 1.6, height: 1.08 },
-  { look: { gender: 'chico', hairStyle: 'curly', hairColor: '#7a2f18', jacketColor: '#3f8f5a', scarfColor: '#f4e3b2', eyeColor: '#4f7a4a' }, route: stroll('north', 'ku', 0.45), pace: 2.5, height: 0.86 },
+  { look: { gender: 'chica', hairStyle: 'dreads', hairColor: '#2c1c16', jacketColor: '#e0a526', scarfColor: '#2f8f83', cut: 'overalls', bottom: 'jeans', legs: '#3f6494', shoes: 'espartinak', skinColor: '#8d5a3a', eyeColor: '#3a2416', headScale: 1.24 }, route: stroll('east', 'doinu', 0.5), pace: 1.6, height: 1.08 },
+  { look: { gender: 'chico', hairStyle: 'topcurls', hairColor: '#7a2f18', jacketColor: '#3f8f5a', scarfColor: '#f4e3b2', cut: 'hoodie', bottom: 'shorts', legs: '#33405a', shoes: 'sneakers', eyeColor: '#4f7a4a' }, route: stroll('north', 'ku', 0.45), pace: 2.5, height: 0.86 },
   { look: { gender: 'chica', hairStyle: 'braids', hairColor: '#b5651d', jacketColor: '#d9507f', scarfColor: '#ffe08a', eyeColor: '#3f6f9a' }, route: stroll('ku', 'north', 0.42), pace: 2.3, height: 0.8 },
-  { look: { gender: 'chico', hairStyle: 'short', hairColor: '#1d1b22', jacketColor: '#c4582e', scarfColor: '#23405a', skinColor: '#d9a57c', headScale: 1.24 }, route: stroll('bira', 'south', 0.5), pace: 1.7, height: 1.1 },
+  { look: { gender: 'chico', hairStyle: 'fade', hairColor: '#1d1b22', jacketColor: '#c4582e', scarfColor: '#23405a', cut: 'puffer', bottom: 'cargo', legs: '#4b5548', skinColor: '#d9a57c', headScale: 1.24 }, route: stroll('bira', 'south', 0.5), pace: 1.7, height: 1.1 },
 ];
 /** People with somewhere to go, so the valley is never empty. */
 export function Villagers({ rt, shadow, count }: { rt: React.MutableRefObject<WorldRuntimeState>; shadow: THREE.CanvasTexture; count: number }) {

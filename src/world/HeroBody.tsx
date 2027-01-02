@@ -5,11 +5,12 @@ import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeom
 import type { AvatarCustomization } from '../types/world';
 import { HOVERBOARD_SKINS } from '../systems/InventorySystem';
 import { inverses, jointNames, joints, type Cut, type Joint } from '../figure/mesh';
-import { bodyOf, browAt, hairOf, headPiece, here, plainBody, strapsOf, woolPiece } from '../figure/sculpt';
+import { bodyOf, browAt, hairOf, headPiece, here, kerchiefPiece, plainBody, strapsOf, woolPiece } from '../figure/sculpt';
 import { eyesMaterial, lipsMaterial } from '../figure/face';
 import type { Hair } from '../figure/head';
 import { dress, hairPaint, printed } from '../figure/paint';
-import { airy, Ankle, Backwear, Facewear, Handheld, Headwear, shoeLook } from '../figure/Wear';
+import { airy, Ankle, Backwear, Facewear, Handheld, Headwear, shoeLook, shoeShape } from '../figure/Wear';
+import { cutOf, neckOf } from '../figure/usual';
 import { useRig, type Rig } from '../figure/rig';
 import type { EraId } from '../denbora/plan';
 import { CostumeChest, CostumeHead, covers } from './Costume';
@@ -49,8 +50,7 @@ export type Look = Partial<Omit<AvatarCustomization, 'hairStyle'>> &
     glasses?: boolean;
     /** Dressed for a time of the past. See Costume. */
     era?: EraId | null;
-    /** Colour of the legs and of the shoes, or 'skin' for bare ones. */
-    legs?: string;
+    /** Colour of the shoes, or 'skin' for bare ones. The same goes for `legs`. */
     sole?: string;
     /** Collar, seams and cuffs. */
     trim?: string;
@@ -151,7 +151,7 @@ export function useHeroMats(avatar: Look) {
   useEffect(() => {
     mats.jacket.color.set(avatar.jacketColor);
     mats.scarf.color.set(avatar.scarfColor);
-    mats.accent.color.set(avatar.scarfColor).lerp(new THREE.Color(avatar.jacketColor), 0.12);
+    mats.accent.color.set(avatar.scarfColor).lerp(new THREE.Color(avatar.jacketColor), ['sash', 'gi', 'bomber'].includes(avatar.cut ?? '') ? 0 : 0.12);
     mats.jacket.userData.print(avatar.print ?? 'none', avatar.scarfColor);
     mats.eyes.userData.u.uIris.value.set(avatar.eyeColor ?? '#4a2f22');
     mats.eyes.userData.u.uLash.value = +(avatar.lashes ?? avatar.gender === 'chica');
@@ -164,7 +164,8 @@ export function useHeroMats(avatar: Look) {
     const bareSkin = avatar.skinColor ?? '#ffdcc3';
     mats.skin.color.set(bareSkin);
     mats.face.color.set(bareSkin);
-    mats.trousers.color.set(avatar.legs === 'skin' ? bareSkin : (avatar.legs ?? '#34495f'));
+    mats.hair.userData.skin.set(bareSkin);
+    mats.trousers.color.set(avatar.legs === 'skin' ? bareSkin : (avatar.legs || '#34495f'));
     if (avatar.sole) mats.shoe.color.set(avatar.sole === 'skin' ? bareSkin : avatar.sole);
     mats.shirtTrim.color.set(avatar.trim === 'skin' ? bareSkin : (avatar.trim ?? '#f1ebdd'));
     mats.belt.color.set(avatar.cord ?? '#7d4c2a');
@@ -178,7 +179,7 @@ export function useHeroMats(avatar: Look) {
     mats.boardDeck.color.set(skin.primaryColor);
     mats.boardGlow.color.set(skin.glowColor);
     mats.boardGlow.emissive.set(skin.glowColor);
-  }, [avatar.jacketColor, avatar.scarfColor, avatar.hairColor, avatar.hoverboardSkin, avatar.eyeColor, avatar.lashes, avatar.gender, avatar.print, avatar.shoes, avatar.legs, avatar.sole, avatar.trim, avatar.cord, avatar.skinColor, mats]);
+  }, [avatar.cut, avatar.jacketColor, avatar.scarfColor, avatar.hairColor, avatar.hoverboardSkin, avatar.eyeColor, avatar.lashes, avatar.gender, avatar.print, avatar.shoes, avatar.legs, avatar.sole, avatar.trim, avatar.cord, avatar.skinColor, mats]);
 
   useEffect(() => {
     return () => {
@@ -256,19 +257,25 @@ const petals = new THREE.ExtrudeGeometry(
 );
 
 const _p = new THREE.Vector3();
+/** Hair that does not fit under a hat, and how it looks when it is pressed down. */
+const pressed: Partial<Record<Hair, Hair>> = { spiky: 'short', crest: 'short', afro: 'short', bun: 'short', quiff: 'buzz', fade: 'buzz', topcurls: 'buzz', samurai: 'buzz', dreads: 'short', spacebuns: 'pixie', halfup: 'long' };
 export function HeroBody({ avatar, mats, rig, scarf: wool = true, gear: kit = true }: { avatar: Look; mats: HeroMats; rig: HeroRig; scarf?: boolean; gear?: boolean }) {
   const era = avatar.era ?? null,
     chico = avatar.gender === 'chico',
     // A modern backpack would give anybody away.
-    gear = kit && !era,
-    scarf = wool && !era;
-  const cut = avatar.cut ?? (avatar.gender === 'chico' ? 'jacket' : 'tunic');
-  const geometry = bodyOf(cut, true);
+    gear = kit && !era;
+  const cut = cutOf(avatar),
+    // In the past, trousers and shoes are those of the time.
+    bottom = era ? 'trousers' : (avatar.bottom ?? 'trousers'),
+    feet = (!era && shoeShape[avatar.shoes ?? 'none']) || 'boots';
+  const round = era || !wool ? 'none' : neckOf(avatar),
+    scarf = round === 'scarf';
+  const geometry = bodyOf(cut, true, bottom, feet);
   const style = (avatar.hairStyle ?? 'short') as Hair;
   const extra = avatar.extra ?? 'none';
   const hat = avatar.hat ?? 'none';
   // Tall hair is pressed down when a hat goes on top
-  const under = (covers(era) || (hat !== 'none' && !airy(hat))) && ['spiky', 'crest', 'afro', 'bun'].includes(style) ? 'short' : style;
+  const under = (covers(era) || (hat !== 'none' && !airy(hat))) ? (pressed[style] ?? style) : style;
   const bare = !era && hat === 'none' && !['nemes', 'flowers', 'goggles'].includes(extra);
   const bones: Record<Joint, React.RefObject<THREE.Bone | null>> = rig;
   const mesh = useMemo(() => {
@@ -319,15 +326,15 @@ export function HeroBody({ avatar, mats, rig, scarf: wool = true, gear: kit = tr
     // A long lens, as in the dressing room, brings people close.
     const d = (mesh.getWorldPosition(_p).distanceTo(camera.position) * ((camera as THREE.PerspectiveCamera).fov ?? 52)) / 52;
     close.current = d < (close.current ? 15 : 12.5);
-    const body = bodyOf(cut, !close.current),
+    const body = bodyOf(cut, !close.current, bottom, feet),
       top = hairOf(under, !close.current);
     if (here(body)) mesh.geometry = body;
     if (locks.current && here(top)) locks.current.geometry = top;
-    const far = bodyOf(cut, true);
+    const far = bodyOf(cut, true, bottom, feet);
     const one = !close.current && here(far) && mesh.skeleton !== undefined;
     if (one) {
       const colors = (mesh.material as THREE.MeshStandardMaterial[]).map((m) => m.color),
-        key = cut + colors.map((c) => c.getHex()).join();
+        key = cut + bottom + feet + colors.map((c) => c.getHex()).join();
       if (key !== painted.current) {
         painted.current = key;
         plain.geometry.deleteAttribute('position');
@@ -395,6 +402,7 @@ export function HeroBody({ avatar, mats, rig, scarf: wool = true, gear: kit = tr
               </group>
             </>
           )}
+          {round === 'kerchief' && extra !== 'sailor' && <mesh geometry={kerchiefPiece()} material={mats.scarf} castShadow receiveShadow dispose={null} />}
           {gear && <mesh geometry={strapsOf(cut)} material={mats.pack} castShadow receiveShadow dispose={null} />}
         {gear && <>
         {/* CUSTOMIZABLE 3D BACKPACKS & EQUIPABLE SHOP GEAR */}

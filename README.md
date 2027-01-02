@@ -95,7 +95,7 @@ El escenario de los juegos (`grand/stage.ts`) cambia el suelo que miden las coli
 
 ### Escultura (`tools/sculpt`)
 
-Cuerpos, cabezas, pelo y bufanda se esculpen como volúmenes y se guardan en `public/figure`, con una versión de cerca y otra de lejos. Para cambiarlos se edita `body.ts` o `head.ts` y se ejecuta `npx tsx tools/sculpt/bake.ts hair-short` (vale el principio de cualquier nombre; sin nombre los rehace todos). En desarrollo, `/studio.html` es un estudio de fotos para ver poses, ropa y vehículos.
+Cuerpos, cabezas, pelo y bufanda se esculpen como volúmenes y se guardan en `public/figure`, con una versión de cerca y otra de lejos. Para cambiarlos se edita `body.ts` o `head.ts` y se ejecuta `npx tsx tools/sculpt/bake.ts hair-short` (vale el principio de cualquier nombre; sin nombre los rehace todos). Los peinados están en `styles.ts` y la ropa, los pantalones y el calzado en `outfits.ts`. `LOD=near` o `LOD=far` hace solo una de las dos versiones y `DRAFT=1` saca un borrador rápido. Torso, pantalones y calzado se esculpen por separado y `compose` los une en una sola malla, así que vestirse no cuesta más dibujar. En desarrollo, `/studio.html` es un estudio de fotos para ver poses, ropa y vehículos. `/lineup.html` pone a muchos en fila para comparar peinados y prendas.
 
 ### Gestos (`src/gestures`)
 
@@ -152,6 +152,8 @@ Hay dos formas de jugar y se cambia de una a otra en el mapa o en Ajustes: **Ave
 Para añadir un capítulo: otra lista de pasos como la de `chapter1.ts`, sus ideas en `lamps.ts` y sus cámaras en `people.ts`.
 
 El vestidor (`src/ui/Closet.tsx`) reúne lo que antes eran Estilo y Tienda. Todo sale de la lista `closet`; se prueba en el espejo antes de comprar y las monedas solo se ganan jugando y aprendiendo. Los modelos están en `src/figure/Wear.tsx`. Las miniaturas de `public/wear` se dibujan con `wear.html` (solo en desarrollo): si se añade una prenda, hay que añadir su imagen; un test avisa si falta.
+
+Los conjuntos (`src/systems/outfits.ts`) son ropa con historia: pelotari, dantzari, arrantzale… Cada uno trae una pregunta del sastre; si se acierta cuesta la mitad (tras un fallo se explica y se puede volver a probar), y quien ya lo tiene puede releer la curiosidad. La primera opción del archivo es siempre la correcta y en pantalla salen mezcladas. Los campos nuevos del avatar (`bottom`, `legs`, `neck`) son opcionales: una partida antigua conserva su aspecto (`src/figure/usual.ts`).
 
 ## Francés y pantalla de móvil
 

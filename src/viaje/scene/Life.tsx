@@ -18,7 +18,7 @@ type G = RefObject<Play>;
 export const looks: Record<Exclude<Who, 'kimu'>, Look> = {
   nahia: { gender: 'chica', hairStyle: 'ponytail', hairColor: '#5b2e1c', jacketColor: '#2f5f8a', scarfColor: '#ffc21f', skinColor: '#e8b78f', headScale: 0.88, extra: 'goggles', lashes: true } as Look,
   itxaso: { gender: 'chica', hairStyle: 'bun', hairColor: '#8a8f96', jacketColor: '#f2c21f', scarfColor: '#2f6f9a', headScale: 0.88, lashes: true } as Look,
-  mattin: { gender: 'chico', hairStyle: 'short', hairColor: '#7a7168', jacketColor: '#8a3a2c', scarfColor: '#f4eee0', headScale: 0.86, beard: true, hat: 'txapela' } as Look,
+  mattin: { gender: 'chico', cut: 'overalls', bottom: 'jeans', legs: '#33507a', hairStyle: 'short', hairColor: '#7a7168', jacketColor: '#8a3a2c', scarfColor: '#f4eee0', headScale: 0.86, beard: true, hat: 'txapela' } as Look,
   edurne: { gender: 'chica', hairStyle: 'braids', hairColor: '#22242c', jacketColor: '#c8452f', scarfColor: '#ffffff', headScale: 0.88, hat: 'beanie', lashes: true } as Look,
   maren: { gender: 'chica', hairStyle: 'ponytail', hairColor: '#c2522a', jacketColor: '#1f7f8c', scarfColor: '#ffe08a', headScale: 0.88, lashes: true, hat: 'straw' } as Look,
   oier: { gender: 'chico', hairStyle: 'short', hairColor: '#2a1c14', jacketColor: '#dc3a28', scarfColor: '#ffffff', skinColor: '#d9a47c', headScale: 0.88, hat: 'rescue' } as Look,
@@ -26,9 +26,9 @@ export const looks: Record<Exclude<Who, 'kimu'>, Look> = {
   amets: { gender: 'chica', hairStyle: 'curly', hairColor: '#1c1512', jacketColor: '#f0ece2', scarfColor: '#ff7a3c', skinColor: '#8d5a3a', headScale: 0.88, glasses: true, lashes: true } as Look,
 };
 const strollers: Look[] = [
-  { gender: 'chico', hairStyle: 'curly', hairColor: '#3a241a', jacketColor: '#3f9d5a', scarfColor: '#ffe08a' },
+  { gender: 'chico', hairStyle: 'topcurls', hairColor: '#3a241a', jacketColor: '#3f9d5a', scarfColor: '#ffe08a', cut: 'tee', bottom: 'shorts', legs: '#23406f', shoes: 'sneakers' },
   { gender: 'chica', hairStyle: 'bob', hairColor: '#b5651d', jacketColor: '#a45ee0', scarfColor: '#8fe3ff', lashes: true },
-  { gender: 'chico', hairStyle: 'short', hairColor: '#d8b06a', jacketColor: '#e8412f', scarfColor: '#ffffff' },
+  { gender: 'chico', hairStyle: 'surfer', hairColor: '#d8b06a', jacketColor: '#e8412f', scarfColor: '#ffffff', cut: 'shirt', print: 'waves', bottom: 'shorts', legs: '#f0e2c0', shoes: 'bare' },
   { gender: 'chica', hairStyle: 'long', hairColor: '#20222c', jacketColor: '#ffb21a', scarfColor: '#2f7fe6', skinColor: '#c98f64', lashes: true },
 ];
 const eyeOf = (g: Play) => (g.mode === 'fly' && g.plane ? g.plane : g.mode === 'drive' ? g.car : g.mode === 'sail' ? g.boat : g.mode === 'heli' ? g.heli : g.mode === 'vela' && g.vela ? g.vela.boat : g.feet);
