@@ -16,7 +16,7 @@ export const ku: Hall = [
     cards: [
       tx('El número de abajo dice en cuántas partes iguales cortas la tarta. El de arriba, cuántas coges.', 'Beheko zenbakiak esaten du tarta zenbat zati berdinetan mozten duzun. Goikoak, zenbat hartzen dituzun.', 'The bottom number says how many equal parts you cut the cake into. The top one, how many you take.'),
       tx('Si multiplicas arriba y abajo por lo mismo, la cantidad no cambia: 1/2 = 2/4 = 6/12. Son fracciones equivalentes.', 'Goikoa eta behekoa zenbaki berarekin biderkatuz gero, kantitatea ez da aldatzen: 1/2 = 2/4 = 6/12. Zatiki baliokideak dira.', 'Multiply top and bottom by the same number and the amount stays the same: 1/2 = 2/4 = 6/12. They are equivalent fractions.'),
-      tx('Una fracción es una división: 7/4 = 1,75. Si el de arriba es mayor que el de abajo, hay más de una tarta entera.', 'Zatiki bat zatiketa bat da: 7/4 = 1,75. Goikoa behekoa baino handiagoa bada, tarta oso bat baino gehiago dago.', 'A fraction is a division: 7/4 = 1.75. If the top is bigger than the bottom, there is more than one whole cake.'),
+      tx('Una tarta entera tiene tantos trozos como partes. Añade un trozo. ¿En cuántas partes debes cortar la tarta para que ese trozo sea menor que un cuarto?', 'Tarta osoak adina zati hartu eta bat gehitu. Zenbat zatitan moztu behar duzu tarta zati hori laurdena baino txikiagoa izateko?', 'Take all the slices of one cake and add one more slice. How many equal parts would make that extra slice smaller than a quarter?'),
     ],
     goals: [
       goal(tx('Coge tres cuartos de la tarta.', 'Hartu tartaren hiru laurden.', 'Take three quarters of the cake.'), [3, 4], ([n, d]) => n * 4 === d * 3),
@@ -35,7 +35,7 @@ export const ku: Hall = [
     ],
     goals: [
       goal(tx('Construye un suelo de 24 baldosas.', 'Eraiki 24 lauzako lur bat.', 'Build a floor of 24 tiles.'), [6, 4], ([a, b]) => a * b === 24),
-      goal(tx('Ahora 24 baldosas con un borde de 22.', 'Orain 24 lauza, 22ko ertzarekin.', 'Now 24 tiles with an edge of 22.'), [8, 3], ([a, b]) => a * b === 24 && a + b === 11),
+      goal(tx('Usa 24 baldosas cuadradas de 1 m de lado. El perímetro debe medir 22 m.', 'Erabili metro bateko aldeko 24 lauza karratu. Perimetroak 22 m izan behar ditu.', 'Use 24 square tiles with sides of 1 m. Make the perimeter 22 m.'), [8, 3], ([a, b]) => a * b === 24 && a + b === 11),
       goal(tx('Área 36 con el borde más corto posible.', '36ko azalera, ahalik eta ertz laburrenarekin.', 'Area 36 with the shortest possible edge.'), [6, 6], ([a, b]) => a === 6 && b === 6),
     ],
   },
@@ -66,7 +66,7 @@ export const ku: Hall = [
     goals: [
       goal(tx('Consigue una flor con solo dos brazos.', 'Lortu bi beso besterik ez duen lore bat.', 'Make a flower with only two arms.'), [180, 200], ([a]) => arms(a) === 2),
       goal(tx('Ahora, una estrella de cinco brazos.', 'Orain, bost besoko izar bat.', 'Now, a star with five arms.'), [144, 200], ([a]) => arms(a) === 5),
-      goal(tx('Encuentra el giro que no deja huecos, con 300 semillas o más.', 'Aurkitu hutsunerik uzten ez duen bira, 300 hazi edo gehiagorekin.', 'Find the turn that leaves no gaps, with 300 seeds or more.'), [137.5, 320], ([a, n]) => a === goldenAngle && n >= 300),
+      goal(tx('Usa el ángulo áureo redondeado al medio grado más próximo y al menos 300 semillas.', 'Erabili urrezko angelua gradu erdira biribilduta eta gutxienez 300 hazi.', 'Use the golden angle rounded to the nearest half degree and at least 300 seeds.'), [137.5, 320], ([a, n]) => a === goldenAngle && n >= 300),
     ],
   },
 ];

@@ -103,3 +103,8 @@
 .saber-panel .saber-identity {padding-right:36px;}
 .saber-panel .saber-identity h2 {margin-right:0;min-width:0;overflow-wrap:anywhere;}
 .saber-panel .saber-identity .world-crest {width:39px;height:39px;}
+
+.saber-panel .saber-note { scroll-margin-block: 10px 68px; min-width: 0; overflow-wrap: anywhere; }
+.saber-panel .experiment-reading { display:block; font: 650 18px/1.2 Fredoka, Nunito, sans-serif; font-variant-numeric: tabular-nums; }
+.saber-panel .experiment-reading + span { display:block; margin-top:5px; font-size:14px; font-weight:700; }
+.saber-dial :focus-visible { outline: 3px solid #1977a8; outline-offset: 3px; }

@@ -43,8 +43,8 @@ export const arte: Hall = [
       tx('Duración = dibujos ÷ dibujos por segundo. Muchos estudios animan «a doses»: 12 dibujos por segundo, cada uno repetido dos veces.', 'Iraupena = marrazkiak ÷ marrazkiak segundoko. Estudio askok «binaka» animatzen dute: segundoko 12 marrazki, bakoitza bi aldiz.', 'Length = drawings ÷ drawings per second. Many studios animate “on twos”: 12 drawings per second, each shown twice.'),
     ],
     goals: [
-      goal(tx('Busca el mínimo de dibujos por segundo con el que el salto ya se ve fluido.', 'Bilatu segundoko marrazki gutxien, jauzia jada jariakor ikusteko.', 'Find the fewest drawings per second that already look smooth.'), [12, 8], ([f]) => f >= 11 && f <= 14),
-      goal(tx('Ponlo a la velocidad del cine.', 'Jarri zinemaren abiaduran.', 'Set it to the speed of cinema.'), [24, 8], ([f]) => f === 24),
+      goal(tx('Compara el salto lento con uno de 11 a 14 dibujos por segundo. Deja el tambor en ese intervalo.', 'Alderatu jauzi motela segundoko 11 eta 14 marrazki arteko jauziarekin. Utzi danborra tarte horretan.', 'Compare the slow jump with one at 11 to 14 drawings per second. Leave the drum in that range.'), [12, 8], ([f]) => f >= 11 && f <= 14),
+      goal(tx('Dobla la velocidad de 12 dibujos por segundo para probar un ritmo habitual de cine.', 'Bikoiztu segundoko 12 marrazkiko abiadura zinema erritmo arrunt bat probatzeko.', 'Double 12 drawings per second to try a common cinema frame rate.'), [24, 8], ([f]) => f === 24),
       goal(tx('Con 16 dibujos, que el salto dure justo 2 segundos.', '16 marrazkirekin, iraun dezala jauziak 2 segundo zehatz.', 'With 16 drawings, make the jump last exactly 2 seconds.'), [8, 16], ([f, n]) => n === 16 && f === 8),
     ],
   },

@@ -48,11 +48,11 @@ export const doinu: Hall = [
     cards: [
       tx('Un ritmo es una vuelta que se repite. Unos pasos suenan y otros son silencio. ¡El silencio también es música!', 'Erritmoa errepikatzen den itzuli bat da. Urrats batzuek jotzen dute eta beste batzuk isiltasuna dira. Isiltasuna ere musika da!', 'A rhythm is a wheel that repeats. Some steps sound and others are silence. Silence is music too!'),
       tx('Esta máquina reparte los golpes lo más igual que puede. Así salen ritmos que se bailan en medio mundo.', 'Makina honek ahalik eta berdinen banatzen ditu kolpeak. Horrela ateratzen dira mundu erdian dantzatzen diren erritmoak.', 'This machine spreads the beats as evenly as it can. That gives rhythms danced to across half the world.'),
-      tx('El zortziko vasco se escribe en compás de 5/8: cinco pasos agrupados 1+2+2. Al no ser par, parece que cojea y engancha.', 'Zortzikoa 5/8ko konpasean idazten da: bost urrats, 1+2+2 multzokatuta. Bikoitia ez denez, herren dabilela dirudi, eta horrek harrapatzen zaitu.', 'The Basque zortziko is written in 5/8: five steps grouped 1+2+2. Because it is odd it seems to limp, and that hooks you.'),
+      tx('Mira las distancias entre golpes, contando también la vuelta al inicio. Si los pasos no se reparten por igual, unas distancias serán más largas que otras.', 'Begiratu kolpeen arteko tarteei, hasierara itzultzean ere bai. Urratsak berdin banatzen ez badira, tarte batzuk besteak baino luzeagoak izango dira.', 'Count the gaps between hits, including the return to the start. If the steps do not divide evenly, some gaps will be longer than others.'),
     ],
     goals: [
-      goal(tx('Haz el tresillo: 3 golpes en 8 pasos.', 'Egin tresilloa: 3 kolpe 8 urratsetan.', 'Make the tresillo: 3 beats in 8 steps.'), [3, 8], ([k, n]) => k === 3 && n === 8),
-      goal(tx('Haz el pulso del zortziko: 3 golpes en 5 pasos.', 'Egin zortzikoaren pultsua: 3 kolpe 5 urratsetan.', 'Make the zortziko pulse: 3 beats in 5 steps.'), [3, 5], ([k, n]) => k === 3 && n === 5),
+      goal(tx('Reparte 3 golpes en una vuelta de 8 pasos.', 'Banatu 3 kolpe 8 urratseko itzuli batean.', 'Spread 3 hits across 8 steps.'), [3, 8], ([k, n]) => k === 3 && n === 8),
+      goal(tx('Deja 2 silencios en una vuelta de 5 pasos. ¿Cuántos golpes necesitas?', 'Utzi 2 isilune 5 urratseko itzulian. Zenbat kolpe behar dituzu?', 'Leave 2 rests in a loop of 5 steps. How many hits do you need?'), [3, 5], ([k, n]) => k === 3 && n === 5),
       goal(tx('Haz un ritmo de 12 pasos con un golpe cada 3.', 'Egin 12 urratseko erritmo bat, 3 urratsetik behin kolpe batekin.', 'Make a 12-step rhythm with a beat every 3.'), [4, 12], ([k, n]) => k === 4 && n === 12),
     ],
   },

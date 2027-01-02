@@ -1,3 +1,4 @@
+import { reading } from './reading';
 import { WorldCrest } from '../ui/WorldCrest';
 import type { StopId } from '../airmail/logbook';
 import { hush } from '../systems/sound';
@@ -36,7 +37,7 @@ export function Panel({ e, had, v, hue, mute, lang, set, start, solve, close, wi
   const t = translator(lang);
   const next = [0, 1, 2].find((g) => !(had & (1 << g))) ?? 0;
   const [goal, setGoal] = useState(next as 0 | 1 | 2);
-  const [card, setCard] = useState(tale ? -1 : 0);
+  const [card, setCard] = useState(tale ? -1 : next);
   const words = (card < 0 && tale ? tale.text : e.cards[Math.max(0, card)])[lang];
   const [note, setNote] = useState<{ good: boolean; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
@@ -46,6 +47,10 @@ export function Panel({ e, had, v, hue, mute, lang, set, start, solve, close, wi
   const [silent, setSilent] = useState(false);
   // Lights that are on or off are switches, side by side.
   const bits = e.dials.length === 5 && e.dials.every((d) => d.min === 0 && d.max === 1);
+  const result = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (note) result.current?.scrollIntoView({block:'nearest'});
+  },[note]);
   const fails = useRef(0),
     timer = useRef(0);
   useEffect(() => () => (clearTimeout(timer.current), hush()), []);
@@ -53,6 +58,10 @@ export function Panel({ e, had, v, hue, mute, lang, set, start, solve, close, wi
   function select(g: 0 | 1 | 2) {
     if (busy) return;
     hush();
+    // Two goals can overlap. Do not silently give credit for the previous one.
+    if (g !== goal && !(had & (1 << g)) && e.goals[g].ok(v)) {
+      e.dials.forEach((dial, i) => { if (v[i] !== dial.start) set(i,dial.start); });
+    }
     setGoal(g);
     setCard(g);
     setPrior(undefined);
@@ -77,7 +86,7 @@ export function Panel({ e, had, v, hue, mute, lang, set, start, solve, close, wi
       setPrior(v.slice());
       AudioManager.playError();
       fails.current++;
-      if (fails.current === 2) setCard(goal);
+      if (fails.current >= 2) setCard(goal);
       return setNote({ good: false, text: fails.current >= 2 ? t('Todavía no. La explicación de abajo te da una pista.', 'Oraindik ez. Beheko azalpenak pista bat ematen dizu.', 'Not yet. The explanation below gives you a clue.') : t('Cambia un solo ajuste y compara el resultado.', 'Aldatu doikuntza bakarra eta alderatu emaitza.', 'Change one setting and compare the result.') });
     }
     fails.current = 0;
@@ -98,6 +107,9 @@ export function Panel({ e, had, v, hue, mute, lang, set, start, solve, close, wi
     setBusy(true);
     timer.current = window.setTimeout(settle, e.go.wait * 1000);
   }
+  const outcome = note ? reading(e.id,v,lang) || e.dials.map((dial,i) =>
+    dial.label[lang] + ' ' + (dial.show ? text(dial.show(v[i])) : v[i])
+  ).join(' · ') : '';
   return (
     <section className="saber-panel" role="dialog" aria-label={e.name[lang]} style={{ '--c': hue } as React.CSSProperties} data-testid="saber-panel" data-wide={wide}>
       <div className="saber-identity">
@@ -134,9 +146,9 @@ export function Panel({ e, had, v, hue, mute, lang, set, start, solve, close, wi
             <output>{d.swatch ? <i style={{ display: 'block', width: 46, height: 24, borderRadius: 12, background: d.swatch[v[i]], border: '2px solid #17324b' }} /> : d.show ? text(d.show(v[i])) : v[i]}</output>
           </span>
           <div>
-            <button type="button" aria-label={t('Menos', 'Gutxiago', 'Less')} disabled={busy || v[i] <= d.min} onClick={(ev) => (ev.preventDefault(), turn(i, v[i] - d.step))}>−</button>
-            <input type="range" min={d.min} max={d.max} step={d.step} value={v[i]} disabled={busy} data-testid={'dial-' + i} aria-valuetext={d.show ? text(d.show(v[i])) : String(v[i])} style={{ '--k': ((v[i] - d.min) / (d.max - d.min)) * 100 + '%' } as React.CSSProperties} onChange={(ev) => turn(i, +ev.target.value)} />
-            <button type="button" aria-label={t('Más', 'Gehiago', 'More')} disabled={busy || v[i] >= d.max} onClick={(ev) => (ev.preventDefault(), turn(i, v[i] + d.step))}>+</button>
+            <button type="button" aria-label={t('Menos', 'Gutxiago', 'Less')+' · '+d.label[lang]} disabled={busy || v[i] <= d.min} onClick={(ev) => (ev.preventDefault(), turn(i, v[i] - d.step))}>−</button>
+            <input type="range" aria-label={d.label[lang]} min={d.min} max={d.max} step={d.step} value={v[i]} disabled={busy} data-testid={'dial-' + i} aria-valuetext={d.show ? text(d.show(v[i])) : String(v[i])} style={{ '--k': ((v[i] - d.min) / (d.max - d.min)) * 100 + '%' } as React.CSSProperties} onChange={(ev) => turn(i, +ev.target.value)} />
+            <button type="button" aria-label={t('Más', 'Gehiago', 'More')+' · '+d.label[lang]} disabled={busy || v[i] >= d.max} onClick={(ev) => (ev.preventDefault(), turn(i, v[i] + d.step))}>+</button>
           </div>
         </label>
       ))}
@@ -149,9 +161,12 @@ export function Panel({ e, had, v, hue, mute, lang, set, start, solve, close, wi
         </span>)}</div>
       </div>}
       {note && (
-        <div className={'saber-note' + (note.good ? ' good' : '')} role="status">
+        <div ref={result} className={'saber-note' + (note.good ? ' good' : '')} role="status">
           {note.good && <Check size={22} strokeWidth={3} />}
-          {note.text}
+          <div>
+            {outcome && <strong data-testid="observation" className="experiment-reading">{outcome}</strong>}
+            <span>{note.text}</span>
+          </div>
         </div>
       )}
       {note?.good && following !== undefined ?
@@ -177,7 +192,7 @@ export function Panel({ e, had, v, hue, mute, lang, set, start, solve, close, wi
         </div>
         {card < 0 && tale && <strong>{tale.who[lang]}</strong>}
         <p>{words}</p>
-        {silent && <small role="status">{t('Este dispositivo no tiene esa voz. Lee tú en voz alta.', 'Gailu honek ez du euskarazko ahotsik. Irakurri zuk ozen.', 'This device does not have that voice. Read it aloud yourself.')}</small>}
+        {silent && <small role="status">{t('Este dispositivo no tiene esa voz. Lee tú en voz alta.', 'Gailu honek ez du ahots hori. Irakurri zuk ozen.', 'This device does not have that voice. Read it aloud yourself.')}</small>}
       </div>
     </section>
   );
