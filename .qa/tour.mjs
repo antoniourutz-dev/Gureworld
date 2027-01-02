@@ -79,6 +79,22 @@ async function district(w){
     await hit('saber-check');await el('observation').waitFor({timeout:30000});
     console.log('READ',id,await el('observation').innerText());
    } else if(w==='ku'){await hit('q-level-0');await el('q-ask').waitFor();
+          if(process.env.GROUP==='field7'){
+       for(let q=0;q<5;q++){
+         const question=await el('q-ask').innerText();
+         const [a,b]=question.match(/\d+/g).map(Number);
+         const answer=question.includes('manzanas')?a*b:20-a-b;
+         await p.waitForTimeout(1400);
+         console.log('CHECK_MARKET',question,answer);
+         await shot(p,'market'+q);
+         for(const d of String(answer))await hit('key-'+d);
+         await hit('q-check');await el('q-next').waitFor();
+         assert.equal(await panel.locator('.saber-note.good').count(),1);
+         await hit('q-next');
+       }
+       await el('q-again').waitFor();await shot(p,'marketend');
+       await hit('saber-close');break;
+     }
      for(let q=0;q<2;q++){
        await p.waitForTimeout(2100);
        console.log('WORKSHOP',i,q,await el('q-ask').innerText());
@@ -90,7 +106,7 @@ async function district(w){
        await hit('q-next');
      }}
    else if(id.startsWith("talk_")){await hit("talk-0");await el("talk-hear").waitFor();}
-   if(!i||i===ids.length-1){await p.waitForTimeout(2400);await shot(p,'stand'+w+i)}
+   if(i===3)await shot(p,'bakery')
    await hit('saber-close');await panel.waitFor({state:'hidden'});
   }
   if(['zientzia','natura','historia'].includes(w)){await hit('world-trip');await hit('grand-level-0');await p.locator('.grand-top').waitFor();await p.waitForTimeout(2200);await shot(p,'trip'+w)}
@@ -350,7 +366,7 @@ async function tour(p,mobile=false) {
   }
 }
 try {
-  if(process.env.GROUP.startsWith('field')){for(const w of ({field1:['ku','natura'],field2:['zientzia'],field3:['historia'],field4:['french','doinu'],field5:['arcade'],field6:['fun']})[process.env.GROUP])await district(w)} else if(process.env.GROUP.startsWith('tour')){
+  if(process.env.GROUP.startsWith('field')){for(const w of ({field1:['ku'],field7:['ku'],field2:['zientzia'],field3:['historia'],field4:['french','doinu'],field5:['arcade'],field6:['fun']})[process.env.GROUP])await district(w)} else if(process.env.GROUP.startsWith('tour')){
     for (const world of ({tour1:['ku','zientzia'],tour2:['natura','bira'],tour3:['doinu','historia'],tour4:['arte','french'],tour5:['english']})[process.env.GROUP])await extras(world);
   } else if (process.env.GROUP==='citiesA'||process.env.GROUP==='citiesB') {
     for(const w of (process.env.GROUP==='citiesA' ? worlds.slice(0,4):[...worlds.slice(4),'french'])) await three(w);

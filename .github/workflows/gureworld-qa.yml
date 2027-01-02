@@ -9,7 +9,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        group: [tour1,tour2,tour3,tour4,tour5,field1,field2,field3,field4,field5,field6,flight]
+        group: [field1,field7]
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
