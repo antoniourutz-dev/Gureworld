@@ -60,7 +60,9 @@ test('the first choice settles in a few steps, and is remembered for a week', ()
   assert.equal(recall('high', 0), null);
   remember('high', { res: 0.8, slow: 1 }, 0);
   remember('high', { res: 0.9, slow: 1 }, 5 * day);
-  assert.deepEqual(recall('high', 6 * day), { res: 0.9, slow: 1 });
+  assert.deepEqual(recall('high', 6 * day), { res: 0.9, slow: 1, sure: true });
+  remember('high', { res: 0.62, slow: 3 }, 6 * day);
+  assert.deepEqual(recall('high', 6 * day), { res: 1, slow: 1, sure: false }, 'a bad day is not taken for granted');
   assert.equal(recall('medium', 6 * day), null);
   assert.equal(recall('high', 8 * day), null, 'it is tried afresh every week, also when played daily');
   delete (globalThis as { localStorage?: unknown }).localStorage;

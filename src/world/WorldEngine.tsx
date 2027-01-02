@@ -636,10 +636,9 @@ export const WorldEngine: React.FC<WorldEngineProps> = ({
   openingRef.current = opening;
   const [share, setShare] = useState(0);
   const [plain, setPlain] = useState(false);
-  // A bad moment while playing (another program, a download) must not leave the valley without grass for a week.
-  const proven = useRef(known?.slow ?? null);
+  const measured = useRef(!!known);
   const open = React.useCallback((found?: { slow: number }) => {
-    if (found) proven.current = found.slow;
+    if (found) measured.current = true;
     gate.current.hold = gate.current.rush = false;
     setOpening(false);
   }, []);
@@ -651,7 +650,7 @@ export const WorldEngine: React.FC<WorldEngineProps> = ({
   }, [opening, open]);
   const judged = !isSoftwareGl && !import.meta.env.DEV;
   useEffect(() => {
-    if (judged && !opening && proven.current !== null) remember(graphicsQuality, { res, slow: Math.min(slow, Math.max(1, proven.current)) });
+    if (judged && !opening && measured.current) remember(graphicsQuality, { res, slow });
   }, [judged, opening, graphicsQuality, res, slow]);
   const fxOn = !isSoftwareGl && graphicsQuality === 'high' && slow === 0;
   if (isSoftwareGl === null) throw new Error('WebGL 2 unavailable');
@@ -900,7 +899,7 @@ export const WorldEngine: React.FC<WorldEngineProps> = ({
             scene={sceneId}
             level={{ res, slow }}
             effects={!isSoftwareGl && graphicsQuality === 'high'}
-            measure={judged && !known}
+            measure={judged && !known?.sure}
             setLevel={(l) => (setRes(l.res), setSlow(l.slow))}
             step={setShare}
             done={open}
