@@ -104,6 +104,7 @@ import { VehiclePicker, vehicleIcons } from './VehiclePicker';
 import { HeroFace } from '../hero/HeroFace';
 import type { VehicleId } from '../systems/vehicles';
 
+const FieldGuide = React.lazy(() => import('./FieldGuide'));
 const AcademyMenu = React.lazy(() => import('./AcademyMenu').then(m => ({ default: m.AcademyMenu })));
 const WorldPlay = React.lazy(() => import('../play/Studio').then(m => ({ default: m.WorldPlay })));
 const DailyBlitzModal = React.lazy(() => import('./DailyBlitzModal').then(m => ({ default: m.DailyBlitzModal })));
@@ -177,14 +178,14 @@ interface WorldUIProps {
   onOpenStorybook: () => void;
   onCloseStorybook: () => void;
   onCompleteStory: (storyId: string) => void;
-  challenge: WorldId | 'daily' | 'stations' | 'beacon' | 'studio' | null;
+  challenge: WorldId | 'daily' | 'stations' | 'district' | 'beacon' | 'studio' | null;
   onSelectStation: (target: InteractableTarget) => void;
   onGrand: (id: GrandId | 'post' | InsideId) => void;
   onFun: (id: FunId) => void;
   onFunPay: (id: FunId) => boolean;
   onFunRefund: () => void;
   onFunScore: (id: FunId, score: number) => void;
-  onAdventure: (id: WorldId | 'stations' | 'beacon' | 'studio') => void;
+  onAdventure: (id: WorldId | 'stations' | 'district' | 'beacon' | 'studio') => void;
   onOpenDailyBlitz: () => void;
   onCloseChallenge: () => void;
   onUpdateChallenge: (pedagogical: SavedGameState['pedagogical']) => void;
@@ -524,7 +525,7 @@ export const WorldUI: React.FC<WorldUIProps> = ({
               p={gameState.pedagogical}
               onStep={(step) => step === 'grand' ? onGrand(world) : step === 'jump' ? onGrand(`jauzi_${world}`) : (step === 'lab' ? hub.open(world) : onAdventure(step === 'story' ? world : step === 'chest' ? 'beacon' : 'studio'))}
               onGrand={onGrand}
-              onQuarter={goQuarter}
+              onQuarter={()=>onAdventure('district')}
               onStations={() => onAdventure('stations')}
               onPostals={() => onOpenPostalStudio()}
             />
@@ -550,7 +551,7 @@ export const WorldUI: React.FC<WorldUIProps> = ({
           )}
           {tongue === 'french' && !anyModalOpen && !isTransitioning && (
             <>
-              <button className="world-guide-trip quarter" data-testid="world-quarter" onClick={goQuarter}>
+              <button className="world-guide-trip quarter" data-testid="world-quarter" onClick={()=>onAdventure('district')}>
                 <Signpost size={22} />
                 <span>
                   {quarterNames.french[language]}
@@ -591,7 +592,7 @@ export const WorldUI: React.FC<WorldUIProps> = ({
               </div>
             </details>
           )}
-          {gameState.narrative.scene === 'arcade' && !anyModalOpen && !isTransitioning && <ArcadeGuide grand={gameState.pedagogical.grand} lang={language} onOpen={onFun} />}
+          {gameState.narrative.scene === 'arcade' && !anyModalOpen && !isTransitioning && <ArcadeGuide more={()=>onAdventure('district')} grand={gameState.pedagogical.grand} lang={language} onOpen={onFun} />}
           {!guide&&!telling&&(phone||!onboardingActive)&&gameState.narrative.scene!=='arcade'&&!tongue&&gameState.narrative.scene!==world&&(<button
             type="button"
             onClick={() => onOpenMenu('missions')}
@@ -1258,7 +1259,10 @@ export const WorldUI: React.FC<WorldUIProps> = ({
         <AcademyMenu id={contextualAcademy} game={gameState} onClose={onCloseChallenge}
           onSelect={onSelectStation} onBook={()=>{onCloseChallenge();onOpenStorybook()}} />
       )}
-      {challenge && challenge!=='daily' && challenge!=='stations' && (
+      {challenge==='district' && (here==='arcade'||isQuarter(here)) && (
+        <FieldGuide game={gameState} id={here} close={onCloseChallenge} walk={goQuarter} choose={onSelectStation} />
+      )}
+      {challenge && challenge!=='daily' && challenge!=='stations' && challenge!=='district' && (
         <WorldPlay
           id={challenge==='studio'||challenge==='beacon'?world:challenge}
           startBeacon={challenge==='beacon'}

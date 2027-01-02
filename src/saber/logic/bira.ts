@@ -64,15 +64,15 @@ export const bira: Hall = [
   {
     id: 'sagarrak',
     name: tx('¿Quién ha comido qué?', 'Nork zer jan du?', 'Who has eaten what?'),
-    dials: [dial(tx('Quién', 'Nork', 'Who'), 0, 5, 2, 1, (v) => same(people[v])), dial(tx('Qué', 'Zer', 'What'), 0, 1, 0, 1, (v) => (v ? tx('varias manzanas', 'sagarrak', 'several apples') : tx('una manzana', 'sagarra', 'one apple')))],
+    dials: [dial(tx('Quién', 'Nork', 'Who'), 0, 5, 2, 1, (v) => same(people[v])), dial(tx('Qué', 'Zer', 'What'), 0, 1, 0, 1, (v) => (v ? tx('las manzanas', 'sagarrak', 'the apples') : tx('la manzana', 'sagarra', 'the apple')))],
     cards: [
       tx('El verbo vasco cambia según quién hace la acción: nik dut, zuk duzu, hark du.', 'Aditza aldatu egiten da nork egiten duenaren arabera: nik dut, zuk duzu, hark du.', 'The Basque verb changes depending on who does the action: nik dut, zuk duzu, hark du.'),
-      tx('¡Y también cambia si son varias cosas! Una manzana: dut. Varias manzanas: ditut. Aparece «it».', 'Eta gauza bat baino gehiago badira ere aldatzen da! Sagar bat: dut. Sagar batzuk: ditut. «it» agertzen da.', 'And it also changes if there are several things! One apple: dut. Several apples: ditut. An “it” appears.'),
+      tx('Fíjate en «Nik sagarra jan dut» y «Nik sagarrak jan ditut». La persona es la misma. Al cambiar el número de manzanas cambia el auxiliar.', 'Alderatu «Nik sagarra jan dut» eta «Nik sagarrak jan ditut». Pertsona bera da. Sagar kopurua aldatzean, laguntzailea ere aldatu da.', 'Compare “Nik sagarra jan dut” and “Nik sagarrak jan ditut”. The subject stays the same. Changing the number of apples changes the auxiliary verb.'),
       tx('La -k de nik, guk o haiek marca a quien hace algo a otra cosa. Se llama ergativo, y pocas lenguas de Europa lo tienen.', 'Nik, guk edo haiek hitzen -k horrek egilea markatzen du. Ergatiboa da, eta Europako hizkuntza gutxik dute.', 'The -k in nik, guk or haiek marks who does something to something else. It is called the ergative, and few European languages have it.'),
     ],
     goals: [
-      goal(tx('Di: «Yo he comido una manzana».', 'Osatu: «Nik … jan dut» (bat).', 'Say: “I have eaten one apple”.'), [0, 0], ([w, n]) => w === 0 && n === 0),
-      goal(tx('Di: «Nosotros hemos comido varias manzanas».', 'Osatu: «Guk … jan ditugu».', 'Say: “We have eaten several apples”.'), [3, 1], ([w, n]) => w === 3 && n === 1),
+      goal(tx('Di: «Yo he comido la manzana».', 'Osatu: «Nik … jan dut» (bat).', 'Say: “I have eaten the apple”.'), [0, 0], ([w, n]) => w === 0 && n === 0),
+      goal(tx('Di: «Nosotros hemos comido las manzanas».', 'Osatu: «Guk … jan ditugu».', 'Say: “We have eaten the apples”.'), [3, 1], ([w, n]) => w === 3 && n === 1),
       goal(tx('Busca quién necesita «dituzue».', 'Bilatu nork behar duen «dituzue».', 'Find who needs “dituzue”.'), [4, 1], ([w, n]) => w === 4 && n === 1),
     ],
   },

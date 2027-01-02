@@ -8,6 +8,7 @@ import type { Level } from './progress';
 import type { Round } from './store';
 import { modelGeometry, type ModelId } from './models';
 import { seeded } from './logic/util';
+import { Islets } from './Islets';
 import { stageY } from './stage';
 
 export interface GameProps {
@@ -186,7 +187,6 @@ export function Sky({ id, shadows }: { id: keyof typeof looks; shadows: boolean 
   /** Trips have land to the horizon, so no islets below and clouds only above. */
   const land = id === 'egipto' || id === 'makinak' || id === 'bizia';
   const puffs = useRef<THREE.InstancedMesh>(null);
-  const isles = useRef<THREE.Group>(null);
   useEffect(() => {
     const o = new THREE.Object3D();
     for (let i = 0; i < 90; i++) {
@@ -202,7 +202,6 @@ export function Sky({ id, shadows }: { id: keyof typeof looks; shadows: boolean 
   }, []);
   useFrame(({ clock }) => {
     puffs.current!.rotation.y = clock.elapsedTime * 0.006;
-    isles.current!.children.forEach((g, i) => (g.position.y = -5 + (i % 3) * 4 + Math.sin(clock.elapsedTime * 0.5 + i * 2) * 0.8));
   });
   return (
     <>
@@ -229,26 +228,7 @@ export function Sky({ id, shadows }: { id: keyof typeof looks; shadows: boolean 
         <sphereGeometry args={[1, 10, 8]} />
         <meshStandardMaterial color="#ffffff" emissive={look.low} emissiveIntensity={0.28} roughness={1} fog={false} />
       </instancedMesh>
-      <group ref={isles} visible={!land}>
-        {[0, 1, 2, 3, 4, 5].map((i) => {
-          const a = i * 1.05 + 0.5,
-            r = 31 + (i % 3) * 7,
-            s = 2.4 + (i % 2) * 1.5;
-          return (
-            <group key={i} position={[Math.sin(a) * r, 0, Math.cos(a) * r]} scale={s}>
-              <mesh>
-                <cylinderGeometry args={[1, 0.86, 0.34, 12]} />
-                <meshStandardMaterial color={look.floor} roughness={0.8} />
-              </mesh>
-              <mesh position-y={-0.87} rotation-x={Math.PI}>
-                <coneGeometry args={[0.86, 1.4, 9]} />
-                <meshStandardMaterial color={look.rock} flatShading roughness={0.95} />
-              </mesh>
-              <Model id={i % 3 ? 'zuhaitz' : 'harri'} position={[0.1, 0.16, 0]} scale={0.3} />
-            </group>
-          );
-        })}
-      </group>
+      {!land && <Islets id={id} p={look} />}
     </>
   );
 }

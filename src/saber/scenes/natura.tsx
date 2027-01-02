@@ -3,7 +3,7 @@ import { useFrame } from '@react-three/fiber';
 import * as T from 'three';
 import { Model } from '../../grand/Kit';
 import { Leaves, type Crown } from '../../world/Nature';
-import { daylight, fed, months, oakStage, sugar, sunTilt } from '../logic/natura';
+import { daylight, fed, months, oakHasAcorns, oakStage, sugar, sunTilt } from '../logic/natura';
 import { Label, Bar, Many, Move, P, paint, useGlide, type SceneProps } from '../parts';
 
 function Katea({ v: [g, r, f], lang }: SceneProps) {
@@ -200,7 +200,7 @@ function Haritza({ v, lang, open }: SceneProps) {
     sprout.current!.visible = y < 22;
     sprout.current!.scale.setScalar(0.5 + Math.min(1, y / 20) * 1.2);
   });
-  const acorns = age >= 40 && month >= 9 && month <= 11,
+  const acorns = oakHasAcorns(age,month),
     old = age >= 300;
   return (
     <group position-y={0.3}>

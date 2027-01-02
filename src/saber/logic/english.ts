@@ -47,7 +47,7 @@ export const english: Hall = [
     cards: [
       tx('In: dentro. On: encima, tocando. Under: debajo. Mueve el animal y lee la frase en voz alta.', 'In: barruan. On: gainean, ukituz. Under: azpian. Mugitu animalia eta irakurri esaldia ozen.', 'In: inside. On: on top, touching. Under: below. Move the animal and read the sentence aloud.'),
       tx('Behind es detrás, in front of es delante y next to es al lado. Ojo: in front of lleva «of».', 'Behind: atzean. In front of: aurrean. Next to: ondoan. Kontuz: in front of-ek «of» darama.', 'Behind: at the back. In front of: at the front. Next to: at the side. Careful: “in front of” needs “of”.'),
-      tx('Between es entre dos cosas; among, entre muchas. «Between the box and the tree», pero «among the trees».', 'Between: bi gauzaren artean. Among: askoren artean. «Between the box and the tree», baina «among the trees».', 'Between is for two things; among is for many. “Between the box and the tree”, but “among the trees”.'),
+      tx('Usa between con referencias separadas, como en «between the box and the tree». Usa among para situarte dentro de un grupo, como en «among the trees».', 'Erreferentzia bereizietarako, erabili between, adibidez «between the box and the tree». Talde baten barruan kokatzeko, erabili among, adibidez «among the trees».', 'Use between for distinct landmarks, as in “between the box and the tree”. Use among for a position within a group, as in “among the trees”.'),
     ],
     goals: [
       goal(tx('Pon la rana encima de la caja.', 'Jarri igela kutxaren gainean.', 'Put the frog on the box.'), [0, 1], ([a, s]) => a === 0 && s === 1),
@@ -60,7 +60,7 @@ export const english: Hall = [
     name: tx('The sentence train', 'The sentence train', 'The sentence train'),
     dials: [dial(tx('Quién', 'Nor', 'Who'), 0, 3, 0, 1, (v) => same(subjects[v])), dial(tx('Qué quieres hacer', 'Zer egin nahi duzu', 'What you want to do'), 0, 2, 0, 1, (v) => shapes[v])],
     cards: [
-      tx('En inglés siempre se dice quién: «I play», «you play». No vale «play» solo, como en «juego».', 'Ingelesez beti esan behar da nor: «I play», «you play». Ez da nahikoa «play» bakarrik.', 'In English you always say who: “I play”, “you play”. “Play” alone is not enough.'),
+      tx('En una oración como «I play» el sujeto indica quién juega. «Play!» se entendería como una orden.', '«I play» esaldian subjektuak adierazten du nork jolasten duen. «Play!» agindua da.', 'In “I play”, the subject tells you who plays. “Play!” on its own sounds like a command.'),
       tx('Con he, she e it el verbo lleva una -s: she plays. Es la única persona que la lleva.', 'He, she eta it-ekin aditzak -s darama: she plays. Pertsona bakarra da.', 'With he, she and it the verb takes an -s: she plays. It is the only person that does.'),
       tx('Para preguntar sube a la locomotora do/does. Si does ya lleva la -s, el verbo la pierde: «Does she play?», nunca «Does she plays?».', 'Galdetzeko, do/does jartzen da lokomotoran. Does-ek -s badarama, aditzak galdu egiten du: «Does she play?».', 'To ask, put do/does at the front. If does already has the -s, the verb loses it: “Does she play?”, never “Does she plays?”.'),
     ],
@@ -97,7 +97,7 @@ export const english: Hall = [
     goals: [
       goal(tx('Haz que en Tokio sean las nueve de la noche.', 'Egin Tokion gaueko bederatziak izan daitezen.', 'Make it nine o’clock at night in Tokyo.'), [12, 5], ([h, c]) => c === 5 && localHour(h, 5) === 21),
       goal(tx('«It is eight o’clock in the morning in New York.»', '«It is eight o’clock in the morning in New York.»', '“It is eight o’clock in the morning in New York.”'), [13, 1], ([h, c]) => c === 1 && localHour(h, 1) === 8),
-      goal(tx('Busca una ciudad del sur donde sea medianoche.', 'Bilatu gauerdia den hegoaldeko hiri bat.', 'Find a southern city where it is midnight.'), [14, 6], ([h, c]) => cities[c].lat < 0 && localHour(h, c) === 0),
+      goal(tx('Busca una ciudad del hemisferio sur y haz que allí sea medianoche.', 'Bilatu hego hemisferioko hiri bat eta jarri hango ordua gauerdian.', 'Find a city in the southern hemisphere and set the time there to midnight.'), [14, 6], ([h, c]) => cities[c].lat < 0 && localHour(h, c) === 0),
     ],
   },
 ];

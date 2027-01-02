@@ -5,7 +5,7 @@ import type { AppLanguage, FunId } from '../types/world';
 import { translator } from '../valley/puzzles';
 
 /** What the arcade hall is about: tokens earned by learning, and which machines are open. */
-export function ArcadeGuide({ grand, lang, onOpen }: { grand: Grand; lang: AppLanguage; onOpen: (id: FunId) => void }) {
+export function ArcadeGuide({ grand, lang, onOpen, more }: { more:()=>void; grand: Grand; lang: AppLanguage; onOpen: (id: FunId) => void }) {
   const t = translator(lang);
   const done = passed(grand);
   return (
@@ -15,6 +15,9 @@ export function ArcadeGuide({ grand, lang, onOpen }: { grand: Grand; lang: AppLa
         <b>{grand.fun.tokens}</b> {t(grand.fun.tokens === 1 ? 'ficha para jugar' : 'fichas para jugar', 'fitxa jolasteko', grand.fun.tokens === 1 ? 'token to play' : 'tokens to play')}
       </p>
       <div className="world-guide-list arcade-list">
+        <button data-testid="arcade-more" onClick={more}>
+          <ChevronRight size={17} /><span>{t('Korrika y juegos por materia','Korrika eta ikasgaietako jokoak','Korrika and subject games')}</span>
+        </button>
         {funIds.map((id) => {
           const open = funOpen(grand, id);
           return (
