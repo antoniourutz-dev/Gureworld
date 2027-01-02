@@ -102,6 +102,19 @@ export function Sketch({ draw, lang }: { draw: Draw; lang: AppLanguage }) {
           <T x={140} y={128} s={17} c="#c8352a">4 →</T><T x={196} y={92} s={17} c="#1f66ae" a="start">3 ↑</T><T x={262} y={46} s={23}>(<tspan fill="#c8352a">4</tspan>, <tspan fill="#1f66ae">3</tspan>)</T>
         </g>
       )}
+      {draw === 'sail' && (
+        <>
+          <path d="M0 0H320V140H0Z" fill="#8fd0e6" opacity=".45" />
+          <path d="M160 6V32M160 32l-9 -11M160 32l9 -11" stroke="#17324b" strokeWidth="6" fill="none" strokeLinecap="round" />
+          <T x={206} y={24} s={15}>{t('viento', 'haizea', 'wind')}</T>
+          <path d="M140 124L214 98L106 72L160 46" stroke="#e8941a" strokeWidth="5" strokeDasharray="9 8" fill="none" strokeLinejoin="round" />
+          <g transform="translate(140 118) rotate(62)">
+            <path d="M0 -20Q11 -2 8 15H-8Q-11 -2 0 -20Z" fill="#fffaf0" stroke="#17324b" strokeWidth="3" />
+            <path d="M0 -8Q9 2 5 16" stroke="#c8352a" strokeWidth="4" fill="none" strokeLinecap="round" />
+          </g>
+          <T x={256} y={103} s={15}>{t('vira', 'biratu', 'tack')}</T>
+        </>
+      )}
       {draw === 'whale' && (
         <g>
           <rect width="320" height="130" rx="16" fill="#bfe6f4" />

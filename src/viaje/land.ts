@@ -113,13 +113,19 @@ const pierFrom = (isle: IsleId, cx: number, cz: number, dx: number, dz: number, 
   const l = Math.hypot(dx, dz);
   return { isle, x0: cx + (dx / l) * a, z0: cz + (dz / l) * a, x1: cx + (dx / l) * b, z1: cz + (dz / l) * b, half: 1.7, y: 1.5 };
 };
-export const piers: Pier[] = [pierFrom('balea', balea.x, balea.z, -0.42, -0.91, 98, 148), pierFrom('suharri', 1010, -1090, 0.36, 0.93, 236, 288)];
+/** The sailing school: a hut on the beach east of the harbour, and its pier. `yaw` looks out to sea. */
+export const club = { x: 246, z: 352, y: 3.6, yaw: Math.atan2(0.8, 0.6) };
+/** A place of the school: metres towards the sea and metres to its left. */
+export const atClub = (out: number, left: number) => ({ x: club.x + Math.sin(club.yaw) * out + Math.cos(club.yaw) * left, z: club.z + Math.cos(club.yaw) * out - Math.sin(club.yaw) * left });
+export const piers: Pier[] = [pierFrom('balea', balea.x, balea.z, -0.42, -0.91, 98, 148), pierFrom('suharri', 1010, -1090, 0.36, 0.93, 236, 288), pierFrom('haizealde', club.x, club.z, 0.8, 0.6, 21, 68)];
+/** Where the dinghy is tied up, and where its sailor steps on and off. */
+export const berth = { ...atClub(63, -3.1), yaw: club.yaw, on: atClub(63, 0) };
 const pierYaw = (p: Pier) => Math.atan2(p.x1 - p.x0, p.z1 - p.z0);
 /** Where the boat waits, and where the sailor steps on and off. */
 export const docks: Record<DockId, { x: number; z: number; yaw: number; on: { x: number; z: number } }> = {
   haizealde: { x: 112, z: 421, yaw: 0, on: { x: 112, z: 406.6 } },
   ...(Object.fromEntries(
-    piers.map((p) => {
+    piers.filter((p) => p.isle !== 'haizealde').map((p) => {
       const a = pierYaw(p),
         s = Math.sin(a),
         c = Math.cos(a);
@@ -262,6 +268,7 @@ function settled(isle: IsleId, x: number, z: number) {
     h = flat(h, camp.y, Math.hypot(x - camp.x, z - camp.z), 14, 34);
     h = flat(h, tower.y, Math.hypot(x - tower.x, z - tower.z), 7, 24);
   }
+  if (isle === 'haizealde') h = flat(h, club.y, Math.hypot(x - club.x, z - club.z), 13, 30);
   if (isle === 'haizealde') for (const l of ledges) h = flat(h, l.y, Math.hypot(x - l.x, z - l.z), 6, 24);
   for (const p of piers)
     if (p.isle === isle) {
@@ -380,10 +387,8 @@ export function groundAt(x: number, z: number): number {
   if (!id) return -16;
   // The stones of the quay are level right up to the edge.
   if (Math.abs(x - 70) < 59 && z > 402 && z < 411.4) return villages.portuzar.y;
-  if (id === 'balea' || id === 'suharri') {
-    const p = pierAt(x, z);
-    if (p) return p.y;
-  }
+  const plank = pierAt(x, z);
+  if (plank) return plank.y;
   if (id === 'haizealde') {
     const r = roadAt(x, z);
     if (r && r.d < roadHalf + 0.6) return r.p.y + 0.02;
