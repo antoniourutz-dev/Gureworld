@@ -11,7 +11,7 @@ import { studioInfo } from '../play/model';
 import { Lantern } from '../valley/Lantern';
 import { storyFor } from '../valley/stories';
 import { lights } from '../valley/learning';
-import { ChevronRight, Lamp, Shirt, Signpost, Egg, Footprints, Hand, Trophy } from 'lucide-react';
+import { ChevronRight, Lamp, Shirt, Signpost, Egg, Footprints, Hand, Pointer, Trophy } from 'lucide-react';
 import { funIds, starSum, type GrandId } from '../grand/progress';
 import type { FunId } from '../types/world';
 import { postTitle, titles as grandTitles } from '../grand/titles';
@@ -95,6 +95,7 @@ import { quarterDone } from '../quarter/progress';
 import { phrases } from '../french/progress';
 import { PhoneHud, type PhoneItem } from './PhoneHud';
 import { usePhone } from './usePhone';
+import { useTouch } from './useTouch';
 import { afterFrame } from '../engine/shutter';
 import { isleNames } from '../sky/names';
 import type { InsideId } from '../sky/plan';
@@ -426,6 +427,7 @@ export const WorldUI: React.FC<WorldUIProps> = ({
   };
 
   const phone = usePhone();
+  const touch = useTouch();
   const zoneName = isQuarter(gameState.narrative.scene) && hud.z < -34 ? quarterNames[gameState.narrative.scene][language] : hud.zoneTitle;
   const radar = (
         <Minimap
@@ -644,7 +646,7 @@ export const WorldUI: React.FC<WorldUIProps> = ({
         <OnboardingGuide
           language={language}
           progress={onboardingProgress}
-          isTouch={gameState.preferences.showTouchControls}
+          isTouch={touch}
           nearestStarMeters={nearestStarMeters}
           onTriggerHoverboard={onToggleHoverboard}
           onSkip={onSkipOnboarding}
@@ -783,7 +785,7 @@ export const WorldUI: React.FC<WorldUIProps> = ({
                 className="w-8 h-8 rounded-lg text-slate-950 font-bold text-xs font-mono-num flex items-center justify-center shrink-0"
                 style={{ backgroundColor: color }}
               >
-                E
+                {touch ? <Pointer className="w-4.5 h-4.5" /> : 'E'}
               </span>
               <div className="text-left">
                 <div className="flex items-center gap-1.5 font-display text-sm font-bold text-[#fff8df] whitespace-nowrap leading-tight">
@@ -791,8 +793,8 @@ export const WorldUI: React.FC<WorldUIProps> = ({
                   <span>{hud.nearestTarget.label}</span>
                 </div>
                 <div className="city-prompt-sub text-[11px] text-slate-200 whitespace-nowrap leading-tight mt-0.5">
-                  {gameState.preferences.showTouchControls
-                    ? hud.nearestTarget.sublabel || ui.clickOrPressE
+                  {touch
+                    ? hud.nearestTarget.sublabel || translator(language)('Toca aquí', 'Ukitu hemen', 'Tap here')
                     : hud.nearestTarget.sublabel
                       ? `${hud.nearestTarget.sublabel} · ${ui.clickOrPressE} E`
                       : `${ui.clickOrPressE} E`}
@@ -852,7 +854,7 @@ export const WorldUI: React.FC<WorldUIProps> = ({
       )}
 
       {/* MOBILE / TABLET VIRTUAL CONTROLS */}
-      {gameState.preferences.showTouchControls && !anyModalOpen && (
+      {touch && !anyModalOpen && (
         <MobileControls
           language={language}
           runtimeRef={runtimeRef}
@@ -1251,7 +1253,7 @@ export const WorldUI: React.FC<WorldUIProps> = ({
             avatar={gameState.narrative.avatar}
             low={gameState.preferences.graphicsQuality === 'low'}
             volume={gameState.preferences.soundEnabled ? gameState.preferences.masterVolume : 0}
-            touch={gameState.preferences.showTouchControls}
+            touch={touch}
             onPay={() => onFunPay(activeArcadeGame)}
             onRefund={onFunRefund}
             onScore={(score) => onFunScore(activeArcadeGame, score)}

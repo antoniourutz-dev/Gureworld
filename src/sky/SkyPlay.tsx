@@ -9,6 +9,7 @@ import { isleLook } from './look';
 import { courseNames, isleNames } from './names';
 import { courses, skyIds, type SkyId } from './plan';
 import { dragonAge, scales, type Sky } from './progress';
+import { useTouch } from '../ui/useTouch';
 import './sky.css';
 import { tellSky, useSkyView } from './store';
 import { dragonName, egg, finale, traitNames, traitOf, traits, type Trait } from './story';
@@ -52,6 +53,7 @@ export function SkyPlay({ sky, lang, rt, hidden, outdoors, nest, closeNest, lock
   riding: string | null;
 }) {
   const t = translator(lang);
+  const touch = useTouch();
   const v = useSkyView();
   const [page, setPage] = useState<Page | null>(null);
   const [now, setNow] = useState(0);
@@ -145,7 +147,7 @@ export function SkyPlay({ sky, lang, rt, hidden, outdoors, nest, closeNest, lock
             : <span>{v.done.record ? t('¡Mejor tiempo!', 'Denborarik onena!', 'Best time!') : t('¡Vuelta completa!', 'Itzuli osoa!', 'Lap complete!')}</span>}
         </div>
       )}
-      {!hidden && !page && flying && !told && outdoors && !matchMedia('(pointer: coarse)').matches && (
+      {!hidden && !page && flying && !told && outdoors && !touch && (
         <div className="sky-keys">
           <kbd>{t('Espacio', 'Zuriunea', 'Space')}</kbd> {t('subir', 'igo', 'climb')} · <kbd>Q</kbd> {t('bajar', 'jaitsi', 'dive')} · <kbd>{t('Mayús', 'Maius', 'Shift')}</kbd> {t('más rápido', 'azkarrago', 'faster')}
         </div>

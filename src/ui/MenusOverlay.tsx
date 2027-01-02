@@ -1,5 +1,6 @@
 import { ModePicker } from '../aventura/ModePicker';
 import { usePhone } from './usePhone';
+import { chooseTouch, useTouch } from './useTouch';
 import { howTo, owned, prizes } from '../systems/wardrobe';
 import React from 'react';
 import {
@@ -107,6 +108,7 @@ export const MenusOverlay: React.FC<MenusOverlayProps> = ({
   const completedQuestsCount = narrative.completedQuests.length;
 
   const phone = usePhone();
+  const touch = useTouch();
   const tabs: { id: ActiveMenuTab; label: string; icon: React.ReactNode }[] = [
     { id: 'missions', label: ui.menuMissions, icon: <Compass className="w-4 h-4" /> },
     { id: 'inventory', label: ui.menuProgress, icon: <Backpack className="w-4 h-4" /> },
@@ -760,16 +762,16 @@ export const MenusOverlay: React.FC<MenusOverlayProps> = ({
                   <button
                     type="button"
                     onClick={() =>
-                      onUpdatePreferences({ showTouchControls: !preferences.showTouchControls })
+                      chooseTouch(!touch)
                     }
                     className={`px-3.5 py-1.5 rounded-lg text-[14px] font-semibold transition-colors ${
-                      preferences.showTouchControls
+                      touch
                         ? 'bg-[#2ea873] text-slate-950'
                         : 'bg-[#10283d]/10 text-[#35495c]'
                     }`}
                   >
                     {language === 'eu' ? 'Ukipen' : language === 'es' ? 'Táctil' : 'Touch'}:{' '}
-                    {preferences.showTouchControls
+                    {touch
                       ? language === 'eu' ? 'BAI' : language === 'es' ? 'SÍ' : 'ON'
                       : language === 'eu' ? 'EZ' : language === 'es' ? 'NO' : 'OFF'}
                   </button>

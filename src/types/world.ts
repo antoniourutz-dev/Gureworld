@@ -354,7 +354,6 @@ export interface UserPreferences {
   soundEnabled: boolean;
   musicEnabled?: boolean;
   masterVolume: number;
-  showTouchControls: boolean;
   cameraSensitivity: number;
 }
 

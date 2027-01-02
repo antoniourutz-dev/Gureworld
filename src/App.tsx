@@ -11,6 +11,7 @@ import { toys, type ToyId } from './parkea/plan';
 import { StoryHud } from './aventura/StoryHud';
 import { tellStory, useStory } from './aventura/store';
 import { usePhone } from './ui/usePhone';
+import { useTouch } from './ui/useTouch';
 import { eraOf, eras, type EraId } from './denbora/plan';
 import { showClock } from './denbora/store';
 import { insideOf, isle, isleBack, type Course, type InsideId, type SkyId } from './sky/plan';
@@ -258,6 +259,7 @@ export default function App({ gameState, setGameState, onMap,onPickHero,initialR
   const tale=gameState.pedagogical.aventura;
   const storyLit=useStory().lit;
   const phone=usePhone();
+  const touch=useTouch();
   // The valley shows the point of the story where the pupil is.
   useEffect(()=>{
     const on=tale.mode==='story'||tale.chapter>0;
@@ -531,7 +533,7 @@ export default function App({ gameState, setGameState, onMap,onPickHero,initialR
   useEffect(() => {
     if (!gameState.narrative.talkedToKimuIntro && !guide && gameState.narrative.onboardingCompleted) {
       const t = translator(language);
-      const controls = gameState.preferences.showTouchControls
+      const controls = touch
         ? t('Muévete con el mando izquierdo y desliza a la derecha para mirar.',
             'Mugitu ezkerreko agintearekin eta arrastatu eskuinaldean ingurua ikusteko.',
             'Use the left stick to move and swipe on the right to look around.')
@@ -1576,9 +1578,9 @@ export default function App({ gameState, setGameState, onMap,onPickHero,initialR
     showToast(
       t('¡Carrera del Arena en marcha!', 'Arenako lasterketa martxan!', 'Arena Race underway!'),
       t(
-        'Usa Shift (o el Eco-Patinete con V) y atraviesa los 8 anillos dorados en orden.',
-        'Erabili Shift (edo Eko-Aeropatinetea V-rekin) eta zeharkatu 8 eraztunak ordenan.',
-        'Hold Shift (or press V for Hoverboard) and dash through all 8 golden rings in order.'
+        'Corre o súbete a tu vehículo y atraviesa los 8 anillos dorados en orden.',
+        'Egin korrika edo igo zure ibilgailura, eta zeharkatu 8 eraztunak ordenan.',
+        'Run or get on your ride and dash through all 8 golden rings in order.'
       ),
       3800
     );
@@ -2925,9 +2927,10 @@ export default function App({ gameState, setGameState, onMap,onPickHero,initialR
     level:inWorld?levelOf(gameState.pedagogical.aventura,inWorld):undefined,
     goal:tx(activeQuest.currentStepHint,activeQuest.currentStepHint,activeQuest.currentStepHint),
     how:phone?[tx('Mueve el mando de la izquierda para andar. Al borde, corres.','Mugitu ezkerreko palanka ibiltzeko. Ertzean, korrika.','Move the stick on the left to walk. At the edge, you run.'),tx('El botón amarillo aparece cuando hay algo que hacer cerca.','Botoi horia agertzen da gertu zer egina dagoenean.','The yellow button shows up when there is something to do nearby.')]
+      :touch?[tx('Mueve el mando de la izquierda para andar y toca Correr para ir más rápido.','Mugitu ezkerreko palanka ibiltzeko eta ukitu Korrika azkarrago joateko.','Move the stick on the left to walk and tap Sprint to go faster.'),tx('Toca el cartel que aparece abajo para hablar o usar algo.','Ukitu behean agertzen den kartela hitz egiteko edo zerbait erabiltzeko.','Tap the sign that shows up below to talk or use something.')]
       :[tx('W A S D o flechas para andar, Mayús para correr y Espacio para saltar.','W A S D edo geziak ibiltzeko, Maius korrika egiteko eta Zuriunea jauzi egiteko.','W A S D or arrows to walk, Shift to run and Space to jump.'),tx('E para hablar o usar algo. V para subir a tu vehículo y F para saludar.','E hitz egiteko edo zerbait erabiltzeko. V ibilgailura igotzeko eta F agurtzeko.','E to talk or use something. V to get on your ride and F to wave.')],
     more:[{id:'missions',label:tx('Mis misiones','Nire misioak','My missions'),go:()=>setActiveMenu('missions')}],
-  },[viaje,sceneNow,activeQuest.currentStepHint,phone,gameState.pedagogical.aventura.skill]);
+  },[viaje,sceneNow,activeQuest.currentStepHint,phone,touch,gameState.pedagogical.aventura.skill]);
   const storyProps={p:gameState.pedagogical,name:gameState.narrative.playerName??'',lang:language,rt:runtimeRef,commit:commitLearning,close:leaveQuarterStand,wear:handleUpdateAvatar};
   const place = translator(language);
   // What stays at hand wherever the pupil is.
@@ -3138,9 +3141,9 @@ export default function App({ gameState, setGameState, onMap,onPickHero,initialR
         travel={skyTravel} fly={()=>handlePickVehicle(gameState.pedagogical.sky.dragon.crowned?'herensuge':'hegazkina')} riding={hud.hoverboardActive?runtimeRef.current.vehicle:null}/>}
       {trip&&<Suspense fallback={null}><Tunnel key={trip.to??'back'} lang={language} from={trip.from?eras[trip.from].year:yearNow} to={trip.to?eras[trip.to].year:yearNow}
           middle={()=>{setStand(null);setGrand(trip.to?`past_${trip.to}`:null)}} end={()=>setTrip(null)}/></Suspense>}
-      {era?<Suspense fallback={null}><PastPlay id={era} p={gameState.pedagogical} lang={language} rt={runtimeRef} touch={gameState.preferences.showTouchControls}
+      {era?<Suspense fallback={null}><PastPlay id={era} p={gameState.pedagogical} lang={language} rt={runtimeRef} touch={touch}
           lock={setAtlasLocked} leave={()=>setTrip(t=>t??{from:era,to:null})} commit={commitLearning} items={insideItems} away={!!activeMenu}/>{activeMenu&&worldUi}</Suspense>
-      :inside?<Suspense fallback={null}><SaberPlay id={inside} sky={gameState.pedagogical.sky} lang={language} rt={runtimeRef} touch={gameState.preferences.showTouchControls}
+      :inside?<Suspense fallback={null}><SaberPlay id={inside} sky={gameState.pedagogical.sky} lang={language} rt={runtimeRef} touch={touch}
           lock={setAtlasLocked} leave={leaveGrand}
           solve={(key,goal)=>{
             const id:string=inside;
@@ -3148,7 +3151,7 @@ export default function App({ gameState, setGameState, onMap,onPickHero,initialR
             if(id in gameState.pedagogical.activities&&!gameState.narrative.completedLabs?.includes(id as AcademyId))handleCompleteLab(id as AcademyId);
             return handleSolve(key,goal);}}
           decide={choice=>setGameState(g=>({...g,pedagogical:decide(g.pedagogical,inside,choice)}))} items={insideItems} away={!!activeMenu}/>{activeMenu&&worldUi}</Suspense>
-      :gela?<Suspense fallback={null}><GelaPlay id={gela} gelak={gameState.pedagogical.gelak} lang={language} rt={runtimeRef} touch={gameState.preferences.showTouchControls}
+      :gela?<Suspense fallback={null}><GelaPlay id={gela} gelak={gameState.pedagogical.gelak} lang={language} rt={runtimeRef} touch={touch}
           lock={setAtlasLocked} leave={leaveGrand} score={(room,stars,missed,solved)=>{
             const out=commitLearning(p=>passRoom(p,gela,room,stars,missed,solved));
             // Crossing rooms is the work of this world: its missions and its people notice.
@@ -3156,17 +3159,17 @@ export default function App({ gameState, setGameState, onMap,onPickHero,initialR
             if(stars&&gela==='zientzia')earnScienceBadge(room);
             return out;}}/></Suspense>
       :grand?<Suspense fallback={null}>{grand==='post'?
-        <PostPlay grand={gameState.pedagogical.grand} lang={language} rt={runtimeRef} touch={gameState.preferences.showTouchControls}
+        <PostPlay grand={gameState.pedagogical.grand} lang={language} rt={runtimeRef} touch={touch}
           lock={setAtlasLocked} leave={leaveGrand}
           score={r=>{const out=scorePost(gameStateRef.current.pedagogical,r);setGameState(g=>({...g,pedagogical:scorePost(g.pedagogical,r).next}));creditDailyGoal('explore');return out;}}/>
-        :<GrandPlay id={grand as GrandId} grand={gameState.pedagogical.grand} lang={language} rt={runtimeRef} touch={gameState.preferences.showTouchControls}
+        :<GrandPlay id={grand as GrandId} grand={gameState.pedagogical.grand} lang={language} rt={runtimeRef} touch={touch}
           lock={setAtlasLocked} leave={leaveGrand}
           score={r=>{const out=scoreGrand(gameStateRef.current.pedagogical,r);setGameState(g=>({...g,pedagogical:scoreGrand(g.pedagogical,r).next}));if(r.stars&&!(gelaIds as readonly string[]).includes(r.id))creditDesk(r.id,r.stars,r.level);creditDailyGoal('study');return out;}} wear={handleUpdateAvatar}/>}
       </Suspense>:stand?.id==='talk'?<Suspense fallback={null}><TalkPlay i={stand.i} p={gameState.pedagogical} lang={language} rt={runtimeRef} commit={commitLearning} close={leaveQuarterStand}/></Suspense>:stand?.id==='time'?<Suspense fallback={null}><TimeDesk p={gameState.pedagogical} lang={language} rt={runtimeRef} commit={commitLearning} close={leaveQuarterStand} travel={id=>setTrip({from:null,to:id})}/></Suspense>:stand?.id==='park'?<Suspense fallback={null}><ParkPlay key={stand.i} i={stand.i} p={gameState.pedagogical} lang={language} rt={runtimeRef} commit={commitLearning} close={leaveQuarterStand}/></Suspense>:stand?.id==='story'||stand?.id==='lamps'?<Suspense fallback={null}>{stand.id==='story'?<StoryPlay {...storyProps}/>:<LampPlay {...storyProps}/>}</Suspense>:stand?<QuarterPlay id={stand.id} stand={stand.i} p={gameState.pedagogical} lang={language} rt={runtimeRef} close={leaveQuarterStand} solve={handleSolve} commit={commitLearning}/>
       :run?(!isTransitioning&&gameState.narrative.scene===expeditionScene&&
       <AtlasPlay key={run.n+'-'+run.day} rt={runtimeRef} run={run} atlas={atlas} lang={language}
         lock={setAtlasLocked} book={()=>setAtlasOpen(true)} leave={()=>{setRun(null);setCelebration(null)}}
-        travel={setRun} touch={gameState.preferences.showTouchControls}
+        travel={setRun} touch={touch}
         submit={picks=>setGameState(g=>({...g,pedagogical:answerAtlas(g.pedagogical,run,picks)}))}/>):songIndex!==null?<SongPanel n={songIndex} lang={language} song={waterSong}
         exit={()=>setSongIndex(null)}
         respond={answer=>{

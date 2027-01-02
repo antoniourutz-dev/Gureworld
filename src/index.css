@@ -580,6 +580,15 @@ button:not(:disabled) { cursor: pointer; }
   }
 }
 
+/* A tablet held upright has no room for the guide between the player and the map. */
+@media (min-width: 641px) and (max-width: 1000px) and (min-height: 541px) {
+  .onboarding-guide {
+    top: 116px;
+    left: 16px;
+    translate: none;
+  }
+}
+
 /* Older activities share the paper look of the rest of the game. */
 .game-sheet {
   color: #10283d;
