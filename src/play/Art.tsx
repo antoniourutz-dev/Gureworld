@@ -4,11 +4,45 @@ import type { GameProps } from './Studio';
 import { symmetry } from './model';
 import './art.css';
 
-interface Stroke {
+export interface Stroke {
   color: string;
   size: number;
   d: string;
   copies: string[];
+}
+// Only count marks that remain visible. Stamp an offscreen ID mask in paint order,
+ // including non-qualifying strokes so that painting over a mark hides its credit.
+function visibleInk(strokes: Stroke[], level: number) {
+  const valid = strokes.map(p =>
+    p.copies.length === [2,4,12][level] && p.copies.some(s => s.includes('scale')) === (level !== 1)
+  );
+  const tag = (p: Stroke) => level === 1 ? String(p.size) : p.color;
+  const keys = [...new Set(strokes.filter((_,i)=>valid[i]).map(tag))];
+  if (!keys.length) return 0;
+  const mask = document.createElement('canvas');
+  mask.width = mask.height = 220;
+  const ctx = mask.getContext('2d',{willReadFrequently:true});
+  if (!ctx || typeof Path2D === 'undefined') return keys.length;
+  ctx.lineCap = ctx.lineJoin = 'round';
+  strokes.forEach((s,i) => {
+    const code = valid[i] ? keys.indexOf(tag(s)) + 1 : 0;
+    ctx.strokeStyle = 'rgb(' + code * 26 + ',0,' + (code % 2 ? 255 : 0) + ')';
+    ctx.lineWidth=s.size;
+    const path = new Path2D(s.d);
+    for(const copy of s.copies) {
+      ctx.setTransform(.5,0,0,.5,110,110);
+      ctx.rotate(parseFloat(copy.slice(7)) * Math.PI / 180);
+      if (copy.includes('scale')) ctx.scale(-1,1);
+      ctx.stroke(path);
+    }
+  });
+  const data = ctx.getImageData(0,0,220,220).data;
+  const counts = keys.map(()=>0);
+  for(let i=0;i<data.length;i+=4) {
+    const code = data[i]/26;
+    if(data[i+3] >= 175 && Number.isInteger(code) && code > 0 && code <= keys.length && data[i+2]===(code%2?255:0)) counts[code-1]++;
+  }
+  return counts.filter(n=>n>=2).length;
 }
 const palette = ['#ffbb36', '#ff6248', '#fb75bf', '#ab99ff', '#56b7fe', '#35edd8', '#d7fa6a', '#ffffff'];
 export function Art({ level, finish, t, won }: GameProps) {
@@ -55,17 +89,16 @@ export function Art({ level, finish, t, won }: GameProps) {
   function stroke(d: string) {
     return { d, size, color: palette[ink], copies: transforms };
   }
-  function progress(strokes: Stroke[]) {
-    const matching = strokes.filter(
-      (p) =>
-        p.copies.length === [2, 4, 12][level] && p.copies.some((s) => s.includes('scale')) === (level !== 1),
-    );
-    return new Set(matching.map((p) => (level === 1 ? p.size : p.color))).size;
+  const [inkCount, setCount] = useState(0);
+  function paint(next: Stroke[]) {
+    setPaths(next);
+    const count = visibleInk(next,level);
+    setCount(count);
+    return count;
   }
   function add(line: Stroke) {
     const next = [...paths, line].slice(-150);
-    setPaths(next);
-    const count = progress(next);
+    const count = paint(next);
     if (count >= (level === 2 ? 3 : 2))
       finish(
         [
@@ -238,14 +271,14 @@ export function Art({ level, finish, t, won }: GameProps) {
             <button
               aria-label={t('Deshacer', 'Desegin', 'Undo')}
               disabled={!paths.length}
-              onClick={() => setPaths(paths.slice(0, -1))}
+              onClick={() => paint(paths.slice(0, -1))}
             >
               <Undo2 size={18} />
             </button>
             <button
               aria-label={t('Borrar todo', 'Ezabatu dena', 'Clear all')}
               disabled={!paths.length}
-              onClick={() => setPaths([])}
+              onClick={() => paint([])}
             >
               <Trash2 size={18} />
             </button>
@@ -260,7 +293,7 @@ export function Art({ level, finish, t, won }: GameProps) {
         <div role="status" className="st-trace">
           <b>
             {level === 1 ? t('Grosores', 'Lodierak', 'Sizes') : t('Colores', 'Koloreak', 'Colours')}{' '}
-            {progress(paths)}/{level === 2 ? 3 : 2}
+            {inkCount}/{level === 2 ? 3 : 2}
           </b>
           <span>
             {turns} × {mirror ? 2 : 1} = {transforms.length}
@@ -273,9 +306,9 @@ export function Art({ level, finish, t, won }: GameProps) {
       {!won && (
         <div className="st-help">
           {t(
-            'Dibuja en el lienzo. Cada trazo crea ',
-            'Marraztu oihalean. Lerro bakoitzaren kopiak ',
-            'Draw on the canvas. Copies per stroke ',
+            'Deja espacio entre las marcas para que se vean. Copias por trazo ',
+            'Utzi tartea marken artean, ikus daitezen. Lerro bakoitzaren kopiak ',
+            'Leave space between marks so they stay visible. Copies per stroke ',
           )}
           {transforms.length} · {360 / turns}°
         </div>

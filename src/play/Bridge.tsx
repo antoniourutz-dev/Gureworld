@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Undo2 } from 'lucide-react';
 import type { GameProps } from './Studio';
-import { bridges, fits, sum } from './model';
+import { bridges, canComplete, fits, sum } from './model';
 import { Kimu } from '../valley/Map';
 import './bridge.css';
 
@@ -22,16 +22,13 @@ export function Bridge({ t, level, finish, won }: GameProps) {
     total = sum(planks),
     space = 12 - total;
   const done = fits(level, planks);
-  const canFinish = (used: number[]): boolean =>
-    fits(level, used) ||
-    (used.length < goal &&
-      sum(used) < 12 &&
-      pieces.some((n) => (!level || !used.includes(n)) && canFinish([...used, n])));
-  const blocked = planks.length && !canFinish(planks);
+  const blocked = planks.length > 0 && !canComplete(level, planks);
+  const remaining = goal - planks.length;
+  const gap = space / unit + '/' + ticks;
   const repeated = level > 0 && new Set(planks).size < planks.length;
   function lay(n: number) {
     setDrag(0);
-    if (done || !pieces.includes(n)) return;
+    if (done || planks.length >= goal || !pieces.includes(n)) return;
     if (n > space) {
       setOver(n);
       return;
@@ -191,8 +188,8 @@ export function Bridge({ t, level, finish, won }: GameProps) {
         {pieces.map((n) => (
           <button
             key={n}
-            disabled={won}
-            draggable={!won}
+            disabled={won || !remaining}
+            draggable={!won && remaining > 0}
             onDragStart={(e) => {
               setDrag(n);
               e.dataTransfer.setData('text/plain', label(n));
@@ -231,6 +228,9 @@ export function Bridge({ t, level, finish, won }: GameProps) {
                   'Bi ohol berdin daude. Sakatu bat kentzeko.',
                   'Two planks match. Tap one to remove it.',
                 )
+              : blocked && space > 0 && remaining === 0
+                ? t('Ya usaste todas las tablas y aún falta ', 'Ohol guztiak erabili dituzu. Oraindik falta da ', 'All planks used. The gap is still ') + gap +
+                  t('. Cambia una por otra más larga.', '. Ordezkatu bat ohol luzeago batekin.', '. Swap one for a longer plank.')
               : total === 12 || planks.length >= goal
                 ? t(
                     'Cambia una tabla. Necesitas exactamente ',
@@ -239,9 +239,9 @@ export function Bridge({ t, level, finish, won }: GameProps) {
                   ) + goal
                 : blocked
                   ? t(
-                      'Con estas tablas no se llega a 1. Retira una y compara lo que falta con los tamaños disponibles.',
-                      'Ohol hauekin ezin da 1 osatu. Kendu bat eta konparatu hutsunea aukerekin.',
-                      'These planks cannot reach 1 under the rules. Remove one and compare the gap with the available sizes.',
+                      'Queda ' + gap + ' para ' + remaining + ' tabla(s). Prueba a cambiar la última y compara el hueco con las divisiones.',
+                      'Falta da ' + gap + '. Geratzen diren oholak: ' + remaining + '. Aldatu azkena eta begiratu markei.',
+                      'Gap ' + gap + ', planks left ' + remaining + '. Replace the last plank and count the divisions.',
                     )
                   : t('Faltan ', 'Falta da ', 'Remaining ') +
                     space / unit +

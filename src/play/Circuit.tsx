@@ -102,6 +102,15 @@ export function Circuit({ t, level, finish, won }: GameProps) {
       'Light only B at 0.5 A. Use the independent branches.',
     ),
   ][level];
+  const target = level === 1 ? .25 : .5;
+  const branchCurrent = parallel ? ib : ia;
+  const guide = parallel && a
+    ? t('A sigue encendida. Ábrela y observa qué ocurre en B.', 'A piztuta dago. Ireki eta begiratu zer gertatzen den B adarrean.', 'A is still on. Open it and watch what happens in B.')
+    : branchCurrent === 0
+      ? t('El camino está abierto. Sigue el cable desde el polo + y localiza el corte.', 'Bidea irekita dago. Jarraitu hariari + polotik eta bilatu etena.', 'The path is open. Trace the wire from + to find the gap.')
+      : t('Compara la corriente con el objetivo. ', 'Alderatu korrontea helburuarekin. ', 'Compare the current with your target. ') +
+        number(branchCurrent) + (branchCurrent < target ? ' < ' : ' > ') + number(target) + ' A · ' +
+        t('Con la misma resistencia, más voltaje produce más corriente.', 'Erresistentzia bera bada, tentsio handiagoak korronte handiagoa sortzen du.', 'At the same resistance a higher voltage gives more current.');
   function change(n: number, left: boolean, right: boolean) {
     setCells(n);
     setA(left);
@@ -297,7 +306,8 @@ export function Circuit({ t, level, finish, won }: GameProps) {
         </span>
       </div>
       {!won && (
-        <div className="st-help">
+        <div className="st-help" aria-live="polite">
+          <strong>{guide}</strong><br/>
           {t(
             'Cada bombilla tiene 6 Ω. Los puntos indican la corriente de + a −. Más potencia significa más luz.',
             'Bonbilla bakoitzak 6 Ω ditu. Puntuek korrontea adierazten dute + polotik − polora. Potentzia handiagoak argi gehiago ematen du.',

@@ -1,15 +1,11 @@
-import { Bike, Car, Flame, Footprints, Lock, PawPrint, Plane, Wind } from 'lucide-react';
+import { createLucideIcon, Bike, Car, Flame, Footprints, Lock, PawPrint, Plane, Wind } from 'lucide-react';
 import type { AppLanguage, SavedGameState } from '../types/world';
 import { vehicleProgress, vehicles, type VehicleId } from '../systems/vehicles';
 import { translator } from '../valley/puzzles';
 
-function RotorIcon({ size = 22, className }: { size?: number; className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" width={size} height={size} className={className} fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8" aria-hidden="true">
-      <path d="M7 4h15M14 4v4M3 11l6 1c1-5 11-6 13 1q1 4-5 4h-5l-4-3-5-3-1-4M13 17l-1 3m5-3 1 3M9 20h11l2-1M16 8v5h6"/>
-    </svg>
-  );
-}
+const RotorIcon = createLucideIcon('RotorIcon', [
+  ['path', { key: 'cabin', d: 'M7 4h15M14 4v4M3 11l6 1c1-5 11-6 13 1q1 4-5 4h-5l-4-3-5-3-1-4M13 17l-1 3m5-3 1 3M9 20h11l2-1M16 8v5h6' }],
+]);
 
 export const vehicleIcons = { helikoptero: RotorIcon, patinete: Wind, bici: Bike, pottoka: PawPrint, kotxe: Car, hegazkina: Plane, herensuge: Flame };
 

@@ -106,10 +106,12 @@ export function followsMelody(history: number[], note: number) {
   }
   return [];
 }
+/** Count the downbeats within a single bar. Subdivisions are free for embellishments. */
+export const backbeat = [1, 2, 1, 2] as const;
+export const matchedBeats = (track: number[], start: number) =>
+  backbeat.map((v, k) => (track[start + 2 * k] & 3) === v);
 export function hasBeat(track: number[]) {
-  return track.some(
-    (_, start) => start % 8 === 0 && [1, 2, 1, 2].every((v, k) => (track[start + 2 * k] & 3) === v),
-  );
+  return [0, 8].some(start => matchedBeats(track, start).every(Boolean));
 }
 export function hasBand(song: Score) {
   return (
@@ -150,6 +152,14 @@ export function fits(level: number, pieces: number[]) {
     (level === 0 || new Set(pieces).size === pieces.length) &&
     pieces.every((n) => bridges[level].pieces.includes(n))
   );
+}
+
+/** Probe the *remaining* planks. Filling the gap alone does not ensure a legal solution. */
+export function canComplete(level: number, used: number[]): boolean {
+  const {goal,pieces} = bridges[level];
+  if (used.length >= goal || sum(used) >= 12) return fits(level, used);
+  if (level && new Set(used).size !== used.length) return false;
+  return pieces.some(n => (!level || !used.includes(n)) && canComplete(level,[...used,n]));
 }
 
 export const crops = [

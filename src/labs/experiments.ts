@@ -43,14 +43,14 @@ const balance: Build = (t, l, k) => {
     meta: [l],
     question: [
       t(
-        'A igual distancia, ¿qué lado baja si solo añades peso a la izquierda?',
-        'Distantzia berean, zein alde jaitsiko da ezkerrean bakarrik pisua gehituz?',
-        'At equal distances, which side drops if you add weight on the left?',
+        'La grúa está equilibrada. Sin mover las cargas, añades peso a la izquierda. ¿Qué lado baja?',
+        'Garabia orekan dago. Zamak mugitu gabe, pisua gehitu duzu ezkerrean. Zein alde jaitsiko da?',
+        'The crane is balanced. Without moving the loads, add weight on the left. Which side drops?',
       ),
       t(
-        'Con masas iguales, ¿qué lado baja al alejar la carga derecha del eje?',
-        'Masa berdinekin, zein alde jaitsiko da eskuineko zama ardatzetik urrunduz?',
-        'With equal weights, which side drops when you move the right one out?',
+        'Dos masas iguales están a la misma distancia del eje. Alejas la derecha. ¿Qué lado baja?',
+        'Bi masa berdin ardatzetik distantzia berera daude. Eskuinekoa urrundu duzu. Zein alde jaitsiko da?',
+        'Equal masses start equally far from the pivot. Move the right one out. Which side drops?',
       ),
       t(
         '¿Qué pasa con 2 kg a 3 m frente a 3 kg a 2 m?',
@@ -208,9 +208,9 @@ const oasis: Build = (t, l, k) => {
         'Plenty of flowers and bees. What is missing if the soil is dry?',
       ),
       t(
-        '¿Qué necesitas para polinizar más flores con agua suficiente?',
-        'Zer behar da lore gehiago polinizatzeko, ura nahikoa bada?',
-        'With enough water, what brings more pollinators?',
+        'Hay flores y agua de sobra, pero faltan abejas. ¿Qué añadirías?',
+        'Loreak eta ura soberan daude, baina erleak falta dira. Zer gehituko zenuke?',
+        'There are plenty of flowers and water, but too few bees. What would you add?',
       ),
       t(
         'Sobran agua y abejas. ¿Qué puedes plantar para obtener más frutos?',
@@ -258,9 +258,9 @@ const parcel: Build = (t, l, k) => {
   const x = (l + k) % 3,
     z = (2 * k + l + 1) % 3;
   const h = ['ezkerrean', 'erdian', 'eskuinean'],
-    d = ['atzean', 'parean', 'aurrean'];
+    d = ['atzean', 'erdian', 'aurrean'];
   const dir = t('izquierda,centro,derecha', 'ezkerrean,erdian,eskuinean', 'left,centre,right').split(',');
-  const row = t('atrás,medio,delante', 'atzean,parean,aurrean', 'back,middle,front').split(',');
+  const row = t('atrás,medio,delante', 'atzean,erdian,aurrean', 'back,middle,front').split(',');
   const line = (i: number, j: number) =>
     i === 1 && j === 1 ? 'erdian' : i === 1 ? d[j] : j === 1 ? h[i] : h[i] + ' eta ' + d[j];
   const clue =
@@ -272,11 +272,13 @@ const parcel: Build = (t, l, k) => {
   return {
     title: 'Pakete galdua',
     meta: [x, z],
-    question:
-      t('¿Qué significa', 'Zer esan nahi du', 'What does this mean') +
-      ' «' +
-      [h[k], d[(k + 1) % 3], h[(k + 2) % 3]][l] +
-      '»?',
+    question: t(
+      '¿Dónde está el paquete? Paketea ' + (l === 1 ? d : h)[(k+l)%3] + ' dago.',
+      (l === 1
+        ? ['Azken ilaran dago, urrunen.', 'Hiru ilaretatik bigarrenean dago.', 'Lehen ilaran dago, hurbilen.']
+        : ['Ezkerreko zutabean dago.', 'Bi zutaberen artean dago.', 'Eskuineko zutabean dago.'])[(k+l)%3] + ' Non dago paketea?',
+      'Where is the parcel? Paketea ' + (l === 1 ? d : h)[(k+l)%3] + ' dago.',
+    ),
     options: l === 1 ? row : dir,
     correct: (k + l) % 3,
     reason:
@@ -314,7 +316,7 @@ const rhythm: Build = (t, l, k) => {
   const a = source.map((_, j) => source[[(j + 3) % 4, 3 - j, (j + 2) % 4][l]]);
   const frame = (v: number[]) => v.map((i) => beats[i]).join('  |  ');
   const goal = [
-    t('Avanza un pulso', 'Aurreratu pultsu bat', 'Shift right by one beat'),
+    t('Mueve cada golpe un pulso a la derecha. El último pasa al inicio', 'Mugitu kolpeak pultsu bat eskuinera. Azkena hasierara doa', 'Shift right by one beat. The last beat wraps to the start'),
     t('Toca del final al principio', 'Jo amaieratik hasierara', 'Play in reverse'),
     t('Intercambia las dos mitades', 'Trukatu bi erdiak', 'Swap the two halves'),
   ][l];
@@ -388,9 +390,9 @@ const dig: Build = (t, l, k) => {
       'A larger BC year is older. For AD dates it is the other way round.',
     ),
     goal: t(
-      'Ordena los restos del fondo a la superficie. Cada cambio intercambia dos piezas.',
-      'Ordenatu aztarnak hondotik azalera. Aldaketa bakoitzak bi pieza trukatzen ditu.',
-      'Order finds from bottom to top. Changing one swaps two pieces.',
+      'Las capas están intactas. Ordena los restos del más antiguo en el fondo al más reciente en la superficie. Intercambia dos piezas.',
+      'Geruzak ez dira nahasi. Jarri zaharrena hondoan eta berriena azalean. Trukatu bi pieza.',
+      'The layers are undisturbed. Sort from oldest at the bottom to newest at the surface. Swap two pieces.',
     ),
     controls: labels.map((name) => ({ name, values: dates })),
     start: perm,
@@ -433,13 +435,12 @@ const paint: Build = (t, l, k) => {
     meta: a,
     question:
       t(
-        '¿Qué color de luz falta para obtener blanco al añadirlo al',
-        'Zein argi kolore falta da zuria lortzeko honekin',
-        'Which light must you add to get white from',
+        '¿Qué luz debes sumar para obtener blanco si partes de este color de luz?',
+        'Zein argi gehitu behar da zuria lortzeko? Hasierako kolorea',
+        'Which light must you add to get white? Starting colour',
       ) +
       ' ' +
-      labels[k] +
-      '?',
+      labels[k] + '.',
     options: names,
     correct: [2, 0, 1][k],
     reason: t(
